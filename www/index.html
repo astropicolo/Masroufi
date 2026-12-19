@@ -66,6 +66,19 @@
       font-weight: 700; font-size: 12px; font-family: inherit;
     }
     .month-badge select option { color: #0f172a; }
+    .topbar-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .sync-badge {
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.32);
+      color: #fff; border-radius: 999px;
+      padding: 5px 10px; font-size: 11.5px; font-weight: 700;
+      font-family: inherit; cursor: pointer; white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .sync-badge.sync-err { background: rgba(220,38,38,0.88); border-color: rgba(254,202,202,0.7); }
+    .sync-badge.sync-off { background: rgba(15,23,42,0.38); border-color: rgba(255,255,255,0.28); }
+    .sync-badge.sync-busy { background: rgba(245,158,11,0.88); border-color: rgba(253,230,138,0.7); }
+    .mono-input { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12.5px; direction: ltr; text-align: left; }
 
     /* Main Content */
     .page { display: none; padding: 14px 14px 24px; }
@@ -331,12 +344,15 @@
   <!-- Header -->
   <header class="topbar">
     <div>
-      <h1>💰 مصروفي</h1>
-      <div class="topbar-sub">تحكّم في جيبك، قضيانك، وحصّالتك أوفلاين</div>
+      <h1 id="topbarTitle">💰 مصروفي</h1>
+      <div id="topbarSub" class="topbar-sub">تحكّم في جيبك، قضيانك، وحصّالتك أوفلاين</div>
     </div>
-    <div class="month-badge">
-      <span>📅</span>
-      <select id="monthSelect" onchange="changeMonth(this.value)"></select>
+    <div class="topbar-actions">
+      <button id="syncHeaderBadge" type="button" class="sync-badge" style="display:none;" onclick="handleSyncBadgeClick()"></button>
+      <div id="monthBadge" class="month-badge">
+        <span>📅</span>
+        <select id="monthSelect" onchange="changeMonth(this.value)"></select>
+      </div>
     </div>
   </header>
 
@@ -405,7 +421,7 @@
   <!-- PAGE 3: SHOPPING / FOOD -->
   <section id="page-shop" class="page">
     <!-- AI Receipt Scanner Banner -->
-    <div class="card" style="background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;border:none;">
+    <div id="aiReceiptBanner" class="card" style="background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;border:none;">
       <div class="row" style="align-items:center;">
         <div style="flex:1.6;">
           <div style="font-weight:800;font-size:15px;">🤖 سكان التيكي بالذكاء الاصطناعي</div>
@@ -416,7 +432,7 @@
       <input type="file" id="aiReceiptInput" accept="image/*" capture="environment" style="display:none;" onchange="handleAiReceiptFile(event)" />
     </div>
 
-    <div class="subtabs">
+    <div id="shopSubtabs" class="subtabs">
       <button class="subtab active" id="subtab-list" onclick="switchShopTab('list')">📝 الليستة</button>
       <button class="subtab" id="subtab-stock" onclick="switchShopTab('stock')">🏠 الستوك</button>
       <button class="subtab" id="subtab-dict" onclick="switchShopTab('dict')">📖 القاموس</button>
@@ -450,7 +466,7 @@
               <option value="شكارة">شكارة</option>
             </select>
           </div>
-          <div>
+          <div id="shopAddPriceWrap">
             <label style="font-size:11.5px;font-weight:700;color:#475569;">السعر التقديري (دج)</label>
             <input id="shopAddPrice" class="input" type="number" inputmode="decimal" placeholder="0" />
           </div>
@@ -541,84 +557,176 @@
 
   <!-- PAGE 5: SETTINGS -->
   <section id="page-settings" class="page">
-    <div class="card">
-      <div class="card-title"><span>💼 المدخول وهدف التخبية</span></div>
-      <div class="field">
-        <label>المدخول الشهري الصافي (دج)</label>
-        <input id="setIncome" class="input" type="number" inputmode="decimal" placeholder="0" oninput="updateSettingsCalc()" />
-      </div>
-      <div class="row">
+    <div id="adminSettingsSection">
+      <div class="card">
+        <div class="card-title"><span>💼 المدخول وهدف التخبية</span></div>
         <div class="field">
-          <label>نسبة التخبية المستهدفة (%)</label>
-          <input id="setSavePct" class="input" type="number" inputmode="decimal" min="0" max="90" placeholder="30" oninput="updateSettingsCalc()" />
+          <label>المدخول الشهري الصافي (دج)</label>
+          <input id="setIncome" class="input" type="number" inputmode="decimal" placeholder="0" oninput="updateSettingsCalc()" />
+        </div>
+        <div class="row">
+          <div class="field">
+            <label>نسبة التخبية المستهدفة (%)</label>
+            <input id="setSavePct" class="input" type="number" inputmode="decimal" min="0" max="90" placeholder="30" oninput="updateSettingsCalc()" />
+          </div>
+          <div class="field">
+            <label>هدف صندوق الطوارئ (دج)</label>
+            <input id="setEmergencyGoal" class="input" type="number" inputmode="decimal" placeholder="0" oninput="updateSettingsCalc()" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Cap vs Savings Calculator -->
+      <div class="card" id="settingsCalcCard">
+        <div class="card-title"><span>🧮 حاسبة نسبة التسقيف مقابل التخبية</span></div>
+        <div id="settingsCalcBody"></div>
+      </div>
+
+      <!-- Category Caps Management -->
+      <div class="card">
+        <div class="card-title">
+          <span>📂 أنواع المصاريف والأسقف الشهرية</span>
+          <button class="btn btn-xs btn-outline" onclick="openAddCategoryModal('settings')">➕ زيد نوع جديد</button>
+        </div>
+        <div class="muted" style="margin-bottom:10px;">عمّر الأسقف تاعك براحتك حتى تكملهم كاع، ومن بعد اضغط على زر الحفظ لتحت.</div>
+        <div id="settingsCatsList"></div>
+      </div>
+
+      <!-- AI Receipt Scanner Settings -->
+      <div class="card">
+        <div class="card-title"><span>🤖 سكان التيكي بالذكاء الاصطناعي (Gemini)</span></div>
+        <div class="switch-row" style="margin-bottom:10px;">
+          <div>
+            <div style="font-weight:700;font-size:14px;">تفعيل سكان التيكي أوتوماتيكياً</div>
+            <div class="muted">يقرأ سلع وأسعار التيكي بالأنترنت (باقي التطبيق 100% أوفلاين)</div>
+          </div>
+          <input id="setAiEnabled" type="checkbox" class="switch" />
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label>مفتاح Gemini API (مجاني من aistudio.google.com)</label>
+          <input id="setAiKey" class="input" type="password" placeholder="AIza..." autocomplete="off" />
+          <div class="muted" style="margin-top:4px;">🔒 المفتاح يتخزّن محلياً في تلفونك وحدك وما يروح لحتى سرفر آخر.</div>
+        </div>
+      </div>
+
+      <!-- Supabase Kitchen Sync Settings -->
+      <div class="card">
+        <div class="card-title"><span>☁️ مزامنة الكوزينة (Supabase)</span></div>
+        <div class="muted" style="margin-bottom:10px;">🔒 يتزامن غير الستوك، ليستة القضيان، وسجل التبذير. مصاريفك، شهريتك، الحصّالة ومفتاح Gemini يبقو 100% محليين في تلفونك.</div>
+        <div class="field">
+          <label>Supabase Project URL</label>
+          <input id="setSyncUrl" class="input mono-input" type="url" placeholder="https://xxxx.supabase.co" autocomplete="off" />
         </div>
         <div class="field">
-          <label>هدف صندوق الطوارئ (دج)</label>
-          <input id="setEmergencyGoal" class="input" type="number" inputmode="decimal" placeholder="0" oninput="updateSettingsCalc()" />
+          <label>Supabase Publishable Key (sb_publishable_...)</label>
+          <input id="setSyncKey" class="input mono-input" type="password" placeholder="sb_publishable_..." autocomplete="off" />
+          <div class="muted" style="margin-top:4px;">⚠️ استعمل مفتاح Publishable (أو anon القديم eyJ...) فقط — ممنوع استعمال مفتاح sb_secret أو service_role.</div>
+        </div>
+        <div class="field">
+          <label>المفتاح العائلي (Family Key — 16 حرف على الأقل)</label>
+          <div class="row">
+            <input id="setSyncFamilyKey" class="input mono-input" type="text" placeholder="msr_..." autocomplete="off" style="flex:1.6;" />
+            <button type="button" class="btn btn-soft btn-sm" style="flex:0 0 auto;" onclick="generateFamilyKey()">🎲 توليد مفتاح عشوائي</button>
+          </div>
+        </div>
+        <div class="switch-row" style="margin-bottom:10px;">
+          <div>
+            <div style="font-weight:700;font-size:14px;">تفعيل المزامنة الأوتوماتيكية</div>
+            <div class="muted">تزامن أوتوماتيكي للستوك والليستة مع هاتف الزوجة</div>
+          </div>
+          <input id="setSyncEnabled" type="checkbox" class="switch" />
+        </div>
+        <div class="switch-row" style="margin-bottom:10px;">
+          <div>
+            <div style="font-weight:700;font-size:14px;">إخفاء الأسعار في وضع الكوزينة</div>
+            <div class="muted">يخفي كل الأسعار والمبالغ وزر لاكاس في هاتف الزوجة</div>
+          </div>
+          <input id="setHidePricesKitchen" type="checkbox" class="switch" />
+        </div>
+        <div class="field">
+          <label>كود سري للخروج من وضع الكوزينة (اختياري — 4 أرقام)</label>
+          <input id="setKitchenPin" class="input mono-input" type="password" inputmode="numeric" maxlength="4" placeholder="مثلاً: 1234 (خليه فارغ بلا كود)" autocomplete="off" />
+        </div>
+        <div id="adminSyncStatusBox" style="margin-bottom:10px;"></div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button type="button" class="btn btn-outline btn-sm btn-block" onclick="syncKitchenData('manual')">🔄 مزامنة الآن</button>
+          <button type="button" class="btn btn-dark btn-sm btn-block" onclick="copyKitchenPairingCode()">📋 نسخ كود ربط هاتف الزوجة (وضع الكوزينة)</button>
+        </div>
+        <div id="pairingCodeFallbackBox" style="display:none;margin-top:8px;">
+          <label style="font-size:12px;font-weight:700;color:#334155;">انسخ هاد الكود وابعتو لهاتف الزوجة:</label>
+          <textarea id="pairingCodeFallbackText" class="input mono-input" rows="3" readonly onclick="this.select()"></textarea>
         </div>
       </div>
-    </div>
 
-    <!-- Live Cap vs Savings Calculator -->
-    <div class="card" id="settingsCalcCard">
-      <div class="card-title"><span>🧮 حاسبة نسبة التسقيف مقابل التخبية</span></div>
-      <div id="settingsCalcBody"></div>
-    </div>
-
-    <!-- Category Caps Management -->
-    <div class="card">
-      <div class="card-title">
-        <span>📂 أنواع المصاريف والأسقف الشهرية</span>
-        <button class="btn btn-xs btn-outline" onclick="openAddCategoryModal('settings')">➕ زيد نوع جديد</button>
+      <!-- Sticky Batch Save Button -->
+      <div class="sticky-save">
+        <button class="btn btn-primary btn-block" style="padding:14px;font-size:15.5px;box-shadow:0 4px 16px rgba(5,150,105,0.35);" onclick="saveAllSettings()">✅ تأكيد وحفظ كل الإعدادات</button>
       </div>
-      <div class="muted" style="margin-bottom:10px;">عمّر الأسقف تاعك براحتك حتى تكملهم كاع، ومن بعد اضغط على زر الحفظ لتحت.</div>
-      <div id="settingsCatsList"></div>
-    </div>
 
-    <!-- AI Receipt Scanner Settings -->
-    <div class="card">
-      <div class="card-title"><span>🤖 سكان التيكي بالذكاء الاصطناعي (Gemini)</span></div>
-      <div class="switch-row" style="margin-bottom:10px;">
-        <div>
-          <div style="font-weight:700;font-size:14px;">تفعيل سكان التيكي أوتوماتيكياً</div>
-          <div class="muted">يقرأ سلع وأسعار التيكي بالأنترنت (باقي التطبيق 100% أوفلاين)</div>
+      <!-- Pair fresh phone into Kitchen Mode -->
+      <div class="card">
+        <div class="card-title"><span>📲 تفعيل وضع الكوزينة بكود الربط</span></div>
+        <div class="muted" style="margin-bottom:8px;">إذا كان هاد هاتف الزوجة، لصّق كود الربط اللي نسختو من هاتف الزوج هنا باش يتفعّل وضع الكوزينة والمزامنة في ثانية.</div>
+        <div class="field">
+          <textarea id="pairCodeInputAdmin" class="input mono-input" rows="3" placeholder="لصّق كود الربط هنا..."></textarea>
         </div>
-        <input id="setAiEnabled" type="checkbox" class="switch" />
+        <button type="button" class="btn btn-primary btn-sm btn-block" onclick="activateKitchenWithPairingCode('pairCodeInputAdmin')">✅ ربط وتفعيل وضع الكوزينة</button>
       </div>
-      <div class="field" style="margin-bottom:0;">
-        <label>مفتاح Gemini API (مجاني من aistudio.google.com)</label>
-        <input id="setAiKey" class="input" type="password" placeholder="AIza..." autocomplete="off" />
-        <div class="muted" style="margin-top:4px;">🔒 المفتاح يتخزّن محلياً في تلفونك وحدك وما يروح لحتى سرفر آخر.</div>
+
+      <!-- Backup & Reset -->
+      <div class="card">
+        <div class="card-title"><span>💾 النسخ الاحتياطي والبيانات</span></div>
+        <div class="row" style="margin-bottom:8px;">
+          <button class="btn btn-soft btn-sm" onclick="exportBackup()">⬇️ حفظ نسخة احتياطية</button>
+          <button class="btn btn-soft btn-sm" onclick="document.getElementById('importFile').click()">⬆️ استرجاع نسخة</button>
+          <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importBackup(event)" />
+        </div>
+        <button class="btn btn-danger btn-sm btn-block" onclick="resetAllData()">🗑️ تصفير التطبيق والرجوع للزيرو</button>
       </div>
     </div>
 
-    <!-- Sticky Batch Save Button -->
-    <div class="sticky-save">
-      <button class="btn btn-primary btn-block" style="padding:14px;font-size:15.5px;box-shadow:0 4px 16px rgba(5,150,105,0.35);" onclick="saveAllSettings()">✅ تأكيد وحفظ كل الإعدادات</button>
-    </div>
-
-    <!-- Backup & Reset -->
-    <div class="card">
-      <div class="card-title"><span>💾 النسخ الاحتياطي والبيانات</span></div>
-      <div class="row" style="margin-bottom:8px;">
-        <button class="btn btn-soft btn-sm" onclick="exportBackup()">⬇️ حفظ نسخة احتياطية</button>
-        <button class="btn btn-soft btn-sm" onclick="document.getElementById('importFile').click()">⬆️ استرجاع نسخة</button>
-        <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importBackup(event)" />
+    <!-- Minimal Kitchen Mode Sync Settings -->
+    <div id="kitchenSettingsSection" style="display:none;">
+      <div class="card">
+        <div class="card-title"><span>☁️ حالة مزامنة الكوزينة</span></div>
+        <div id="kitchenSyncStatusBox" style="margin-bottom:10px;"></div>
+        <button type="button" class="btn btn-primary btn-block" onclick="syncKitchenData('manual')">🔄 مزامنة الآن</button>
       </div>
-      <button class="btn btn-danger btn-sm btn-block" onclick="resetAllData()">🗑️ تصفير التطبيق والرجوع للزيرو</button>
+
+      <div class="card">
+        <div class="card-title"><span>📲 تفعيل وضع الكوزينة بكود الربط</span></div>
+        <div class="muted" style="margin-bottom:8px;">لصّق كود ربط جديد إذا تبدّل المفتاح أو إعدادات المزامنة.</div>
+        <div class="field">
+          <textarea id="pairCodeInputKitchen" class="input mono-input" rows="3" placeholder="لصّق كود الربط هنا..."></textarea>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm btn-block" onclick="activateKitchenWithPairingCode('pairCodeInputKitchen')">✅ ربط وتفعيل وضع الكوزينة</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>🔓 إدارة الوضع</span></div>
+        <div class="muted" style="margin-bottom:10px;">هاد الهاتف مضبوط حالياً على <b>وضع الكوزينة</b> (الستوك وليستة القضيان فقط).</div>
+        <button type="button" class="btn btn-soft btn-block" onclick="exitKitchenMode()">الرجوع للوضع الكامل</button>
+      </div>
     </div>
   </section>
 
   <!-- Floating + Button -->
-  <button class="fab" aria-label="إضافة عملية" onclick="openTxModal()">+</button>
+  <button id="fabBtn" class="fab" aria-label="إضافة عملية" onclick="openTxModal()">+</button>
 
-  <!-- Bottom Nav -->
-  <nav class="bottom-nav">
+  <!-- Bottom Nav (Admin Mode) -->
+  <nav id="adminBottomNav" class="bottom-nav">
     <button class="nav-btn active" id="nav-home" onclick="switchTab('home')"><span class="ico">🏠</span><span>الرئيسية</span></button>
     <button class="nav-btn" id="nav-expenses" onclick="switchTab('expenses')"><span class="ico">🧾</span><span>المصاريف</span></button>
     <button class="nav-btn" id="nav-shop" onclick="switchTab('shop')"><span class="ico">🛒</span><span>القضيان</span></button>
     <button class="nav-btn" id="nav-piggy" onclick="switchTab('piggy')"><span class="ico">🏦</span><span>الحصّالة</span></button>
     <button class="nav-btn" id="nav-settings" onclick="switchTab('settings')"><span class="ico">⚙️</span><span>الإعدادات</span></button>
+  </nav>
+
+  <!-- Bottom Nav (Kitchen Mode - 3 tabs only) -->
+  <nav id="kitchenBottomNav" class="bottom-nav" style="grid-template-columns:repeat(3,1fr);display:none;">
+    <button class="nav-btn active" id="knav-stock" onclick="switchKitchenTab('stock')"><span class="ico">🏠</span><span>الستوك</span></button>
+    <button class="nav-btn" id="knav-list" onclick="switchKitchenTab('list')"><span class="ico">📝</span><span>الليستة</span></button>
+    <button class="nav-btn" id="knav-sync" onclick="switchKitchenTab('sync')"><span class="ico">⚙️</span><span>المزامنة</span></button>
   </nav>
 </div>
 
@@ -783,6 +891,7 @@
    1. STATE & DEFAULTS (START AT 0)
    ========================= */
 const STORAGE_KEY = 'masroufi_state_v2';
+const SOFT_DELETE_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
 const DEFAULT_CATEGORIES = [
   { id: 'supermarket', name: 'السوبيرات', icon: '🛒', color: '#10b981', cap: 0, isFood: true },
   { id: 'produce', name: 'الخضرة والفاكية', icon: '🥬', color: '#22c55e', cap: 0, isFood: true },
@@ -806,14 +915,78 @@ function createFreshState() {
       savingsTargetPct: 30,
       emergencyGoal: 0,
       aiEnabled: false,
-      aiApiKey: ''
+      aiApiKey: '',
+      appMode: 'admin',           // 'admin' | 'kitchen'
+      hidePricesInKitchen: true,
+      kitchenPin: '',
+      sync: {
+        enabled: false,
+        supabaseUrl: '',
+        supabaseKey: '',
+        familyKey: '',
+        lastSyncAt: 0
+      }
     },
     categories: DEFAULT_CATEGORIES.map(c => ({ ...c })),
     transactions: [],
     piggyLog: [],
-    products: [],       // { id, name, category, unit, isLuxury, lastPrice, priceHistory:[{date,price}], purchaseDates:[], status:'ok'|'low'|'out', wasteCount:0, wasteTotal:0 }
-    shoppingList: [],   // { id, productId, name, category, unit, qty, price, isLuxury, checked }
-    wasteLog: []        // { id, productId, name, amount, date }
+    products: [],       // { id, name, category, unit, isLuxury, lastPrice, priceHistory:[{date,price}], purchaseDates:[], status:'ok'|'low'|'out', wasteCount:0, wasteTotal:0, updatedAt, deleted? }
+    shoppingList: [],   // { id, productId, name, category, unit, qty, price, isLuxury, checked, updatedAt, deleted? }
+    wasteLog: []        // { id, productId, name, amount, date, updatedAt, deleted? }
+  };
+}
+
+function purgeOldDeleted(list, now = Date.now()) {
+  if (!Array.isArray(list)) return [];
+  return list.filter(item => {
+    if (!item) return false;
+    if (!item.deleted) return true;
+    const ts = Number(item.updatedAt) || 0;
+    return (now - ts) <= SOFT_DELETE_TTL_MS;
+  });
+}
+
+function migrateKitchenArray(arr, now = Date.now()) {
+  if (!Array.isArray(arr)) return [];
+  const normalized = arr
+    .filter(item => item && typeof item === 'object')
+    .map(item => {
+      const copy = { ...item, updatedAt: Number(item.updatedAt) || 1 };
+      if (copy.deleted) copy.deleted = true;
+      return copy;
+    });
+  return purgeOldDeleted(normalized, now);
+}
+
+function migrateStateObject(parsed) {
+  const fresh = createFreshState();
+  if (!parsed || typeof parsed !== 'object') return fresh;
+  const parsedSettings = parsed.settings && typeof parsed.settings === 'object' ? parsed.settings : {};
+  const parsedSync = parsedSettings.sync && typeof parsedSettings.sync === 'object' ? parsedSettings.sync : {};
+  const now = Date.now();
+  return {
+    settings: {
+      ...fresh.settings,
+      ...parsedSettings,
+      appMode: parsedSettings.appMode === 'kitchen' ? 'kitchen' : 'admin',
+      hidePricesInKitchen: typeof parsedSettings.hidePricesInKitchen === 'boolean' ? parsedSettings.hidePricesInKitchen : true,
+      kitchenPin: typeof parsedSettings.kitchenPin === 'string' ? parsedSettings.kitchenPin : '',
+      sync: {
+        ...fresh.settings.sync,
+        ...parsedSync,
+        enabled: !!parsedSync.enabled,
+        supabaseUrl: cleanSupabaseUrl(parsedSync.supabaseUrl || ''),
+        supabaseKey: String(parsedSync.supabaseKey || '').trim(),
+        familyKey: String(parsedSync.familyKey || '').trim(),
+        lastSyncAt: Number(parsedSync.lastSyncAt) || 0
+      }
+    },
+    categories: Array.isArray(parsed.categories) && parsed.categories.length ? parsed.categories : fresh.categories,
+    transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
+    piggyLog: Array.isArray(parsed.piggyLog) ? parsed.piggyLog : [],
+    products: migrateKitchenArray(parsed.products, now),
+    shoppingList: migrateKitchenArray(parsed.shoppingList, now),
+    wasteLog: migrateKitchenArray(parsed.wasteLog, now)
   };
 }
 
@@ -839,21 +1012,21 @@ let audioChunks = [];
 let recTimer = null;
 let recSeconds = 0;
 
+// Sync engine runtime state
+let isSyncing = false;
+let syncQueued = false;
+let syncDebounceTimer = null;
+let syncRuntime = {
+  status: 'idle', // 'idle' | 'syncing' | 'ok' | 'offline' | 'error'
+  lastError: ''
+};
+
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return createFreshState();
     const parsed = JSON.parse(raw);
-    const fresh = createFreshState();
-    return {
-      settings: { ...fresh.settings, ...(parsed.settings || {}) },
-      categories: Array.isArray(parsed.categories) && parsed.categories.length ? parsed.categories : fresh.categories,
-      transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
-      piggyLog: Array.isArray(parsed.piggyLog) ? parsed.piggyLog : [],
-      products: Array.isArray(parsed.products) ? parsed.products : [],
-      shoppingList: Array.isArray(parsed.shoppingList) ? parsed.shoppingList : [],
-      wasteLog: Array.isArray(parsed.wasteLog) ? parsed.wasteLog : []
-    };
+    return migrateStateObject(parsed);
   } catch (e) {
     return createFreshState();
   }
@@ -861,6 +1034,26 @@ function loadState() {
 
 function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function isKitchenMode() {
+  return !!(state && state.settings && state.settings.appMode === 'kitchen');
+}
+
+function isKitchenPricesHidden() {
+  return isKitchenMode() && !!(state && state.settings && state.settings.hidePricesInKitchen);
+}
+
+function getActiveProducts() {
+  return (state.products || []).filter(p => p && !p.deleted);
+}
+
+function getActiveShoppingList() {
+  return (state.shoppingList || []).filter(s => s && !s.deleted);
+}
+
+function getActiveWasteLog() {
+  return (state.wasteLog || []).filter(w => w && !w.deleted);
 }
 
 /* =========================
@@ -960,25 +1153,152 @@ function changeMonth(m) {
 }
 
 /* =========================
-   4. NAVIGATION
+   4. NAVIGATION & APP MODE (ADMIN / KITCHEN)
    ========================= */
+function updateKitchenNavActive() {
+  const kStock = document.getElementById('knav-stock');
+  const kList = document.getElementById('knav-list');
+  const kSync = document.getElementById('knav-sync');
+  if (kStock) kStock.classList.toggle('active', activeTab === 'shop' && activeShopTab === 'stock');
+  if (kList) kList.classList.toggle('active', activeTab === 'shop' && activeShopTab === 'list');
+  if (kSync) kSync.classList.toggle('active', activeTab === 'settings');
+}
+
+function applyAppMode() {
+  const kitchen = isKitchenMode();
+  const hidePrices = isKitchenPricesHidden();
+
+  const titleEl = document.getElementById('topbarTitle');
+  const subEl = document.getElementById('topbarSub');
+  if (titleEl) titleEl.textContent = kitchen ? '👩‍🍳 مصروفي — الكوزينة' : '💰 مصروفي';
+  if (subEl) subEl.textContent = kitchen ? 'الستوك وليستة القضيان (مزامنة أوتوماتيكية)' : 'تحكّم في جيبك، قضيانك، وحصّالتك أوفلاين';
+
+  const monthBadge = document.getElementById('monthBadge');
+  if (monthBadge) monthBadge.style.display = kitchen ? 'none' : 'flex';
+
+  const fab = document.getElementById('fabBtn');
+  if (fab) fab.style.display = kitchen ? 'none' : 'flex';
+
+  const aiBanner = document.getElementById('aiReceiptBanner');
+  if (aiBanner) aiBanner.style.display = kitchen ? 'none' : 'block';
+
+  const shopSubtabs = document.getElementById('shopSubtabs');
+  if (shopSubtabs) shopSubtabs.style.display = kitchen ? 'none' : 'grid';
+
+  const priceWrap = document.getElementById('shopAddPriceWrap');
+  if (priceWrap) priceWrap.style.display = hidePrices ? 'none' : 'block';
+
+  const shopTotalEst = document.getElementById('shopTotalEst');
+  if (shopTotalEst) shopTotalEst.style.display = hidePrices ? 'none' : 'inline';
+
+  const adminNav = document.getElementById('adminBottomNav');
+  const kitchenNav = document.getElementById('kitchenBottomNav');
+  if (adminNav) adminNav.style.display = kitchen ? 'none' : 'grid';
+  if (kitchenNav) kitchenNav.style.display = kitchen ? 'grid' : 'none';
+
+  const adminSettings = document.getElementById('adminSettingsSection');
+  const kitchenSettings = document.getElementById('kitchenSettingsSection');
+  if (adminSettings) adminSettings.style.display = kitchen ? 'none' : 'block';
+  if (kitchenSettings) kitchenSettings.style.display = kitchen ? 'block' : 'none';
+
+  if (kitchen) {
+    if (activeTab !== 'shop' && activeTab !== 'settings') {
+      activeTab = 'shop';
+      activeShopTab = 'stock';
+    } else if (activeTab === 'shop' && activeShopTab !== 'stock' && activeShopTab !== 'list') {
+      activeShopTab = 'stock';
+    }
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    const activePage = document.getElementById('page-' + activeTab);
+    if (activePage) activePage.classList.add('active');
+    if (activeTab === 'shop') {
+      ['list','stock','dict','stats'].forEach(k => {
+        const panel = document.getElementById('shop-panel-' + k);
+        if (panel) panel.style.display = k === activeShopTab ? 'block' : 'none';
+      });
+    }
+    updateKitchenNavActive();
+  } else {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    const activePage = document.getElementById('page-' + activeTab);
+    if (activePage) activePage.classList.add('active');
+    document.querySelectorAll('#adminBottomNav .nav-btn').forEach(b => b.classList.remove('active'));
+    const navBtn = document.getElementById('nav-' + activeTab);
+    if (navBtn) navBtn.classList.add('active');
+    if (activeTab === 'shop') {
+      ['list','stock','dict','stats'].forEach(k => {
+        const subBtn = document.getElementById('subtab-' + k);
+        if (subBtn) subBtn.classList.toggle('active', k === activeShopTab);
+        const panel = document.getElementById('shop-panel-' + k);
+        if (panel) panel.style.display = k === activeShopTab ? 'block' : 'none';
+      });
+    }
+  }
+
+  updateSyncUI();
+}
+
 function switchTab(tab) {
+  if (isKitchenMode()) {
+    if (tab === 'settings') return switchKitchenTab('sync');
+    return switchKitchenTab(activeShopTab === 'list' ? 'list' : 'stock');
+  }
   activeTab = tab;
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.getElementById('page-' + tab).classList.add('active');
-  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById('nav-' + tab).classList.add('active');
+  applyAppMode();
+  renderAll();
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function switchKitchenTab(ktab) {
+  if (ktab === 'stock') {
+    activeTab = 'shop';
+    activeShopTab = 'stock';
+  } else if (ktab === 'list') {
+    activeTab = 'shop';
+    activeShopTab = 'list';
+  } else if (ktab === 'sync') {
+    activeTab = 'settings';
+  }
+  applyAppMode();
   renderAll();
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
 function switchShopTab(sub) {
+  if (isKitchenMode() && sub !== 'stock' && sub !== 'list') {
+    sub = 'stock';
+  }
   activeShopTab = sub;
   ['list','stock','dict','stats'].forEach(k => {
-    document.getElementById('subtab-' + k).classList.toggle('active', k === sub);
-    document.getElementById('shop-panel-' + k).style.display = k === sub ? 'block' : 'none';
+    const subBtn = document.getElementById('subtab-' + k);
+    if (subBtn) subBtn.classList.toggle('active', k === sub);
+    const panel = document.getElementById('shop-panel-' + k);
+    if (panel) panel.style.display = k === sub ? 'block' : 'none';
   });
+  if (isKitchenMode()) updateKitchenNavActive();
   renderShop();
+}
+
+function exitKitchenMode() {
+  const pin = String(state.settings.kitchenPin || '').trim();
+  if (pin) {
+    const entered = prompt('دخل الكود السري (4 أرقام) باش تخرج من وضع الكوزينة:');
+    if (entered === null) return;
+    if (entered.trim() !== pin) {
+      showToast('❌ الكود السري غير صحيح');
+      return;
+    }
+  } else {
+    if (!confirm('تحب ترجع للوضع الكامل للتطبيق؟')) return;
+  }
+  state.settings.appMode = 'admin';
+  saveState();
+  activeTab = 'home';
+  activeShopTab = 'list';
+  applyAppMode();
+  populateMonths();
+  renderAll();
+  showToast('✅ رجعت للوضع الكامل');
 }
 
 /* =========================
@@ -1524,16 +1844,18 @@ function deleteCustomCategory(id) {
    9. FOOD & SHOPPING SYSTEM
    ========================= */
 function findProductByName(name) {
-  const norm = name.trim().toLowerCase();
-  return state.products.find(p => p.name.trim().toLowerCase() === norm);
+  const norm = String(name || '').trim().toLowerCase();
+  if (!norm) return null;
+  return state.products.find(p => p && !p.deleted && String(p.name || '').trim().toLowerCase() === norm);
 }
 
 function upsertProduct({ name, category, unit, price, isLuxury, purchaseDate, status }) {
+  const now = Date.now();
   let prod = findProductByName(name);
   if (!prod) {
     prod = {
       id: uid('pr'),
-      name: name.trim(),
+      name: String(name || '').trim(),
       category: category || 'supermarket',
       unit: unit || 'حبة',
       isLuxury: !!isLuxury,
@@ -1542,7 +1864,8 @@ function upsertProduct({ name, category, unit, price, isLuxury, purchaseDate, st
       purchaseDates: [],
       status: status || 'ok',
       wasteCount: 0,
-      wasteTotal: 0
+      wasteTotal: 0,
+      updatedAt: now
     };
     state.products.push(prod);
   } else {
@@ -1550,6 +1873,9 @@ function upsertProduct({ name, category, unit, price, isLuxury, purchaseDate, st
     if (unit) prod.unit = unit;
     if (typeof isLuxury === 'boolean') prod.isLuxury = isLuxury;
     if (status) prod.status = status;
+    if (!Array.isArray(prod.priceHistory)) prod.priceHistory = [];
+    if (!Array.isArray(prod.purchaseDates)) prod.purchaseDates = [];
+    prod.updatedAt = now;
   }
   if (price > 0) {
     prod.lastPrice = Number(price);
@@ -1588,7 +1914,9 @@ function autoFillShopFromDict() {
   const prod = findProductByName(val);
   if (prod) {
     document.getElementById('shopAddUnit').value = prod.unit || 'حبة';
-    document.getElementById('shopAddPrice').value = prod.lastPrice || '';
+    if (!isKitchenPricesHidden()) {
+      document.getElementById('shopAddPrice').value = prod.lastPrice || '';
+    }
     document.getElementById('shopAddCat').value = prod.category || 'supermarket';
     document.getElementById('shopAddType').value = prod.isLuxury ? 'luxury' : 'essential';
   }
@@ -1599,7 +1927,7 @@ function addShoppingItem() {
   if (!name) return showToast('اكتب اسم السلعة');
   const qty = Number(document.getElementById('shopAddQty').value) || 1;
   const unit = document.getElementById('shopAddUnit').value;
-  const price = Number(document.getElementById('shopAddPrice').value) || 0;
+  const price = isKitchenPricesHidden() ? 0 : (Number(document.getElementById('shopAddPrice').value) || 0);
   const category = document.getElementById('shopAddCat').value;
   const isLuxury = document.getElementById('shopAddType').value === 'luxury';
 
@@ -1613,20 +1941,22 @@ function addShoppingItem() {
     qty,
     price: price || prod.lastPrice || 0,
     isLuxury,
-    checked: false
+    checked: false,
+    updatedAt: Date.now()
   });
   saveState();
   document.getElementById('shopAddName').value = '';
   document.getElementById('shopAddQty').value = '1';
   document.getElementById('shopAddPrice').value = '';
   renderShop();
+  scheduleKitchenSync('addShoppingItem');
   showToast('تزادت لليستة القضيان');
 }
 
 function sendProdToList(prodId) {
-  const p = state.products.find(x => x.id === prodId);
+  const p = state.products.find(x => x && !x.deleted && x.id === prodId);
   if (!p) return;
-  if (state.shoppingList.some(s => s.productId === p.id)) {
+  if (getActiveShoppingList().some(s => s.productId === p.id || String(s.name || '').trim().toLowerCase() === String(p.name || '').trim().toLowerCase())) {
     return showToast('راهي ديجا في ليستة القضيان!');
   }
   state.shoppingList.push({
@@ -1638,30 +1968,68 @@ function sendProdToList(prodId) {
     qty: 1,
     price: p.lastPrice || 0,
     isLuxury: !!p.isLuxury,
-    checked: false
+    checked: false,
+    updatedAt: Date.now()
   });
   saveState();
   renderShop();
+  scheduleKitchenSync('sendProdToList');
   showToast(`🛒 "${p.name}" تبعثت لليستة القضيان`);
 }
 
+function markOutAndSendToList(prodId) {
+  const p = state.products.find(x => x && !x.deleted && x.id === prodId);
+  if (!p) return;
+  const now = Date.now();
+  p.status = 'out';
+  p.updatedAt = now;
+  const alreadyInList = getActiveShoppingList().some(s =>
+    s.productId === p.id || String(s.name || '').trim().toLowerCase() === String(p.name || '').trim().toLowerCase()
+  );
+  if (!alreadyInList) {
+    state.shoppingList.push({
+      id: uid('sl'),
+      productId: p.id,
+      name: p.name,
+      category: p.category,
+      unit: p.unit,
+      qty: 1,
+      price: p.lastPrice || 0,
+      isLuxury: !!p.isLuxury,
+      checked: false,
+      updatedAt: now
+    });
+  }
+  saveState();
+  renderShop();
+  scheduleKitchenSync('markOutAndSendToList');
+  showToast(alreadyInList ? `🔴 "${p.name}" خلاص (راهو ديجا في الليستة)` : `🔴 "${p.name}" خلاص وتبعث لليستة`);
+}
+
 function updateShopRow(id, field, val) {
-  const item = state.shoppingList.find(s => s.id === id);
+  const item = state.shoppingList.find(s => s && !s.deleted && s.id === id);
   if (!item) return;
   if (field === 'checked') item.checked = !!val;
   else item[field] = Number(val) || 0;
+  item.updatedAt = Date.now();
   saveState();
   renderShopList();
+  scheduleKitchenSync('updateShopRow');
 }
 
 function removeShopRow(id) {
-  state.shoppingList = state.shoppingList.filter(s => s.id !== id);
+  const item = state.shoppingList.find(s => s && !s.deleted && s.id === id);
+  if (!item) return;
+  item.deleted = true;
+  item.updatedAt = Date.now();
   saveState();
   renderShopList();
+  scheduleKitchenSync('removeShopRow');
 }
 
 function checkoutShoppingList() {
-  const checked = state.shoppingList.filter(s => s.checked);
+  if (isKitchenMode()) return;
+  const checked = getActiveShoppingList().filter(s => s.checked);
   if (!checked.length) return showToast('كوشي السلع اللي شريتهم أولاً');
   const today = getTodayStr();
   // Group checked items by category
@@ -1695,48 +2063,72 @@ function checkoutShoppingList() {
     });
   });
 
-  state.shoppingList = state.shoppingList.filter(s => !s.checked);
+  const now = Date.now();
+  state.shoppingList.forEach(s => {
+    if (s && !s.deleted && s.checked) {
+      s.deleted = true;
+      s.updatedAt = now;
+    }
+  });
   saveState();
   populateMonths();
   renderAll();
+  scheduleKitchenSync('checkoutShoppingList');
   showToast('✅ تحوّلت الليستة لمصاريف وتحدّث الستوك والأسعار!');
 }
 
 function setProductStatus(prodId, status) {
-  const p = state.products.find(x => x.id === prodId);
+  const p = state.products.find(x => x && !x.deleted && x.id === prodId);
   if (!p) return;
   p.status = status;
+  p.updatedAt = Date.now();
   saveState();
   renderStock();
+  scheduleKitchenSync('setProductStatus');
 }
 
 function markProductWasted(prodId) {
-  const p = state.products.find(x => x.id === prodId);
+  const p = state.products.find(x => x && !x.deleted && x.id === prodId);
   if (!p) return;
-  const est = prompt(`شحال تقريباً قيمة "${p.name}" اللي فسدت/ترمات (دج)؟`, String(p.lastPrice || 0));
-  if (est === null) return;
-  const amt = Math.max(0, Number(est) || 0);
+  let amt = 0;
+  if (isKitchenPricesHidden()) {
+    if (!confirm(`تسجّل "${p.name}" باللي فسدت/ترمات؟`)) return;
+    amt = Math.max(0, Number(p.lastPrice) || 0);
+  } else {
+    const est = prompt(`شحال تقريباً قيمة "${p.name}" اللي فسدت/ترمات (دج)؟`, String(p.lastPrice || 0));
+    if (est === null) return;
+    amt = Math.max(0, Number(est) || 0);
+  }
+  const now = Date.now();
   p.wasteCount = (p.wasteCount || 0) + 1;
   p.wasteTotal = (p.wasteTotal || 0) + amt;
-  state.wasteLog.push({ id: uid('ws'), productId: p.id, name: p.name, amount: amt, date: getTodayStr() });
+  p.updatedAt = now;
+  state.wasteLog.push({ id: uid('ws'), productId: p.id, name: p.name, amount: amt, date: getTodayStr(), updatedAt: now });
   saveState();
   renderShop();
+  scheduleKitchenSync('markProductWasted');
   showToast('🗑️ تسجلت في رادار التبذير باش تنقص الكمية الخطرة الجاية');
 }
 
 function toggleProdLuxury(prodId) {
-  const p = state.products.find(x => x.id === prodId);
+  const p = state.products.find(x => x && !x.deleted && x.id === prodId);
   if (!p) return;
   p.isLuxury = !p.isLuxury;
+  p.updatedAt = Date.now();
   saveState();
   renderDictionary();
+  scheduleKitchenSync('toggleProdLuxury');
 }
 
 function deleteProduct(prodId) {
   if (!confirm('تحذف هاد السلعة من القاموس؟')) return;
-  state.products = state.products.filter(x => x.id !== prodId);
+  const p = state.products.find(x => x && !x.deleted && x.id === prodId);
+  if (!p) return;
+  p.deleted = true;
+  p.updatedAt = Date.now();
   saveState();
-  renderDictionary();
+  renderShop();
+  scheduleKitchenSync('deleteProduct');
 }
 
 function seedAlgerianProducts() {
@@ -1768,12 +2160,14 @@ function seedAlgerianProducts() {
   });
   saveState();
   renderShop();
+  if (added) scheduleKitchenSync('seedAlgerianProducts');
   showToast(added ? `✨ تزادو ${added} سلعة جزائرية (تقدر تبدّل أسعارهم)` : 'السلع الشائعة راهم ديجا في القاموس');
 }
 
 function renderShop() {
+  const activeProds = getActiveProducts();
   // Update datalist
-  document.getElementById('dictDatalist').innerHTML = state.products.map(p => `<option value="${esc(p.name)}"></option>`).join('');
+  document.getElementById('dictDatalist').innerHTML = activeProds.map(p => `<option value="${esc(p.name)}"></option>`).join('');
   if (activeShopTab === 'list') renderShopList();
   else if (activeShopTab === 'stock') renderStock();
   else if (activeShopTab === 'dict') renderDictionary();
@@ -1781,9 +2175,17 @@ function renderShop() {
 }
 
 function renderShopList() {
+  const kitchen = isKitchenMode();
+  const hidePrices = isKitchenPricesHidden();
+  const activeList = getActiveShoppingList();
+  const activeProds = getActiveProducts();
+
+  const priceWrap = document.getElementById('shopAddPriceWrap');
+  if (priceWrap) priceWrap.style.display = hidePrices ? 'none' : 'block';
+
   // Smart suggestions: items marked out/low or overdue based on cycle, not already in list
-  const inListIds = new Set(state.shoppingList.map(s => s.productId));
-  const suggestions = state.products.filter(p => {
+  const inListIds = new Set(activeList.map(s => s.productId));
+  const suggestions = activeProds.filter(p => {
     if (inListIds.has(p.id)) return false;
     if (p.status === 'out' || p.status === 'low') return true;
     const cyc = getAvgCycleDays(p);
@@ -1796,24 +2198,33 @@ function renderShopList() {
     sugBox.innerHTML = `<div class="card" style="background:#fffbeb;border-color:#fde68a;">
       <div class="card-title" style="margin-bottom:6px;color:#92400e;">💡 اقتراحات ذكية (خلاصو ولا قرب وقتهم)</div>
       <div class="chips">${suggestions.slice(0, 10).map(p =>
-        `<button class="chip" style="background:#fff;border-color:#f59e0b;color:#92400e;" onclick="sendProdToList('${p.id}')">➕ ${esc(p.name)} (${fmt(p.lastPrice)})</button>`
+        `<button class="chip" style="background:#fff;border-color:#f59e0b;color:#92400e;" onclick="sendProdToList('${p.id}')">➕ ${esc(p.name)}${hidePrices ? '' : ' (' + fmt(p.lastPrice) + ')'}</button>`
       ).join('')}</div>
     </div>`;
   } else {
     sugBox.innerHTML = '';
   }
 
-  const totalEst = state.shoppingList.reduce((a, s) => a + (Number(s.qty)||1) * (Number(s.price)||0), 0);
-  document.getElementById('shopTotalEst').textContent = 'تقديري: ' + fmt(totalEst);
+  const totalEstEl = document.getElementById('shopTotalEst');
+  if (hidePrices) {
+    totalEstEl.style.display = 'none';
+    totalEstEl.textContent = '';
+  } else {
+    totalEstEl.style.display = 'inline';
+    const totalEst = activeList.reduce((a, s) => a + (Number(s.qty)||1) * (Number(s.price)||0), 0);
+    totalEstEl.textContent = 'تقديري: ' + fmt(totalEst);
+  }
 
   const container = document.getElementById('shopListContainer');
-  if (!state.shoppingList.length) {
-    container.innerHTML = `<div class="empty-state"><div class="big">📝</div>ليستة القضيان فارغة.<br/>زيد السلع الفوق ولا اضغط على <b>"سلع جزائرية شائعة"</b> في القاموس.</div>`;
+  if (!activeList.length) {
+    container.innerHTML = kitchen
+      ? `<div class="empty-state"><div class="big">📝</div>ليستة القضيان فارغة.<br/>زيد السلع الفوق أو ابعثهم ديريكت من <b>الستوك</b>.</div>`
+      : `<div class="empty-state"><div class="big">📝</div>ليستة القضيان فارغة.<br/>زيد السلع الفوق ولا اضغط على <b>"سلع جزائرية شائعة"</b> في القاموس.</div>`;
     document.getElementById('shopCheckoutBar').style.display = 'none';
     return;
   }
 
-  container.innerHTML = state.shoppingList.map(item => `
+  container.innerHTML = activeList.map(item => `
     <div class="shop-row ${item.checked ? 'checked' : ''}">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
         <label style="display:flex;align-items:center;gap:8px;font-weight:800;cursor:pointer;flex:1;">
@@ -1828,20 +2239,21 @@ function renderShopList() {
           <span class="muted">الكمية (${esc(item.unit)})</span>
           <input class="input" style="padding:6px 8px;font-size:13px;" type="number" inputmode="decimal" step="0.1" value="${item.qty}" onchange="updateShopRow('${item.id}','qty',this.value)" />
         </div>
+        ${hidePrices ? '' : `
         <div>
           <span class="muted">سعر الوحدة (دج)</span>
           <input class="input" style="padding:6px 8px;font-size:13px;" type="number" inputmode="decimal" value="${item.price}" onchange="updateShopRow('${item.id}','price',this.value)" />
         </div>
         <div style="text-align:left;padding-top:16px;font-weight:900;color:#059669;flex:0.8;">
           ${fmt((Number(item.qty)||1)*(Number(item.price)||0))}
-        </div>
+        </div>`}
       </div>
     </div>
   `).join('');
 
-  const checked = state.shoppingList.filter(s => s.checked);
+  const checked = activeList.filter(s => s.checked);
   const bar = document.getElementById('shopCheckoutBar');
-  if (checked.length) {
+  if (checked.length && !kitchen && !hidePrices) {
     const chTotal = checked.reduce((a, s) => a + (Number(s.qty)||1) * (Number(s.price)||0), 0);
     bar.style.display = 'block';
     document.getElementById('shopCheckedSummary').textContent = `✅ راك حطيت ${checked.length} سلعة في الشاريو — المجموع: ${fmt(chTotal)}`;
@@ -1858,21 +2270,29 @@ function setStockFilter(f) {
 
 function renderStock() {
   const el = document.getElementById('stockContainer');
-  let list = state.products.slice();
+  const hidePrices = isKitchenPricesHidden();
+  let list = getActiveProducts();
   if (stockFilter !== 'all') list = list.filter(p => (p.status || 'ok') === stockFilter);
   if (!list.length) {
-    el.innerHTML = `<div class="empty-state"><div class="big">🏠</div>ما كاين حتى سلعة هنا بعد. كي تقضي ولا تزيد سلع في القاموس يبانو هنا.</div>`;
+    el.innerHTML = isKitchenMode()
+      ? `<div class="empty-state"><div class="big">🏠</div>ما كاين حتى سلعة هنا بعد.<br/>اضغط على <b>🔄 مزامنة</b> أو زيد سلع من <b>الليستة</b>.</div>`
+      : `<div class="empty-state"><div class="big">🏠</div>ما كاين حتى سلعة هنا بعد. كي تقضي ولا تزيد سلع في القاموس يبانو هنا.</div>`;
     return;
   }
   el.innerHTML = list.map(p => {
     const st = p.status || 'ok';
     const since = daysSinceLastPurchase(p);
     const cyc = getAvgCycleDays(p);
+    const metaParts = [];
+    if (!hidePrices) metaParts.push(p.lastPrice ? 'آخر سعر: ' + fmt(p.lastPrice) : 'بلا سعر');
+    if (since !== null) metaParts.push('آخر شراء منذ ' + since + ' يوم');
+    if (cyc) metaParts.push('يشد ~' + cyc + ' يوم');
+    if (!metaParts.length && p.unit) metaParts.push('الوحدة: ' + p.unit);
     return `<div class="shop-row">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
         <div>
           <b>${getCat(p.category).icon} ${esc(p.name)}</b>
-          <div class="muted">${p.lastPrice ? 'آخر سعر: ' + fmt(p.lastPrice) : 'بلا سعر'}${since !== null ? ' • آخر شراء منذ ' + since + ' يوم' : ''}${cyc ? ' • يشد ~' + cyc + ' يوم' : ''}</div>
+          <div class="muted">${esc(metaParts.join(' • '))}</div>
         </div>
         <span class="tag ${st==='ok'?'tag-ok':(st==='low'?'tag-low':'tag-out')}">${st==='ok'?'🟢 مزال':(st==='low'?'🟡 قريب':'🔴 خلاص')}</span>
       </div>
@@ -1880,6 +2300,7 @@ function renderStock() {
         <button class="btn btn-xs ${st==='ok'?'btn-primary':'btn-soft'}" onclick="setProductStatus('${p.id}','ok')">🟢 مزال</button>
         <button class="btn btn-xs ${st==='low'?'btn-accent':'btn-soft'}" onclick="setProductStatus('${p.id}','low')">🟡 قريب يخلص</button>
         <button class="btn btn-xs ${st==='out'?'btn-danger':'btn-soft'}" onclick="setProductStatus('${p.id}','out')">🔴 خلاص</button>
+        <button class="btn btn-xs btn-danger" onclick="markOutAndSendToList('${p.id}')">🔴 خلاص + لليستة</button>
         <button class="btn btn-xs btn-outline" onclick="sendProdToList('${p.id}')">🛒 لليستة</button>
         <button class="btn btn-xs btn-soft" style="color:#dc2626;" onclick="markProductWasted('${p.id}')">🗑️ فسدت</button>
       </div>
@@ -1889,7 +2310,7 @@ function renderStock() {
 
 function renderDictionary() {
   const q = (document.getElementById('dictSearch').value || '').trim().toLowerCase();
-  const list = state.products.filter(p => !q || p.name.toLowerCase().includes(q));
+  const list = getActiveProducts().filter(p => !q || String(p.name || '').toLowerCase().includes(q));
   const el = document.getElementById('dictContainer');
   if (!list.length) {
     el.innerHTML = `<div class="empty-state"><div class="big">📖</div>القاموس فارغ. اضغط على <b>"✨ سلع جزائرية شائعة"</b> الفوق باش تعمّرو في ثانية!</div>`;
@@ -1922,6 +2343,8 @@ function renderDictionary() {
 
 function renderFoodStats() {
   const el = document.getElementById('foodStatsContainer');
+  const activeProds = getActiveProducts();
+  const activeWaste = getActiveWasteLog();
   let essTotal = 0, luxTotal = 0;
   const itemTotals = {};
   state.transactions.forEach(t => {
@@ -1941,18 +2364,18 @@ function renderFoodStats() {
   const top10 = Object.entries(itemTotals).sort((a, b) => b[1] - a[1]).slice(0, 10);
 
   // Price radar
-  const priceChanges = state.products.filter(p => p.priceHistory && p.priceHistory.length >= 2).map(p => {
+  const priceChanges = activeProds.filter(p => p.priceHistory && p.priceHistory.length >= 2).map(p => {
     const prev = p.priceHistory[p.priceHistory.length - 2].price;
     const curr = p.priceHistory[p.priceHistory.length - 1].price;
     return { name: p.name, prev, curr, diff: curr - prev };
   }).filter(x => x.diff !== 0);
 
   // Waste radar
-  const wastedProds = state.products.filter(p => (p.wasteCount || 0) > 0).sort((a, b) => (b.wasteTotal||0) - (a.wasteTotal||0));
-  const totalWaste = state.wasteLog.reduce((a, w) => a + Number(w.amount || 0), 0);
+  const wastedProds = activeProds.filter(p => (p.wasteCount || 0) > 0).sort((a, b) => (b.wasteTotal||0) - (a.wasteTotal||0));
+  const totalWaste = activeWaste.reduce((a, w) => a + Number(w.amount || 0), 0);
 
   // Cycles
-  const cycles = state.products.map(p => ({ name: p.name, days: getAvgCycleDays(p) })).filter(x => x.days);
+  const cycles = activeProds.map(p => ({ name: p.name, days: getAvgCycleDays(p) })).filter(x => x.days);
 
   el.innerHTML = `
     <div class="card">
@@ -2138,6 +2561,7 @@ async function saveAiScannedItems() {
   closeModal('aiScanModal');
   populateMonths();
   renderAll();
+  scheduleKitchenSync('saveAiScannedItems');
   showToast('✅ تسجل التيكي وتحدّث القاموس والستوك!');
 }
 
@@ -2248,25 +2672,36 @@ function renderPiggy() {
 }
 
 /* =========================
-   12. SETTINGS (BATCH SAVE + LIVE RATIO CALC)
+   12. SETTINGS (BATCH SAVE + LIVE RATIO CALC + PAIRING)
    ========================= */
 function renderSettings() {
-  document.getElementById('setIncome').value = state.settings.monthlyIncome || 0;
-  document.getElementById('setSavePct').value = state.settings.savingsTargetPct ?? 30;
-  document.getElementById('setEmergencyGoal').value = state.settings.emergencyGoal || 0;
-  document.getElementById('setAiEnabled').checked = !!state.settings.aiEnabled;
-  document.getElementById('setAiKey').value = state.settings.aiApiKey || '';
+  if (!isKitchenMode()) {
+    document.getElementById('setIncome').value = state.settings.monthlyIncome || 0;
+    document.getElementById('setSavePct').value = state.settings.savingsTargetPct ?? 30;
+    document.getElementById('setEmergencyGoal').value = state.settings.emergencyGoal || 0;
+    document.getElementById('setAiEnabled').checked = !!state.settings.aiEnabled;
+    document.getElementById('setAiKey').value = state.settings.aiApiKey || '';
 
-  const listEl = document.getElementById('settingsCatsList');
-  listEl.innerHTML = state.categories.map(c => `
-    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
-      <div style="flex:1.4;font-weight:700;font-size:13.5px;">${c.icon} ${esc(c.name)}</div>
-      <input class="input cap-input" data-cat-id="${c.id}" type="number" inputmode="decimal" value="${c.cap || 0}" style="flex:1;padding:8px 10px;" oninput="updateSettingsCalc()" />
-      ${c.custom ? `<button type="button" class="btn btn-xs btn-soft" style="flex:0 0 auto;color:#dc2626;" onclick="deleteCustomCategory('${c.id}')">🗑️</button>` : ''}
-    </div>
-  `).join('');
+    const sync = state.settings.sync || {};
+    document.getElementById('setSyncUrl').value = sync.supabaseUrl || '';
+    document.getElementById('setSyncKey').value = sync.supabaseKey || '';
+    document.getElementById('setSyncFamilyKey').value = sync.familyKey || '';
+    document.getElementById('setSyncEnabled').checked = !!sync.enabled;
+    document.getElementById('setHidePricesKitchen').checked = state.settings.hidePricesInKitchen !== false;
+    document.getElementById('setKitchenPin').value = state.settings.kitchenPin || '';
 
-  updateSettingsCalc();
+    const listEl = document.getElementById('settingsCatsList');
+    listEl.innerHTML = state.categories.map(c => `
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+        <div style="flex:1.4;font-weight:700;font-size:13.5px;">${c.icon} ${esc(c.name)}</div>
+        <input class="input cap-input" data-cat-id="${c.id}" type="number" inputmode="decimal" value="${c.cap || 0}" style="flex:1;padding:8px 10px;" oninput="updateSettingsCalc()" />
+        ${c.custom ? `<button type="button" class="btn btn-xs btn-soft" style="flex:0 0 auto;color:#dc2626;" onclick="deleteCustomCategory('${c.id}')">🗑️</button>` : ''}
+      </div>
+    `).join('');
+
+    updateSettingsCalc();
+  }
+  updateSyncUI();
 }
 
 function updateSettingsCalc() {
@@ -2314,12 +2749,225 @@ function updateSettingsCalc() {
   `;
 }
 
+function generateFamilyKey() {
+  const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  const len = 28;
+  let out = 'msr_';
+  if (window.crypto && window.crypto.getRandomValues) {
+    const arr = new Uint8Array(len);
+    window.crypto.getRandomValues(arr);
+    for (let i = 0; i < len; i++) out += chars[arr[i] % chars.length];
+  } else {
+    for (let i = 0; i < len; i++) out += chars[Math.floor(Math.random() * chars.length)];
+  }
+  const input = document.getElementById('setSyncFamilyKey');
+  if (input) input.value = out;
+  showToast('🎲 تم توليد مفتاح عائلي عشوائي (اضغط حفظ للتأكيد)');
+  return out;
+}
+
+function encodeBase64Utf8(str) {
+  const bytes = new TextEncoder().encode(String(str));
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+
+function decodeBase64Utf8(b64) {
+  const bin = atob(String(b64 || '').trim());
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+
+function buildKitchenPairingCode(cfg) {
+  const payload = {
+    supabaseUrl: cleanSupabaseUrl(cfg.supabaseUrl),
+    supabaseKey: String(cfg.supabaseKey || '').trim(),
+    familyKey: String(cfg.familyKey || '').trim(),
+    hidePricesInKitchen: cfg.hidePricesInKitchen !== false,
+    kitchenPin: String(cfg.kitchenPin || '').trim()
+  };
+  return encodeBase64Utf8(JSON.stringify(payload));
+}
+
+async function copyKitchenPairingCode() {
+  const supabaseUrl = cleanSupabaseUrl(document.getElementById('setSyncUrl').value);
+  const supabaseKey = (document.getElementById('setSyncKey').value || '').trim();
+  const familyKey = (document.getElementById('setSyncFamilyKey').value || '').trim();
+  const hidePricesInKitchen = document.getElementById('setHidePricesKitchen').checked;
+  const kitchenPin = (document.getElementById('setKitchenPin').value || '').trim();
+
+  if (isForbiddenSupabaseKey(supabaseKey)) {
+    alert('⚠️ ممنوع استعمال مفتاح سري (sb_secret_ أو service_role)!\nاستعمل فقط مفتاح Publishable (sb_publishable_...) أو مفتاح anon القديم (eyJ...).');
+    return;
+  }
+  if (!supabaseUrl || !/^https?:\/\/.+/i.test(supabaseUrl)) {
+    showToast('⚠️ دخل Supabase Project URL صحيح أولاً');
+    return;
+  }
+  if (!supabaseKey) {
+    showToast('⚠️ دخل Supabase Publishable Key أولاً');
+    return;
+  }
+  if (familyKey.length < 16) {
+    showToast('⚠️ المفتاح العائلي لازم يكون 16 حرف على الأقل (اضغط توليد مفتاح)');
+    return;
+  }
+  if (kitchenPin && !/^\d{4}$/.test(kitchenPin)) {
+    showToast('⚠️ الكود السري للخروج لازم يكون 4 أرقام أو خليه فارغ');
+    return;
+  }
+
+  // Persist sync settings so Admin phone matches the pairing code
+  state.settings.sync.supabaseUrl = supabaseUrl;
+  state.settings.sync.supabaseKey = supabaseKey;
+  state.settings.sync.familyKey = familyKey;
+  state.settings.hidePricesInKitchen = hidePricesInKitchen;
+  state.settings.kitchenPin = kitchenPin;
+  saveState();
+
+  const code = buildKitchenPairingCode({
+    supabaseUrl,
+    supabaseKey,
+    familyKey,
+    hidePricesInKitchen,
+    kitchenPin
+  });
+
+  const fbBox = document.getElementById('pairingCodeFallbackBox');
+  const fbText = document.getElementById('pairingCodeFallbackText');
+  if (fbText) fbText.value = code;
+
+  let copied = false;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    try {
+      await navigator.clipboard.writeText(code);
+      copied = true;
+    } catch (e) {}
+  }
+  if (!copied) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = code;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      copied = document.execCommand('copy');
+      document.body.removeChild(ta);
+    } catch (e) {}
+  }
+
+  if (copied) {
+    if (fbBox) fbBox.style.display = 'none';
+    showToast('📋 تم نسخ كود ربط وضع الكوزينة! ابعتو لهاتف الزوجة');
+  } else {
+    if (fbBox) fbBox.style.display = 'block';
+    showToast('📋 انسخ الكود يدوياً من الخانة لتحت');
+  }
+}
+
+function activateKitchenWithPairingCode(inputId) {
+  const el = document.getElementById(inputId);
+  const rawCode = el ? el.value.trim() : '';
+  if (!rawCode) return showToast('لصّق كود الربط أولاً');
+
+  let decoded;
+  try {
+    decoded = JSON.parse(decodeBase64Utf8(rawCode));
+  } catch (e) {
+    showToast('❌ كود الربط غير صالح — تأكد أنك نسختو كامل');
+    return;
+  }
+
+  const supabaseUrl = cleanSupabaseUrl(decoded && decoded.supabaseUrl);
+  const supabaseKey = String((decoded && decoded.supabaseKey) || '').trim();
+  const familyKey = String((decoded && decoded.familyKey) || '').trim();
+  const hidePricesInKitchen = decoded && typeof decoded.hidePricesInKitchen === 'boolean' ? decoded.hidePricesInKitchen : true;
+  const kitchenPin = decoded && typeof decoded.kitchenPin === 'string' ? decoded.kitchenPin.trim() : '';
+
+  if (isForbiddenSupabaseKey(supabaseKey)) {
+    alert('⚠️ كود الربط يحتوي على مفتاح سري غير مسموح به (sb_secret_ أو service_role)!\nأعد توليد الكود بمفتاح Publishable فقط.');
+    return;
+  }
+  if (!supabaseUrl || !/^https?:\/\/.+/i.test(supabaseUrl) || !supabaseKey || familyKey.length < 16) {
+    showToast('❌ بيانات كود الربط ناقصة أو غير صالحة');
+    return;
+  }
+
+  state.settings.sync = {
+    ...state.settings.sync,
+    enabled: true,
+    supabaseUrl,
+    supabaseKey,
+    familyKey
+  };
+  state.settings.hidePricesInKitchen = hidePricesInKitchen;
+  state.settings.kitchenPin = /^\d{4}$/.test(kitchenPin) ? kitchenPin : '';
+  state.settings.appMode = 'kitchen';
+  syncRuntime.lastError = '';
+  saveState();
+
+  if (el) el.value = '';
+  activeTab = 'shop';
+  activeShopTab = 'stock';
+  applyAppMode();
+  renderAll();
+  showToast('✅ تم ربط وتفعيل وضع الكوزينة! جاري المزامنة...');
+  syncKitchenData('pairing');
+}
+
 function saveAllSettings() {
+  const rawUrl = cleanSupabaseUrl(document.getElementById('setSyncUrl').value);
+  const rawKey = (document.getElementById('setSyncKey').value || '').trim();
+  const rawFamilyKey = (document.getElementById('setSyncFamilyKey').value || '').trim();
+  const syncEnabled = document.getElementById('setSyncEnabled').checked;
+  const hidePricesInKitchen = document.getElementById('setHidePricesKitchen').checked;
+  const kitchenPin = (document.getElementById('setKitchenPin').value || '').trim();
+
+  if (isForbiddenSupabaseKey(rawKey)) {
+    alert('⚠️ تحذير أمني: ممنوع حفظ مفتاح سري (sb_secret_ أو service_role) في التطبيق!\nاستعمل فقط مفتاح Publishable (sb_publishable_...) أو مفتاح anon القديم (eyJ...).');
+    return false;
+  }
+  if (kitchenPin && !/^\d{4}$/.test(kitchenPin)) {
+    showToast('⚠️ الكود السري للخروج لازم يكون 4 أرقام أو خليه فارغ');
+    return false;
+  }
+  if (syncEnabled) {
+    if (!rawUrl || !/^https?:\/\/.+/i.test(rawUrl)) {
+      showToast('⚠️ دخل Supabase Project URL صحيح قبل تفعيل المزامنة');
+      return false;
+    }
+    if (!rawKey) {
+      showToast('⚠️ دخل Supabase Publishable Key قبل تفعيل المزامنة');
+      return false;
+    }
+    if (rawFamilyKey.length < 16) {
+      showToast('⚠️ المفتاح العائلي لازم يكون 16 حرف على الأقل');
+      return false;
+    }
+  } else if (rawFamilyKey && rawFamilyKey.length < 16) {
+    showToast('⚠️ المفتاح العائلي لازم يكون 16 حرف على الأقل');
+    return false;
+  }
+
   state.settings.monthlyIncome = Number(document.getElementById('setIncome').value) || 0;
   state.settings.savingsTargetPct = Number(document.getElementById('setSavePct').value) || 0;
   state.settings.emergencyGoal = Number(document.getElementById('setEmergencyGoal').value) || 0;
   state.settings.aiEnabled = document.getElementById('setAiEnabled').checked;
   state.settings.aiApiKey = (document.getElementById('setAiKey').value || '').trim();
+
+  state.settings.hidePricesInKitchen = hidePricesInKitchen;
+  state.settings.kitchenPin = kitchenPin;
+  state.settings.sync = {
+    ...state.settings.sync,
+    enabled: syncEnabled,
+    supabaseUrl: rawUrl,
+    supabaseKey: rawKey,
+    familyKey: rawFamilyKey
+  };
 
   document.querySelectorAll('.cap-input').forEach(inp => {
     const cid = inp.getAttribute('data-cat-id');
@@ -2328,12 +2976,396 @@ function saveAllSettings() {
   });
 
   saveState();
+  applyAppMode();
   renderAll();
   showToast('✅ تم حفظ كل الإعدادات والأسقف بنجاح!');
+
+  if (state.settings.sync.enabled && isSyncConfigValid(state.settings.sync)) {
+    syncKitchenData('settings_save');
+  }
+  return true;
 }
 
 /* =========================
-   13. BACKUP & RESET
+   13. SUPABASE OFFLINE-FIRST SYNC ENGINE
+   ========================= */
+function cleanSupabaseUrl(url) {
+  return String(url || '').trim().replace(/\/+$/, '');
+}
+
+function isForbiddenSupabaseKey(apiKey) {
+  const k = String(apiKey || '').trim();
+  if (!k) return false;
+  if (k.startsWith('sb_secret_')) return true;
+  if (k.toLowerCase().includes('service_role')) return true;
+  if (k.startsWith('eyJ') && k.split('.').length === 3) {
+    try {
+      const payloadB64 = k.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      const padded = payloadB64 + '='.repeat((4 - (payloadB64.length % 4)) % 4);
+      const payload = JSON.parse(atob(padded));
+      if (payload && String(payload.role || '').toLowerCase() === 'service_role') return true;
+    } catch (e) {}
+  }
+  return false;
+}
+
+function buildSupabaseHeaders(apiKey) {
+  const key = String(apiKey || '').trim();
+  const headers = {
+    'apikey': key,
+    'Content-Type': 'application/json'
+  };
+  if (key.startsWith('eyJ')) {
+    headers['Authorization'] = 'Bearer ' + key;
+  }
+  return headers;
+}
+
+function isSyncConfigValid(syncCfg) {
+  if (!syncCfg) return false;
+  const url = cleanSupabaseUrl(syncCfg.supabaseUrl);
+  const key = String(syncCfg.supabaseKey || '').trim();
+  const fk = String(syncCfg.familyKey || '').trim();
+  if (!url || !/^https?:\/\/.+/i.test(url)) return false;
+  if (!key || isForbiddenSupabaseKey(key)) return false;
+  if (!fk || fk.length < 16) return false;
+  return true;
+}
+
+function mergeByIdLWW(localArr, remoteArr) {
+  const map = new Map();
+  const all = [...(remoteArr || []), ...(localArr || [])];
+  all.forEach(item => {
+    if (!item || !item.id) return;
+    const normalized = { ...item, updatedAt: Number(item.updatedAt) || 1 };
+    if (normalized.deleted) normalized.deleted = true;
+    const existing = map.get(normalized.id);
+    if (!existing) {
+      map.set(normalized.id, normalized);
+    } else {
+      const exTs = Number(existing.updatedAt) || 1;
+      const newTs = Number(normalized.updatedAt) || 1;
+      if (newTs > exTs) {
+        map.set(normalized.id, normalized);
+      } else if (newTs === exTs) {
+        if (existing.deleted && !normalized.deleted) {
+          map.set(normalized.id, existing);
+        } else {
+          map.set(normalized.id, normalized);
+        }
+      }
+    }
+  });
+  return Array.from(map.values());
+}
+
+function mergeProductHistories(group) {
+  const priceMap = new Map();
+  const dateSet = new Set();
+  let maxWasteCount = 0;
+  let maxWasteTotal = 0;
+
+  group.forEach(p => {
+    if (Array.isArray(p.priceHistory)) {
+      p.priceHistory.forEach(h => {
+        if (!h) return;
+        const key = String(h.date || '') + '|' + String(Number(h.price) || 0);
+        if (!priceMap.has(key)) {
+          priceMap.set(key, { date: String(h.date || ''), price: Number(h.price) || 0 });
+        }
+      });
+    }
+    if (Array.isArray(p.purchaseDates)) {
+      p.purchaseDates.forEach(d => { if (d) dateSet.add(String(d)); });
+    }
+    maxWasteCount = Math.max(maxWasteCount, Number(p.wasteCount) || 0);
+    maxWasteTotal = Math.max(maxWasteTotal, Number(p.wasteTotal) || 0);
+  });
+
+  const priceHistory = Array.from(priceMap.values()).sort((a, b) => a.date.localeCompare(b.date));
+  const purchaseDates = Array.from(dateSet).sort();
+  return { priceHistory, purchaseDates, wasteCount: maxWasteCount, wasteTotal: maxWasteTotal };
+}
+
+function mergeKitchenData(localData, remoteData, now = Date.now()) {
+  const mergedProductsRaw = mergeByIdLWW(localData.products, remoteData.products);
+  const mergedShoppingRaw = mergeByIdLWW(localData.shoppingList, remoteData.shoppingList);
+  const mergedWasteRaw = mergeByIdLWW(localData.wasteLog, remoteData.wasteLog);
+
+  // Deduplicate active products sharing the same normalized name (.trim().toLowerCase()) with different ids
+  const deletedProducts = [];
+  const activeByName = new Map();
+  mergedProductsRaw.forEach(p => {
+    if (p.deleted) {
+      deletedProducts.push(p);
+      return;
+    }
+    const normName = String(p.name || '').trim().toLowerCase();
+    if (!normName) {
+      deletedProducts.push(p);
+      return;
+    }
+    if (!activeByName.has(normName)) activeByName.set(normName, []);
+    activeByName.get(normName).push(p);
+  });
+
+  const idRemap = new Map();
+  const dedupedActiveProducts = [];
+  activeByName.forEach(group => {
+    if (group.length === 1) {
+      dedupedActiveProducts.push(group[0]);
+      return;
+    }
+    group.sort((a, b) => (Number(b.updatedAt) || 1) - (Number(a.updatedAt) || 1));
+    const winner = { ...group[0] };
+    const combined = mergeProductHistories(group);
+    winner.priceHistory = combined.priceHistory;
+    winner.purchaseDates = combined.purchaseDates;
+    winner.wasteCount = combined.wasteCount;
+    winner.wasteTotal = combined.wasteTotal;
+    dedupedActiveProducts.push(winner);
+
+    for (let i = 1; i < group.length; i++) {
+      const loser = group[i];
+      idRemap.set(loser.id, winner.id);
+      deletedProducts.push({
+        ...loser,
+        deleted: true,
+        updatedAt: Math.max(Number(winner.updatedAt) || 1, Number(loser.updatedAt) || 1) + 1
+      });
+    }
+  });
+
+  const remappedShopping = mergedShoppingRaw.map(s => {
+    if (s && s.productId && idRemap.has(s.productId)) {
+      return { ...s, productId: idRemap.get(s.productId) };
+    }
+    return s;
+  });
+
+  return {
+    products: purgeOldDeleted([...dedupedActiveProducts, ...deletedProducts], now),
+    shoppingList: purgeOldDeleted(remappedShopping, now),
+    wasteLog: purgeOldDeleted(mergedWasteRaw, now)
+  };
+}
+
+function canonicalKitchenPayload(products, shoppingList, wasteLog) {
+  const sortById = (arr) => (arr || []).slice().sort((a, b) => String((a && a.id) || '').localeCompare(String((b && b.id) || '')));
+  return JSON.stringify({
+    products: sortById(products),
+    shopping_list: sortById(shoppingList),
+    waste_log: sortById(wasteLog)
+  });
+}
+
+function formatSyncTime(ts) {
+  if (!ts) return 'لم تتم بعد';
+  try {
+    const d = new Date(ts);
+    return d.toLocaleTimeString('fr-DZ', { hour: '2-digit', minute: '2-digit' }) + ' • ' + d.toLocaleDateString('fr-DZ');
+  } catch (e) {
+    return new Date(ts).toISOString();
+  }
+}
+
+function updateSyncUI() {
+  const sync = state.settings.sync || {};
+  const enabled = !!sync.enabled;
+  const valid = isSyncConfigValid(sync);
+  const online = typeof navigator !== 'undefined' ? navigator.onLine !== false : true;
+
+  // Header badge
+  const badge = document.getElementById('syncHeaderBadge');
+  if (badge) {
+    if (!enabled && !isKitchenMode()) {
+      badge.style.display = 'none';
+    } else {
+      badge.style.display = 'inline-flex';
+      badge.className = 'sync-badge';
+      if (!enabled || !valid) {
+        badge.classList.add('sync-off');
+        badge.textContent = '⚙️ غير مربوط';
+      } else if (isSyncing) {
+        badge.classList.add('sync-busy');
+        badge.textContent = '☁️ جاري...';
+      } else if (!online) {
+        badge.classList.add('sync-off');
+        badge.textContent = '📴 أوفلاين';
+      } else if (syncRuntime.lastError) {
+        badge.classList.add('sync-err');
+        badge.textContent = '⚠️ خطأ مزامنة';
+      } else {
+        badge.textContent = '☁️ متصل';
+      }
+    }
+  }
+
+  // Settings status boxes (Admin + Kitchen)
+  let cls = 'alert-info';
+  let statusLine = '';
+  if (!enabled) {
+    statusLine = '⚪ المزامنة غير مفعّلة حالياً';
+  } else if (!valid) {
+    cls = 'alert-warn';
+    statusLine = '⚠️ إعدادات المزامنة غير مكتملة (تأكد من الرابط، المفتاح، والمفتاح العائلي)';
+  } else if (isSyncing) {
+    cls = 'alert-info';
+    statusLine = '🔄 جاري المزامنة...';
+  } else if (!online) {
+    cls = 'alert-warn';
+    statusLine = '📴 غير متصل بالأنترنت — التعديلات محفوظة محلياً وتتزامن كي ترجع الكونكسيون';
+  } else if (syncRuntime.lastError) {
+    cls = 'alert-danger';
+    statusLine = `⚠️ خطأ في آخر مزامنة: ${esc(syncRuntime.lastError)}`;
+  } else {
+    cls = 'alert-ok';
+    statusLine = `✅ متصل — آخر مزامنة: <b>${esc(formatSyncTime(sync.lastSyncAt))}</b>`;
+  }
+
+  const lastSyncLine = sync.lastSyncAt && (syncRuntime.lastError || !online)
+    ? `<div class="muted" style="margin-top:4px;">آخر مزامنة ناجحة: ${esc(formatSyncTime(sync.lastSyncAt))}</div>`
+    : '';
+  const html = `<div class="alert ${cls}" style="margin:0;">${statusLine}${lastSyncLine}</div>`;
+
+  const adminBox = document.getElementById('adminSyncStatusBox');
+  if (adminBox) adminBox.innerHTML = html;
+  const kitchenBox = document.getElementById('kitchenSyncStatusBox');
+  if (kitchenBox) kitchenBox.innerHTML = html;
+}
+
+function handleSyncBadgeClick() {
+  const sync = state.settings.sync || {};
+  if (!sync.enabled || !isSyncConfigValid(sync)) {
+    if (isKitchenMode()) switchKitchenTab('sync');
+    else switchTab('settings');
+    return;
+  }
+  syncKitchenData('manual');
+}
+
+function scheduleKitchenSync(reason = 'mutation') {
+  const sync = state.settings.sync || {};
+  if (!sync.enabled || !isSyncConfigValid(sync)) return;
+  clearTimeout(syncDebounceTimer);
+  syncDebounceTimer = setTimeout(() => {
+    syncKitchenData(reason);
+  }, 1500);
+}
+
+async function syncKitchenData(reason = 'auto') {
+  const sync = state.settings.sync || {};
+  if (!sync.enabled || !isSyncConfigValid(sync)) {
+    syncRuntime.status = 'idle';
+    updateSyncUI();
+    if (reason === 'manual') showToast('⚙️ فعّل وأكمل إعدادات المزامنة أولاً');
+    return false;
+  }
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    syncRuntime.status = 'offline';
+    updateSyncUI();
+    if (reason === 'manual') showToast('📴 راك أوفلاين — تتزامن أوتوماتيكياً كي ترجع الكونكسيون');
+    return false;
+  }
+  if (isSyncing) {
+    syncQueued = true;
+    return false;
+  }
+
+  const cleanUrl = cleanSupabaseUrl(sync.supabaseUrl);
+  const apiKey = String(sync.supabaseKey || '').trim();
+  const familyKey = String(sync.familyKey || '').trim();
+  const headers = buildSupabaseHeaders(apiKey);
+
+  isSyncing = true;
+  syncQueued = false;
+  syncRuntime.status = 'syncing';
+  updateSyncUI();
+
+  try {
+    // 1. Pull remote kitchen data
+    const pullResp = await fetch(`${cleanUrl}/rest/v1/rpc/get_kitchen_sync`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ p_family_key: familyKey })
+    });
+    if (!pullResp.ok) {
+      const errText = await pullResp.text().catch(() => '');
+      throw new Error(`HTTP ${pullResp.status}${errText ? ': ' + errText.slice(0, 120) : ''}`);
+    }
+    const rows = await pullResp.json();
+    const remoteRow = Array.isArray(rows) && rows.length > 0 ? rows[0] : null;
+    const remoteProducts = Array.isArray(remoteRow && remoteRow.products) ? remoteRow.products : [];
+    const remoteShoppingList = Array.isArray(remoteRow && remoteRow.shopping_list) ? remoteRow.shopping_list : [];
+    const remoteWasteLog = Array.isArray(remoteRow && remoteRow.waste_log) ? remoteRow.waste_log : [];
+
+    // 2. Merge locally (Last-Write-Wins + normalized-name dedup for products)
+    const merged = mergeKitchenData(
+      { products: state.products, shoppingList: state.shoppingList, wasteLog: state.wasteLog },
+      { products: remoteProducts, shoppingList: remoteShoppingList, wasteLog: remoteWasteLog }
+    );
+
+    state.products = merged.products;
+    state.shoppingList = merged.shoppingList;
+    state.wasteLog = merged.wasteLog;
+    saveState();
+
+    // Refresh visible view without wiping unsaved Settings form inputs
+    if (activeTab === 'settings') updateSyncUI();
+    else renderAll();
+
+    // 3. Conditional Push (only if merged differs from remote or remote row did not exist)
+    const needsPush = !remoteRow ||
+      canonicalKitchenPayload(merged.products, merged.shoppingList, merged.wasteLog) !==
+      canonicalKitchenPayload(remoteProducts, remoteShoppingList, remoteWasteLog);
+
+    if (needsPush) {
+      const pushResp = await fetch(`${cleanUrl}/rest/v1/rpc/upsert_kitchen_sync`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          p_family_key: familyKey,
+          p_products: merged.products,
+          p_shopping_list: merged.shoppingList,
+          p_waste_log: merged.wasteLog
+        })
+      });
+      if (!pushResp.ok) {
+        const errText = await pushResp.text().catch(() => '');
+        throw new Error(`HTTP ${pushResp.status}${errText ? ': ' + errText.slice(0, 120) : ''}`);
+      }
+    }
+
+    state.settings.sync.lastSyncAt = Date.now();
+    syncRuntime.status = 'ok';
+    syncRuntime.lastError = '';
+    saveState();
+    updateSyncUI();
+
+    if (reason === 'manual' || reason === 'pairing') {
+      showToast('☁️ تمت مزامنة الكوزينة بنجاح!');
+    }
+    return true;
+  } catch (err) {
+    syncRuntime.status = (typeof navigator !== 'undefined' && navigator.onLine === false) ? 'offline' : 'error';
+    syncRuntime.lastError = (err && err.message) ? err.message : 'تعذّر الاتصال بـ Supabase';
+    updateSyncUI();
+    if (reason === 'manual' || reason === 'pairing') {
+      showToast('⚠️ تعذرت المزامنة — راجع حالة المزامنة في الإعدادات');
+    }
+    return false;
+  } finally {
+    isSyncing = false;
+    updateSyncUI();
+    if (syncQueued) {
+      syncQueued = false;
+      syncKitchenData('queued');
+    }
+  }
+}
+
+/* =========================
+   14. BACKUP & RESET
    ========================= */
 function exportBackup() {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
@@ -2354,8 +3386,13 @@ function importBackup(event) {
     try {
       const parsed = JSON.parse(reader.result);
       if (!parsed.categories || !parsed.settings) throw new Error('ملف غير صالح');
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
-      state = loadState();
+      state = migrateStateObject(parsed);
+      saveState();
+      if (isKitchenMode()) {
+        activeTab = 'shop';
+        activeShopTab = 'stock';
+      }
+      applyAppMode();
       populateMonths();
       renderAll();
       showToast('✅ تم استرجاع البيانات بنجاح');
@@ -2369,16 +3406,26 @@ function importBackup(event) {
 function resetAllData() {
   if (!confirm('متأكد تحب تمسح كلش وترجع التطبيق للزيرو؟')) return;
   state = createFreshState();
+  syncRuntime.status = 'idle';
+  syncRuntime.lastError = '';
   saveState();
+  activeTab = 'home';
+  activeShopTab = 'list';
+  applyAppMode();
   populateMonths();
   renderAll();
   showToast('تم تصفير التطبيق للزيرو');
 }
 
 /* =========================
-   14. BOOT & PWA SERVICE WORKER
+   15. BOOT & PWA SERVICE WORKER
    ========================= */
 function renderAll() {
+  if (isKitchenMode()) {
+    if (activeTab === 'settings') renderSettings();
+    else renderShop();
+    return;
+  }
   if (activeTab === 'home') renderHome();
   else if (activeTab === 'expenses') renderExpenses();
   else if (activeTab === 'shop') renderShop();
@@ -2386,9 +3433,30 @@ function renderAll() {
   else if (activeTab === 'settings') renderSettings();
 }
 
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    syncKitchenData('visibility');
+  }
+});
+
+window.addEventListener('online', () => {
+  updateSyncUI();
+  syncKitchenData('online');
+});
+
+window.addEventListener('offline', () => {
+  updateSyncUI();
+});
+
 window.addEventListener('DOMContentLoaded', () => {
+  if (isKitchenMode()) {
+    activeTab = 'shop';
+    activeShopTab = 'stock';
+  }
+  applyAppMode();
   populateMonths();
   renderAll();
+  syncKitchenData('startup');
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }

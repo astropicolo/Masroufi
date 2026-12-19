@@ -17,11 +17,11 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Setup Java 21
+      - name: Setup Java 17
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '21'
+          java-version: '17'
 
       - name: Install Capacitor dependencies
         run: npm install
@@ -39,22 +39,23 @@ jobs:
           with open(path, "r", encoding="utf-8") as f:
               xml = f.read()
           perms = [
-              'android.permission.INTERNET',
-              'android.permission.CAMERA',
-              'android.permission.RECORD_AUDIO',
-              'android.permission.MODIFY_AUDIO_SETTINGS'
+              "android.permission.INTERNET",
+              "android.permission.CAMERA",
+              "android.permission.RECORD_AUDIO",
+              "android.permission.MODIFY_AUDIO_SETTINGS",
           ]
-          inject = ""
-          for p in perms:
-              if p not in xml:
-                  inject += f'    <uses-permission android:name="{p}" />
-'
+          nl = chr(10)
+          inject = "".join(
+              f'    <uses-permission android:name="{p}" />{nl}'
+              for p in perms
+              if p not in xml
+          )
           xml = xml.replace("<application", inject + "    <application", 1)
           with open(path, "w", encoding="utf-8") as f:
               f.write(xml)
           EOF
 
-      - name: Apply Masroufi App Icon to Android mipmaps
+      - name: Apply Masroufi App Icon
         run: |
           python3 - << 'EOF'
           import os, shutil

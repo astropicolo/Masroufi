@@ -1,0 +1,8 @@
+{
+  "appId": "dz.masroufi.app",
+  "appName": "مصروفي",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}

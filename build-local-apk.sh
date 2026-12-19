@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -e
+echo "=== تحضير وبناء تطبيق مصروفي (APK) ==="
+npm install
+if [ ! -d "android" ]; then
+  npx cap add android
+fi
+python3 - << 'EOF'
+path = "android/app/src/main/AndroidManifest.xml"
+with open(path, "r", encoding="utf-8") as f:
+    xml = f.read()
+for p in [
+    "android.permission.INTERNET",
+    "android.permission.CAMERA",
+    "android.permission.RECORD_AUDIO",
+    "android.permission.MODIFY_AUDIO_SETTINGS"
+]:
+    if p not in xml:
+        xml = xml.replace("<application", f'    <uses-permission android:name="{p}" />
+    <application', 1)
+with open(path, "w", encoding="utf-8") as f:
+    f.write(xml)
+EOF
+npx cap sync android
+cd android
+chmod +x gradlew
+./gradlew assembleDebug
+echo "=== ✅ واجد! الملف راهو هنا: android/app/build/outputs/apk/debug/app-debug.apk ==="

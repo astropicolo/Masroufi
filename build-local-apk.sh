@@ -21,6 +21,7 @@ for p in [
 with open(path, "w", encoding="utf-8") as f:
     f.write(xml)
 EOF
+python3 -c 'import shutil; shutil.copytree("assets/android-res", "android/app/src/main/res", dirs_exist_ok=True)'
 npx cap sync android
 cd android
 chmod +x gradlew

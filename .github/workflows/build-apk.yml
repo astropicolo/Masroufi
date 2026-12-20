@@ -62,13 +62,7 @@ jobs:
 
       - name: Apply Masroufi App Icon
         run: |
-          python3 - << 'EOF'
-          import os, shutil
-          for root, dirs, files in os.walk("android/app/src/main/res"):
-              for fn in files:
-                  if fn in ("ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"):
-                      shutil.copy("www/icon-192.png", os.path.join(root, fn))
-          EOF
+          python3 -c 'import shutil; shutil.copytree("assets/android-res", "android/app/src/main/res", dirs_exist_ok=True)'
 
       - name: Sync Capacitor web assets and plugins
         run: npx cap sync android

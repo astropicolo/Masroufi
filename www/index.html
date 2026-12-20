@@ -9,8 +9,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="مصروفي" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" href="./icon-192.png" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
   <style>
     :root {
       --primary: #059669;
@@ -53,6 +54,7 @@
       box-shadow: 0 2px 12px rgba(5, 150, 105, 0.22);
     }
     .topbar h1 { margin: 0; font-size: 19px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .topbar-logo { width: 28px; height: 28px; object-fit: contain; flex-shrink: 0; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.25)); }
     .topbar-sub { font-size: 11.5px; opacity: 0.9; margin-top: 2px; }
     .month-badge {
       background: rgba(255,255,255,0.18);
@@ -591,7 +593,7 @@
   <!-- Header -->
   <header class="topbar">
     <div>
-      <h1 id="topbarTitle">💰 مصروفي</h1>
+      <h1 id="topbarTitle"><img src="./icon-192.png" alt="مصروفي" class="topbar-logo" width="28" height="28" /><span id="topbarTitleText">مصروفي</span></h1>
       <div id="topbarSub" class="topbar-sub">تحكّم في جيبك، قضيانك، وحصّالتك أوفلاين</div>
     </div>
     <div class="topbar-actions">
@@ -1881,9 +1883,11 @@ function applyAppMode() {
   const kitchen = isKitchenMode();
   const hidePrices = isKitchenPricesHidden();
 
+  const titleTextEl = document.getElementById('topbarTitleText');
   const titleEl = document.getElementById('topbarTitle');
   const subEl = document.getElementById('topbarSub');
-  if (titleEl) titleEl.textContent = kitchen ? '👩‍🍳 مصروفي — الكوزينة' : '💰 مصروفي';
+  if (titleTextEl) titleTextEl.textContent = kitchen ? 'مصروفي — الكوزينة 👩‍🍳' : 'مصروفي';
+  else if (titleEl) titleEl.textContent = kitchen ? '👩‍🍳 مصروفي — الكوزينة' : 'مصروفي';
   if (subEl) subEl.textContent = kitchen ? 'الستوك وليستة القضيان (مزامنة أوتوماتيكية)' : 'تحكّم في جيبك، قضيانك، وحصّالتك أوفلاين';
 
   const monthBadge = document.getElementById('monthBadge');

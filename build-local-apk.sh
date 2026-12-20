@@ -13,7 +13,8 @@ for p in [
     "android.permission.INTERNET",
     "android.permission.CAMERA",
     "android.permission.RECORD_AUDIO",
-    "android.permission.MODIFY_AUDIO_SETTINGS"
+    "android.permission.MODIFY_AUDIO_SETTINGS",
+    "android.permission.POST_NOTIFICATIONS"
 ]:
     if p not in xml:
         xml = xml.replace("<application", f'    <uses-permission android:name="{p}" />

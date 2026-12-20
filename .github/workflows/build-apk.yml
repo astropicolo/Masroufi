@@ -37,7 +37,7 @@ jobs:
             npx cap add android
           fi
 
-      - name: Inject Camera, Microphone & Internet permissions
+      - name: Inject Camera, Microphone, Notifications & Internet permissions
         run: |
           python3 - << 'EOF'
           path = "android/app/src/main/AndroidManifest.xml"
@@ -48,6 +48,7 @@ jobs:
               "android.permission.CAMERA",
               "android.permission.RECORD_AUDIO",
               "android.permission.MODIFY_AUDIO_SETTINGS",
+              "android.permission.POST_NOTIFICATIONS",
           ]
           nl = chr(10)
           inject = "".join(
@@ -109,6 +110,17 @@ jobs:
           else
             echo "has_keystore=false" >> "$GITHUB_OUTPUT"
             echo "::warning::KEYSTORE_BASE64 secret is not configured. Falling back to unsigned/debug APK build (app-debug.apk)."
+          fi
+
+      - name: Decode Firebase google-services.json
+        env:
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON_BASE64" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | tr -d '\r\n ' | base64 --decode > android/app/google-services.json
+            echo "Decoded android/app/google-services.json from GitHub Secret."
+          else
+            echo "::warning::GOOGLE_SERVICES_JSON_BASE64 secret is not configured. Continuing without Firebase google-services.json."
           fi
 
       - name: Build and Sign Release APK

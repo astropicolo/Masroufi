@@ -306,6 +306,7 @@
       margin-bottom: 8px; background: #fff;
     }
     .shop-row.checked { background: #ecfdf5; border-color: #6ee7b7; }
+    .shop-row.urgent { background: #fff5f5; border-color: #fca5a5; }
     .tag {
       display: inline-block; padding: 2px 7px; border-radius: 999px;
       font-size: 11px; font-weight: 700;
@@ -315,6 +316,25 @@
     .tag-ok { background: #dcfce7; color: #166534; }
     .tag-low { background: #fef3c7; color: #92400e; }
     .tag-out { background: #fee2e2; color: #991b1b; }
+    .tag-urgent { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+    .urgent-btn {
+      background: #f8fafc; border: 1px solid var(--border); color: #64748b;
+      border-radius: 8px; padding: 4px 7px; font-size: 12px; cursor: pointer;
+      line-height: 1; transition: transform 0.08s ease, background 0.15s ease;
+    }
+    .urgent-btn:active { transform: scale(0.94); }
+    .urgent-btn.active { background: #fee2e2; border-color: #fca5a5; color: #b91c1c; }
+    .shop-urgent-check {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 6px 10px; border-radius: 10px;
+      border: 1px solid var(--border); background: #fff;
+      font-size: 12px; font-weight: 700; color: #b91c1c;
+      cursor: pointer; white-space: nowrap; flex: 0 0 auto;
+    }
+    .shop-urgent-check input { accent-color: #dc2626; width: 15px; height: 15px; margin: 0; }
+    .btn-meal-pick {
+      background: #ecfdf5; color: #065f46; border: 1px solid #6ee7b7;
+    }
 
     /* Sticky save bar in Settings */
     .sticky-save {
@@ -332,6 +352,21 @@
     .toast.show { display: block; }
     .toast.toast-ok { background: #059669; }
     .toast.toast-err { background: #dc2626; }
+    .push-toast {
+      position: fixed; top: calc(14px + var(--safe-top)); left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      width: calc(100% - 24px); max-width: 480px;
+      background: #0f172a; color: #fff; border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 14px; padding: 11px 14px; z-index: 160;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.34);
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .push-toast.show {
+      opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0);
+    }
+    .push-toast-title { font-size: 13.5px; font-weight: 800; line-height: 1.3; }
+    .push-toast-body { font-size: 12.5px; color: #e2e8f0; margin-top: 2px; line-height: 1.35; }
 
     .empty-state {
       text-align: center; padding: 26px 14px; color: var(--muted); font-size: 13.5px;
@@ -781,6 +816,7 @@
 
   <!-- Toast & Bottom Action Snackbar -->
   <div id="toast" class="toast"></div>
+  <div id="pushToast" class="push-toast" role="status" aria-live="polite" onclick="hidePushForegroundToast()"></div>
   <div id="stockOutSnackbar" class="snackbar" role="status" aria-live="polite">
     <span id="stockOutSnackbarText" class="snackbar-text"></span>
     <button id="stockOutSnackbarBtn" type="button" class="snackbar-btn" onclick="handleStockOutSnackbarAction()">➕ زيدو لليستة</button>
@@ -914,12 +950,16 @@
             <input id="shopAddPrice" class="input" type="number" inputmode="decimal" placeholder="0" />
           </div>
         </div>
-        <div class="row" style="margin-bottom:10px;">
+        <div class="row" style="margin-bottom:10px;align-items:center;">
           <select id="shopAddType" class="input">
             <option value="essential">✅ أساسي</option>
             <option value="luxury">🍿 كماليات</option>
           </select>
-          <button type="button" class="btn btn-primary btn-sm" style="flex:1.4;" onclick="addShoppingItem()">➕ زيد لليستة</button>
+          <label class="shop-urgent-check" title="إرسال تنبيه عاجل فوراً">
+            <input id="shopAddUrgent" type="checkbox" />
+            <span>🚨 عاجل</span>
+          </label>
+          <button type="button" class="btn btn-primary btn-sm" style="flex:1.3;" onclick="addShoppingItem()">➕ زيد لليستة</button>
         </div>
       </div>
 
@@ -1147,6 +1187,34 @@
           <label style="font-size:12px;font-weight:700;color:#334155;">انسخ هاد الكود وابعتو لهاتف الزوجة:</label>
           <textarea id="pairingCodeFallbackText" class="input mono-input" rows="3" readonly onclick="this.select()"></textarea>
         </div>
+      </div>
+
+      <!-- Local Notifications Settings (Admin Only, 100% Offline) -->
+      <div class="card">
+        <div class="card-title"><span>🔔 إعدادات التنبيهات</span></div>
+        <div class="muted" style="margin-bottom:10px;">تنبيهات محلية 100% أوفلاين على هاتفك فقط لمتابعة الأسقف وتذكيرك بالتسجيل والنسخ الاحتياطي.</div>
+        <div class="switch-row" style="margin-bottom:10px;">
+          <div>
+            <div style="font-weight:700;font-size:13.5px;">⚠️ تنبيه تجاوز السقف الشهري (80% و 100%)</div>
+            <div class="muted">ينبهك مرة واحدة لكل فئة عند بلوغ 80% أو 100% من سقفها الشهري</div>
+          </div>
+          <input id="setNotifBudget" type="checkbox" class="switch" checked onchange="onNotificationToggleChange()" />
+        </div>
+        <div class="switch-row" style="margin-bottom:10px;">
+          <div>
+            <div style="font-weight:700;font-size:13.5px;">🌙 تذكير مسائي لتسجيل المصاريف (21:00)</div>
+            <div class="muted">تذكير يومي كل ليلة على الساعة التاسعة مساءً</div>
+          </div>
+          <input id="setNotifEvening" type="checkbox" class="switch" onchange="onNotificationToggleChange()" />
+        </div>
+        <div class="switch-row" style="margin-bottom:12px;">
+          <div>
+            <div style="font-weight:700;font-size:13.5px;">💾 تذكير بالنسخة الاحتياطية (كل 15 يوم)</div>
+            <div class="muted">يتجدد تلقائياً بعد كل حفظ لنسخة احتياطية</div>
+          </div>
+          <input id="setNotifBackup" type="checkbox" class="switch" checked onchange="onNotificationToggleChange()" />
+        </div>
+        <button type="button" class="btn btn-outline btn-sm btn-block" onclick="testLocalNotification()">🧪 اختبار التنبيه المحلي</button>
       </div>
 
       <!-- Sticky Batch Save Button -->
@@ -1925,13 +1993,18 @@ function createFreshState() {
         supabaseKey: '',
         familyKey: '',
         lastSyncAt: 0
+      },
+      notifications: {
+        budgetAlerts: true,
+        eveningReminder: false,
+        backupReminder: true
       }
     },
     categories: DEFAULT_CATEGORIES.map(c => ({ ...c })),
     transactions: [],
     piggyLog: [],
     products: [],       // { id, name, stockCategory, category, unit, stockNote, isLuxury, lastPrice, priceHistory:[{date,price}], purchaseDates:[], status:'ok'|'low'|'out', wasteCount:0, wasteTotal:0, updatedAt, deleted? }
-    shoppingList: [],   // { id, productId, name, stockCategory, category, unit, qty, price, isLuxury, checked, updatedAt, deleted? }
+    shoppingList: [],   // { id, productId, name, stockCategory, category, unit, qty, price, isLuxury, checked, urgent?, updatedAt, deleted? }
     wasteLog: []        // { id, productId, name, amount, date, updatedAt, deleted? }
   };
 }
@@ -1968,6 +2041,7 @@ function migrateStateObject(parsed) {
   if (!parsed || typeof parsed !== 'object') return fresh;
   const parsedSettings = parsed.settings && typeof parsed.settings === 'object' ? parsed.settings : {};
   const parsedSync = parsedSettings.sync && typeof parsedSettings.sync === 'object' ? parsedSettings.sync : {};
+  const parsedNotifs = parsedSettings.notifications && typeof parsedSettings.notifications === 'object' ? parsedSettings.notifications : {};
   const now = Date.now();
   return {
     settings: {
@@ -1989,6 +2063,11 @@ function migrateStateObject(parsed) {
         supabaseKey: String(parsedSync.supabaseKey || '').trim(),
         familyKey: String(parsedSync.familyKey || '').trim(),
         lastSyncAt: Number(parsedSync.lastSyncAt) || 0
+      },
+      notifications: {
+        budgetAlerts: typeof parsedNotifs.budgetAlerts === 'boolean' ? parsedNotifs.budgetAlerts : true,
+        eveningReminder: typeof parsedNotifs.eveningReminder === 'boolean' ? parsedNotifs.eveningReminder : false,
+        backupReminder: typeof parsedNotifs.backupReminder === 'boolean' ? parsedNotifs.backupReminder : true
       }
     },
     categories: Array.isArray(parsed.categories) && parsed.categories.length ? parsed.categories : fresh.categories,
@@ -2552,6 +2631,8 @@ function exitKitchenMode() {
   applyAppMode();
   populateMonths();
   renderAll();
+  initPushNotifications();
+  syncLocalNotificationSchedules();
   showToast('✅ رجعت للوضع الكامل');
 }
 
@@ -3318,6 +3399,7 @@ async function commitAllTransactions() {
   populateMonths();
   switchTab('home');
   renderPdfAttachmentsStats();
+  checkBudgetCapAlerts();
   if (pdfSaveFailed) {
     showToast('⚠️ تم حفظ المصروف لكن تعذّر حفظ ملف الـ PDF في ذاكرة الهاتف', 'err');
   } else {
@@ -3378,6 +3460,7 @@ async function saveEditedTx() {
   populateMonths();
   renderAll();
   renderPdfAttachmentsStats();
+  if (tx.type === 'expense') checkBudgetCapAlerts();
   if (pdfSaveFailed) {
     showToast('⚠️ تم حفظ التعديل لكن تعذّر حفظ ملف الـ PDF الجديد', 'err');
   } else {
@@ -3794,9 +3877,12 @@ function addShoppingItem() {
     : (existingProd ? getItemStockCategory(existingProd) : detectStockCategory(name));
   const category = stockCategoryToExpenseCategory(stockCategory);
   const isLuxury = document.getElementById('shopAddType').value === 'luxury';
+  const urgentEl = document.getElementById('shopAddUrgent');
+  const isUrgent = !!(urgentEl && urgentEl.checked);
+  const newItemId = uid('sl');
 
   state.shoppingList.push({
-    id: uid('sl'),
+    id: newItemId,
     productId: existingProd ? existingProd.id : null,
     name,
     stockCategory,
@@ -3806,17 +3892,25 @@ function addShoppingItem() {
     price: price || (existingProd ? Number(existingProd.lastPrice) || 0 : 0),
     isLuxury,
     checked: false,
+    urgent: isUrgent,
     updatedAt: Date.now()
   });
   saveState();
   document.getElementById('shopAddName').value = '';
   document.getElementById('shopAddQty').value = '1';
   document.getElementById('shopAddPrice').value = '';
+  if (urgentEl) urgentEl.checked = false;
   shopAddCatManual = false;
   selectShopAddCat('superette', false);
   renderShop();
   scheduleKitchenSync('addShoppingItem');
-  showToast('📝 تزادت لليستة القضيان');
+  if (isUrgent) {
+    sendUrgentItemPush(name, newItemId);
+    showToast(`🚨 تمت إضافة "${name}" وإرسال تنبيه عاجل!`);
+  } else {
+    queueAddedShoppingPush(name);
+    showToast('📝 تزادت لليستة القضيان');
+  }
 }
 
 function sendProdToList(prodId) {
@@ -3837,11 +3931,13 @@ function sendProdToList(prodId) {
     price: p.lastPrice || 0,
     isLuxury: !!p.isLuxury,
     checked: false,
+    urgent: false,
     updatedAt: Date.now()
   });
   saveState();
   renderShop();
   scheduleKitchenSync('sendProdToList');
+  queueAddedShoppingPush(p.name);
   showToast(`🛒 "${p.name}" تبعثت لليستة القضيان`);
 }
 
@@ -3854,6 +3950,7 @@ function updateShopRow(id, field, val) {
     item.checked = isNowChecked;
     item.updatedAt = now;
     if (isNowChecked) {
+      item.urgent = false;
       const sc = getItemStockCategory(item);
       item.stockCategory = sc;
       item.category = stockCategoryToExpenseCategory(sc);
@@ -3867,7 +3964,10 @@ function updateShopRow(id, field, val) {
         status: 'ok'
       });
       item.productId = prod.id;
+      queueBoughtShoppingPush(item.name);
       showToast(`✅ "${item.name}" تحوّل للستوك (متوفر)`);
+    } else {
+      unqueueBoughtShoppingPush(item.name);
     }
   } else {
     item[field] = Number(val) || 0;
@@ -3876,6 +3976,24 @@ function updateShopRow(id, field, val) {
   saveState();
   renderShop();
   scheduleKitchenSync('updateShopRow');
+}
+
+function toggleShopItemUrgent(id) {
+  const item = state.shoppingList.find(s => s && !s.deleted && s.id === id);
+  if (!item || item.checked) return;
+  const nextUrgent = !item.urgent;
+  item.urgent = nextUrgent;
+  item.updatedAt = Date.now();
+  saveState();
+  renderShop();
+  scheduleKitchenSync('toggleShopItemUrgent');
+  if (nextUrgent) {
+    unqueueAddedShoppingPush(item.name);
+    sendUrgentItemPush(item.name, item.id);
+    showToast(`🚨 تم إرسال تنبيه عاجل: "${item.name}"`);
+  } else {
+    showToast(`تم إلغاء حالة العاجل عن "${item.name}"`);
+  }
 }
 
 function removeShopRow(id) {
@@ -3953,6 +4071,7 @@ function checkoutShoppingList() {
   saveState();
   populateMonths();
   renderAll();
+  checkBudgetCapAlerts();
   scheduleKitchenSync('checkoutShoppingList');
   showToast('✅ تحوّلت الليستة لمصاريف وتحدّث الستوك والأسعار!');
 }
@@ -4367,14 +4486,17 @@ function renderShopList() {
   }
 
   const renderRow = (item) => `
-    <div class="shop-row ${item.checked ? 'checked' : ''}">
+    <div class="shop-row ${item.checked ? 'checked' : (item.urgent ? 'urgent' : '')}">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
-        <label style="display:flex;align-items:center;gap:8px;font-weight:800;cursor:pointer;flex:1;min-width:0;">
+        <label style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:800;cursor:pointer;flex:1;min-width:0;">
           <input type="checkbox" ${item.checked ? 'checked' : ''} style="width:20px;height:20px;accent-color:#059669;flex-shrink:0;" onchange="updateShopRow('${item.id}','checked',this.checked)" />
           <span style="word-break:break-word;">${esc(item.name)}</span>
-          ${item.checked ? `<span class="tag tag-ok">✓ تم الشراء</span>` : `<span class="tag ${item.isLuxury ? 'tag-lux' : 'tag-ess'}">${item.isLuxury ? 'كماليات' : 'أساسي'}</span>`}
+          ${item.checked ? `<span class="tag tag-ok">✓ تم الشراء</span>` : `${item.urgent ? `<span class="tag tag-urgent">🚨 عاجل</span>` : ''}<span class="tag ${item.isLuxury ? 'tag-lux' : 'tag-ess'}">${item.isLuxury ? 'كماليات' : 'أساسي'}</span>`}
         </label>
-        <button type="button" class="btn btn-xs btn-soft" onclick="removeShopRow('${item.id}')">✕</button>
+        <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
+          ${item.checked ? '' : `<button type="button" class="urgent-btn ${item.urgent ? 'active' : ''}" onclick="toggleShopItemUrgent('${item.id}')" title="تنبيه عاجل">🚨</button>`}
+          <button type="button" class="btn btn-xs btn-soft" onclick="removeShopRow('${item.id}')">✕</button>
+        </div>
       </div>
       <div class="row">
         <div>
@@ -5153,6 +5275,7 @@ async function saveAiScannedItems() {
   closeModal('aiScanModal');
   populateMonths();
   renderAll();
+  checkBudgetCapAlerts();
   scheduleKitchenSync('saveAiScannedItems');
   showToast('✅ تسجل التيكي وتحدّث القاموس والستوك!');
 }
@@ -5863,10 +5986,11 @@ function addMissingIngredientsToShoppingList(dishIdx) {
 
     const existingProd = findProductByName(cleanName);
     const sc = existingProd ? getItemStockCategory(existingProd) : detectStockCategory(cleanName);
+    const finalName = existingProd ? existingProd.name : cleanName;
     state.shoppingList.push({
       id: uid('sl'),
       productId: existingProd ? existingProd.id : null,
-      name: existingProd ? existingProd.name : cleanName,
+      name: finalName,
       stockCategory: sc,
       category: stockCategoryToExpenseCategory(sc),
       unit: existingProd ? (existingProd.unit || 'حبة') : 'حبة',
@@ -5874,8 +5998,10 @@ function addMissingIngredientsToShoppingList(dishIdx) {
       price: existingProd ? (Number(existingProd.lastPrice) || 0) : 0,
       isLuxury: existingProd ? !!existingProd.isLuxury : false,
       checked: false,
+      urgent: false,
       updatedAt: now
     });
+    queueAddedShoppingPush(finalName);
     addedCount++;
   });
 
@@ -5976,6 +6102,7 @@ function renderMealSuggestions() {
         <div class="meal-card-actions">
           ${dish.steps.length ? `<button type="button" id="mealStepsBtn-${idx}" class="btn btn-xs btn-soft" onclick="toggleMealSteps(${idx})">${stepsOpen ? '👨‍🍳 إخفاء طريقة التحضير' : '👨‍🍳 طريقة التحضير'}</button>` : ''}
           <button type="button" id="mealYtBtn-${idx}" class="btn btn-xs btn-yt" onclick="handleMealYoutubeClick(${idx})">${ytOpen ? '▶️ إخفاء الفيديوهات' : '▶️ فيديو الوصفة'}</button>
+          <button type="button" class="btn btn-xs btn-meal-pick" onclick="announceTodaysDish(${idx})">🍽️ هذا طبقنا اليوم</button>
           ${addMissingBtn}
         </div>
         ${ytBoxHtml}
@@ -6906,6 +7033,14 @@ function renderSettings() {
     document.getElementById('setHidePricesKitchen').checked = state.settings.hidePricesInKitchen !== false;
     document.getElementById('setKitchenPin').value = state.settings.kitchenPin || '';
 
+    const notifs = state.settings.notifications || {};
+    const nbEl = document.getElementById('setNotifBudget');
+    const neEl = document.getElementById('setNotifEvening');
+    const nbkEl = document.getElementById('setNotifBackup');
+    if (nbEl) nbEl.checked = notifs.budgetAlerts !== false;
+    if (neEl) neEl.checked = !!notifs.eveningReminder;
+    if (nbkEl) nbkEl.checked = notifs.backupReminder !== false;
+
     const listEl = document.getElementById('settingsCatsList');
     const canDelete = state.categories.length > 1;
     listEl.innerHTML = state.categories.map(c => `
@@ -7468,6 +7603,8 @@ function activateKitchenWithPairingCode(inputId) {
   activeShopTab = 'stock';
   applyAppMode();
   renderAll();
+  initPushNotifications();
+  syncLocalNotificationSchedules();
   showToast('✅ تم ربط وتفعيل وضع الكوزينة! جاري المزامنة...');
   syncKitchenData('pairing');
 }
@@ -7534,6 +7671,11 @@ function saveAllSettings() {
     supabaseKey: rawKey,
     familyKey: rawFamilyKey
   };
+  state.settings.notifications = {
+    budgetAlerts: document.getElementById('setNotifBudget') ? document.getElementById('setNotifBudget').checked : true,
+    eveningReminder: document.getElementById('setNotifEvening') ? document.getElementById('setNotifEvening').checked : false,
+    backupReminder: document.getElementById('setNotifBackup') ? document.getElementById('setNotifBackup').checked : true
+  };
 
   document.querySelectorAll('.cap-input').forEach(inp => {
     const cid = inp.getAttribute('data-cat-id');
@@ -7544,8 +7686,12 @@ function saveAllSettings() {
   saveState();
   applyAppMode();
   renderAll();
+  syncLocalNotificationSchedules();
   showToast('✅ تم حفظ كل الإعدادات والأسقف بنجاح!');
 
+  if (isSyncConfigValid(state.settings.sync)) {
+    initPushNotifications();
+  }
   if (state.settings.sync.enabled && isSyncConfigValid(state.settings.sync)) {
     syncKitchenData('settings_save');
   }
@@ -7937,6 +8083,672 @@ async function syncKitchenData(reason = 'auto') {
 }
 
 /* =========================
+   13B. PUSH & LOCAL NOTIFICATIONS ENGINE (FCM + CAPACITOR LOCAL)
+   ========================= */
+const DEVICE_ID_STORAGE_KEY = 'masroufi_device_id_v1';
+const BUDGET_ALERTS_STORAGE_KEY = 'masroufi_budget_alerts_v1';
+const BACKUP_REMINDER_AT_KEY = 'masroufi_backup_reminder_at_v1';
+const NOTIF_CHANNEL_FAMILY = 'masroufi_family';
+const NOTIF_CHANNEL_LOCAL = 'masroufi_local';
+const LOCAL_NOTIF_ID_EVENING = 9001;
+const LOCAL_NOTIF_ID_BACKUP = 9002;
+const LOCAL_NOTIF_ID_TEST = 9099;
+const PUSH_BATCH_DELAY_MS = 15000;
+const BACKUP_REMINDER_DAYS = 15;
+
+let pushListenersAttached = false;
+let appStateListenerAttached = false;
+let notifChannelsCreated = false;
+let currentFcmToken = '';
+let pushToastTimer = null;
+
+let pendingAddedItems = [];
+let addedPushTimer = null;
+let pendingBoughtItems = [];
+let boughtPushTimer = null;
+
+function pullKitchenSync(reason = 'push') {
+  return syncKitchenData(reason);
+}
+
+function getOrCreateDeviceId() {
+  try {
+    const existing = String(localStorage.getItem(DEVICE_ID_STORAGE_KEY) || '').trim();
+    if (existing && existing.length >= 8) return existing;
+    const generated = (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function')
+      ? crypto.randomUUID()
+      : ('dev_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 12));
+    localStorage.setItem(DEVICE_ID_STORAGE_KEY, generated);
+    return generated;
+  } catch (e) {
+    return 'dev_fallback_' + Date.now().toString(36);
+  }
+}
+
+function getPushNotificationsPlugin() {
+  if (!window.Capacitor?.isNativePlatform?.()) return null;
+  const plugin = window.Capacitor?.Plugins?.PushNotifications;
+  return (plugin && typeof plugin.register === 'function') ? plugin : null;
+}
+
+function getLocalNotificationsPlugin() {
+  if (!window.Capacitor?.isNativePlatform?.()) return null;
+  const plugin = window.Capacitor?.Plugins?.LocalNotifications;
+  return (plugin && typeof plugin.schedule === 'function') ? plugin : null;
+}
+
+function getCapacitorAppPlugin() {
+  if (!window.Capacitor?.isNativePlatform?.()) return null;
+  const plugin = window.Capacitor?.Plugins?.App;
+  return (plugin && typeof plugin.addListener === 'function') ? plugin : null;
+}
+
+function getPushSyncConfig() {
+  const sync = (state && state.settings && state.settings.sync) ? state.settings.sync : {};
+  const supabaseUrl = cleanSupabaseUrl(sync.supabaseUrl);
+  const supabaseKey = String(sync.supabaseKey || '').trim();
+  const familyKey = String(sync.familyKey || '').trim();
+  if (!supabaseUrl || !/^https?:\/\/.+/i.test(supabaseUrl)) return null;
+  if (!supabaseKey || isForbiddenSupabaseKey(supabaseKey)) return null;
+  if (!familyKey || familyKey.length < 16) return null;
+  return { supabaseUrl, supabaseKey, familyKey, enabled: !!sync.enabled };
+}
+
+function hidePushForegroundToast() {
+  clearTimeout(pushToastTimer);
+  pushToastTimer = null;
+  const el = document.getElementById('pushToast');
+  if (el) el.classList.remove('show');
+}
+
+function showPushForegroundToast(title, body) {
+  const el = document.getElementById('pushToast');
+  const cleanTitle = String(title || '').trim();
+  const cleanBody = String(body || '').trim();
+  if (!cleanTitle && !cleanBody) return;
+  if (!el) {
+    showToast(cleanTitle ? (cleanBody ? `${cleanTitle}: ${cleanBody}` : cleanTitle) : cleanBody, 'ok');
+    return;
+  }
+  el.innerHTML = `
+    ${cleanTitle ? `<div class="push-toast-title">${esc(cleanTitle)}</div>` : ''}
+    ${cleanBody ? `<div class="push-toast-body">${esc(cleanBody)}</div>` : ''}
+  `;
+  el.classList.add('show');
+  clearTimeout(pushToastTimer);
+  pushToastTimer = setTimeout(() => {
+    hidePushForegroundToast();
+  }, 4500);
+}
+
+async function ensureNotificationChannels() {
+  if (notifChannelsCreated) return;
+  const PushNotifications = getPushNotificationsPlugin();
+  const LocalNotifications = getLocalNotificationsPlugin();
+  if (!PushNotifications && !LocalNotifications) return;
+
+  try {
+    if (PushNotifications && typeof PushNotifications.createChannel === 'function') {
+      await PushNotifications.createChannel({
+        id: NOTIF_CHANNEL_FAMILY,
+        name: 'تنبيهات العائلة - مصروفي',
+        description: 'تنبيهات قائمة القضيان وأطباق اليوم بين أفراد العائلة',
+        importance: 5,
+        visibility: 1,
+        sound: 'default',
+        vibration: true,
+        lights: true
+      });
+    }
+  } catch (e) {}
+
+  try {
+    if (LocalNotifications && typeof LocalNotifications.createChannel === 'function') {
+      await LocalNotifications.createChannel({
+        id: NOTIF_CHANNEL_LOCAL,
+        name: 'تذكيرات مصروفي المحلية',
+        description: 'تنبيهات السقف الشهري والتذكير المسائي والنسخة الاحتياطية',
+        importance: 4,
+        visibility: 1,
+        sound: 'default',
+        vibration: true
+      });
+    }
+  } catch (e) {}
+
+  notifChannelsCreated = true;
+}
+
+async function registerDeviceTokenWithSupabase(fcmToken) {
+  const token = String(fcmToken || '').trim();
+  if (!token) return false;
+  const cfg = getPushSyncConfig();
+  if (!cfg) return false;
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return false;
+
+  try {
+    const resp = await fetch(`${cfg.supabaseUrl}/rest/v1/rpc/upsert_device_token`, {
+      method: 'POST',
+      headers: buildSupabaseHeaders(cfg.supabaseKey),
+      body: JSON.stringify({
+        p_family_key: cfg.familyKey,
+        p_device_id: getOrCreateDeviceId(),
+        p_role: isKitchenMode() ? 'kitchen' : 'admin',
+        p_fcm_token: token
+      })
+    });
+    return resp.ok;
+  } catch (e) {
+    return false;
+  }
+}
+
+async function initPushNotifications() {
+  const PushNotifications = getPushNotificationsPlugin();
+  if (!PushNotifications) return;
+  const cfg = getPushSyncConfig();
+  if (!cfg) return;
+
+  try {
+    await ensureNotificationChannels();
+
+    if (!pushListenersAttached && typeof PushNotifications.addListener === 'function') {
+      pushListenersAttached = true;
+
+      PushNotifications.addListener('registration', (token) => {
+        const val = String((token && token.value) || '').trim();
+        if (!val) return;
+        currentFcmToken = val;
+        registerDeviceTokenWithSupabase(val);
+      });
+
+      PushNotifications.addListener('registrationError', () => {
+        // Silent failure: app continues working fully offline
+      });
+
+      PushNotifications.addListener('pushNotificationReceived', (notification) => {
+        const title = (notification && notification.title) || (notification && notification.data && notification.data.title) || '🔔 تنبيه من مصروفي';
+        const body = (notification && notification.body) || (notification && notification.data && notification.data.body) || '';
+        showPushForegroundToast(title, body);
+        pullKitchenSync('push');
+      });
+
+      PushNotifications.addListener('pushNotificationActionPerformed', (action) => {
+        pullKitchenSync('push_tap');
+        const data = (action && action.notification && action.notification.data) || {};
+        if (data.type === 'shopping_add' || data.type === 'shopping_bought' || data.type === 'shopping_urgent') {
+          if (isKitchenMode()) {
+            switchKitchenTab('list');
+          } else {
+            activeTab = 'shop';
+            activeShopTab = 'list';
+            applyAppMode();
+            renderAll();
+          }
+        }
+      });
+    }
+
+    let perm = await PushNotifications.checkPermissions();
+    if (perm && (perm.receive === 'prompt' || perm.receive === 'prompt-with-rationale')) {
+      perm = await PushNotifications.requestPermissions();
+    }
+    if (perm && perm.receive === 'granted') {
+      await PushNotifications.register();
+      if (currentFcmToken) {
+        registerDeviceTokenWithSupabase(currentFcmToken);
+      }
+    }
+  } catch (e) {
+    // Graceful fallback if Firebase / Google Play Services is unavailable
+  }
+}
+
+async function sendFamilyPush({ targetRole = '', title, body, data = {} } = {}) {
+  const cleanTitle = String(title || '').trim();
+  const cleanBody = String(body || '').trim();
+  if (!cleanTitle || !cleanBody) return false;
+
+  const cfg = getPushSyncConfig();
+  if (!cfg || !cfg.enabled) return false;
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return false;
+
+  try {
+    const resp = await fetch(`${cfg.supabaseUrl}/functions/v1/send-family-push`, {
+      method: 'POST',
+      keepalive: true,
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': cfg.supabaseKey,
+        'Authorization': 'Bearer ' + cfg.supabaseKey
+      },
+      body: JSON.stringify({
+        family_key: cfg.familyKey,
+        sender_device_id: getOrCreateDeviceId(),
+        target_role: targetRole || undefined,
+        title: cleanTitle,
+        body: cleanBody,
+        data: data || {}
+      })
+    });
+    return resp.ok;
+  } catch (e) {
+    return false;
+  }
+}
+
+function queueAddedShoppingPush(itemName) {
+  const clean = String(itemName || '').trim();
+  if (!clean) return;
+  const cfg = getPushSyncConfig();
+  if (!cfg || !cfg.enabled) return;
+
+  if (!pendingAddedItems.includes(clean)) {
+    pendingAddedItems.push(clean);
+  }
+  clearTimeout(addedPushTimer);
+  addedPushTimer = setTimeout(() => {
+    flushAddedShoppingPush();
+  }, PUSH_BATCH_DELAY_MS);
+}
+
+function unqueueAddedShoppingPush(itemName) {
+  const clean = String(itemName || '').trim();
+  if (!clean) return;
+  pendingAddedItems = pendingAddedItems.filter(n => n !== clean);
+  if (!pendingAddedItems.length) {
+    clearTimeout(addedPushTimer);
+    addedPushTimer = null;
+  }
+}
+
+function flushAddedShoppingPush() {
+  clearTimeout(addedPushTimer);
+  addedPushTimer = null;
+  if (!pendingAddedItems.length) return;
+
+  const items = pendingAddedItems.slice();
+  pendingAddedItems = [];
+
+  const count = items.length;
+  const first3 = items.slice(0, 3);
+  const title = '📝 تحديث قائمة القضيان';
+  const body = count === 1
+    ? `تمت إضافة: ${items[0]}`
+    : `تمت إضافة ${count} مواد: ${first3.join('، ')}${count > 3 ? '...' : ''}`;
+
+  sendFamilyPush({
+    targetRole: isKitchenMode() ? 'admin' : '',
+    title,
+    body,
+    data: { type: 'shopping_add', count: String(count) }
+  });
+}
+
+function queueBoughtShoppingPush(itemName) {
+  const clean = String(itemName || '').trim();
+  if (!clean) return;
+  const cfg = getPushSyncConfig();
+  if (!cfg || !cfg.enabled) return;
+
+  if (!pendingBoughtItems.includes(clean)) {
+    pendingBoughtItems.push(clean);
+  }
+  clearTimeout(boughtPushTimer);
+  boughtPushTimer = setTimeout(() => {
+    flushBoughtShoppingPush();
+  }, PUSH_BATCH_DELAY_MS);
+}
+
+function unqueueBoughtShoppingPush(itemName) {
+  const clean = String(itemName || '').trim();
+  if (!clean) return;
+  pendingBoughtItems = pendingBoughtItems.filter(n => n !== clean);
+  if (!pendingBoughtItems.length) {
+    clearTimeout(boughtPushTimer);
+    boughtPushTimer = null;
+  }
+}
+
+function flushBoughtShoppingPush() {
+  clearTimeout(boughtPushTimer);
+  boughtPushTimer = null;
+  if (!pendingBoughtItems.length) return;
+
+  const items = pendingBoughtItems.slice();
+  pendingBoughtItems = [];
+
+  const count = items.length;
+  const first3 = items.slice(0, 3);
+  const remaining = getActiveShoppingList().filter(s => !s.checked).length;
+  const title = '✅ تم شراء القضيان';
+  const body = `تم شراء ${count} مواد (${first3.join('، ')})${remaining > 0 ? ' — المتبقي ' + remaining : ' — اكتملت القائمة!'}`;
+
+  sendFamilyPush({
+    targetRole: isKitchenMode() ? 'admin' : 'kitchen',
+    title,
+    body,
+    data: { type: 'shopping_bought', count: String(count), remaining: String(remaining) }
+  });
+}
+
+function flushPendingFamilyPushes() {
+  flushAddedShoppingPush();
+  flushBoughtShoppingPush();
+}
+
+function sendUrgentItemPush(itemName, itemId = '') {
+  const clean = String(itemName || '').trim();
+  if (!clean) return;
+  sendFamilyPush({
+    targetRole: isKitchenMode() ? 'admin' : '',
+    title: '🚨 حاجة عاجلة للكوزينة',
+    body: `مطلوب عاجلاً: ${clean}`,
+    data: { type: 'shopping_urgent', itemId: String(itemId || ''), itemName: clean }
+  });
+}
+
+function announceTodaysDish(dishIdx) {
+  const dish = mealCurrentDishes[dishIdx];
+  if (!dish || !dish.name) return;
+  const dishName = String(dish.name).trim();
+  const missing = Array.isArray(dish.missingIngredients)
+    ? dish.missingIngredients.map(s => String(s || '').trim()).filter(Boolean)
+    : [];
+  const title = `🍳 طبق اليوم: ${dishName}`;
+  const body = missing.length
+    ? `المكونات الناقصة: ${missing.join('، ')}`
+    : 'كل المكونات متوفرة في الستوك!';
+
+  const cfg = getPushSyncConfig();
+  if (!cfg || !cfg.enabled) {
+    showToast('⚙️ فعّل مزامنة العائلة في الإعدادات لإرسال إشعار طبق اليوم');
+    return;
+  }
+
+  sendFamilyPush({
+    targetRole: isKitchenMode() ? 'admin' : 'kitchen',
+    title,
+    body,
+    data: { type: 'meal_today', dishName }
+  });
+  showToast(`🍽️ تم إرسال إشعار "طبق اليوم: ${dishName}"!`, 'ok');
+}
+
+function hashStringToNotifId(str) {
+  let h = 0;
+  const s = String(str || '');
+  for (let i = 0; i < s.length; i++) {
+    h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+  }
+  return 10000 + (Math.abs(h) % 890000);
+}
+
+async function ensureLocalNotificationPermission(requestIfPrompt = false) {
+  const LocalNotifications = getLocalNotificationsPlugin();
+  if (!LocalNotifications) return false;
+  try {
+    await ensureNotificationChannels();
+    let perm = await LocalNotifications.checkPermissions();
+    if (perm && perm.display === 'granted') return true;
+    if (requestIfPrompt && perm && (perm.display === 'prompt' || perm.display === 'prompt-with-rationale')) {
+      perm = await LocalNotifications.requestPermissions();
+      return !!(perm && perm.display === 'granted');
+    }
+    return false;
+  } catch (e) {
+    return false;
+  }
+}
+
+async function checkBudgetCapAlerts() {
+  if (isKitchenMode()) return;
+  const notifCfg = (state && state.settings && state.settings.notifications) ? state.settings.notifications : {};
+  if (notifCfg.budgetAlerts === false) return;
+
+  const monthKey = getCurrentMonthStr();
+  const spentByCat = {};
+  (state.transactions || []).forEach(t => {
+    if (!t || t.type !== 'expense') return;
+    if (!String(t.date || '').startsWith(monthKey)) return;
+    const cid = t.category || 'other';
+    spentByCat[cid] = (spentByCat[cid] || 0) + (Number(t.amount) || 0);
+  });
+
+  let sentMap = {};
+  try {
+    const raw = localStorage.getItem(BUDGET_ALERTS_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') sentMap = parsed;
+    }
+  } catch (e) {}
+
+  const alertsToFire = [];
+  (state.categories || []).forEach(cat => {
+    const cap = Number(cat && cat.cap) || 0;
+    if (!cat || cap <= 0) return;
+    const spent = spentByCat[cat.id] || 0;
+    if (spent <= 0) return;
+    const pct = Math.round((spent / cap) * 100);
+    const key80 = `${monthKey}_${cat.id}_80`;
+    const key100 = `${monthKey}_${cat.id}_100`;
+
+    if (pct >= 100 && !sentMap[key100]) {
+      sentMap[key100] = Date.now();
+      if (!sentMap[key80]) sentMap[key80] = Date.now();
+      alertsToFire.push({
+        key: key100,
+        title: `🚨 تجاوزت سقف ${cat.name} (100%)`,
+        body: `صرفت ${fmt(spent)} من أصل ${fmt(cap)} (${pct}%) خلال هذا الشهر.`
+      });
+    } else if (pct >= 80 && pct < 100 && !sentMap[key80]) {
+      sentMap[key80] = Date.now();
+      alertsToFire.push({
+        key: key80,
+        title: `⚠️ اقتربت من سقف ${cat.name} (${pct}%)`,
+        body: `صرفت ${fmt(spent)} من أصل ${fmt(cap)} — المتبقي ${fmt(Math.max(0, cap - spent))}.`
+      });
+    }
+  });
+
+  if (!alertsToFire.length) return;
+
+  try {
+    localStorage.setItem(BUDGET_ALERTS_STORAGE_KEY, JSON.stringify(sentMap));
+  } catch (e) {}
+
+  const LocalNotifications = getLocalNotificationsPlugin();
+  if (LocalNotifications) {
+    const granted = await ensureLocalNotificationPermission(true);
+    if (granted) {
+      try {
+        const nowMs = Date.now();
+        await LocalNotifications.schedule({
+          notifications: alertsToFire.map((a, idx) => ({
+            id: hashStringToNotifId(a.key),
+            title: a.title,
+            body: a.body,
+            channelId: NOTIF_CHANNEL_LOCAL,
+            schedule: { at: new Date(nowMs + 800 + idx * 400), allowWhileIdle: true }
+          }))
+        });
+      } catch (e) {}
+    }
+  } else {
+    // Graceful web fallback
+    const first = alertsToFire[0];
+    showPushForegroundToast(first.title, first.body);
+  }
+}
+
+async function scheduleBackupReminder(forceReset = false) {
+  const LocalNotifications = getLocalNotificationsPlugin();
+  const notifCfg = (state && state.settings && state.settings.notifications) ? state.settings.notifications : {};
+  const enabled = !isKitchenMode() && notifCfg.backupReminder !== false;
+
+  if (!enabled) {
+    if (LocalNotifications) {
+      try {
+        await LocalNotifications.cancel({ notifications: [{ id: LOCAL_NOTIF_ID_BACKUP }] });
+      } catch (e) {}
+    }
+    return;
+  }
+
+  const now = Date.now();
+  const intervalMs = BACKUP_REMINDER_DAYS * 24 * 60 * 60 * 1000;
+  let targetMs = 0;
+  try {
+    targetMs = Number(localStorage.getItem(BACKUP_REMINDER_AT_KEY)) || 0;
+  } catch (e) {}
+
+  if (forceReset || targetMs <= now + 60000) {
+    targetMs = now + intervalMs;
+    try {
+      localStorage.setItem(BACKUP_REMINDER_AT_KEY, String(targetMs));
+    } catch (e) {}
+  }
+
+  if (!LocalNotifications) return;
+  const granted = await ensureLocalNotificationPermission(forceReset);
+  if (!granted) return;
+
+  try {
+    await LocalNotifications.cancel({ notifications: [{ id: LOCAL_NOTIF_ID_BACKUP }] });
+    await LocalNotifications.schedule({
+      notifications: [{
+        id: LOCAL_NOTIF_ID_BACKUP,
+        title: '💾 تذكير بالنسخة الاحتياطية - مصروفي',
+        body: 'مرّ 15 يوماً! احفظ نسخة احتياطية من مصاريفك وبياناتك في مكان آمن.',
+        channelId: NOTIF_CHANNEL_LOCAL,
+        schedule: { at: new Date(targetMs), allowWhileIdle: true }
+      }]
+    });
+  } catch (e) {}
+}
+
+async function syncLocalNotificationSchedules(requestPermission = false) {
+  const LocalNotifications = getLocalNotificationsPlugin();
+  const notifCfg = (state && state.settings && state.settings.notifications) ? state.settings.notifications : {};
+
+  if (isKitchenMode()) {
+    if (LocalNotifications) {
+      try {
+        await LocalNotifications.cancel({
+          notifications: [{ id: LOCAL_NOTIF_ID_EVENING }, { id: LOCAL_NOTIF_ID_BACKUP }]
+        });
+      } catch (e) {}
+    }
+    return;
+  }
+
+  const wantEvening = !!notifCfg.eveningReminder;
+  const wantBackup = notifCfg.backupReminder !== false;
+
+  if (LocalNotifications) {
+    try {
+      await LocalNotifications.cancel({ notifications: [{ id: LOCAL_NOTIF_ID_EVENING }] });
+    } catch (e) {}
+
+    if (wantEvening || wantBackup) {
+      const granted = await ensureLocalNotificationPermission(requestPermission);
+      if (granted && wantEvening) {
+        try {
+          await LocalNotifications.schedule({
+            notifications: [{
+              id: LOCAL_NOTIF_ID_EVENING,
+              title: '🌙 تذكير مسائي - مصروفي',
+              body: 'لا تنسَ تسجيل مصاريف اليوم قبل النوم لتحافظ على ميزانيتك!',
+              channelId: NOTIF_CHANNEL_LOCAL,
+              schedule: {
+                on: { hour: 21, minute: 0 },
+                repeats: true,
+                allowWhileIdle: true
+              }
+            }]
+          });
+        } catch (e) {}
+      }
+    }
+  }
+
+  await scheduleBackupReminder(false);
+}
+
+function onNotificationToggleChange() {
+  if (isKitchenMode()) return;
+  state.settings.notifications = {
+    budgetAlerts: document.getElementById('setNotifBudget') ? document.getElementById('setNotifBudget').checked : true,
+    eveningReminder: document.getElementById('setNotifEvening') ? document.getElementById('setNotifEvening').checked : false,
+    backupReminder: document.getElementById('setNotifBackup') ? document.getElementById('setNotifBackup').checked : true
+  };
+  saveState();
+  syncLocalNotificationSchedules(true);
+}
+
+async function testLocalNotification() {
+  const title = '🔔 اختبار تنبيه مصروفي';
+  const body = 'التنبيهات المحلية تعمل بنجاح 100% أوفلاين ✅';
+  const LocalNotifications = getLocalNotificationsPlugin();
+
+  if (LocalNotifications) {
+    const granted = await ensureLocalNotificationPermission(true);
+    if (!granted) {
+      showToast('⚠️ يرجى السماح بإذن الإشعارات للتطبيق من إعدادات الهاتف', 'err');
+      return;
+    }
+    try {
+      await LocalNotifications.cancel({ notifications: [{ id: LOCAL_NOTIF_ID_TEST }] });
+      await LocalNotifications.schedule({
+        notifications: [{
+          id: LOCAL_NOTIF_ID_TEST,
+          title,
+          body,
+          channelId: NOTIF_CHANNEL_LOCAL,
+          schedule: { at: new Date(Date.now() + 1200), allowWhileIdle: true }
+        }]
+      });
+      showToast('🔔 تم جدولة التنبيه التجريبي — سيظهر خلال ثانية!', 'ok');
+      return;
+    } catch (e) {
+      showToast('⚠️ تعذّر إرسال التنبيه المحلي', 'err');
+      return;
+    }
+  }
+
+  // Web browser graceful fallback
+  if (typeof Notification !== 'undefined') {
+    try {
+      let perm = Notification.permission;
+      if (perm === 'default') perm = await Notification.requestPermission();
+      if (perm === 'granted') {
+        new Notification(title, { body });
+        showToast('🔔 تم إرسال التنبيه التجريبي بنجاح!', 'ok');
+        return;
+      }
+    } catch (e) {}
+  }
+  showPushForegroundToast(title, body);
+}
+
+function initAppStateListeners() {
+  if (appStateListenerAttached) return;
+  const CapApp = getCapacitorAppPlugin();
+  if (!CapApp) return;
+  try {
+    appStateListenerAttached = true;
+    CapApp.addListener('appStateChange', ({ isActive }) => {
+      if (!isActive) {
+        flushPendingFamilyPushes();
+      } else {
+        syncKitchenData('app_resume');
+      }
+    });
+  } catch (e) {}
+}
+
+/* =========================
    14. BACKUP & RESET
    ========================= */
 function openBackupExportModal(jsonStr, filename) {
@@ -7985,6 +8797,7 @@ async function copyBackupExportText() {
   }
 
   if (copied) {
+    scheduleBackupReminder(true);
     showToast('📋 تم نسخ النص الاحتياطي بنجاح');
   } else {
     showToast('📋 حدّد النص وانسخه يدوياً من الخانة الفوق');
@@ -8016,6 +8829,7 @@ async function exportBackup() {
           files: [res.uri],
           dialogTitle: 'حفظ النسخة الاحتياطية'
         });
+        scheduleBackupReminder(true);
         showToast('✅ تم حفظ ومشاركة النسخة الاحتياطية');
         return;
       } catch (err) {
@@ -8042,6 +8856,7 @@ async function exportBackup() {
     a.click();
     document.body.removeChild(a);
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+    scheduleBackupReminder(true);
     showToast('⬇️ تم تحميل النسخة الاحتياطية');
   } catch (err) {
     openBackupExportModal(jsonStr, filename);
@@ -8065,6 +8880,8 @@ function applyBackupJsonString(rawText, source = 'file') {
     applyAppMode();
     populateMonths();
     renderAll();
+    initPushNotifications();
+    syncLocalNotificationSchedules();
     showToast('✅ تم استرجاع البيانات بنجاح');
     return true;
   } catch (e) {
@@ -8123,6 +8940,8 @@ async function resetAllData() {
   mealLastCachedMeta = null;
   try { localStorage.removeItem(MEAL_SUGGESTIONS_CACHE_KEY); } catch (e) {}
   try { localStorage.removeItem(GLOBAL_ANALYSIS_CACHE_KEY); } catch (e) {}
+  try { localStorage.removeItem(BUDGET_ALERTS_STORAGE_KEY); } catch (e) {}
+  try { localStorage.removeItem(BACKUP_REMINDER_AT_KEY); } catch (e) {}
   await clearAllPdfAttachments();
   saveState();
   activeTab = 'home';
@@ -8130,6 +8949,7 @@ async function resetAllData() {
   applyAppMode();
   populateMonths();
   renderAll();
+  syncLocalNotificationSchedules();
   showToast('تم تصفير التطبيق للزيرو');
 }
 
@@ -8151,9 +8971,15 @@ function renderAll() {
 }
 
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') {
+  if (document.visibilityState === 'hidden') {
+    flushPendingFamilyPushes();
+  } else if (document.visibilityState === 'visible') {
     syncKitchenData('visibility');
   }
+});
+
+window.addEventListener('pagehide', () => {
+  flushPendingFamilyPushes();
 });
 
 window.addEventListener('online', () => {
@@ -8174,6 +9000,9 @@ window.addEventListener('DOMContentLoaded', () => {
   populateMonths();
   renderAll();
   syncKitchenData('startup');
+  initAppStateListeners();
+  initPushNotifications();
+  syncLocalNotificationSchedules();
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }

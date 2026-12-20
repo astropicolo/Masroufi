@@ -2,6 +2,9 @@
 *.jks
 *.keystore
 
+# Firebase configuration (never commit private config)
+android/app/google-services.json
+
 # Dependencies & generated native project
 node_modules/
 android/

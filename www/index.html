@@ -623,6 +623,143 @@
       background: #f8fafc; border: 1px solid var(--border);
       border-radius: 10px; padding: 8px 10px; margin-bottom: 10px;
     }
+
+    /* YouTube Hybrid Video UI in Meal Suggestions */
+    .btn-yt {
+      background: #fef2f2; color: #dc2626; border: 1px solid #fecaca;
+    }
+    .btn-yt:active { transform: scale(0.96); }
+    .yt-results-box {
+      margin-top: 9px; padding: 9px; border-radius: 12px;
+      background: #f8fafc; border: 1px solid var(--border);
+    }
+    .yt-results-head {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 11.5px; font-weight: 800; color: #475569; margin-bottom: 7px;
+    }
+    .yt-video-list { display: flex; flex-direction: column; gap: 7px; }
+    .yt-video-item {
+      display: flex; align-items: center; gap: 9px; width: 100%;
+      text-align: right; font-family: inherit;
+      background: #fff; border: 1px solid var(--border); border-radius: 10px;
+      padding: 6px; cursor: pointer; transition: border-color 0.12s ease, transform 0.08s ease;
+    }
+    .yt-video-item:active { transform: scale(0.985); border-color: #ef4444; }
+    .yt-thumb-wrap {
+      position: relative; width: 96px; height: 54px; flex-shrink: 0;
+      border-radius: 7px; overflow: hidden; background: #0f172a;
+    }
+    .yt-thumb-wrap img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .yt-thumb-play {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      background: rgba(15, 23, 42, 0.28); color: #fff; font-size: 18px;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+    }
+    .yt-video-meta { flex: 1; min-width: 0; }
+    .yt-video-title {
+      font-size: 12.5px; font-weight: 800; color: #0f172a; line-height: 1.35;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .yt-video-channel {
+      font-size: 11px; color: var(--muted); margin-top: 3px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .yt-iframe-wrap {
+      position: relative; width: 100%; padding-top: 56.25%;
+      background: #000; border-radius: 13px; overflow: hidden;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.18);
+    }
+    .yt-iframe-wrap iframe {
+      position: absolute; inset: 0; width: 100%; height: 100%; border: 0;
+    }
+
+    /* Global Analysis Screen ("📊 التحليل الشامل") */
+    .analysis-cta-card {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #059669 135%);
+      color: #fff; border: none;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .analysis-cta-btn {
+      background: #fff; color: #0f172a; border: none;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+      white-space: nowrap; flex: 0 0 auto;
+    }
+    .analysis-head-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 12px;
+    }
+    .analysis-head-title {
+      margin: 0; font-size: 17px; font-weight: 900; color: var(--text);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .analysis-kpi-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px;
+    }
+    .analysis-kpi-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .analysis-kpi {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px;
+      padding: 9px 10px; text-align: center;
+    }
+    .analysis-kpi-lbl { font-size: 11px; font-weight: 700; color: var(--muted); }
+    .analysis-kpi-val { font-size: 14.5px; font-weight: 900; color: var(--text); margin-top: 3px; }
+    .analysis-kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .delta-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 800;
+    }
+    .delta-pill.up { background: #fee2e2; color: #b91c1c; }
+    .delta-pill.down { background: #dcfce7; color: #166534; }
+    .delta-pill.flat { background: #f1f5f9; color: #475569; }
+    .mom-diff-cols {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px;
+    }
+    @media (max-width: 390px) {
+      .mom-diff-cols { grid-template-columns: 1fr; }
+    }
+    .mom-box {
+      border-radius: 11px; padding: 9px 10px; border: 1px solid var(--border);
+      background: #f8fafc;
+    }
+    .mom-box.up { background: #fef2f2; border-color: #fecaca; }
+    .mom-box.down { background: #ecfdf5; border-color: #a7f3d0; }
+    .mom-box-title { font-size: 12px; font-weight: 800; margin-bottom: 6px; }
+    .mom-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      font-size: 12px; padding: 3px 0;
+    }
+    .mom-row-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .hbar-row { margin-bottom: 10px; }
+    .hbar-row:last-child { margin-bottom: 0; }
+    .hbar-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 13px; font-weight: 700; margin-bottom: 4px;
+    }
+    .hbar-track {
+      height: 10px; border-radius: 999px; background: #e2e8f0; overflow: hidden;
+    }
+    .hbar-fill {
+      height: 100%; border-radius: 999px; transition: width 0.3s ease;
+    }
+    .ai-score-wrap {
+      display: flex; align-items: center; gap: 14px;
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px; margin-bottom: 12px;
+    }
+    .ai-score-ring { flex-shrink: 0; }
+    .ai-score-verdict { font-size: 13.5px; font-weight: 700; color: var(--text); line-height: 1.55; }
+    .ai-diag-box {
+      border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; border: 1px solid transparent;
+    }
+    .ai-diag-box:last-child { margin-bottom: 0; }
+    .ai-diag-box.leaks { background: #fff7ed; border-color: #fed7aa; color: #9a3412; }
+    .ai-diag-box.plan { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+    .ai-diag-box.kitchen { background: #eff6ff; border-color: #bfdbfe; color: #1e40af; }
+    .ai-diag-title { font-size: 13px; font-weight: 900; margin-bottom: 6px; }
+    .ai-diag-list { margin: 0; padding: 0 18px 0 0; font-size: 13px; line-height: 1.6; }
+    .ai-diag-list li { margin-bottom: 4px; }
+    .ai-diag-list li:last-child { margin-bottom: 0; }
   </style>
 </head>
 <body>
@@ -671,6 +808,14 @@
     </div>
 
     <div id="homeCapAlert"></div>
+
+    <div id="homeGlobalAnalysisCta" class="card analysis-cta-card">
+      <div style="flex:1;min-width:0;">
+        <div style="font-weight:900;font-size:15px;">📊 التحليل الشامل</div>
+        <div style="font-size:12px;opacity:0.9;margin-top:2px;">مقارنة الأشهر، توقّع نهاية الشهر، وتشخيص ذكي لميزانيتك</div>
+      </div>
+      <button type="button" class="btn btn-sm analysis-cta-btn" onclick="openGlobalAnalysis()">📊 فتح التحليل</button>
+    </div>
 
     <div class="card">
       <div class="card-title">
@@ -937,6 +1082,15 @@
         </div>
         <button type="button" id="adminTestFallbackBtn" class="btn btn-outline btn-sm btn-block" onclick="testFallbackAi('admin')">🧪 اختبار الاحتياطي</button>
         <div id="adminTestFallbackResult" style="margin-top:8px;"></div>
+
+        <div class="field" style="margin-top:12px;padding-top:12px;border-top:1px dashed var(--border);margin-bottom:0;">
+          <label for="setYoutubeApiKey">▶️ مفتاح YouTube API (اختياري لمشاهدة الفيديو داخل التطبيق)</label>
+          <div class="key-input-wrap">
+            <input id="setYoutubeApiKey" class="input mono-input" type="password" placeholder="AIza..." autocomplete="off" />
+            <button type="button" id="setYoutubeApiKeyToggleBtn" class="btn btn-soft btn-sm" style="flex:0 0 auto;" onclick="togglePasswordField('setYoutubeApiKey', 'setYoutubeApiKeyToggleBtn')" aria-label="إظهار أو إخفاء المفتاح">👁️</button>
+          </div>
+          <div class="muted" style="margin-top:4px;">🔒 اختياري — يتخزّن محلياً في تلفونك وما يتبعثش لـ Supabase. إذا بقى فارغ، يتفتح بحث يوتيوب تلقائياً.</div>
+        </div>
       </div>
 
       <!-- Supabase Kitchen Sync Settings -->
@@ -980,7 +1134,7 @@
         <div class="switch-row" style="margin-bottom:10px;">
           <div>
             <div style="font-weight:700;font-size:13.5px;">تضمين مفاتيح الذكاء الاصطناعي في كود الربط</div>
-            <div class="muted">يشمل Gemini والمزود الاحتياطي باش تخدم "🍳 واش نطيبو اليوم؟" في هاتف الزوجة (ما يتبعثوش لـ Supabase)</div>
+            <div class="muted">يشمل Gemini، المزود الاحتياطي ومفتاح YouTube (إن وُجد) باش تخدم "🍳 واش نطيبو اليوم؟" في هاتف الزوجة (ما يتبعثوش لـ Supabase)</div>
           </div>
           <input id="setIncludeAiKeyPairing" type="checkbox" class="switch" checked />
         </div>
@@ -1076,6 +1230,16 @@
               <button type="button" id="kitchenTestFallbackBtn" class="btn btn-outline btn-sm" onclick="testFallbackAi('kitchen')">🧪 اختبار الاحتياطي</button>
             </div>
             <div id="kitchenTestFallbackResult" style="margin-top:8px;"></div>
+
+            <div class="field" style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--border);margin-bottom:8px;">
+              <label for="kitchenYoutubeApiKeyInput">▶️ مفتاح YouTube API (اختياري لمشاهدة الفيديو داخل التطبيق)</label>
+              <div class="key-input-wrap">
+                <input id="kitchenYoutubeApiKeyInput" class="input mono-input" type="password" placeholder="AIza..." autocomplete="off" />
+                <button type="button" id="kitchenYoutubeApiKeyToggleBtn" class="btn btn-soft btn-sm" style="flex:0 0 auto;" onclick="togglePasswordField('kitchenYoutubeApiKeyInput', 'kitchenYoutubeApiKeyToggleBtn')" aria-label="إظهار أو إخفاء المفتاح">👁️</button>
+              </div>
+              <div class="muted" style="margin-top:4px;">🔒 يتخزّن محلياً في هاد الهاتف فقط وما يتبعثش لـ Supabase.</div>
+            </div>
+            <button type="button" class="btn btn-soft btn-sm btn-block" onclick="saveKitchenYoutubeKey()">💾 حفظ مفتاح YouTube</button>
           </div>
         </details>
       </div>
@@ -1094,6 +1258,28 @@
         <div class="muted" style="margin-bottom:10px;">هاد الهاتف مضبوط حالياً على <b>وضع الكوزينة</b> (الستوك وليستة القضيان فقط).</div>
         <button type="button" class="btn btn-soft btn-block" onclick="exitKitchenMode()">الرجوع للوضع الكامل</button>
       </div>
+    </div>
+  </section>
+
+  <!-- PAGE 6: GLOBAL ANALYSIS (ADMIN ONLY) -->
+  <section id="page-analysis" class="page">
+    <div class="analysis-head-bar">
+      <h2 class="analysis-head-title"><span>📊</span><span>التحليل الشامل</span></h2>
+      <button type="button" class="btn btn-soft btn-xs" onclick="switchTab('home')">↩️ رجوع</button>
+    </div>
+
+    <!-- Level 1: Instant Offline Local Analytics -->
+    <div id="globalAnalysisLocal"></div>
+
+    <!-- Level 2: AI Smart Financial Advisor Diagnosis -->
+    <div class="card">
+      <div class="card-title">
+        <span>🧠 تشخيص المستشار المالي الذكي</span>
+        <span id="globalAnalysisAiMonthTag" class="muted"></span>
+      </div>
+      <div class="muted" style="margin-bottom:10px;">يحلّل ملخص مصاريفك لآخر 3 أشهر (أرقام إجمالية فقط — بلا ملفات PDF ولا بيانات شخصية) ويعطيك خطة توفير عملية.</div>
+      <button type="button" id="globalAnalysisAiBtn" class="btn btn-primary btn-block" onclick="runGlobalAiAnalysis()">🧠 تحليل ذكي للمعطيات</button>
+      <div id="globalAnalysisAiResults" style="margin-top:12px;"></div>
     </div>
   </section>
 
@@ -1473,12 +1659,39 @@
   </div>
 </div>
 
+<!-- MODAL: INTEGRATED YOUTUBE RECIPE PLAYER -->
+<div id="youtubePlayerModal" class="modal-backdrop" style="z-index:96;" onclick="if(event.target===this) closeModal('youtubePlayerModal')">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h3 id="ytPlayerTitle" style="font-size:15px;line-height:1.35;flex:1;min-width:0;padding-left:8px;">▶️ فيديو الوصفة</h3>
+      <button type="button" class="close-btn" onclick="closeModal('youtubePlayerModal')">✕</button>
+    </div>
+    <div id="ytPlayerChannel" class="muted" style="margin-bottom:8px;"></div>
+    <div class="yt-iframe-wrap">
+      <iframe
+        id="ytPlayerIframe"
+        src=""
+        title="فيديو الوصفة"
+        frameborder="0"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+        allowfullscreen
+      ></iframe>
+    </div>
+    <div style="margin-top:12px;display:flex;gap:8px;">
+      <a id="ytOpenExternalLink" class="btn btn-outline btn-sm" style="flex:1;text-decoration:none;" href="#" target="_blank" rel="noopener noreferrer">↗️ فتح في تطبيق يوتيوب</a>
+      <button type="button" class="btn btn-soft btn-sm" style="flex:0 0 auto;" onclick="closeModal('youtubePlayerModal')">إغلاق</button>
+    </div>
+  </div>
+</div>
+
 <script>
 /* =========================
    1. STATE & DEFAULTS (START AT 0)
    ========================= */
 const STORAGE_KEY = 'masroufi_state_v2';
 const MEAL_SUGGESTIONS_CACHE_KEY = 'masroufi_meal_suggestions_v1';
+const GLOBAL_ANALYSIS_CACHE_KEY = 'masroufi_global_analysis_v1';
 const DEFAULT_AI_MODEL = 'gemini-3.8-flash';
 const DEFAULT_AI_FALLBACK_URL = 'https://api.groq.com/openai/v1/chat/completions';
 const DEFAULT_AI_FALLBACK_MODEL = 'llama-3.3-70b-versatile';
@@ -1702,6 +1915,7 @@ function createFreshState() {
       aiFallbackUrl: DEFAULT_AI_FALLBACK_URL,
       aiFallbackApiKey: '',
       aiFallbackModel: DEFAULT_AI_FALLBACK_MODEL,
+      youtubeApiKey: '',
       appMode: 'admin',           // 'admin' | 'kitchen'
       hidePricesInKitchen: true,
       kitchenPin: '',
@@ -1763,6 +1977,7 @@ function migrateStateObject(parsed) {
       aiFallbackUrl: normalizeAiFallbackUrl(parsedSettings.aiFallbackUrl),
       aiFallbackApiKey: typeof parsedSettings.aiFallbackApiKey === 'string' ? parsedSettings.aiFallbackApiKey.trim() : '',
       aiFallbackModel: normalizeAiFallbackModel(parsedSettings.aiFallbackModel),
+      youtubeApiKey: typeof parsedSettings.youtubeApiKey === 'string' ? parsedSettings.youtubeApiKey.trim() : '',
       appMode: parsedSettings.appMode === 'kitchen' ? 'kitchen' : 'admin',
       hidePricesInKitchen: typeof parsedSettings.hidePricesInKitchen === 'boolean' ? parsedSettings.hidePricesInKitchen : true,
       kitchenPin: typeof parsedSettings.kitchenPin === 'string' ? parsedSettings.kitchenPin : '',
@@ -2163,6 +2378,9 @@ function closeModal(id) {
     catDeletePendingId = null;
   } else if (id === 'pdfPreviewModal') {
     activePdfTxId = null;
+  } else if (id === 'youtubePlayerModal') {
+    const ytIframe = document.getElementById('ytPlayerIframe');
+    if (ytIframe) ytIframe.src = '';
   }
 }
 
@@ -2210,6 +2428,9 @@ function applyAppMode() {
   const aiBanner = document.getElementById('aiReceiptBanner');
   if (aiBanner) aiBanner.style.display = kitchen ? 'none' : 'block';
 
+  const homeAnalysisCta = document.getElementById('homeGlobalAnalysisCta');
+  if (homeAnalysisCta) homeAnalysisCta.style.display = kitchen ? 'none' : 'flex';
+
   const shopSubtabs = document.getElementById('shopSubtabs');
   if (shopSubtabs) shopSubtabs.style.display = kitchen ? 'none' : 'grid';
 
@@ -2251,7 +2472,7 @@ function applyAppMode() {
     const activePage = document.getElementById('page-' + activeTab);
     if (activePage) activePage.classList.add('active');
     document.querySelectorAll('#adminBottomNav .nav-btn').forEach(b => b.classList.remove('active'));
-    const navBtn = document.getElementById('nav-' + activeTab);
+    const navBtn = document.getElementById('nav-' + (activeTab === 'analysis' ? 'home' : activeTab));
     if (navBtn) navBtn.classList.add('active');
     if (activeTab === 'shop') {
       ['list','stock','dict','stats'].forEach(k => {
@@ -2264,6 +2485,11 @@ function applyAppMode() {
   }
 
   updateSyncUI();
+}
+
+function openGlobalAnalysis() {
+  if (isKitchenMode()) return;
+  switchTab('analysis');
 }
 
 function switchTab(tab) {
@@ -4311,6 +4537,15 @@ function renderFoodStats() {
   const cycles = activeProds.map(p => ({ name: p.name, days: getAvgCycleDays(p) })).filter(x => x.days);
 
   el.innerHTML = `
+    ${!isKitchenMode() ? `
+    <div class="card analysis-cta-card">
+      <div style="flex:1;min-width:0;">
+        <div style="font-weight:900;font-size:14.5px;">📊 التحليل الشامل للميزانية</div>
+        <div style="font-size:12px;opacity:0.9;margin-top:2px;">مقارنة الأشهر، التوقعات، وتشخيص المستشار الذكي</div>
+      </div>
+      <button type="button" class="btn btn-sm analysis-cta-btn" onclick="openGlobalAnalysis()">📊 فتح التحليل</button>
+    </div>` : ''}
+
     <div class="card">
       <div class="card-title"><span>⚖️ الأساسيات مقابل الكماليات</span></div>
       ${grand === 0 ? `<div class="muted">ابدا استعمل ليستة القضيان أو سكان التيكي باش يبانلك تحليل الأساسيات والكماليات.</div>` : `
@@ -4863,7 +5098,47 @@ let mealCurrentDishes = [];
 let mealShownDishNames = [];
 let mealIsLoading = false;
 let mealExpandedSteps = {};
+let mealExpandedYoutube = {};
+let mealYoutubeLoading = {};
+const mealYoutubeCache = new Map();
 let mealLastCachedMeta = null;
+
+function decodeHtmlEntities(str) {
+  const s = String(str || '');
+  if (!s || !s.includes('&')) return s;
+  const txt = document.createElement('textarea');
+  txt.innerHTML = s;
+  return txt.value;
+}
+
+function getDishYoutubeQuery(dish) {
+  const q = String((dish && dish.youtubeQuery) || '').trim();
+  if (q && !/^https?:\/\//i.test(q)) return q;
+  const name = String((dish && dish.name) || '').trim();
+  return name ? `طريقة تحضير ${name} جزائري` : 'وصفة طبخ جزائرية سهلة';
+}
+
+function openExternalUrl(url) {
+  try {
+    const win = window.open(url, '_blank', 'noopener,noreferrer');
+    if (win) return;
+  } catch (e) {}
+  try {
+    const a = document.createElement('a');
+    a.href = url;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  } catch (e) {}
+}
+
+function openYoutubeSearchExternal(query, toastMsg = '') {
+  const url = `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
+  if (toastMsg) showToast(toastMsg);
+  openExternalUrl(url);
+}
 
 function normalizeIngredientKey(name) {
   return String(name || '').trim().replace(/\s+/g, ' ').toLowerCase();
@@ -5039,6 +5314,8 @@ function openMealSuggestModal() {
     if (cached && Array.isArray(cached.dishes) && cached.dishes.length) {
       mealCurrentDishes = cached.dishes;
       mealExpandedSteps = {};
+      mealExpandedYoutube = {};
+      mealYoutubeLoading = {};
       mealLastCachedMeta = {
         fromCache: true,
         timestamp: cached.timestamp || 0,
@@ -5110,8 +5387,9 @@ ${allIngredientsText}
 2. أولوية قصوى للأطباق الجزائرية الأصيلة والمعروفة في البيوت الجزائرية (origin: "dz") مثل: جواز، طاجين زيتون، مثوم، دولمة، شخشوخة، عدس، لوبيا، شربة، محاجب، شكشوكة، معقودة، قراتان جزايري، كسكس، طاجين بطاطا، إلخ. لا تقترح طبقاً أجنبياً بسيطاً (origin: "foreign") إلا إذا لم تسمح المكونات بطبق جزائري مناسب.
 3. قلّل المكونات الناقصة إلى أدنى حد ممكن (من 0 إلى 3 مكونات كحد أقصى لكل طبق).
 4. اكتب كل المحتوى بلغة عربية بسيطة وطبيعية مفهومة في الجزائر.
-5. قدّم لكل طبق من 4 إلى 6 خطوات تحضير قصيرة وواضحة ومرتبة.${excludeBlock}
-6. أرجع JSON صالحاً فقط مطابقاً تماماً لهذا المخطط بدون أي نص إضافي أو علامات Markdown:
+5. قدّم لكل طبق من 4 إلى 6 خطوات تحضير قصيرة وواضحة ومرتبة.
+6. أضف لكل طبق حقل "youtubeQuery" يحتوي فقط على عبارة بحث دقيقة باللغة العربية/الجزائرية للبحث عن وصفة الطبق على يوتيوب (مثال: "طريقة تحضير طاجين زيتون جزائري سهل"). ممنوع تماماً اختراع أو كتابة روابط URL.${excludeBlock}
+7. أرجع JSON صالحاً فقط مطابقاً تماماً لهذا المخطط بدون أي نص إضافي أو علامات Markdown:
 {
   "dishes": [
     {
@@ -5121,7 +5399,8 @@ ${allIngredientsText}
       "summary": "جملة قصيرة تشرح لماذا يناسب المكونات المتوفرة",
       "availableIngredients": ["بطاطا", "دجاج"],
       "missingIngredients": ["معدنوس"],
-      "steps": ["الخطوة 1", "الخطوة 2", "الخطوة 3", "الخطوة 4"]
+      "steps": ["الخطوة 1", "الخطوة 2", "الخطوة 3", "الخطوة 4"],
+      "youtubeQuery": "طريقة تحضير طاجين زيتون جزائري سهل"
     }
   ]
 }`;
@@ -5138,21 +5417,29 @@ function parseMealSuggestionsJson(parsedOrText) {
   const dishes = rawList
     .filter(d => d && typeof d === 'object' && String(d.name || '').trim())
     .slice(0, 3)
-    .map(d => ({
-      name: String(d.name || '').trim(),
-      origin: String(d.origin || '').trim().toLowerCase() === 'foreign' ? 'foreign' : 'dz',
-      prepTime: String(d.prepTime || '30 دقيقة').trim(),
-      summary: String(d.summary || '').trim(),
-      availableIngredients: Array.isArray(d.availableIngredients)
-        ? d.availableIngredients.map(x => String(x || '').trim()).filter(Boolean)
-        : [],
-      missingIngredients: Array.isArray(d.missingIngredients)
-        ? d.missingIngredients.map(x => String(x || '').trim()).filter(Boolean)
-        : [],
-      steps: Array.isArray(d.steps)
-        ? d.steps.map(x => String(x || '').trim()).filter(Boolean)
-        : []
-    }));
+    .map(d => {
+      const name = String(d.name || '').trim();
+      const rawYtQuery = String(d.youtubeQuery || '').trim();
+      const youtubeQuery = (rawYtQuery && !/^https?:\/\//i.test(rawYtQuery))
+        ? rawYtQuery
+        : `طريقة تحضير ${name} جزائري`;
+      return {
+        name,
+        origin: String(d.origin || '').trim().toLowerCase() === 'foreign' ? 'foreign' : 'dz',
+        prepTime: String(d.prepTime || '30 دقيقة').trim(),
+        summary: String(d.summary || '').trim(),
+        availableIngredients: Array.isArray(d.availableIngredients)
+          ? d.availableIngredients.map(x => String(x || '').trim()).filter(Boolean)
+          : [],
+        missingIngredients: Array.isArray(d.missingIngredients)
+          ? d.missingIngredients.map(x => String(x || '').trim()).filter(Boolean)
+          : [],
+        steps: Array.isArray(d.steps)
+          ? d.steps.map(x => String(x || '').trim()).filter(Boolean)
+          : [],
+        youtubeQuery
+      };
+    });
 
   if (!dishes.length) {
     const emptyErr = new Error('لم يتمكن الذكاء الاصطناعي من اقتراح أطباق واضحة.');
@@ -5232,6 +5519,8 @@ async function fetchMealSuggestions(excludeCurrent = false) {
     const nowTs = Date.now();
     mealCurrentDishes = dishes;
     mealExpandedSteps = {};
+    mealExpandedYoutube = {};
+    mealYoutubeLoading = {};
     mealLastCachedMeta = {
       fromCache: false,
       timestamp: nowTs,
@@ -5303,6 +5592,183 @@ function toggleMealSteps(idx) {
   const btn = document.getElementById('mealStepsBtn-' + idx);
   if (box) box.style.display = mealExpandedSteps[idx] ? 'block' : 'none';
   if (btn) btn.textContent = mealExpandedSteps[idx] ? '👨‍🍳 إخفاء طريقة التحضير' : '👨‍🍳 طريقة التحضير';
+}
+
+function renderMealYoutubeVideosHtml(dishIdx, videos, query) {
+  const cards = videos.map((v, vidIdx) => `
+    <button type="button" class="yt-video-item" onclick="openMealYoutubeVideo(${dishIdx}, ${vidIdx})">
+      <div class="yt-thumb-wrap">
+        <img src="${esc(v.thumb)}" alt="" loading="lazy" />
+        <span class="yt-thumb-play">▶</span>
+      </div>
+      <div class="yt-video-meta">
+        <div class="yt-video-title">${esc(v.title)}</div>
+        <div class="yt-video-channel">📺 ${esc(v.channelTitle || 'YouTube')}</div>
+      </div>
+    </button>
+  `).join('');
+
+  const searchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
+  return `
+    <div class="yt-results-head">
+      <span>▶️ فيديوهات مقترحة للوصفة</span>
+      <a href="${esc(searchUrl)}" target="_blank" rel="noopener noreferrer" style="color:#dc2626;text-decoration:none;font-weight:800;">↗️ المزيد</a>
+    </div>
+    <div class="yt-video-list">${cards}</div>
+  `;
+}
+
+function openYoutubePlayerModal(videoId, title, channelTitle) {
+  const cleanId = String(videoId || '').trim();
+  if (!/^[a-zA-Z0-9_-]{6,20}$/.test(cleanId)) {
+    showToast('⚠️ رابط الفيديو غير صالح');
+    return;
+  }
+  const titleEl = document.getElementById('ytPlayerTitle');
+  const channelEl = document.getElementById('ytPlayerChannel');
+  const iframe = document.getElementById('ytPlayerIframe');
+  const extLink = document.getElementById('ytOpenExternalLink');
+  const modal = document.getElementById('youtubePlayerModal');
+
+  if (titleEl) titleEl.textContent = title || '▶️ فيديو الوصفة';
+  if (channelEl) channelEl.textContent = channelTitle ? `📺 ${channelTitle}` : '';
+  if (extLink) extLink.href = `https://www.youtube.com/watch?v=${encodeURIComponent(cleanId)}`;
+  if (iframe) {
+    iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(cleanId)}?autoplay=1&rel=0`;
+  }
+  if (modal) modal.classList.add('open');
+}
+
+function openMealYoutubeVideo(dishIdx, vidIdx) {
+  const dish = mealCurrentDishes[dishIdx];
+  if (!dish) return;
+  const query = getDishYoutubeQuery(dish);
+  const cached = mealYoutubeCache.get(query.toLowerCase());
+  const video = cached && cached[vidIdx];
+  if (!video) return;
+  openYoutubePlayerModal(video.videoId, video.title, video.channelTitle);
+}
+
+async function handleMealYoutubeClick(idx) {
+  const dish = mealCurrentDishes[idx];
+  if (!dish) return;
+  if (mealYoutubeLoading[idx]) return;
+
+  const query = getDishYoutubeQuery(dish);
+  const ytKey = String(state.settings.youtubeApiKey || '').trim();
+
+  // Case B: No YouTube API key configured -> direct external YouTube search
+  if (!ytKey) {
+    openYoutubeSearchExternal(query);
+    return;
+  }
+
+  const cacheKey = query.toLowerCase();
+  const box = document.getElementById('mealYtBox-' + idx);
+  const btn = document.getElementById('mealYtBtn-' + idx);
+
+  // Toggle collapse if already open with cached results
+  if (mealExpandedYoutube[idx] && mealYoutubeCache.has(cacheKey)) {
+    mealExpandedYoutube[idx] = false;
+    if (box) box.style.display = 'none';
+    if (btn) btn.textContent = '▶️ فيديو الوصفة';
+    return;
+  }
+
+  // Memory cache hit: zero extra YouTube API quota spent
+  if (mealYoutubeCache.has(cacheKey)) {
+    const cachedVideos = mealYoutubeCache.get(cacheKey);
+    mealExpandedYoutube[idx] = true;
+    if (box) {
+      box.innerHTML = renderMealYoutubeVideosHtml(idx, cachedVideos, query);
+      box.style.display = 'block';
+    }
+    if (btn) btn.textContent = '▶️ إخفاء الفيديوهات';
+    return;
+  }
+
+  // Offline check -> fallback cleanly
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    openYoutubeSearchExternal(query, '📴 راك أوفلاين — جاري فتح بحث يوتيوب');
+    return;
+  }
+
+  // Case A: Fetch 3 embeddable videos on demand via YouTube Data API v3
+  mealYoutubeLoading[idx] = true;
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = '⏳ جاري البحث...';
+  }
+  if (box) {
+    box.innerHTML = `<div class="muted" style="text-align:center;padding:8px 0;">⏳ جاري البحث عن فيديوهات الوصفة...</div>`;
+    box.style.display = 'block';
+  }
+
+  try {
+    const apiUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=3&q=${encodeURIComponent(query)}&key=${encodeURIComponent(ytKey)}`;
+    const resp = await fetchWithTimeout(apiUrl, { method: 'GET' }, 12000);
+
+    if (!resp.ok) {
+      const isQuotaOrForbidden = resp.status === 403 || resp.status === 429;
+      if (box) {
+        box.style.display = 'none';
+        box.innerHTML = '';
+      }
+      openYoutubeSearchExternal(
+        query,
+        isQuotaOrForbidden
+          ? '⚡ تم التحويل لبحث يوتيوب (انتهت كوطا المفتاح أو مرفوض)'
+          : '⚡ تعذّر البحث داخل التطبيق — جاري فتح يوتيوب'
+      );
+      return;
+    }
+
+    const data = await resp.json().catch(() => ({}));
+    const rawItems = Array.isArray(data && data.items) ? data.items : [];
+    const videos = rawItems
+      .map(item => {
+        const videoId = String(item && item.id && item.id.videoId || '').trim();
+        const sn = (item && item.snippet) || {};
+        const thumbs = sn.thumbnails || {};
+        const thumb = (thumbs.medium && thumbs.medium.url) || (thumbs.high && thumbs.high.url) || (thumbs.default && thumbs.default.url) || '';
+        return {
+          videoId,
+          title: decodeHtmlEntities(sn.title || dish.name),
+          channelTitle: decodeHtmlEntities(sn.channelTitle || ''),
+          thumb
+        };
+      })
+      .filter(v => /^[a-zA-Z0-9_-]{6,20}$/.test(v.videoId))
+      .slice(0, 3);
+
+    if (!videos.length) {
+      if (box) {
+        box.style.display = 'none';
+        box.innerHTML = '';
+      }
+      openYoutubeSearchExternal(query, '🔎 جاري فتح نتائج البحث على يوتيوب');
+      return;
+    }
+
+    mealYoutubeCache.set(cacheKey, videos);
+    mealExpandedYoutube[idx] = true;
+    if (box) {
+      box.innerHTML = renderMealYoutubeVideosHtml(idx, videos, query);
+      box.style.display = 'block';
+    }
+  } catch (err) {
+    if (box) {
+      box.style.display = 'none';
+      box.innerHTML = '';
+    }
+    openYoutubeSearchExternal(query, '⚡ تعذّر الاتصال بـ YouTube API — جاري فتح يوتيوب');
+  } finally {
+    mealYoutubeLoading[idx] = false;
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = mealExpandedYoutube[idx] ? '▶️ إخفاء الفيديوهات' : '▶️ فيديو الوصفة';
+    }
+  }
 }
 
 function addMissingIngredientsToShoppingList(dishIdx) {
@@ -5419,6 +5885,11 @@ function renderMealSuggestions() {
          </div>`
       : '';
 
+    const ytQuery = getDishYoutubeQuery(dish);
+    const cachedYts = mealYoutubeCache.get(ytQuery.toLowerCase());
+    const ytOpen = !!(mealExpandedYoutube[idx] && cachedYts && cachedYts.length);
+    const ytBoxHtml = `<div id="mealYtBox-${idx}" class="yt-results-box" style="display:${ytOpen ? 'block' : 'none'};">${ytOpen ? renderMealYoutubeVideosHtml(idx, cachedYts, ytQuery) : ''}</div>`;
+
     const addMissingBtn = hasMissing
       ? (allMissingInList
           ? `<button type="button" class="btn btn-xs btn-soft" style="color:#065f46;" onclick="addMissingIngredientsToShoppingList(${idx})">✅ الناقص راهو في الليستة</button>`
@@ -5436,8 +5907,10 @@ function renderMealSuggestions() {
         ${missHtml}
         <div class="meal-card-actions">
           ${dish.steps.length ? `<button type="button" id="mealStepsBtn-${idx}" class="btn btn-xs btn-soft" onclick="toggleMealSteps(${idx})">${stepsOpen ? '👨‍🍳 إخفاء طريقة التحضير' : '👨‍🍳 طريقة التحضير'}</button>` : ''}
+          <button type="button" id="mealYtBtn-${idx}" class="btn btn-xs btn-yt" onclick="handleMealYoutubeClick(${idx})">${ytOpen ? '▶️ إخفاء الفيديوهات' : '▶️ فيديو الوصفة'}</button>
           ${addMissingBtn}
         </div>
+        ${ytBoxHtml}
         ${stepsHtml}
       </div>
     `;
@@ -5448,6 +5921,773 @@ function renderMealSuggestions() {
     ${cardsHtml}
     <button type="button" id="mealSuggestMoreBtn" class="btn btn-soft btn-block" onclick="fetchMealSuggestions(true)">🔄 اقتراحات أخرى</button>
   `;
+}
+
+/* =========================
+   10C. GLOBAL FINANCIAL ANALYSIS ("📊 التحليل الشامل" — ADMIN ONLY)
+   ========================= */
+const SMALL_EXPENSE_THRESHOLD_DZD = 1000;
+let globalAnalysisAiLoading = false;
+
+function getPrevMonthStr(ym, monthsBack = 1) {
+  const parts = String(ym || getCurrentMonthStr()).split('-');
+  const y = Number(parts[0]) || new Date().getFullYear();
+  const m = (Number(parts[1]) || (new Date().getMonth() + 1)) - 1;
+  const d = new Date(y, m - monthsBack, 1);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+}
+
+function getDaysInMonthStr(ym) {
+  const parts = String(ym || getCurrentMonthStr()).split('-');
+  const y = Number(parts[0]) || new Date().getFullYear();
+  const m = Number(parts[1]) || (new Date().getMonth() + 1);
+  return new Date(y, m, 0).getDate();
+}
+
+function getElapsedDaysInMonth(ym) {
+  const totalDays = getDaysInMonthStr(ym);
+  const currentYm = getCurrentMonthStr();
+  if (ym === currentYm) {
+    return Math.max(1, Math.min(totalDays, new Date().getDate()));
+  }
+  if (ym < currentYm) return totalDays;
+  return 1;
+}
+
+function isFoodExpenseCategory(catId) {
+  if (catId === 'supermarket' || catId === 'produce' || catId === 'meat') return true;
+  const c = state.categories.find(x => x.id === catId);
+  return !!(c && c.isFood);
+}
+
+function computeMonthAnalytics(ym) {
+  const txs = (state.transactions || []).filter(t => (t.date || '').startsWith(ym));
+  const expenses = txs.filter(t => t.type === 'expense');
+  const extraIncome = txs.filter(t => t.type === 'income').reduce((a, t) => a + Number(t.amount || 0), 0);
+  const baseIncome = Number(state.settings.monthlyIncome || 0);
+  const totalIncome = baseIncome + extraIncome;
+  const totalSpent = expenses.reduce((a, t) => a + Number(t.amount || 0), 0);
+  const totalSaved = txs.filter(t => t.type === 'save').reduce((a, t) => a + Number(t.amount || 0), 0);
+  const byCat = {};
+  let foodSpent = 0;
+  let smallCount = 0;
+  let smallTotal = 0;
+  const smallByCat = {};
+
+  expenses.forEach(t => {
+    const amt = Number(t.amount || 0);
+    const cid = t.category || 'other';
+    byCat[cid] = (byCat[cid] || 0) + amt;
+    if (isFoodExpenseCategory(cid)) foodSpent += amt;
+    if (amt > 0 && amt <= SMALL_EXPENSE_THRESHOLD_DZD) {
+      smallCount++;
+      smallTotal += amt;
+      smallByCat[cid] = (smallByCat[cid] || 0) + amt;
+    }
+  });
+
+  const saveRate = totalIncome > 0 ? Math.round((totalSaved / totalIncome) * 100) : 0;
+  return {
+    ym,
+    txCount: expenses.length,
+    baseIncome,
+    extraIncome,
+    totalIncome,
+    totalSpent,
+    totalSaved,
+    saveRate,
+    byCat,
+    foodSpent,
+    smallCount,
+    smallTotal,
+    smallByCat
+  };
+}
+
+function computeGlobalAnalysisSnapshot(ym = selectedMonth) {
+  const curr = computeMonthAnalytics(ym);
+  const prevYm = getPrevMonthStr(ym, 1);
+  const prev2Ym = getPrevMonthStr(ym, 2);
+  const prev = computeMonthAnalytics(prevYm);
+  const prev2 = computeMonthAnalytics(prev2Ym);
+
+  // Month-over-Month diff
+  const momDiff = curr.totalSpent - prev.totalSpent;
+  const momPct = prev.totalSpent > 0 ? Math.round((momDiff / prev.totalSpent) * 100) : null;
+
+  const allCatIds = new Set([...Object.keys(curr.byCat), ...Object.keys(prev.byCat)]);
+  const catDeltas = [];
+  allCatIds.forEach(cid => {
+    const cVal = curr.byCat[cid] || 0;
+    const pVal = prev.byCat[cid] || 0;
+    const delta = cVal - pVal;
+    if (delta !== 0) {
+      catDeltas.push({ id: cid, cat: getCat(cid), curr: cVal, prev: pVal, delta });
+    }
+  });
+  const topIncreased = catDeltas.filter(x => x.delta > 0).sort((a, b) => b.delta - a.delta).slice(0, 3);
+  const topDecreased = catDeltas.filter(x => x.delta < 0).sort((a, b) => a.delta - b.delta).slice(0, 3);
+
+  // End-of-Month Projection
+  const daysInMonth = getDaysInMonthStr(ym);
+  const elapsedDays = getElapsedDaysInMonth(ym);
+  const remainingDays = Math.max(0, daysInMonth - elapsedDays);
+  const isCurrentMonth = ym === getCurrentMonthStr();
+  const avgDailySpent = elapsedDays > 0 ? (curr.totalSpent / elapsedDays) : 0;
+  const projectedSpent = Math.round(avgDailySpent * daysInMonth);
+  const projectedNet = curr.totalIncome - projectedSpent;
+  const targetPct = Number(state.settings.savingsTargetPct || 0);
+  const targetSavingsAmt = Math.round((curr.totalIncome * targetPct) / 100);
+
+  let projLevel = 'ok';
+  if (curr.totalIncome > 0) {
+    if (projectedNet < 0) projLevel = 'danger';
+    else if (projectedNet < targetSavingsAmt || (curr.totalIncome > 0 && (projectedNet / curr.totalIncome) < 0.1)) projLevel = 'warn';
+  }
+
+  // Top 5 budget drains
+  const top5Categories = Object.entries(curr.byCat)
+    .filter(([, val]) => val > 0)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5)
+    .map(([cid, val]) => ({
+      id: cid,
+      cat: getCat(cid),
+      amount: val,
+      pctOfSpent: curr.totalSpent > 0 ? Math.round((val / curr.totalSpent) * 100) : 0
+    }));
+
+  // Small expense leaks top categories
+  const smallTopCats = Object.entries(curr.smallByCat)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3)
+    .map(([cid, val]) => ({ cat: getCat(cid), amount: val }));
+
+  // Kitchen & groceries index
+  const activeProds = getActiveProducts();
+  const stockAvailableCount = activeProds.filter(p => (p.status || 'ok') !== 'out').length;
+  const stockLowCount = activeProds.filter(p => p.status === 'low').length;
+  const stockOutCount = activeProds.filter(p => p.status === 'out').length;
+  const activeShopList = getActiveShoppingList();
+  const shopListUnchecked = activeShopList.filter(s => !s.checked).length;
+  const foodShareOfSpent = curr.totalSpent > 0 ? Math.round((curr.foodSpent / curr.totalSpent) * 100) : 0;
+  const foodShareOfIncome = curr.totalIncome > 0 ? Math.round((curr.foodSpent / curr.totalIncome) * 100) : 0;
+  const monthWasteTotal = getActiveWasteLog()
+    .filter(w => (w.date || '').startsWith(ym))
+    .reduce((a, w) => a + Number(w.amount || 0), 0);
+
+  return {
+    ym,
+    prevYm,
+    prev2Ym,
+    curr,
+    prev,
+    prev2,
+    momDiff,
+    momPct,
+    topIncreased,
+    topDecreased,
+    daysInMonth,
+    elapsedDays,
+    remainingDays,
+    isCurrentMonth,
+    avgDailySpent,
+    projectedSpent,
+    projectedNet,
+    targetPct,
+    targetSavingsAmt,
+    projLevel,
+    top5Categories,
+    smallTopCats,
+    kitchen: {
+      foodSpent: curr.foodSpent,
+      foodShareOfSpent,
+      foodShareOfIncome,
+      totalActiveProducts: activeProds.length,
+      stockAvailableCount,
+      stockLowCount,
+      stockOutCount,
+      shopListCount: activeShopList.length,
+      shopListUnchecked,
+      monthWasteTotal
+    }
+  };
+}
+
+function loadGlobalAnalysisCache() {
+  try {
+    const raw = localStorage.getItem(GLOBAL_ANALYSIS_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || !parsed.analysis || typeof parsed.analysis !== 'object') return null;
+    return parsed;
+  } catch (e) {
+    return null;
+  }
+}
+
+function saveGlobalAnalysisCache(payload) {
+  try {
+    localStorage.setItem(GLOBAL_ANALYSIS_CACHE_KEY, JSON.stringify(payload));
+  } catch (e) {}
+}
+
+function formatAnalysisDateTime(ts) {
+  if (!ts) return '';
+  try {
+    const d = new Date(ts);
+    const pad = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  } catch (e) {
+    return '';
+  }
+}
+
+function renderGlobalAnalysis() {
+  if (isKitchenMode()) return;
+  const localEl = document.getElementById('globalAnalysisLocal');
+  const monthTagEl = document.getElementById('globalAnalysisAiMonthTag');
+  if (!localEl) return;
+
+  const snap = computeGlobalAnalysisSnapshot(selectedMonth);
+  if (monthTagEl) monthTagEl.textContent = `📅 ${snap.ym}`;
+
+  // 1. Month-over-Month Card
+  const maxMom = Math.max(snap.curr.totalSpent, snap.prev.totalSpent, 1);
+  const currBarW = Math.round((snap.curr.totalSpent / maxMom) * 100);
+  const prevBarW = Math.round((snap.prev.totalSpent / maxMom) * 100);
+  const momPillCls = snap.momDiff > 0 ? 'up' : (snap.momDiff < 0 ? 'down' : 'flat');
+  const momArrow = snap.momDiff > 0 ? '▲' : (snap.momDiff < 0 ? '▼' : '●');
+  const momSign = snap.momDiff > 0 ? '+' : '';
+  const momPctText = snap.momPct !== null ? ` (${snap.momPct > 0 ? '+' : ''}${snap.momPct}%)` : (snap.curr.totalSpent > 0 ? ' (شهر جديد)' : '');
+
+  const incRowsHtml = snap.topIncreased.length
+    ? snap.topIncreased.map(x => `
+        <div class="mom-row">
+          <span class="mom-row-name">${x.cat.icon} ${esc(x.cat.name)}</span>
+          <b style="color:#b91c1c;white-space:nowrap;">+${fmt(x.delta)}</b>
+        </div>
+      `).join('')
+    : `<div class="muted" style="font-size:11.5px;">لا توجد زيادة مقارنة بالشهر الماضي.</div>`;
+
+  const decRowsHtml = snap.topDecreased.length
+    ? snap.topDecreased.map(x => `
+        <div class="mom-row">
+          <span class="mom-row-name">${x.cat.icon} ${esc(x.cat.name)}</span>
+          <b style="color:#166534;white-space:nowrap;">${fmt(x.delta)}</b>
+        </div>
+      `).join('')
+    : `<div class="muted" style="font-size:11.5px;">لا يوجد انخفاض مقارنة بالشهر الماضي.</div>`;
+
+  const momCardHtml = `
+    <div class="card">
+      <div class="card-title">
+        <span>📅 مقارنة شهر بشهر</span>
+        <span class="delta-pill ${momPillCls}">${momArrow} ${momSign}${fmt(snap.momDiff)}${esc(momPctText)}</span>
+      </div>
+      <div class="analysis-kpi-grid">
+        <div class="analysis-kpi">
+          <div class="analysis-kpi-lbl">هاد الشهر (${esc(snap.ym)})</div>
+          <div class="analysis-kpi-val">${fmt(snap.curr.totalSpent)}</div>
+          <div class="hbar-track" style="margin-top:6px;height:7px;">
+            <div class="hbar-fill" style="width:${currBarW}%;background:#059669;"></div>
+          </div>
+        </div>
+        <div class="analysis-kpi">
+          <div class="analysis-kpi-lbl">الشهر السابق (${esc(snap.prevYm)})</div>
+          <div class="analysis-kpi-val">${fmt(snap.prev.totalSpent)}</div>
+          <div class="hbar-track" style="margin-top:6px;height:7px;">
+            <div class="hbar-fill" style="width:${prevBarW}%;background:#64748b;"></div>
+          </div>
+        </div>
+      </div>
+      <div class="mom-diff-cols">
+        <div class="mom-box up">
+          <div class="mom-box-title" style="color:#b91c1c;">📈 أكثر 3 فئات زادت</div>
+          ${incRowsHtml}
+        </div>
+        <div class="mom-box down">
+          <div class="mom-box-title" style="color:#166534;">📉 أكثر 3 فئات نقصت</div>
+          ${decRowsHtml}
+        </div>
+      </div>
+    </div>
+  `;
+
+  // 2. End-of-Month Projection Card
+  let projBodyHtml = '';
+  if (snap.curr.totalIncome <= 0) {
+    projBodyHtml = `
+      <div class="analysis-kpi-grid">
+        <div class="analysis-kpi">
+          <div class="analysis-kpi-lbl">معدل الصرف اليومي</div>
+          <div class="analysis-kpi-val">${fmt(snap.avgDailySpent)}</div>
+          <div class="analysis-kpi-sub">على مدار ${snap.elapsedDays} يوم</div>
+        </div>
+        <div class="analysis-kpi">
+          <div class="analysis-kpi-lbl">المتوقّع لنهاية الشهر</div>
+          <div class="analysis-kpi-val">${fmt(snap.projectedSpent)}</div>
+          <div class="analysis-kpi-sub">(${snap.daysInMonth} يوم)</div>
+        </div>
+      </div>
+      <div class="alert alert-info" style="margin:0;">
+        💡 اضبط <b>المدخول الشهري</b> في الإعدادات باش يحسبلك التطبيق الفائض أو العجز المتوقّع في نهاية الشهر تلقائياً.
+      </div>
+    `;
+  } else {
+    const projRatio = Math.min(100, Math.round((snap.projectedSpent / snap.curr.totalIncome) * 100));
+    const projBarColor = snap.projLevel === 'danger' ? '#dc2626' : (snap.projLevel === 'warn' ? '#d97706' : '#059669');
+    const projAlertCls = snap.projLevel === 'danger' ? 'alert-danger' : (snap.projLevel === 'warn' ? 'alert-warn' : 'alert-ok');
+    const projVerdict = snap.projectedNet < 0
+      ? `🚨 <b>عجز متوقّع: ${fmt(Math.abs(snap.projectedNet))}</b> — بهذا الإيقاع (${fmt(snap.avgDailySpent)}/يوم) رح تفوت مدخولك الشهري.`
+      : (snap.projLevel === 'warn'
+          ? `⚠️ <b>فائض ضيّق متوقّع: +${fmt(snap.projectedNet)}</b> — أقل من هدف التخبية (${snap.targetPct}% ≈ ${fmt(snap.targetSavingsAmt)}).`
+          : `✅ <b>فائض متوقّع ممتاز: +${fmt(snap.projectedNet)}</b> — راك ماشي في المسار الصحيح نحو هدف التخبية!`);
+
+    projBodyHtml = `
+      <div class="analysis-kpi-grid cols-3">
+        <div class="analysis-kpi">
+          <div class="analysis-kpi-lbl">الصرف اليومي</div>
+          <div class="analysis-kpi-val" style="font-size:13px;">${fmt(snap.avgDailySpent)}</div>
+          <div class="analysis-kpi-sub">${snap.elapsedDays}/${snap.daysInMonth} يوم</div>
+        </div>
+        <div class="analysis-kpi">
+          <div class="analysis-kpi-lbl">${snap.isCurrentMonth ? 'المتوقّع للصرف' : 'إجمالي الصرف'}</div>
+          <div class="analysis-kpi-val" style="font-size:13px;color:${projBarColor};">${fmt(snap.projectedSpent)}</div>
+          <div class="analysis-kpi-sub">${projRatio}% من المدخول</div>
+        </div>
+        <div class="analysis-kpi">
+          <div class="analysis-kpi-lbl">${snap.projectedNet >= 0 ? 'الفائض المتوقّع' : 'العجز المتوقّع'}</div>
+          <div class="analysis-kpi-val" style="font-size:13px;color:${projBarColor};">${snap.projectedNet >= 0 ? '+' : '-'}${fmt(Math.abs(snap.projectedNet))}</div>
+          <div class="analysis-kpi-sub">${snap.isCurrentMonth ? `باقي ${snap.remainingDays} يوم` : 'شهر مكتمل'}</div>
+        </div>
+      </div>
+      <div class="hbar-track" style="height:10px;margin-bottom:8px;">
+        <div class="hbar-fill" style="width:${projRatio}%;background:${projBarColor};"></div>
+      </div>
+      <div class="alert ${projAlertCls}" style="margin:0;">${projVerdict}</div>
+    `;
+  }
+
+  const projectionCardHtml = `
+    <div class="card">
+      <div class="card-title">
+        <span>🔮 توقّع نهاية الشهر</span>
+        <span class="muted">المدخول: ${fmt(snap.curr.totalIncome)}</span>
+      </div>
+      ${projBodyHtml}
+    </div>
+  `;
+
+  // 3. Top 5 Budget Drains + Small Expense Leaks
+  const maxTopVal = snap.top5Categories.length ? snap.top5Categories[0].amount : 1;
+  const top5Html = snap.top5Categories.length
+    ? snap.top5Categories.map((item, idx) => {
+        const barW = Math.max(6, Math.round((item.amount / maxTopVal) * 100));
+        return `
+          <div class="hbar-row">
+            <div class="hbar-top">
+              <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><b>#${idx + 1}</b> ${item.cat.icon} ${esc(item.cat.name)}</span>
+              <span style="white-space:nowrap;"><b>${fmt(item.amount)}</b> <span class="muted">(${item.pctOfSpent}%)</span></span>
+            </div>
+            <div class="hbar-track">
+              <div class="hbar-fill" style="width:${barW}%;background:${item.cat.color || '#059669'};"></div>
+            </div>
+          </div>
+        `;
+      }).join('')
+    : `<div class="muted" style="text-align:center;padding:8px;">مازال ما تسجّلت حتى مصاريف في شهر ${esc(snap.ym)}.</div>`;
+
+  const smallSharePct = snap.curr.totalSpent > 0 ? Math.round((snap.curr.smallTotal / snap.curr.totalSpent) * 100) : 0;
+  const smallCatsInline = snap.smallTopCats.length
+    ? `<div class="muted" style="margin-top:5px;">أكثرها في: ${snap.smallTopCats.map(x => `${x.cat.icon} ${esc(x.cat.name)} (${fmt(x.amount)})`).join(' • ')}</div>`
+    : '';
+  const smallAlertCls = snap.curr.smallCount >= 8 || smallSharePct >= 20 ? 'alert-warn' : 'alert-info';
+  const smallLeaksHtml = `
+    <div class="divider"></div>
+    <div style="font-weight:800;font-size:13.5px;margin-bottom:6px;">💧 تسربات المصاريف الصغيرة (≤ ${fmt(SMALL_EXPENSE_THRESHOLD_DZD)})</div>
+    ${snap.curr.smallCount > 0 ? `
+      <div class="alert ${smallAlertCls}" style="margin:0;">
+        <div><b>${snap.curr.smallCount}</b> ${snap.curr.smallCount === 1 ? 'عملية صغيرة' : 'عمليات صغيرة'} مجموعها <b>${fmt(snap.curr.smallTotal)}</b> (${smallSharePct}% من مصاريف الشهر).</div>
+        ${smallCatsInline}
+      </div>
+    ` : `<div class="muted">لا توجد مصاريف صغيرة متكررة تحت ${fmt(SMALL_EXPENSE_THRESHOLD_DZD)} هاد الشهر.</div>`}
+  `;
+
+  const top5CardHtml = `
+    <div class="card">
+      <div class="card-title"><span>🔥 أكبر 5 مستنزفين للميزانية</span></div>
+      ${top5Html}
+      ${smallLeaksHtml}
+    </div>
+  `;
+
+  // 4. Kitchen & Groceries Index
+  const k = snap.kitchen;
+  const kitchenCardHtml = `
+    <div class="card">
+      <div class="card-title">
+        <span>🛒 مؤشر المطبخ والمشتريات</span>
+        <span class="muted">${k.foodShareOfSpent}% من المصاريف</span>
+      </div>
+      <div class="hbar-row" style="margin-bottom:10px;">
+        <div class="hbar-top">
+          <span>🥗 مصاريف الأكل والقضيان</span>
+          <span><b>${fmt(k.foodSpent)}</b>${snap.curr.totalIncome > 0 ? ` <span class="muted">(${k.foodShareOfIncome}% من المدخول)</span>` : ''}</span>
+        </div>
+        <div class="hbar-track">
+          <div class="hbar-fill" style="width:${Math.min(100, k.foodShareOfSpent)}%;background:#10b981;"></div>
+        </div>
+      </div>
+      <div class="analysis-kpi-grid cols-3" style="margin-bottom:${k.monthWasteTotal > 0 ? '8px' : '0'};">
+        <div class="analysis-kpi">
+          <div class="analysis-kpi-lbl">🏠 متوفر في الستوك</div>
+          <div class="analysis-kpi-val" style="color:#059669;">${k.stockAvailableCount}</div>
+          <div class="analysis-kpi-sub">${k.stockLowCount > 0 ? `${k.stockLowCount} قريب يخلص` : `من أصل ${k.totalActiveProducts}`}</div>
+        </div>
+        <div class="analysis-kpi">
+          <div class="analysis-kpi-lbl">📝 في الليستة</div>
+          <div class="analysis-kpi-val" style="color:#1d4ed8;">${k.shopListCount}</div>
+          <div class="analysis-kpi-sub">${k.shopListUnchecked} غير مشترى</div>
+        </div>
+        <div class="analysis-kpi">
+          <div class="analysis-kpi-lbl">🔴 خلاص / ناقص</div>
+          <div class="analysis-kpi-val" style="color:${k.stockOutCount > 0 ? '#dc2626' : '#059669'};">${k.stockOutCount}</div>
+          <div class="analysis-kpi-sub">سلعة منتهية</div>
+        </div>
+      </div>
+      ${k.monthWasteTotal > 0 ? `<div class="alert alert-danger" style="margin:0;">🗑️ تبذير مسجّل هاد الشهر: <b>${fmt(k.monthWasteTotal)}</b></div>` : ''}
+    </div>
+  `;
+
+  localEl.innerHTML = momCardHtml + projectionCardHtml + top5CardHtml + kitchenCardHtml;
+
+  // Render Level 2 cached/loading AI diagnosis
+  renderGlobalAnalysisAiCard();
+}
+
+function setGlobalAnalysisAiLoading(loading) {
+  globalAnalysisAiLoading = loading;
+  const btn = document.getElementById('globalAnalysisAiBtn');
+  if (btn) {
+    btn.disabled = loading;
+    btn.textContent = loading ? '⏳ جاري التحليل الذكي...' : '🧠 تحليل ذكي للمعطيات';
+  }
+}
+
+function openAiSettingsFromAnalysis(target = 'key') {
+  switchTab('settings');
+  setTimeout(() => {
+    const inp = document.getElementById(
+      target === 'model'
+        ? 'setAiModel'
+        : (target === 'fallback' ? 'setAiFallbackKey' : 'setAiKey')
+    );
+    if (inp) {
+      inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      inp.focus();
+      if (target === 'model' && inp.select) inp.select();
+    }
+  }, 120);
+}
+
+function renderGlobalAnalysisAiError(message, options = {}) {
+  const container = document.getElementById('globalAnalysisAiResults');
+  if (!container) return;
+  const target = options.settingsTarget || 'key';
+  const shortcutLabel = target === 'model'
+    ? '⚙️ افتح الإعدادات لتحديث موديل Gemini'
+    : (target === 'fallback' ? '⚡ افتح إعدادات المزود الاحتياطي' : '⚙️ افتح الإعدادات لإعداد الذكاء الاصطناعي');
+  const shortcutBtn = options.showSettingsShortcut
+    ? `<button type="button" class="btn btn-outline btn-sm btn-block" style="margin-top:8px;" onclick="openAiSettingsFromAnalysis('${target}')">${shortcutLabel}</button>`
+    : '';
+  const detailHtml = options.detail
+    ? `<div class="muted" style="margin-top:6px;word-break:break-word;">${esc(options.detail)}</div>`
+    : '';
+  container.innerHTML = `
+    <div class="alert alert-danger" style="margin:0;">
+      <div><b>${esc(message)}</b></div>
+      ${detailHtml}
+      ${shortcutBtn}
+    </div>
+  `;
+}
+
+function renderGlobalAnalysisAiCard() {
+  const container = document.getElementById('globalAnalysisAiResults');
+  if (!container) return;
+  setGlobalAnalysisAiLoading(globalAnalysisAiLoading);
+
+  if (globalAnalysisAiLoading) {
+    container.innerHTML = `
+      <div class="meal-loading" style="margin-top:0;">
+        <div class="meal-spinner"></div>
+        <b>المستشار المالي الذكي راهو يحلّل أرقامك...</b>
+        <div class="muted" style="margin-top:4px;">ثواني قليلة وتخرجلك النتيجة وخطة التوفير</div>
+      </div>
+    `;
+    return;
+  }
+
+  const cached = loadGlobalAnalysisCache();
+  if (!cached || !cached.analysis) {
+    if (!hasAnyTextAiConfigured()) {
+      container.innerHTML = `
+        <div class="alert alert-warn" style="margin:0;">
+          🔑 باش تستعمل التشخيص الذكي، زيد مفتاح <b>Gemini</b> أو <b>المزود الاحتياطي</b> في الإعدادات.
+          <button type="button" class="btn btn-outline btn-sm btn-block" style="margin-top:8px;" onclick="openAiSettingsFromAnalysis('key')">⚙️ فتح الإعدادات</button>
+        </div>
+      `;
+    } else {
+      container.innerHTML = `
+        <div class="empty-state" style="padding:14px 10px;">
+          <div class="big">🧠</div>
+          اضغط على <b>«🧠 تحليل ذكي للمعطيات»</b> باش تحصل على تقييم شامل، نقاط التسرب، وخطة توفير مخصّصة للشهر القادم.
+        </div>
+      `;
+    }
+    return;
+  }
+
+  const a = cached.analysis;
+  const score = Math.max(1, Math.min(10, Math.round(Number(a.healthScore) || 5)));
+  const scoreColor = score >= 7 ? '#059669' : (score >= 4 ? '#d97706' : '#dc2626');
+  const r = 30;
+  const circ = 2 * Math.PI * r;
+  const dash = (score / 10) * circ;
+
+  const providerBadge = cached.provider === 'fallback'
+    ? `<span class="ai-provider-badge fallback">⚡ احتياطي${cached.providerLabel && cached.providerLabel !== 'مزود احتياطي' ? ' • ' + esc(cached.providerLabel.replace(/^احتياطي\s*\((.+)\)$/, '$1')) : ''}</span>`
+    : `<span class="ai-provider-badge gemini">✨ ${esc(cached.providerLabel || 'Gemini')}</span>`;
+
+  const genDate = formatAnalysisDateTime(cached.timestamp);
+  const monthNote = cached.month && cached.month !== selectedMonth
+    ? ` • شهر ${cached.month}`
+    : (cached.month ? ` • شهر ${cached.month}` : '');
+
+  const leaksHtml = Array.isArray(a.leaks) && a.leaks.length
+    ? `<div class="ai-diag-box leaks">
+         <div class="ai-diag-title">⚠️ نقاط التسرب المالي</div>
+         <ul class="ai-diag-list">${a.leaks.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+       </div>`
+    : '';
+
+  const planHtml = Array.isArray(a.actionPlan) && a.actionPlan.length
+    ? `<div class="ai-diag-box plan">
+         <div class="ai-diag-title">✅ خطة التوفير للشهر القادم</div>
+         <ul class="ai-diag-list">${a.actionPlan.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+       </div>`
+    : '';
+
+  const kitchenTipHtml = a.kitchenTip
+    ? `<div class="ai-diag-box kitchen">
+         <div class="ai-diag-title">🍳 نصيحة الكوزينة والقضيان</div>
+         <div style="font-size:13px;line-height:1.55;">${esc(a.kitchenTip)}</div>
+       </div>`
+    : '';
+
+  container.innerHTML = `
+    <div class="ai-provider-bar">
+      ${providerBadge}
+      <span class="muted">🕒 ${esc(genDate)}${esc(monthNote)}</span>
+    </div>
+    <div class="ai-score-wrap">
+      <svg class="ai-score-ring" width="76" height="76" viewBox="0 0 76 76" aria-label="التقييم ${score} من 10">
+        <circle cx="38" cy="38" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="8" />
+        <circle cx="38" cy="38" r="${r}" fill="none" stroke="${scoreColor}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${dash.toFixed(2)} ${circ.toFixed(2)}" transform="rotate(-90 38 38)" />
+        <text x="38" y="37" text-anchor="middle" font-size="18" font-weight="900" fill="${scoreColor}">${score}</text>
+        <text x="38" y="51" text-anchor="middle" font-size="10.5" font-weight="700" fill="#64748b">/ 10</text>
+      </svg>
+      <div style="flex:1;min-width:0;">
+        <div class="muted" style="font-weight:800;margin-bottom:3px;">صحة الميزانية</div>
+        <div class="ai-score-verdict">${esc(a.verdict || '')}</div>
+      </div>
+    </div>
+    ${leaksHtml}
+    ${planHtml}
+    ${kitchenTipHtml}
+  `;
+}
+
+function buildGlobalAnalysisAiPayload(snap) {
+  const formatMonthCats = (mData) => {
+    const entries = Object.entries(mData.byCat)
+      .filter(([, v]) => v > 0)
+      .sort((a, b) => b[1] - a[1]);
+    if (!entries.length) return 'لا توجد مصاريف مسجلة';
+    return entries.map(([cid, val]) => `${getCat(cid).name}: ${Math.round(val)} دج`).join('، ');
+  };
+
+  const systemPrompt = 'أنت مستشار مالي عائلي جزائري عملي، مشجع وواقعي، خبير في تسيير ميزانية الأسرة الجزائرية بالدينار الجزائري (دج). أرجع دائماً JSON صالحاً فقط بدون أي نص إضافي أو علامات Markdown.';
+
+  const userPrompt = `إليك ملخصاً رقمياً إجمالياً لميزانية عائلة جزائرية (بدون أي بيانات شخصية):
+- الشهر المختار: ${snap.ym} (انقضى ${snap.elapsedDays} من أصل ${snap.daysInMonth} يوم)
+- المدخول الشهري الأساسي: ${Math.round(snap.curr.baseIncome)} دج (مدخول إضافي هذا الشهر: ${Math.round(snap.curr.extraIncome)} دج، الإجمالي: ${Math.round(snap.curr.totalIncome)} دج)
+- هدف التخبية: ${snap.targetPct}% | التخبية الفعلية هذا الشهر: ${Math.round(snap.curr.totalSaved)} دج (نسبة التخبية: ${snap.curr.saveRate}%) | رصيد الحصّالة الإجمالي: ${Math.round(getPiggyBalance())} دج
+- إجمالي مصاريف ${snap.ym}: ${Math.round(snap.curr.totalSpent)} دج | التوقّع لنهاية الشهر: ${Math.round(snap.projectedSpent)} دج (${snap.projectedNet >= 0 ? 'فائض متوقّع +' : 'عجز متوقّع -'}${Math.round(Math.abs(snap.projectedNet))} دج)
+- المصاريف الصغيرة المتكررة (≤ ${SMALL_EXPENSE_THRESHOLD_DZD} دج): ${snap.curr.smallCount} عملية بمجموع ${Math.round(snap.curr.smallTotal)} دج
+- ملخص آخر 3 أشهر حسب الفئة:
+  * ${snap.ym} (الإجمالي ${Math.round(snap.curr.totalSpent)} دج): ${formatMonthCats(snap.curr)}
+  * ${snap.prevYm} (الإجمالي ${Math.round(snap.prev.totalSpent)} دج): ${formatMonthCats(snap.prev)}
+  * ${snap.prev2Ym} (الإجمالي ${Math.round(snap.prev2.totalSpent)} دج): ${formatMonthCats(snap.prev2)}
+- ملخص الكوزينة والقضيان:
+  * مصاريف الأكل والقضيان هذا الشهر: ${Math.round(snap.kitchen.foodSpent)} دج (${snap.kitchen.foodShareOfSpent}% من المصاريف)
+  * حالة الستوك: ${snap.kitchen.stockAvailableCount} متوفر، ${snap.kitchen.stockLowCount} قريب يخلص، ${snap.kitchen.stockOutCount} خلاص، ${snap.kitchen.shopListCount} في الليستة
+  * تبذير مسجّل هذا الشهر: ${Math.round(snap.kitchen.monthWasteTotal)} دج
+
+التعليمات الصارمة:
+1. اكتب بالعربية البسيطة الواضحة والمفهومة في الجزائر، بأرقام تقريبية بالدج مبنية فقط على المعطيات أعلاه.
+2. أعطِ تقييماً موضوعياً من 1 إلى 10 في "healthScore".
+3. اذكر 3 نقاط تسرب مالي ملموسة في "leaks" و3 خطوات توفير عملية قابلة للتطبيق الشهر القادم في "actionPlan" ونصيحة عملية واحدة للكوزينة والقضيان في "kitchenTip".
+4. أرجع JSON صالحاً فقط مطابقاً تماماً لهذا المخطط بدون أي نص إضافي أو علامات Markdown:
+{
+  "healthScore": 7,
+  "verdict": "تقييم عام قصير ومشجع",
+  "leaks": ["نقطة تسرب 1 مع رقم تقريبي بالدج", "نقطة 2", "نقطة 3"],
+  "actionPlan": ["خطة توفير عملية 1 للشهر القادم", "خطة 2", "خطة 3"],
+  "kitchenTip": "نصيحة عملية لترشيد مصاريف القضيان والكوزينة"
+}`;
+
+  return { systemPrompt, userPrompt };
+}
+
+function parseGlobalAnalysisJson(parsedOrText) {
+  const parsed = typeof parsedOrText === 'string'
+    ? extractJsonFromAiText(parsedOrText)
+    : parsedOrText;
+
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    const err = new Error('رد غير مطابق لمخطط التشخيص المالي');
+    err.isJsonError = true;
+    err.shortReason = 'JSON غير مطابق';
+    throw err;
+  }
+
+  const rawScore = Number(parsed.healthScore);
+  const healthScore = Number.isFinite(rawScore) ? Math.max(1, Math.min(10, Math.round(rawScore))) : 5;
+  const verdict = String(parsed.verdict || '').trim();
+  const leaks = Array.isArray(parsed.leaks)
+    ? parsed.leaks.map(x => String(x || '').trim()).filter(Boolean).slice(0, 5)
+    : [];
+  const actionPlan = Array.isArray(parsed.actionPlan)
+    ? parsed.actionPlan.map(x => String(x || '').trim()).filter(Boolean).slice(0, 5)
+    : [];
+  const kitchenTip = String(parsed.kitchenTip || '').trim();
+
+  if (!verdict && !leaks.length && !actionPlan.length) {
+    const err = new Error('الرد لا يحتوي على تشخيص مالي واضح');
+    err.isJsonError = true;
+    err.shortReason = 'رد فارغ';
+    throw err;
+  }
+
+  return {
+    healthScore,
+    verdict: verdict || 'تم تحليل معطيات ميزانيتك بنجاح.',
+    leaks,
+    actionPlan,
+    kitchenTip
+  };
+}
+
+async function runGlobalAiAnalysis() {
+  if (isKitchenMode() || globalAnalysisAiLoading) return;
+
+  if (!hasAnyTextAiConfigured()) {
+    renderGlobalAnalysisAiError('🔑 ما كاينش مفتاح ذكاء اصطناعي محفوظ.', {
+      detail: 'زيد مفتاح Gemini المجاني أو مفتاح مزود احتياطي (Groq / OpenRouter / Mistral) في الإعدادات باش يشتغل التحليل الذكي.',
+      showSettingsShortcut: true
+    });
+    return;
+  }
+
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    renderGlobalAnalysisAiError('📴 راك أوفلاين (ما كاينش اتصال بالأنترنت).', {
+      detail: 'التحليل المحلي الفوق يخدم 100% أوفلاين، أما تشخيص الذكاء الاصطناعي فيحتاج اتصال بالأنترنت.'
+    });
+    return;
+  }
+
+  const snap = computeGlobalAnalysisSnapshot(selectedMonth);
+  const hasAnyData = snap.curr.totalSpent > 0 || snap.prev.totalSpent > 0 || snap.prev2.totalSpent > 0 || snap.curr.totalIncome > 0 || snap.kitchen.totalActiveProducts > 0;
+  if (!hasAnyData) {
+    renderGlobalAnalysisAiError('📭 ما كاينش معطيات كافية للتحليل حالياً.', {
+      detail: 'سجّل مدخولك أو بعض المصاريف أولاً باش يقدر المستشار الذكي يعطيك تشخيص دقيق.'
+    });
+    return;
+  }
+
+  const { systemPrompt, userPrompt } = buildGlobalAnalysisAiPayload(snap);
+  setGlobalAnalysisAiLoading(true);
+  renderGlobalAnalysisAiCard();
+
+  try {
+    const result = await callTextAI({
+      systemPrompt,
+      userPrompt,
+      expectJson: true,
+      temperature: 0.5,
+      validate: parseGlobalAnalysisJson
+    });
+
+    const payload = {
+      analysis: result.data,
+      month: snap.ym,
+      timestamp: Date.now(),
+      provider: result.provider,
+      providerLabel: result.providerLabel
+    };
+    saveGlobalAnalysisCache(payload);
+    setGlobalAnalysisAiLoading(false);
+    renderGlobalAnalysisAiCard();
+
+    if (result.fallbackUsed) {
+      showToast('⚡ تم التحويل تلقائياً للمزود الاحتياطي');
+    } else {
+      showToast('✅ تم توليد التشخيص المالي الذكي', 'ok');
+    }
+  } catch (err) {
+    setGlobalAnalysisAiLoading(false);
+    if (err && err.code === 'BOTH_FAILED') {
+      renderGlobalAnalysisAiError('❌ تعذر الاتصال بـ Gemini والمزود الاحتياطي معاً.', {
+        detail: err.detail || 'راجع مفاتيح الذكاء الاصطناعي والأنترنت ثم عاود جرّب.',
+        showSettingsShortcut: true,
+        settingsTarget: 'fallback'
+      });
+    } else if (err && err.code === 'FALLBACK_FAILED') {
+      renderGlobalAnalysisAiError(`❌ ${err.message || 'تعذر الاتصال بالمزود الاحتياطي.'}`, {
+        detail: err.detail || 'راجع مفتاح وموديل المزود الاحتياطي في الإعدادات.',
+        showSettingsShortcut: true,
+        settingsTarget: 'fallback'
+      });
+    } else if (err && err.code === 429) {
+      renderGlobalAnalysisAiError('⏳ تجاوزت الحد المجاني لـ Gemini API (خطأ 429).', {
+        detail: 'استنى دقيقة وعاود جرّب، ولا أضف مزود احتياطي (Groq / OpenRouter / Mistral) في الإعدادات للتحويل التلقائي.',
+        showSettingsShortcut: true,
+        settingsTarget: 'fallback'
+      });
+    } else if (err && err.code === 403) {
+      renderGlobalAnalysisAiError('🔑 مفتاح Gemini API غير صالح أو مرفوض.', {
+        detail: 'تأكد أنك نسخت المفتاح صحيحاً من Google AI Studio.',
+        showSettingsShortcut: true
+      });
+    } else if (err && err.code === 404) {
+      const badModel = err.model || getConfiguredAiModel();
+      renderGlobalAnalysisAiError(`🤖 موديل Gemini (${badModel}) غير متاح أو غير موجود (خطأ 404).`, {
+        detail: 'حدّث اسم موديل الذكاء الاصطناعي في الإعدادات باسم موديل متاح وعاود جرّب.' + (err.message ? ` (${err.message})` : ''),
+        showSettingsShortcut: true,
+        settingsTarget: 'model'
+      });
+    } else if ((typeof navigator !== 'undefined' && navigator.onLine === false) || (err && err.name === 'TypeError')) {
+      renderGlobalAnalysisAiError('📴 تعذّر الاتصال بالأنترنت.', {
+        detail: 'تأكد من الكونكسيون وعاود جرّب.'
+      });
+    } else {
+      renderGlobalAnalysisAiError('❌ صار خطأ أثناء التحليل الذكي.', {
+        detail: (err && err.message) ? err.message : 'عاود جرّب بعد ثواني.'
+      });
+    }
+  }
 }
 
 /* =========================
@@ -5582,6 +6822,14 @@ function renderSettings() {
     if (setFbModelEl) setFbModelEl.value = getConfiguredAiFallbackModel();
     syncFallbackPresetHighlight('admin');
 
+    const setYtKeyEl = document.getElementById('setYoutubeApiKey');
+    const setYtKeyToggleEl = document.getElementById('setYoutubeApiKeyToggleBtn');
+    if (setYtKeyEl) {
+      setYtKeyEl.value = state.settings.youtubeApiKey || '';
+      setYtKeyEl.type = 'password';
+    }
+    if (setYtKeyToggleEl) setYtKeyToggleEl.textContent = '👁️';
+
     const sync = state.settings.sync || {};
     document.getElementById('setSyncUrl').value = sync.supabaseUrl || '';
     document.getElementById('setSyncKey').value = sync.supabaseKey || '';
@@ -5628,6 +6876,14 @@ function renderSettings() {
     if (kFbUrlInput) kFbUrlInput.value = getConfiguredAiFallbackUrl();
     if (kFbModelInput) kFbModelInput.value = getConfiguredAiFallbackModel();
     syncFallbackPresetHighlight('kitchen');
+
+    const kYtKeyInput = document.getElementById('kitchenYoutubeApiKeyInput');
+    const kYtKeyToggle = document.getElementById('kitchenYoutubeApiKeyToggleBtn');
+    if (kYtKeyInput) {
+      kYtKeyInput.value = state.settings.youtubeApiKey || '';
+      kYtKeyInput.type = 'password';
+    }
+    if (kYtKeyToggle) kYtKeyToggle.textContent = '👁️';
   }
   updateSyncUI();
 }
@@ -5739,6 +6995,8 @@ function saveKitchenFallbackAi() {
   const urlEl = document.getElementById(urlId);
   const modelEl = document.getElementById(modelId);
   const toggleBtn = document.getElementById(toggleId);
+  const ytKeyEl = document.getElementById('kitchenYoutubeApiKeyInput');
+  const ytToggleBtn = document.getElementById('kitchenYoutubeApiKeyToggleBtn');
 
   const key = keyEl ? (keyEl.value || '').trim() : '';
   const rawUrl = urlEl ? (urlEl.value || '').trim() : '';
@@ -5752,6 +7010,12 @@ function saveKitchenFallbackAi() {
   state.settings.aiFallbackApiKey = key;
   state.settings.aiFallbackUrl = url;
   state.settings.aiFallbackModel = model;
+  if (ytKeyEl) {
+    state.settings.youtubeApiKey = (ytKeyEl.value || '').trim();
+    ytKeyEl.value = state.settings.youtubeApiKey;
+    ytKeyEl.type = 'password';
+  }
+  if (ytToggleBtn) ytToggleBtn.textContent = '👁️';
   saveState();
 
   if (keyEl) {
@@ -5765,6 +7029,19 @@ function saveKitchenFallbackAi() {
 
   const label = detectFallbackProviderLabel(url) || 'المزود الاحتياطي';
   showToast(key ? `✅ تم حفظ المزود الاحتياطي (${label}) محلياً` : `🗑️ تم مسح مفتاح المزود الاحتياطي`, key ? 'ok' : '');
+}
+
+function saveKitchenYoutubeKey() {
+  const inp = document.getElementById('kitchenYoutubeApiKeyInput');
+  const toggleBtn = document.getElementById('kitchenYoutubeApiKeyToggleBtn');
+  if (!inp) return;
+  const ytKey = (inp.value || '').trim();
+  state.settings.youtubeApiKey = ytKey;
+  saveState();
+  inp.value = ytKey;
+  inp.type = 'password';
+  if (toggleBtn) toggleBtn.textContent = '👁️';
+  showToast(ytKey ? '✅ تم حفظ مفتاح YouTube محلياً' : '🗑️ تم مسح مفتاح YouTube (الفتح التلقائي في يوتيوب)', ytKey ? 'ok' : '');
 }
 
 async function testFallbackAi(scope = 'admin') {
@@ -5935,6 +7212,10 @@ function buildKitchenPairingCode(cfg) {
   if (aiFallbackModel) {
     payload.aiFallbackModel = aiFallbackModel;
   }
+  const youtubeApiKey = String(cfg.youtubeApiKey || '').trim();
+  if (youtubeApiKey) {
+    payload.youtubeApiKey = youtubeApiKey;
+  }
   return encodeBase64Utf8(JSON.stringify(payload));
 }
 
@@ -5957,6 +7238,8 @@ async function copyKitchenPairingCode() {
   const effectiveFbUrl = normalizeAiFallbackUrl(formFbUrlRaw || state.settings.aiFallbackUrl);
   const formFbModelRaw = (document.getElementById('setAiFallbackModel')?.value || '').trim();
   const effectiveFbModel = normalizeAiFallbackModel(formFbModelRaw || state.settings.aiFallbackModel);
+  const formYtKey = (document.getElementById('setYoutubeApiKey')?.value || '').trim();
+  const effectiveYtKey = formYtKey || String(state.settings.youtubeApiKey || '').trim();
 
   if (isForbiddenSupabaseKey(supabaseKey)) {
     alert('⚠️ ممنوع استعمال مفتاح سري (sb_secret_ أو service_role)!\nاستعمل فقط مفتاح Publishable (sb_publishable_...) أو مفتاح anon القديم (eyJ...).');
@@ -5996,6 +7279,9 @@ async function copyKitchenPairingCode() {
     state.settings.aiFallbackUrl = effectiveFbUrl;
   }
   state.settings.aiFallbackModel = effectiveFbModel;
+  if (formYtKey) {
+    state.settings.youtubeApiKey = formYtKey;
+  }
   saveState();
 
   const code = buildKitchenPairingCode({
@@ -6008,7 +7294,8 @@ async function copyKitchenPairingCode() {
     aiModel: effectiveAiModel,
     aiFallbackUrl: includeAiKey && effectiveFbKey ? state.settings.aiFallbackUrl : '',
     aiFallbackApiKey: includeAiKey ? effectiveFbKey : '',
-    aiFallbackModel: includeAiKey && effectiveFbKey ? effectiveFbModel : ''
+    aiFallbackModel: includeAiKey && effectiveFbKey ? effectiveFbModel : '',
+    youtubeApiKey: includeAiKey ? effectiveYtKey : ''
   });
 
   const fbBox = document.getElementById('pairingCodeFallbackBox');
@@ -6068,6 +7355,7 @@ function activateKitchenWithPairingCode(inputId) {
   const pairedFallbackUrl = decoded && typeof decoded.aiFallbackUrl === 'string' ? decoded.aiFallbackUrl.trim() : '';
   const pairedFallbackKey = decoded && typeof decoded.aiFallbackApiKey === 'string' ? decoded.aiFallbackApiKey.trim() : '';
   const pairedFallbackModel = decoded && typeof decoded.aiFallbackModel === 'string' ? decoded.aiFallbackModel.trim() : '';
+  const pairedYoutubeKey = decoded && typeof decoded.youtubeApiKey === 'string' ? decoded.youtubeApiKey.trim() : '';
 
   if (isForbiddenSupabaseKey(supabaseKey)) {
     alert('⚠️ كود الربط يحتوي على مفتاح سري غير مسموح به (sb_secret_ أو service_role)!\nأعد توليد الكود بمفتاح Publishable فقط.');
@@ -6100,6 +7388,9 @@ function activateKitchenWithPairingCode(inputId) {
   if (pairedFallbackModel) {
     state.settings.aiFallbackModel = pairedFallbackModel;
   }
+  if (pairedYoutubeKey) {
+    state.settings.youtubeApiKey = pairedYoutubeKey;
+  }
   state.settings.appMode = 'kitchen';
   syncRuntime.lastError = '';
   saveState();
@@ -6123,6 +7414,7 @@ function saveAllSettings() {
   const rawFallbackUrl = (document.getElementById('setAiFallbackUrl')?.value || '').trim();
   const rawFallbackKey = (document.getElementById('setAiFallbackKey')?.value || '').trim();
   const rawFallbackModel = (document.getElementById('setAiFallbackModel')?.value || '').trim();
+  const rawYoutubeKey = (document.getElementById('setYoutubeApiKey')?.value || '').trim();
 
   if (isForbiddenSupabaseKey(rawKey)) {
     alert('⚠️ تحذير أمني: ممنوع حفظ مفتاح سري (sb_secret_ أو service_role) في التطبيق!\nاستعمل فقط مفتاح Publishable (sb_publishable_...) أو مفتاح anon القديم (eyJ...).');
@@ -6163,6 +7455,7 @@ function saveAllSettings() {
   state.settings.aiFallbackUrl = normalizeAiFallbackUrl(rawFallbackUrl);
   state.settings.aiFallbackApiKey = rawFallbackKey;
   state.settings.aiFallbackModel = normalizeAiFallbackModel(rawFallbackModel);
+  state.settings.youtubeApiKey = rawYoutubeKey;
 
   state.settings.hidePricesInKitchen = hidePricesInKitchen;
   state.settings.kitchenPin = kitchenPin;
@@ -6756,8 +8049,12 @@ async function resetAllData() {
   mealCurrentDishes = [];
   mealShownDishNames = [];
   mealExpandedSteps = {};
+  mealExpandedYoutube = {};
+  mealYoutubeLoading = {};
+  mealYoutubeCache.clear();
   mealLastCachedMeta = null;
   try { localStorage.removeItem(MEAL_SUGGESTIONS_CACHE_KEY); } catch (e) {}
+  try { localStorage.removeItem(GLOBAL_ANALYSIS_CACHE_KEY); } catch (e) {}
   await clearAllPdfAttachments();
   saveState();
   activeTab = 'home';
@@ -6782,6 +8079,7 @@ function renderAll() {
   else if (activeTab === 'shop') renderShop();
   else if (activeTab === 'piggy') renderPiggy();
   else if (activeTab === 'settings') renderSettings();
+  else if (activeTab === 'analysis') renderGlobalAnalysis();
 }
 
 document.addEventListener('visibilitychange', () => {

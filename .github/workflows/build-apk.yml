@@ -24,7 +24,12 @@ jobs:
           java-version: '17'
 
       - name: Install Capacitor dependencies
-        run: npm install
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
 
       - name: Add Android platform
         run: |
@@ -65,16 +70,117 @@ jobs:
                       shutil.copy("www/icon-192.png", os.path.join(root, fn))
           EOF
 
-      - name: Sync Capacitor web assets
+      - name: Sync Capacitor web assets and plugins
         run: npx cap sync android
 
-      - name: Build Debug APK
+      - name: Bump Android versionCode and versionName
+        env:
+          RUN_NUMBER: ${{ github.run_number }}
         run: |
+          python3 - << 'EOF'
+          import os, re, sys
+
+          run_number = os.environ["RUN_NUMBER"]
+          gradle_path = "android/app/build.gradle"
+          with open(gradle_path, "r", encoding="utf-8") as f:
+              content = f.read()
+
+          content, vc_count = re.subn(r"\bversionCode\s+\d+", f"versionCode {run_number}", content, count=1)
+          content, vn_count = re.subn(r'\bversionName\s+"[^"]+"', f'versionName "1.1.{run_number}"', content, count=1)
+
+          if vc_count != 1 or vn_count != 1:
+              sys.exit(f"Failed to update versionCode ({vc_count}) or versionName ({vn_count}) in {gradle_path}")
+
+          with open(gradle_path, "w", encoding="utf-8") as f:
+              f.write(content)
+
+          print(f"Updated {gradle_path}: versionCode={run_number}, versionName=1.1.{run_number}")
+          EOF
+
+      - name: Check release signing secrets
+        id: signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            if [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+              echo "::error::KEYSTORE_BASE64 is set, but one or more of KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD is missing."
+              exit 1
+            fi
+            echo "has_keystore=true" >> "$GITHUB_OUTPUT"
+            echo "Release signing enabled via GitHub Secrets."
+          else
+            echo "has_keystore=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::KEYSTORE_BASE64 secret is not configured. Falling back to unsigned/debug APK build (app-debug.apk)."
+          fi
+
+      - name: Build and Sign Release APK
+        if: steps.signing.outputs.has_keystore == 'true'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+
+          printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > /tmp/masroufi-release.jks
+          chmod 600 /tmp/masroufi-release.jks
+
+          (
+            cd android
+            chmod +x gradlew
+            ./gradlew assembleRelease
+          )
+
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          if [ -z "$SDK_ROOT" ] || [ ! -d "$SDK_ROOT/build-tools" ]; then
+            echo "::error::Android SDK build-tools directory not found (ANDROID_HOME='$SDK_ROOT')."
+            exit 1
+          fi
+
+          BUILD_TOOLS_DIR="$(find "$SDK_ROOT/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          if [ -z "$BUILD_TOOLS_DIR" ]; then
+            echo "::error::No versioned build-tools directory found under $SDK_ROOT/build-tools."
+            exit 1
+          fi
+          echo "Using Android build-tools: $BUILD_TOOLS_DIR"
+
+          cd android/app/build/outputs/apk/release
+          "$BUILD_TOOLS_DIR/zipalign" -v -p 4 app-release-unsigned.apk app-release-aligned.apk
+          "$BUILD_TOOLS_DIR/apksigner" sign \
+            --ks /tmp/masroufi-release.jks \
+            --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:KEYSTORE_PASSWORD \
+            --key-pass env:KEY_PASSWORD \
+            --out masroufi-signed.apk \
+            app-release-aligned.apk
+          "$BUILD_TOOLS_DIR/apksigner" verify masroufi-signed.apk
+
+      - name: Clean up temporary release keystore
+        if: always()
+        run: rm -f /tmp/masroufi-release.jks
+
+      - name: Build Debug APK (Fallback)
+        if: steps.signing.outputs.has_keystore != 'true'
+        run: |
+          echo "::warning::Building Debug APK because KEYSTORE_BASE64 is not configured."
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Upload Masroufi APK
+      - name: Upload Signed Release APK
+        if: steps.signing.outputs.has_keystore == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: masroufi-android-apk
+          path: android/app/build/outputs/apk/release/masroufi-signed.apk
+
+      - name: Upload Debug APK (Fallback)
+        if: steps.signing.outputs.has_keystore != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: masroufi-android-apk

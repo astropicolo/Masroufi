@@ -676,12 +676,13 @@
       <!-- Backup & Reset -->
       <div class="card">
         <div class="card-title"><span>💾 النسخ الاحتياطي والبيانات</span></div>
+        <button type="button" class="btn btn-soft btn-sm btn-block" style="margin-bottom:8px;" onclick="exportBackup()">⬇️ حفظ نسخة احتياطية</button>
         <div class="row" style="margin-bottom:8px;">
-          <button class="btn btn-soft btn-sm" onclick="exportBackup()">⬇️ حفظ نسخة احتياطية</button>
-          <button class="btn btn-soft btn-sm" onclick="document.getElementById('importFile').click()">⬆️ استرجاع نسخة</button>
-          <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importBackup(event)" />
+          <button type="button" class="btn btn-soft btn-sm" onclick="document.getElementById('importFile').click()">⬆️ استرجاع نسخة</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="openBackupImportModal()">📋 استرجاع بلصق النص</button>
         </div>
-        <button class="btn btn-danger btn-sm btn-block" onclick="resetAllData()">🗑️ تصفير التطبيق والرجوع للزيرو</button>
+        <input type="file" id="importFile" accept=".json,application/json,text/plain,*/*" style="display:none;" onchange="importBackup(event)" />
+        <button type="button" class="btn btn-danger btn-sm btn-block" onclick="resetAllData()">🗑️ تصفير التطبيق والرجوع للزيرو</button>
       </div>
     </div>
 
@@ -883,6 +884,46 @@
       <button class="close-btn" onclick="closeModal('aiScanModal')">✕</button>
     </div>
     <div id="aiScanBody"></div>
+  </div>
+</div>
+
+<!-- MODAL: BACKUP EXPORT FALLBACK -->
+<div id="backupExportModal" class="modal-backdrop">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h3>💾 نص النسخة الاحتياطية</h3>
+      <button type="button" class="close-btn" onclick="closeModal('backupExportModal')">✕</button>
+    </div>
+    <div class="muted" id="backupExportHint" style="margin-bottom:8px;">
+      انسخ هذا النص واحفظه في مكان آمن (واتساب، الملاحظات أو Drive) لاسترجاع بياناتك لاحقاً.
+    </div>
+    <div class="field">
+      <textarea id="backupExportText" class="input mono-input" rows="10" readonly onclick="this.select()"></textarea>
+    </div>
+    <div class="row" style="margin-top:10px;">
+      <button type="button" class="btn btn-primary btn-sm" onclick="copyBackupExportText()">📋 نسخ النص الاحتياطي</button>
+      <button type="button" class="btn btn-soft btn-sm" onclick="closeModal('backupExportModal')">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: BACKUP IMPORT FROM TEXT -->
+<div id="backupImportModal" class="modal-backdrop">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h3>📋 استرجاع بلصق النص</h3>
+      <button type="button" class="close-btn" onclick="closeModal('backupImportModal')">✕</button>
+    </div>
+    <div class="muted" style="margin-bottom:8px;">
+      لصّق نص النسخة الاحتياطية (JSON) هنا ثم اضغط استرجاع.
+    </div>
+    <div class="field">
+      <textarea id="backupImportText" class="input mono-input" rows="10" placeholder='{"settings": ...}'></textarea>
+    </div>
+    <div class="row" style="margin-top:10px;">
+      <button type="button" class="btn btn-primary btn-sm" onclick="importBackupFromText()">✅ استرجاع البيانات</button>
+      <button type="button" class="btn btn-soft btn-sm" onclick="closeModal('backupImportModal')">إغلاق</button>
+    </div>
   </div>
 </div>
 
@@ -3367,40 +3408,174 @@ async function syncKitchenData(reason = 'auto') {
 /* =========================
    14. BACKUP & RESET
    ========================= */
-function exportBackup() {
-  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `masroufi-backup-${getTodayStr()}.json`;
-  a.click();
-  URL.revokeObjectURL(url);
-  showToast('⬇️ تم تحميل النسخة الاحتياطية');
+function openBackupExportModal(jsonStr, filename) {
+  const ta = document.getElementById('backupExportText');
+  const hint = document.getElementById('backupExportHint');
+  if (ta) ta.value = jsonStr;
+  if (hint) {
+    hint.textContent = `تعذّر فتح نافذة المشاركة/الحفظ تلقائياً (${filename}). انسخ هذا النص واحفظه في مكان آمن (واتساب، الملاحظات أو Drive).`;
+  }
+  const modal = document.getElementById('backupExportModal');
+  if (modal) modal.classList.add('open');
+}
+
+async function copyBackupExportText() {
+  const ta = document.getElementById('backupExportText');
+  const text = ta ? ta.value : '';
+  if (!text) return;
+
+  let copied = false;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      copied = true;
+    } catch (e) {}
+  }
+  if (!copied) {
+    try {
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      copied = document.execCommand('copy');
+    } catch (e) {}
+  }
+  if (!copied) {
+    try {
+      const tmp = document.createElement('textarea');
+      tmp.value = text;
+      tmp.setAttribute('readonly', '');
+      tmp.style.position = 'fixed';
+      tmp.style.opacity = '0';
+      document.body.appendChild(tmp);
+      tmp.select();
+      copied = document.execCommand('copy');
+      document.body.removeChild(tmp);
+    } catch (e) {}
+  }
+
+  if (copied) {
+    showToast('📋 تم نسخ النص الاحتياطي بنجاح');
+  } else {
+    showToast('📋 حدّد النص وانسخه يدوياً من الخانة الفوق');
+  }
+}
+
+async function exportBackup() {
+  const filename = `masroufi-backup-${getTodayStr()}.json`;
+  const jsonStr = JSON.stringify(state, null, 2);
+  const isNative = !!window.Capacitor?.isNativePlatform?.();
+
+  if (isNative) {
+    const Filesystem = window.Capacitor?.Plugins?.Filesystem;
+    const Share = window.Capacitor?.Plugins?.Share;
+
+    if (Filesystem && typeof Filesystem.writeFile === 'function' && Share && typeof Share.share === 'function') {
+      try {
+        const res = await Filesystem.writeFile({
+          path: filename,
+          data: jsonStr,
+          directory: 'CACHE',
+          encoding: 'utf8'
+        });
+        if (!res || !res.uri) {
+          throw new Error('Missing cached backup URI');
+        }
+        await Share.share({
+          title: filename,
+          files: [res.uri],
+          dialogTitle: 'حفظ النسخة الاحتياطية'
+        });
+        showToast('✅ تم حفظ ومشاركة النسخة الاحتياطية');
+        return;
+      } catch (err) {
+        const msg = String((err && (err.message || err.errorMessage)) || err || '').toLowerCase();
+        if (msg.includes('cancel') || msg.includes('dismiss')) {
+          return;
+        }
+        openBackupExportModal(jsonStr, filename);
+        return;
+      }
+    }
+
+    openBackupExportModal(jsonStr, filename);
+    return;
+  }
+
+  try {
+    const blob = new Blob([jsonStr], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast('⬇️ تم تحميل النسخة الاحتياطية');
+  } catch (err) {
+    openBackupExportModal(jsonStr, filename);
+  }
+}
+
+function applyBackupJsonString(rawText, source = 'file') {
+  try {
+    const text = String(rawText || '').trim();
+    if (!text) throw new Error('بيانات فارغة');
+    const parsed = JSON.parse(text);
+    if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.categories) || !parsed.settings || typeof parsed.settings !== 'object') {
+      throw new Error('ملف غير صالح');
+    }
+    state = migrateStateObject(parsed);
+    saveState();
+    if (isKitchenMode()) {
+      activeTab = 'shop';
+      activeShopTab = 'stock';
+    }
+    applyAppMode();
+    populateMonths();
+    renderAll();
+    showToast('✅ تم استرجاع البيانات بنجاح');
+    return true;
+  } catch (e) {
+    showToast(source === 'text' ? '❌ نص النسخة الاحتياطية غير صالح' : '❌ ملف النسخة الاحتياطية غير صالح');
+    return false;
+  }
 }
 
 function importBackup(event) {
-  const file = event.target.files[0];
+  const input = event.target;
+  const file = input && input.files ? input.files[0] : null;
   if (!file) return;
   const reader = new FileReader();
   reader.onload = () => {
-    try {
-      const parsed = JSON.parse(reader.result);
-      if (!parsed.categories || !parsed.settings) throw new Error('ملف غير صالح');
-      state = migrateStateObject(parsed);
-      saveState();
-      if (isKitchenMode()) {
-        activeTab = 'shop';
-        activeShopTab = 'stock';
-      }
-      applyAppMode();
-      populateMonths();
-      renderAll();
-      showToast('✅ تم استرجاع البيانات بنجاح');
-    } catch (e) {
-      showToast('❌ ملف النسخة الاحتياطية غير صالح');
-    }
+    applyBackupJsonString(reader.result, 'file');
+    if (input) input.value = '';
+  };
+  reader.onerror = () => {
+    showToast('❌ تعذّرت قراءة ملف النسخة الاحتياطية');
+    if (input) input.value = '';
   };
   reader.readAsText(file);
+}
+
+function openBackupImportModal() {
+  const ta = document.getElementById('backupImportText');
+  if (ta) ta.value = '';
+  const modal = document.getElementById('backupImportModal');
+  if (modal) modal.classList.add('open');
+}
+
+function importBackupFromText() {
+  const ta = document.getElementById('backupImportText');
+  const raw = ta ? ta.value.trim() : '';
+  if (!raw) {
+    showToast('لصّق نص النسخة الاحتياطية أولاً');
+    return;
+  }
+  if (applyBackupJsonString(raw, 'text')) {
+    if (ta) ta.value = '';
+    closeModal('backupImportModal');
+  }
 }
 
 function resetAllData() {

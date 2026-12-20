@@ -1,0 +1,7 @@
+# Android release keystores (never commit private keys)
+*.jks
+*.keystore
+
+# Dependencies & generated native project
+node_modules/
+android/

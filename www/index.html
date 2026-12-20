@@ -680,10 +680,15 @@
           </div>
           <input id="setAiEnabled" type="checkbox" class="switch" />
         </div>
-        <div class="field" style="margin-bottom:0;">
+        <div class="field">
           <label>مفتاح Gemini API (مجاني من aistudio.google.com)</label>
           <input id="setAiKey" class="input" type="password" placeholder="AIza..." autocomplete="off" />
           <div class="muted" style="margin-top:4px;">🔒 المفتاح يتخزّن محلياً في تلفونك وحدك وما يروح لحتى سرفر آخر.</div>
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label for="setAiModel">🤖 موديل الذكاء الاصطناعي (Gemini Model)</label>
+          <input id="setAiModel" class="input mono-input" type="text" placeholder="gemini-3.8-flash" value="gemini-3.8-flash" autocomplete="off" autocapitalize="off" spellcheck="false" />
+          <div class="muted" style="margin-top:4px;">الافتراضي: <code>gemini-3.8-flash</code> — بدّلو هنا إذا تبدّل الموديل مستقبلاً بلا ما تعاود تثبّت التطبيق.</div>
         </div>
       </div>
 
@@ -787,6 +792,10 @@
             <input id="kitchenAiKeyInput" class="input mono-input" type="password" placeholder="AIza..." autocomplete="off" />
             <button type="button" id="kitchenAiKeyToggleBtn" class="btn btn-soft btn-sm" style="flex:0 0 auto;" onclick="toggleKitchenAiKeyVisibility()" aria-label="إظهار أو إخفاء المفتاح">👁️</button>
           </div>
+        </div>
+        <div class="field" style="margin-bottom:8px;">
+          <label for="kitchenAiModelInput">🤖 موديل الذكاء الاصطناعي (Gemini Model)</label>
+          <input id="kitchenAiModelInput" class="input mono-input" type="text" placeholder="gemini-3.8-flash" value="gemini-3.8-flash" autocomplete="off" autocapitalize="off" spellcheck="false" />
         </div>
         <button type="button" class="btn btn-primary btn-sm btn-block" onclick="saveKitchenAiKey()">💾 حفظ</button>
       </div>
@@ -1070,7 +1079,23 @@
    ========================= */
 const STORAGE_KEY = 'masroufi_state_v2';
 const MEAL_SUGGESTIONS_CACHE_KEY = 'masroufi_meal_suggestions_v1';
+const DEFAULT_AI_MODEL = 'gemini-3.8-flash';
 const SOFT_DELETE_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
+
+function normalizeAiModel(raw) {
+  const cleaned = String(raw || '').trim().replace(/^models\//i, '').trim();
+  return cleaned || DEFAULT_AI_MODEL;
+}
+
+function getConfiguredAiModel() {
+  return normalizeAiModel(state && state.settings ? state.settings.aiModel : '');
+}
+
+function isGeminiModelNotFoundError(status, apiMsg, apiStatus) {
+  if (status === 404 || apiStatus === 'NOT_FOUND') return true;
+  return /model.*(not found|no longer available|not supported|unavailable|deprecated)|is not found for api version/i.test(String(apiMsg || ''));
+}
+
 const DEFAULT_CATEGORIES = [
   { id: 'supermarket', name: 'السوبيرات', icon: '🛒', color: '#10b981', cap: 0, isFood: true },
   { id: 'produce', name: 'الخضرة والفاكية', icon: '🥬', color: '#22c55e', cap: 0, isFood: true },
@@ -1095,6 +1120,7 @@ function createFreshState() {
       emergencyGoal: 0,
       aiEnabled: false,
       aiApiKey: '',
+      aiModel: DEFAULT_AI_MODEL,
       appMode: 'admin',           // 'admin' | 'kitchen'
       hidePricesInKitchen: true,
       kitchenPin: '',
@@ -1147,6 +1173,7 @@ function migrateStateObject(parsed) {
     settings: {
       ...fresh.settings,
       ...parsedSettings,
+      aiModel: normalizeAiModel(parsedSettings.aiModel),
       appMode: parsedSettings.appMode === 'kitchen' ? 'kitchen' : 'admin',
       hidePricesInKitchen: typeof parsedSettings.hidePricesInKitchen === 'boolean' ? parsedSettings.hidePricesInKitchen : true,
       kitchenPin: typeof parsedSettings.kitchenPin === 'string' ? parsedSettings.kitchenPin : '',
@@ -2614,6 +2641,19 @@ function triggerAiScan() {
   document.getElementById('aiReceiptInput').click();
 }
 
+function openAiModelSettingsFromScan() {
+  closeModal('aiScanModal');
+  switchTab('settings');
+  setTimeout(() => {
+    const inp = document.getElementById('setAiModel');
+    if (inp) {
+      inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      inp.focus();
+      if (inp.select) inp.select();
+    }
+  }, 120);
+}
+
 async function handleAiReceiptFile(event) {
   const file = event.target.files[0];
   if (!file) return;
@@ -2633,31 +2673,34 @@ Rules:
 - isLuxury is true for snacks/soda/chips/chocolate/sweets, false for essentials.`;
 
     const key = state.settings.aiApiKey.trim();
-    const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
-    let textOut = null, lastErr = '';
+    const model = normalizeAiModel(state.settings.aiModel || DEFAULT_AI_MODEL);
 
-    for (const model of models) {
-      const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{
-            parts: [
-              { text: prompt },
-              { inline_data: { mime_type: 'image/jpeg', data: base64 } }
-            ]
-          }]
-        })
-      });
-      const data = await resp.json();
-      if (resp.ok && data.candidates && data.candidates[0]?.content?.parts?.[0]?.text) {
-        textOut = data.candidates[0].content.parts[0].text;
-        break;
+    const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{
+          parts: [
+            { text: prompt },
+            { inline_data: { mime_type: 'image/jpeg', data: base64 } }
+          ]
+        }]
+      })
+    });
+    const data = await resp.json().catch(() => ({}));
+    const textOut = resp.ok ? data?.candidates?.[0]?.content?.parts?.[0]?.text : null;
+
+    if (!textOut) {
+      const apiMsg = String(data?.error?.message || '');
+      const apiStatus = String(data?.error?.status || '').toUpperCase();
+      if (isGeminiModelNotFoundError(resp.status, apiMsg, apiStatus)) {
+        const modelErr = new Error(apiMsg || ('HTTP ' + resp.status));
+        modelErr.code = 404;
+        modelErr.model = model;
+        throw modelErr;
       }
-      lastErr = data?.error?.message || ('HTTP ' + resp.status);
+      throw new Error(apiMsg || ('HTTP ' + resp.status) || 'تعذّر الاتصال بـ Gemini');
     }
-
-    if (!textOut) throw new Error(lastErr || 'تعذّر الاتصال بـ Gemini');
 
     const cleaned = textOut.replace(/```json|```/gi, '').trim();
     const match = cleaned.match(/\[[\s\S]*\]/);
@@ -2665,9 +2708,17 @@ Rules:
     if (!Array.isArray(aiScannedItems) || !aiScannedItems.length) throw new Error('ما قدرش يستخرج سلع واضحة من الصورة');
     renderAiScanReview();
   } catch (err) {
-    body.innerHTML = `<div class="alert alert-danger">❌ صار خطأ أثناء قراءة التيكي:<br/><b>${esc(err.message)}</b></div>
-      <div class="muted" style="margin-bottom:10px;">تأكد من الاتصال بالأنترنت، وضوح الصورة، وصحة مفتاح Gemini في الإعدادات.</div>
-      <button class="btn btn-soft btn-block" onclick="closeModal('aiScanModal')">إغلاق</button>`;
+    if (err && err.code === 404) {
+      const badModel = err.model || getConfiguredAiModel();
+      body.innerHTML = `<div class="alert alert-danger">🤖 موديل الذكاء الاصطناعي (<b>${esc(badModel)}</b>) غير متاح أو غير موجود (خطأ 404).<br/><div style="margin-top:4px;font-size:12px;">${esc(err.message)}</div></div>
+        <div class="muted" style="margin-bottom:10px;">حدّث اسم موديل Gemini في الإعدادات (🤖 موديل الذكاء الاصطناعي) إلى موديل متاح وعاود جرّب.</div>
+        <button class="btn btn-outline btn-sm btn-block" style="margin-bottom:8px;" onclick="openAiModelSettingsFromScan()">⚙️ افتح الإعدادات لتحديث الموديل</button>
+        <button class="btn btn-soft btn-block" onclick="closeModal('aiScanModal')">إغلاق</button>`;
+    } else {
+      body.innerHTML = `<div class="alert alert-danger">❌ صار خطأ أثناء قراءة التيكي:<br/><b>${esc(err.message)}</b></div>
+        <div class="muted" style="margin-bottom:10px;">تأكد من الاتصال بالأنترنت، وضوح الصورة، وصحة مفتاح وموديل Gemini في الإعدادات.</div>
+        <button class="btn btn-soft btn-block" onclick="closeModal('aiScanModal')">إغلاق</button>`;
+    }
   }
 }
 
@@ -2857,24 +2908,26 @@ function setMealLoadingState(loading) {
   }
 }
 
-function openAiKeySettingsFromMeal() {
+function openAiKeySettingsFromMeal(target = 'key') {
   closeModal('mealSuggestModal');
   if (isKitchenMode()) {
     switchKitchenTab('sync');
     setTimeout(() => {
-      const inp = document.getElementById('kitchenAiKeyInput');
+      const inp = document.getElementById(target === 'model' ? 'kitchenAiModelInput' : 'kitchenAiKeyInput');
       if (inp) {
         inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
         inp.focus();
+        if (target === 'model' && inp.select) inp.select();
       }
     }, 120);
   } else {
     switchTab('settings');
     setTimeout(() => {
-      const inp = document.getElementById('setAiKey');
+      const inp = document.getElementById(target === 'model' ? 'setAiModel' : 'setAiKey');
       if (inp) {
         inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
         inp.focus();
+        if (target === 'model' && inp.select) inp.select();
       }
     }, 120);
   }
@@ -2883,8 +2936,12 @@ function openAiKeySettingsFromMeal() {
 function renderMealError(message, options = {}) {
   const container = document.getElementById('mealSuggestResults');
   if (!container) return;
+  const target = options.settingsTarget === 'model' ? 'model' : 'key';
+  const shortcutLabel = target === 'model'
+    ? (isKitchenMode() ? '⚙️ افتح المزامنة لتحديث موديل Gemini' : '⚙️ افتح الإعدادات لتحديث موديل Gemini')
+    : (isKitchenMode() ? '⚙️ افتح المزامنة لإضافة مفتاح Gemini' : '⚙️ افتح الإعدادات لإضافة مفتاح Gemini');
   const settingsShortcut = options.showSettingsShortcut
-    ? `<button type="button" class="btn btn-outline btn-sm btn-block" style="margin-top:8px;" onclick="openAiKeySettingsFromMeal()">${isKitchenMode() ? '⚙️ افتح المزامنة لإضافة مفتاح Gemini' : '⚙️ افتح الإعدادات لإضافة مفتاح Gemini'}</button>`
+    ? `<button type="button" class="btn btn-outline btn-sm btn-block" style="margin-top:8px;" onclick="openAiKeySettingsFromMeal('${target}')">${shortcutLabel}</button>`
     : '';
   const detailHtml = options.detail
     ? `<div class="muted" style="margin-top:6px;">${esc(options.detail)}</div>`
@@ -3095,63 +3152,46 @@ async function fetchMealSuggestions(excludeCurrent = false) {
   }
 
   try {
-    const configuredModel = String(state.settings.aiModel || '').trim();
-    const models = configuredModel
-      ? Array.from(new Set([configuredModel, 'gemini-2.5-flash', 'gemini-2.0-flash']))
-      : ['gemini-2.5-flash', 'gemini-2.0-flash'];
+    const model = normalizeAiModel(state.settings.aiModel || DEFAULT_AI_MODEL);
 
-    let textOut = null;
-    let lastErr = '';
-    let sawQuota429 = false;
-    let sawAuthErr = false;
+    const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          temperature: 0.8
+        }
+      })
+    });
 
-    for (const model of models) {
-      const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            responseMimeType: 'application/json',
-            temperature: 0.8
-          }
-        })
-      });
+    const data = await resp.json().catch(() => ({}));
+    const partText = resp.ok ? data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim() : '';
 
-      const data = await resp.json().catch(() => ({}));
-      const partText = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim();
-
-      if (resp.ok && partText) {
-        textOut = partText;
-        break;
-      }
-
+    if (!partText) {
       const apiMsg = String(data?.error?.message || '');
       const apiStatus = String(data?.error?.status || '').toUpperCase();
       if (resp.status === 429 || data?.error?.code === 429 || apiStatus === 'RESOURCE_EXHAUSTED') {
-        sawQuota429 = true;
-      }
-      if (resp.status === 401 || resp.status === 403 || (resp.status === 400 && /api[\s_-]*key/i.test(apiMsg))) {
-        sawAuthErr = true;
-      }
-      lastErr = apiMsg || ('HTTP ' + resp.status);
-    }
-
-    if (!textOut) {
-      if (sawQuota429) {
         const quotaErr = new Error('QUOTA_429');
         quotaErr.code = 429;
         throw quotaErr;
       }
-      if (sawAuthErr) {
+      if (resp.status === 401 || resp.status === 403 || (resp.status === 400 && /api[\s_-]*key/i.test(apiMsg))) {
         const authErr = new Error('AUTH_KEY');
         authErr.code = 403;
         throw authErr;
       }
-      throw new Error(lastErr || 'تعذّر الاتصال بـ Gemini');
+      if (isGeminiModelNotFoundError(resp.status, apiMsg, apiStatus)) {
+        const modelErr = new Error(apiMsg || ('HTTP ' + resp.status));
+        modelErr.code = 404;
+        modelErr.model = model;
+        throw modelErr;
+      }
+      throw new Error(apiMsg || ('HTTP ' + resp.status) || 'تعذّر الاتصال بـ Gemini');
     }
 
-    const dishes = parseMealSuggestionsJson(textOut);
+    const dishes = parseMealSuggestionsJson(partText);
     mealCurrentDishes = dishes;
     mealExpandedSteps = {};
     mealLastCachedMeta = { fromCache: false, timestamp: Date.now() };
@@ -3172,6 +3212,13 @@ async function fetchMealSuggestions(excludeCurrent = false) {
       renderMealError('🔑 مفتاح Gemini API غير صالح أو مرفوض.', {
         detail: 'تأكد أنك نسخت المفتاح صحيحاً من Google AI Studio.',
         showSettingsShortcut: true
+      });
+    } else if (err && err.code === 404) {
+      const badModel = err.model || getConfiguredAiModel();
+      renderMealError(`🤖 موديل Gemini (${badModel}) غير متاح أو غير موجود (خطأ 404).`, {
+        detail: 'حدّث اسم موديل الذكاء الاصطناعي في الإعدادات باسم موديل متاح وعاود جرّب.' + (err.message ? ` (${err.message})` : ''),
+        showSettingsShortcut: true,
+        settingsTarget: 'model'
       });
     } else if ((typeof navigator !== 'undefined' && navigator.onLine === false) || (err && err.name === 'TypeError')) {
       renderMealError('📴 تعذّر الاتصال بالأنترنت.', {
@@ -3444,6 +3491,8 @@ function renderSettings() {
     document.getElementById('setEmergencyGoal').value = state.settings.emergencyGoal || 0;
     document.getElementById('setAiEnabled').checked = !!state.settings.aiEnabled;
     document.getElementById('setAiKey').value = state.settings.aiApiKey || '';
+    const setAiModelEl = document.getElementById('setAiModel');
+    if (setAiModelEl) setAiModelEl.value = getConfiguredAiModel();
 
     const sync = state.settings.sync || {};
     document.getElementById('setSyncUrl').value = sync.supabaseUrl || '';
@@ -3465,10 +3514,14 @@ function renderSettings() {
     updateSettingsCalc();
   } else {
     const kKeyInput = document.getElementById('kitchenAiKeyInput');
+    const kModelInput = document.getElementById('kitchenAiModelInput');
     const kToggleBtn = document.getElementById('kitchenAiKeyToggleBtn');
     if (kKeyInput) {
       kKeyInput.value = state.settings.aiApiKey || '';
       kKeyInput.type = 'password';
+    }
+    if (kModelInput) {
+      kModelInput.value = getConfiguredAiModel();
     }
     if (kToggleBtn) kToggleBtn.textContent = '👁️';
   }
@@ -3486,15 +3539,23 @@ function toggleKitchenAiKeyVisibility() {
 
 function saveKitchenAiKey() {
   const inp = document.getElementById('kitchenAiKeyInput');
-  if (!inp) return;
-  const key = (inp.value || '').trim();
+  const modelInp = document.getElementById('kitchenAiModelInput');
+  if (!inp && !modelInp) return;
+  const key = inp ? (inp.value || '').trim() : String(state.settings.aiApiKey || '').trim();
+  const model = normalizeAiModel(modelInp ? modelInp.value : state.settings.aiModel);
   state.settings.aiApiKey = key;
+  state.settings.aiModel = model;
   saveState();
-  inp.value = key;
-  inp.type = 'password';
+  if (inp) {
+    inp.value = key;
+    inp.type = 'password';
+  }
+  if (modelInp) {
+    modelInp.value = model;
+  }
   const btn = document.getElementById('kitchenAiKeyToggleBtn');
   if (btn) btn.textContent = '👁️';
-  showToast(key ? '✅ تم حفظ مفتاح Gemini محلياً' : '🗑️ تم مسح مفتاح Gemini');
+  showToast(key ? `✅ تم حفظ إعدادات Gemini محلياً (${model})` : `🗑️ تم مسح مفتاح Gemini (الموديل: ${model})`);
 }
 
 function updateSettingsCalc() {
@@ -3579,7 +3640,8 @@ function buildKitchenPairingCode(cfg) {
     supabaseKey: String(cfg.supabaseKey || '').trim(),
     familyKey: String(cfg.familyKey || '').trim(),
     hidePricesInKitchen: cfg.hidePricesInKitchen !== false,
-    kitchenPin: String(cfg.kitchenPin || '').trim()
+    kitchenPin: String(cfg.kitchenPin || '').trim(),
+    aiModel: normalizeAiModel(cfg.aiModel)
   };
   const aiApiKey = String(cfg.aiApiKey || '').trim();
   if (aiApiKey) {
@@ -3598,6 +3660,8 @@ async function copyKitchenPairingCode() {
   const includeAiKey = includeAiKeyEl ? includeAiKeyEl.checked : true;
   const formAiKey = (document.getElementById('setAiKey')?.value || '').trim();
   const effectiveAiKey = formAiKey || String(state.settings.aiApiKey || '').trim();
+  const formAiModelEl = document.getElementById('setAiModel');
+  const effectiveAiModel = normalizeAiModel(formAiModelEl ? formAiModelEl.value : state.settings.aiModel);
 
   if (isForbiddenSupabaseKey(supabaseKey)) {
     alert('⚠️ ممنوع استعمال مفتاح سري (sb_secret_ أو service_role)!\nاستعمل فقط مفتاح Publishable (sb_publishable_...) أو مفتاح anon القديم (eyJ...).');
@@ -3629,6 +3693,7 @@ async function copyKitchenPairingCode() {
   if (formAiKey) {
     state.settings.aiApiKey = formAiKey;
   }
+  state.settings.aiModel = effectiveAiModel;
   saveState();
 
   const code = buildKitchenPairingCode({
@@ -3637,7 +3702,8 @@ async function copyKitchenPairingCode() {
     familyKey,
     hidePricesInKitchen,
     kitchenPin,
-    aiApiKey: includeAiKey ? effectiveAiKey : ''
+    aiApiKey: includeAiKey ? effectiveAiKey : '',
+    aiModel: effectiveAiModel
   });
 
   const fbBox = document.getElementById('pairingCodeFallbackBox');
@@ -3693,6 +3759,7 @@ function activateKitchenWithPairingCode(inputId) {
   const hidePricesInKitchen = decoded && typeof decoded.hidePricesInKitchen === 'boolean' ? decoded.hidePricesInKitchen : true;
   const kitchenPin = decoded && typeof decoded.kitchenPin === 'string' ? decoded.kitchenPin.trim() : '';
   const pairedAiKey = decoded && typeof decoded.aiApiKey === 'string' ? decoded.aiApiKey.trim() : '';
+  const pairedAiModel = normalizeAiModel(decoded && typeof decoded.aiModel === 'string' ? decoded.aiModel : '');
 
   if (isForbiddenSupabaseKey(supabaseKey)) {
     alert('⚠️ كود الربط يحتوي على مفتاح سري غير مسموح به (sb_secret_ أو service_role)!\nأعد توليد الكود بمفتاح Publishable فقط.');
@@ -3715,6 +3782,7 @@ function activateKitchenWithPairingCode(inputId) {
   if (pairedAiKey) {
     state.settings.aiApiKey = pairedAiKey;
   }
+  state.settings.aiModel = pairedAiModel;
   state.settings.appMode = 'kitchen';
   syncRuntime.lastError = '';
   saveState();
@@ -3767,6 +3835,7 @@ function saveAllSettings() {
   state.settings.emergencyGoal = Number(document.getElementById('setEmergencyGoal').value) || 0;
   state.settings.aiEnabled = document.getElementById('setAiEnabled').checked;
   state.settings.aiApiKey = (document.getElementById('setAiKey').value || '').trim();
+  state.settings.aiModel = normalizeAiModel(document.getElementById('setAiModel')?.value);
 
   state.settings.hidePricesInKitchen = hidePricesInKitchen;
   state.settings.kitchenPin = kitchenPin;

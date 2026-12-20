@@ -586,6 +586,43 @@
       display: flex; align-items: center; justify-content: center;
       font-size: 23px; flex-shrink: 0;
     }
+
+    /* PDF Attachment UI */
+    .btn-pdf-badge {
+      background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca;
+    }
+    .pdf-field-box {
+      margin-top: 8px; padding-top: 8px; border-top: 1px dashed #cbd5e1;
+    }
+    .pdf-field-label {
+      font-size: 12px; font-weight: 800; color: #334155; margin-bottom: 6px;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .pdf-file-pill {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: #fff; border: 1px solid #fecaca; border-radius: 10px;
+      padding: 8px 10px; margin-top: 6px;
+    }
+    .pdf-file-info {
+      flex: 1; min-width: 0; font-size: 12.5px; font-weight: 700; color: #0f172a;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .pdf-preview-box {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; margin-bottom: 12px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .pdf-preview-ico {
+      width: 48px; height: 48px; border-radius: 12px;
+      background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; flex-shrink: 0;
+    }
+    .pdf-stats-note {
+      font-size: 12px; line-height: 1.5; color: #475569;
+      background: #f8fafc; border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 10px; margin-bottom: 10px;
+    }
   </style>
 </head>
 <body>
@@ -981,6 +1018,7 @@
           <button type="button" class="btn btn-soft btn-sm" onclick="document.getElementById('importFile').click()">⬆️ استرجاع نسخة</button>
           <button type="button" class="btn btn-soft btn-sm" onclick="openBackupImportModal()">📋 استرجاع بلصق النص</button>
         </div>
+        <div id="settingsPdfStatsNote" class="pdf-stats-note">📎 ملفات PDF المحفوظة محلياً: جاري الحساب...</div>
         <input type="file" id="importFile" accept=".json,application/json,text/plain,*/*" style="display:none;" onchange="importBackup(event)" />
         <button type="button" class="btn btn-danger btn-sm btn-block" onclick="resetAllData()">🗑️ تصفير التطبيق والرجوع للزيرو</button>
       </div>
@@ -1079,18 +1117,18 @@
   </nav>
 </div>
 
-<!-- MODAL: ADD TRANSACTION (WITH MULTI-ITEM EXPENSE CART + PHOTO + VOICE) -->
+<!-- MODAL: ADD / EDIT TRANSACTION (WITH MULTI-ITEM EXPENSE CART + PHOTO + VOICE + PDF) -->
 <div id="txModal" class="modal-backdrop">
   <div class="modal-sheet">
     <div class="modal-header">
-      <h3>➕ تسجيل عملية جديدة</h3>
-      <button class="close-btn" onclick="closeModal('txModal')">✕</button>
+      <h3 id="txModalTitle">➕ تسجيل عملية جديدة</h3>
+      <button type="button" class="close-btn" onclick="closeModal('txModal')">✕</button>
     </div>
 
-    <div class="subtabs" style="grid-template-columns:repeat(3,1fr);">
-      <button class="subtab active" id="txType-expense" onclick="setTxType('expense')">💸 مصروف</button>
-      <button class="subtab" id="txType-income" onclick="setTxType('income')">💵 مدخول إضافي</button>
-      <button class="subtab" id="txType-save" onclick="setTxType('save')">🏦 تخبية فالحصّالة</button>
+    <div id="txTypeTabs" class="subtabs" style="grid-template-columns:repeat(3,1fr);">
+      <button type="button" class="subtab active" id="txType-expense" onclick="setTxType('expense')">💸 مصروف</button>
+      <button type="button" class="subtab" id="txType-income" onclick="setTxType('income')">💵 مدخول إضافي</button>
+      <button type="button" class="subtab" id="txType-save" onclick="setTxType('save')">🏦 تخبية فالحصّالة</button>
     </div>
 
     <!-- Expense Cart Summary (visible when cart has items) -->
@@ -1104,7 +1142,7 @@
     <div id="txCatSection" class="field">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
         <label style="margin:0;">نوع المصروف</label>
-        <button class="btn btn-xs btn-outline" onclick="openAddCategoryModal('tx')">➕ زيد نوع جديد</button>
+        <button type="button" class="btn btn-xs btn-outline" onclick="openAddCategoryModal('tx')">➕ زيد نوع جديد</button>
       </div>
       <div class="cat-grid" id="txCatGrid"></div>
     </div>
@@ -1120,7 +1158,7 @@
       </div>
     </div>
 
-    <!-- Receipt Photo & Voice Recording Section -->
+    <!-- Receipt Photo, Voice Recording & PDF Attachment Section -->
     <div id="txMediaSection" class="card" style="background:#f8fafc;padding:10px;margin-bottom:12px;">
       <div style="font-size:12.5px;font-weight:800;margin-bottom:8px;">📎 توثيق المصروف (اختياري)</div>
       <div class="row" style="margin-bottom:6px;">
@@ -1137,15 +1175,29 @@
       </div>
       <div id="txPhotoPreview" class="media-preview" style="display:none;"></div>
       <div id="txAudioPreview" class="media-preview" style="display:none;"></div>
+
+      <!-- PDF Document Attachment (IndexedDB only) -->
+      <div class="pdf-field-box">
+        <div class="pdf-field-label">
+          <span>📎 توثيق بملف PDF (اختياري)</span>
+          <span class="muted" style="font-size:11px;">الحد الأقصى 10 MB</span>
+        </div>
+        <button type="button" id="txPdfPickBtn" class="btn btn-soft btn-xs btn-block" onclick="document.getElementById('txPdfFile').click()">📎 إرفاق ملف PDF (فاتورة، وصل بريدي موب، بون...)</button>
+        <input type="file" id="txPdfFile" accept="application/pdf,.pdf" style="display:none;" onchange="handleTxPdfUpload(event)" />
+        <div id="txPdfPreview" style="display:none;"></div>
+      </div>
     </div>
 
     <!-- Action Buttons -->
     <div id="txExpenseActions" style="display:flex;flex-direction:column;gap:8px;">
-      <button class="btn btn-outline btn-block" onclick="addCurrentToCart()">➕ زيد للسلة وكمّل (مصروف آخر)</button>
-      <button class="btn btn-primary btn-block" onclick="commitAllTransactions()">✅ تأكيد وحفظ الكل والرجوع للرئيسية</button>
+      <button type="button" class="btn btn-outline btn-block" onclick="addCurrentToCart()">➕ زيد للسلة وكمّل (مصروف آخر)</button>
+      <button type="button" class="btn btn-primary btn-block" onclick="commitAllTransactions()">✅ تأكيد وحفظ الكل والرجوع للرئيسية</button>
     </div>
     <div id="txSimpleActions" style="display:none;">
-      <button class="btn btn-primary btn-block" onclick="commitSingleNonExpense()">✅ تأكيد وحفظ</button>
+      <button type="button" class="btn btn-primary btn-block" onclick="commitSingleNonExpense()">✅ تأكيد وحفظ</button>
+    </div>
+    <div id="txEditActions" style="display:none;">
+      <button type="button" class="btn btn-primary btn-block" onclick="saveEditedTx()">💾 حفظ التعديلات</button>
     </div>
   </div>
 </div>
@@ -1183,6 +1235,50 @@
       <input id="newCatIcon" class="input" value="📌" placeholder="اكتب أي إيموجي من الكلافيي..." oninput="onCustomCatIconInput(this.value)" />
     </div>
     <button id="catModalSaveBtn" type="button" class="btn btn-primary btn-block" onclick="saveNewCategory()">✅ حفظ النوع الجديد</button>
+  </div>
+</div>
+
+<!-- MODAL: SAFE CATEGORY DELETE WITH EXPENSE REASSIGNMENT -->
+<div id="catDeleteModal" class="modal-backdrop">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h3>🗑️ حذف نوع المصروف</h3>
+      <button type="button" class="close-btn" onclick="closeModal('catDeleteModal')">✕</button>
+    </div>
+    <div id="catDeleteSummary" class="alert alert-warn" style="margin-bottom:12px;"></div>
+    <div class="field" style="margin-bottom:14px;">
+      <label for="catDeleteTargetSelect">نقل المصاريف القديمة إلى:</label>
+      <select id="catDeleteTargetSelect" class="input"></select>
+    </div>
+    <div class="row">
+      <button type="button" class="btn btn-danger btn-sm" style="flex:1.4;" onclick="confirmDeleteCategoryWithReassign()">🗑️ نقل المصاريف وحذف النوع</button>
+      <button type="button" class="btn btn-soft btn-sm" onclick="closeModal('catDeleteModal')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: PDF ATTACHMENT PREVIEW & ACTIONS -->
+<div id="pdfPreviewModal" class="modal-backdrop">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h3>📎 مرفق PDF</h3>
+      <button type="button" class="close-btn" onclick="closeModal('pdfPreviewModal')">✕</button>
+    </div>
+    <div class="pdf-preview-box">
+      <div class="pdf-preview-ico">📄</div>
+      <div style="flex:1;min-width:0;">
+        <div id="pdfPreviewName" style="font-weight:800;font-size:14.5px;word-break:break-word;"></div>
+        <div id="pdfPreviewMeta" class="muted" style="margin-top:3px;"></div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <button type="button" id="pdfPreviewOpenBtn" class="btn btn-primary btn-block" onclick="openOrShareActivePdf()">📂 فتح / مشاركة الـ PDF</button>
+      <div class="row">
+        <button type="button" class="btn btn-soft btn-sm" onclick="triggerReplaceActivePdf()">🔄 استبدال الـ PDF</button>
+        <button type="button" class="btn btn-danger btn-sm" onclick="deleteActivePdfAttachment()">🗑️ حذف المرفق</button>
+      </div>
+    </div>
+    <input type="file" id="pdfReplaceInput" accept="application/pdf,.pdf" style="display:none;" onchange="handleReplaceActivePdf(event)" />
   </div>
 </div>
 
@@ -1710,8 +1806,14 @@ let selectedTxCat = 'supermarket';
 let expenseCart = [];
 let pendingPhotoData = null;
 let pendingAudioData = null;
+let pendingPdfFile = null;       // Newly selected File/Blob awaiting save
+let editingTxId = null;          // Transaction ID currently being edited in #txModal
+let editingTxExistingPdf = null; // Existing pdfAttachment metadata on edited tx (null if none/removed)
+let editingTxRemovePdf = false;  // True if user removed existing PDF during edit
+let activePdfTxId = null;        // Transaction ID shown in #pdfPreviewModal
 let catModalSource = 'settings';
 let catModalEditId = null;
+let catDeletePendingId = null;   // Category ID currently shown in #catDeleteModal
 let piggyActionType = 'in';
 let aiScannedItems = [];
 let aiReceiptPhotoData = null;
@@ -1816,6 +1918,203 @@ async function deleteMediaBlob(id) {
 }
 
 /* =========================
+   2B. INDEXEDDB PDF ATTACHMENTS STORE (masroufi_attachments_db)
+   Never stored in localStorage or synced to Supabase.
+   ========================= */
+const PDF_DB_NAME = 'masroufi_attachments_db';
+const PDF_STORE_NAME = 'pdfs';
+const PDF_MAX_BYTES = 10 * 1024 * 1024; // 10 MB
+let pdfAttachmentsDB = null;
+
+function openPdfAttachmentsDB() {
+  return new Promise((resolve) => {
+    if (pdfAttachmentsDB) return resolve(pdfAttachmentsDB);
+    if (!window.indexedDB) return resolve(null);
+    try {
+      const req = indexedDB.open(PDF_DB_NAME, 1);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains(PDF_STORE_NAME)) {
+          db.createObjectStore(PDF_STORE_NAME, { keyPath: 'id' });
+        }
+      };
+      req.onsuccess = (e) => {
+        pdfAttachmentsDB = e.target.result;
+        pdfAttachmentsDB.onclose = () => { pdfAttachmentsDB = null; };
+        resolve(pdfAttachmentsDB);
+      };
+      req.onerror = () => resolve(null);
+    } catch (e) {
+      resolve(null);
+    }
+  });
+}
+
+async function savePdfAttachment(id, fileOrBlob) {
+  if (!id || !fileOrBlob) return false;
+  const db = await openPdfAttachmentsDB();
+  if (!db) return false;
+  try {
+    const buf = await fileOrBlob.arrayBuffer();
+    const pdfBlob = new Blob([buf], { type: 'application/pdf' });
+    const record = {
+      id,
+      blob: pdfBlob,
+      size: pdfBlob.size,
+      name: (fileOrBlob && fileOrBlob.name) ? String(fileOrBlob.name) : 'document.pdf',
+      savedAt: new Date().toISOString()
+    };
+    return await new Promise((resolve) => {
+      const tx = db.transaction(PDF_STORE_NAME, 'readwrite');
+      tx.objectStore(PDF_STORE_NAME).put(record);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
+    });
+  } catch (e) {
+    return false;
+  }
+}
+
+async function getPdfAttachment(id) {
+  if (!id) return null;
+  const db = await openPdfAttachmentsDB();
+  if (!db) return null;
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(PDF_STORE_NAME, 'readonly');
+      const req = tx.objectStore(PDF_STORE_NAME).get(id);
+      req.onsuccess = () => {
+        const rec = req.result;
+        if (!rec || !rec.blob) return resolve(null);
+        const blob = rec.blob instanceof Blob
+          ? rec.blob
+          : new Blob([rec.blob], { type: 'application/pdf' });
+        resolve(blob);
+      };
+      req.onerror = () => resolve(null);
+    } catch (e) {
+      resolve(null);
+    }
+  });
+}
+
+async function deletePdfAttachment(id) {
+  if (!id) return false;
+  const db = await openPdfAttachmentsDB();
+  if (!db) return false;
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(PDF_STORE_NAME, 'readwrite');
+      tx.objectStore(PDF_STORE_NAME).delete(id);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
+    } catch (e) {
+      resolve(false);
+    }
+  });
+}
+
+async function getAttachmentsStats() {
+  const db = await openPdfAttachmentsDB();
+  if (!db) return { count: 0, totalSize: 0 };
+  return new Promise((resolve) => {
+    try {
+      let count = 0;
+      let totalSize = 0;
+      const tx = db.transaction(PDF_STORE_NAME, 'readonly');
+      const req = tx.objectStore(PDF_STORE_NAME).openCursor();
+      req.onsuccess = (e) => {
+        const cursor = e.target.result;
+        if (cursor) {
+          const val = cursor.value || {};
+          count++;
+          totalSize += Number(val.size || (val.blob && val.blob.size) || 0);
+          cursor.continue();
+        } else {
+          resolve({ count, totalSize });
+        }
+      };
+      req.onerror = () => resolve({ count: 0, totalSize: 0 });
+    } catch (e) {
+      resolve({ count: 0, totalSize: 0 });
+    }
+  });
+}
+
+async function clearAllPdfAttachments() {
+  const db = await openPdfAttachmentsDB();
+  if (!db) return false;
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(PDF_STORE_NAME, 'readwrite');
+      tx.objectStore(PDF_STORE_NAME).clear();
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
+    } catch (e) {
+      resolve(false);
+    }
+  });
+}
+
+function formatFileSize(bytes) {
+  const n = Math.max(0, Number(bytes) || 0);
+  if (n < 1024) return n + ' B';
+  if (n < 1024 * 1024) return Math.round(n / 1024) + ' KB';
+  return (n / (1024 * 1024)).toFixed(1) + ' MB';
+}
+
+function validatePdfFile(file) {
+  if (!file) return { ok: false, error: 'لم يتم اختيار أي ملف' };
+  const name = String(file.name || '');
+  const type = String(file.type || '').toLowerCase();
+  const isPdf = type === 'application/pdf' || /\.pdf$/i.test(name);
+  if (!isPdf) {
+    return { ok: false, error: '❌ الملف المختار ليس ملف PDF — يرجى اختيار ملف بصيغة .pdf فقط' };
+  }
+  if (Number(file.size || 0) > PDF_MAX_BYTES) {
+    return { ok: false, error: '❌ حجم ملف PDF يتجاوز الحد الأقصى المسموح (10 MB)' };
+  }
+  if (Number(file.size || 0) <= 0) {
+    return { ok: false, error: '❌ ملف الـ PDF فارغ أو تالف' };
+  }
+  return { ok: true };
+}
+
+function sanitizePdfFilename(rawName) {
+  const base = String(rawName || 'document.pdf')
+    .replace(/[\\/:*?"<>|]+/g, '_')
+    .replace(/\s+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .slice(0, 80) || 'document';
+  return /\.pdf$/i.test(base) ? base : (base + '.pdf');
+}
+
+function blobToBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const res = String(reader.result || '');
+      const idx = res.indexOf(',');
+      resolve(idx >= 0 ? res.slice(idx + 1) : res);
+    };
+    reader.onerror = () => reject(new Error('Failed to read PDF blob'));
+    reader.readAsDataURL(blob);
+  });
+}
+
+function formatPdfDate(isoStr) {
+  if (!isoStr) return '';
+  try {
+    const d = new Date(isoStr);
+    if (isNaN(d.getTime())) return String(isoStr).slice(0, 10);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') +
+      ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  } catch (e) {
+    return String(isoStr).slice(0, 10);
+  }
+}
+
+/* =========================
    3. HELPERS
    ========================= */
 function uid(prefix = 'id') {
@@ -1851,8 +2150,20 @@ function showToast(msg, type = '') {
   }, type ? 3400 : 2600);
 }
 function closeModal(id) {
-  document.getElementById(id).classList.remove('open');
-  if (id === 'txModal') stopVoiceIfRecording();
+  const el = document.getElementById(id);
+  if (el) el.classList.remove('open');
+  if (id === 'txModal') {
+    stopVoiceIfRecording();
+    editingTxId = null;
+    editingTxExistingPdf = null;
+    editingTxRemovePdf = false;
+  } else if (id === 'catModal') {
+    catModalEditId = null;
+  } else if (id === 'catDeleteModal') {
+    catDeletePendingId = null;
+  } else if (id === 'pdfPreviewModal') {
+    activePdfTxId = null;
+  }
 }
 
 function populateMonths() {
@@ -2141,6 +2452,7 @@ function renderExpenses() {
     { id: 'all', label: 'الكل' },
     { id: 'hasPhoto', label: '📷 بـ تيكي' },
     { id: 'hasAudio', label: '🎤 بـ فوكال' },
+    { id: 'hasPdf', label: '📎 بـ PDF' },
     ...state.categories.map(c => ({ id: c.id, label: `${c.icon} ${c.name}` }))
   ];
   chipsEl.innerHTML = filterItems.map(f =>
@@ -2151,14 +2463,16 @@ function renderExpenses() {
   let list = getMonthTx().slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
   if (expFilter === 'hasPhoto') list = list.filter(t => !!t.photoId);
   else if (expFilter === 'hasAudio') list = list.filter(t => !!t.audioId);
+  else if (expFilter === 'hasPdf') list = list.filter(t => !!(t.pdfAttachment && t.pdfAttachment.id));
   else if (expFilter !== 'all') list = list.filter(t => t.category === expFilter);
 
   if (q) {
     list = list.filter(t => {
       const catName = getCat(t.category).name.toLowerCase();
       const note = (t.note || '').toLowerCase();
+      const pdfName = (t.pdfAttachment && t.pdfAttachment.name ? t.pdfAttachment.name : '').toLowerCase();
       const itemsText = (t.items || []).map(i => i.name).join(' ').toLowerCase();
-      return catName.includes(q) || note.includes(q) || itemsText.includes(q);
+      return catName.includes(q) || note.includes(q) || pdfName.includes(q) || itemsText.includes(q);
     });
   }
 
@@ -2174,7 +2488,8 @@ function renderTxCardHTML(t, compact) {
   const isExp = t.type === 'expense';
   const cat = isExp ? getCat(t.category) : (t.type === 'income' ? { name: 'مدخول إضافي', icon: '💵', color: '#059669' } : { name: 'تخبية فالحصّالة', icon: '🏦', color: '#2563eb' });
   const sign = isExp ? '-' : '+';
-  const hasActions = t.photoId || t.audioId || (t.items && t.items.length) || !compact;
+  const hasPdf = !!(t.pdfAttachment && t.pdfAttachment.id);
+  const hasActions = t.photoId || t.audioId || hasPdf || (t.items && t.items.length) || !compact;
   return `<div class="tx-item">
     <div class="tx-top">
       <div class="tx-left">
@@ -2187,10 +2502,14 @@ function renderTxCardHTML(t, compact) {
       <div class="tx-amt ${t.type}">${sign}${fmt(t.amount)}</div>
     </div>
     ${hasActions ? `<div class="tx-actions">
-      ${t.photoId ? `<button class="btn btn-xs btn-soft" onclick="viewReceiptPhoto('${t.photoId}')">📷 تيكي</button>` : ''}
-      ${t.audioId ? `<button class="btn btn-xs btn-soft" onclick="toggleInlineAudio('${t.id}','${t.audioId}')">🎤 فوكال</button>` : ''}
-      ${t.items && t.items.length ? `<button class="btn btn-xs btn-soft" onclick="toggleTxItems('${t.id}')">🛒 تفاصيل السلع (${t.items.length})</button>` : ''}
-      ${!compact ? `<button class="btn btn-xs btn-soft" style="margin-right:auto;color:#dc2626;" onclick="deleteTx('${t.id}')">🗑️</button>` : ''}
+      ${t.photoId ? `<button type="button" class="btn btn-xs btn-soft" onclick="viewReceiptPhoto('${t.photoId}')">📷 تيكي</button>` : ''}
+      ${t.audioId ? `<button type="button" class="btn btn-xs btn-soft" onclick="toggleInlineAudio('${t.id}','${t.audioId}')">🎤 فوكال</button>` : ''}
+      ${hasPdf ? `<button type="button" class="btn btn-xs btn-pdf-badge" onclick="openPdfPreviewModal('${t.id}')" title="${esc(t.pdfAttachment.name || 'PDF')}">📎 PDF</button>` : ''}
+      ${t.items && t.items.length ? `<button type="button" class="btn btn-xs btn-soft" onclick="toggleTxItems('${t.id}')">🛒 تفاصيل السلع (${t.items.length})</button>` : ''}
+      ${!compact ? `<div style="margin-right:auto;display:flex;gap:6px;">
+        ${isExp ? `<button type="button" class="btn btn-xs btn-soft" onclick="openEditTxModal('${t.id}')" title="تعديل المصروف">✏️</button>` : ''}
+        <button type="button" class="btn btn-xs btn-soft" style="color:#dc2626;" onclick="deleteTx('${t.id}')" title="حذف العملية">🗑️</button>
+      </div>` : ''}
     </div>` : ''}
     <div id="audio-slot-${t.id}" style="display:none;margin-top:8px;"></div>
     ${t.items && t.items.length ? `<div id="items-slot-${t.id}" style="display:none;margin-top:8px;background:#f8fafc;border-radius:10px;padding:8px;font-size:12.5px;">
@@ -2229,12 +2548,181 @@ function toggleTxItems(txId) {
   if (el) el.style.display = el.style.display === 'none' ? 'block' : 'none';
 }
 
+function openPdfPreviewModal(txId) {
+  const tx = state.transactions.find(t => t.id === txId);
+  if (!tx || !tx.pdfAttachment || !tx.pdfAttachment.id) {
+    return showToast('ما كاين حتى مرفق PDF لهاد المصروف');
+  }
+  activePdfTxId = tx.id;
+  const meta = tx.pdfAttachment;
+  const nameEl = document.getElementById('pdfPreviewName');
+  const metaEl = document.getElementById('pdfPreviewMeta');
+  if (nameEl) nameEl.textContent = meta.name || 'document.pdf';
+  const parts = [];
+  if (meta.size) parts.push(formatFileSize(meta.size));
+  if (meta.addedAt) parts.push(formatPdfDate(meta.addedAt));
+  if (metaEl) metaEl.textContent = parts.join(' • ');
+  document.getElementById('pdfPreviewModal').classList.add('open');
+}
+
+async function openOrShareActivePdf() {
+  if (!activePdfTxId) return;
+  const tx = state.transactions.find(t => t.id === activePdfTxId);
+  if (!tx || !tx.pdfAttachment || !tx.pdfAttachment.id) {
+    return showToast('ما لقيتش مرفق الـ PDF', 'err');
+  }
+
+  const openBtn = document.getElementById('pdfPreviewOpenBtn');
+  const origText = openBtn ? openBtn.textContent : '';
+  if (openBtn) {
+    openBtn.disabled = true;
+    openBtn.textContent = '⏳ جاري تجهيز الـ PDF...';
+  }
+
+  try {
+    const blob = await getPdfAttachment(tx.pdfAttachment.id);
+    if (!blob) {
+      showToast('⚠️ ملف الـ PDF غير موجود في ذاكرة هذا الهاتف', 'err');
+      return;
+    }
+
+    const displayName = tx.pdfAttachment.name || 'document.pdf';
+    const safeName = sanitizePdfFilename(displayName);
+    const isNative = !!window.Capacitor?.isNativePlatform?.();
+
+    if (isNative) {
+      const Filesystem = window.Capacitor?.Plugins?.Filesystem;
+      const Share = window.Capacitor?.Plugins?.Share;
+      if (Filesystem && typeof Filesystem.writeFile === 'function' && Share && typeof Share.share === 'function') {
+        try {
+          const base64Data = await blobToBase64(blob);
+          const res = await Filesystem.writeFile({
+            path: safeName,
+            data: base64Data,
+            directory: 'CACHE'
+          });
+          if (!res || !res.uri) {
+            throw new Error('Missing cached PDF URI');
+          }
+          try {
+            await Share.share({
+              title: displayName,
+              files: [res.uri],
+              dialogTitle: 'فتح / مشاركة ملف PDF'
+            });
+          } catch (shareErr) {
+            const sMsg = String((shareErr && (shareErr.message || shareErr.errorMessage)) || shareErr || '').toLowerCase();
+            if (sMsg.includes('cancel') || sMsg.includes('dismiss')) return;
+            await Share.share({
+              title: displayName,
+              url: res.uri,
+              dialogTitle: 'فتح / مشاركة ملف PDF'
+            });
+          }
+          return;
+        } catch (nativeErr) {
+          const nMsg = String((nativeErr && (nativeErr.message || nativeErr.errorMessage)) || nativeErr || '').toLowerCase();
+          if (nMsg.includes('cancel') || nMsg.includes('dismiss')) return;
+          // Fall through to browser blob fallback
+        }
+      }
+    }
+
+    // Web / Browser fallback
+    const url = URL.createObjectURL(blob);
+    const win = window.open(url, '_blank', 'noopener');
+    if (!win) {
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = safeName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast('⬇️ تم تحميل ملف الـ PDF');
+    }
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } catch (err) {
+    showToast('❌ تعذّر فتح ملف الـ PDF', 'err');
+  } finally {
+    if (openBtn) {
+      openBtn.disabled = false;
+      openBtn.textContent = origText || '📂 فتح / مشاركة الـ PDF';
+    }
+  }
+}
+
+function triggerReplaceActivePdf() {
+  const inp = document.getElementById('pdfReplaceInput');
+  if (inp) {
+    inp.value = '';
+    inp.click();
+  }
+}
+
+async function handleReplaceActivePdf(event) {
+  const input = event.target;
+  const file = input && input.files ? input.files[0] : null;
+  if (!file || !activePdfTxId) return;
+  const check = validatePdfFile(file);
+  if (!check.ok) {
+    if (input) input.value = '';
+    showToast(check.error, 'err');
+    return;
+  }
+
+  const tx = state.transactions.find(t => t.id === activePdfTxId);
+  if (!tx) {
+    if (input) input.value = '';
+    return;
+  }
+
+  const newPdfId = uid('pdf');
+  const saved = await savePdfAttachment(newPdfId, file);
+  if (input) input.value = '';
+  if (!saved) {
+    showToast('❌ تعذّر حفظ ملف الـ PDF في ذاكرة الهاتف', 'err');
+    return;
+  }
+
+  const oldPdfId = tx.pdfAttachment && tx.pdfAttachment.id ? tx.pdfAttachment.id : null;
+  tx.pdfAttachment = {
+    id: newPdfId,
+    name: file.name || 'document.pdf',
+    size: Number(file.size || 0),
+    addedAt: new Date().toISOString()
+  };
+  saveState();
+  if (oldPdfId) await deletePdfAttachment(oldPdfId);
+
+  openPdfPreviewModal(tx.id);
+  renderAll();
+  renderPdfAttachmentsStats();
+  showToast('✅ تم استبدال ملف الـ PDF بنجاح', 'ok');
+}
+
+async function deleteActivePdfAttachment() {
+  if (!activePdfTxId) return;
+  const tx = state.transactions.find(t => t.id === activePdfTxId);
+  if (!tx || !tx.pdfAttachment) return;
+  if (!confirm('تحذف مرفق الـ PDF من هاد المصروف؟')) return;
+
+  const oldPdfId = tx.pdfAttachment.id;
+  if (oldPdfId) await deletePdfAttachment(oldPdfId);
+  delete tx.pdfAttachment;
+  saveState();
+  closeModal('pdfPreviewModal');
+  renderAll();
+  renderPdfAttachmentsStats();
+  showToast('🗑️ تم حذف مرفق الـ PDF');
+}
+
 async function deleteTx(id) {
   if (!confirm('تحذف هاد العملية؟')) return;
   const tx = state.transactions.find(t => t.id === id);
   if (tx) {
     if (tx.photoId) await deleteMediaBlob(tx.photoId);
     if (tx.audioId) await deleteMediaBlob(tx.audioId);
+    if (tx.pdfAttachment && tx.pdfAttachment.id) await deletePdfAttachment(tx.pdfAttachment.id);
     if (tx.type === 'save' && tx.piggyRefId) {
       state.piggyLog = state.piggyLog.filter(p => p.id !== tx.piggyRefId);
     }
@@ -2242,22 +2730,64 @@ async function deleteTx(id) {
   state.transactions = state.transactions.filter(t => t.id !== id);
   saveState();
   renderAll();
+  renderPdfAttachmentsStats();
   showToast('تم حذف العملية');
 }
 
 /* =========================
-   7. ADD TRANSACTION MODAL + CART + MEDIA
+   7. ADD / EDIT TRANSACTION MODAL + CART + MEDIA + PDF
    ========================= */
 function openTxModal() {
+  editingTxId = null;
+  editingTxExistingPdf = null;
+  editingTxRemovePdf = false;
   txType = 'expense';
   expenseCart = [];
   clearPendingMedia();
+  const titleEl = document.getElementById('txModalTitle');
+  if (titleEl) titleEl.textContent = '➕ تسجيل عملية جديدة';
+  const tabsEl = document.getElementById('txTypeTabs');
+  if (tabsEl) tabsEl.style.display = 'grid';
+  const editActionsEl = document.getElementById('txEditActions');
+  if (editActionsEl) editActionsEl.style.display = 'none';
   document.getElementById('txAmount').value = '';
   document.getElementById('txNote').value = '';
   document.getElementById('txDate').value = getTodayStr();
   setTxType('expense');
   renderTxCatGrid();
   renderExpenseCart();
+  renderTxPdfPreview();
+  document.getElementById('txModal').classList.add('open');
+}
+
+function openEditTxModal(txId) {
+  const tx = state.transactions.find(t => t.id === txId && t.type === 'expense');
+  if (!tx) return;
+  editingTxId = tx.id;
+  editingTxExistingPdf = tx.pdfAttachment && tx.pdfAttachment.id ? { ...tx.pdfAttachment } : null;
+  editingTxRemovePdf = false;
+  txType = 'expense';
+  expenseCart = [];
+  clearPendingMedia(true);
+
+  const titleEl = document.getElementById('txModalTitle');
+  if (titleEl) titleEl.textContent = '✏️ تعديل المصروف';
+  const tabsEl = document.getElementById('txTypeTabs');
+  if (tabsEl) tabsEl.style.display = 'none';
+  document.getElementById('expenseCartBox').style.display = 'none';
+  document.getElementById('txCatSection').style.display = 'block';
+  document.getElementById('txMediaSection').style.display = 'block';
+  document.getElementById('txExpenseActions').style.display = 'none';
+  document.getElementById('txSimpleActions').style.display = 'none';
+  const editActionsEl = document.getElementById('txEditActions');
+  if (editActionsEl) editActionsEl.style.display = 'block';
+
+  document.getElementById('txAmount').value = String(Number(tx.amount || 0));
+  document.getElementById('txDate').value = tx.date || getTodayStr();
+  document.getElementById('txNote').value = tx.note || '';
+  selectedTxCat = tx.category || (state.categories[0] ? state.categories[0].id : 'supermarket');
+  renderTxCatGrid();
+  renderTxPdfPreview();
   document.getElementById('txModal').classList.add('open');
 }
 
@@ -2268,9 +2798,9 @@ function setTxType(type) {
   });
   document.getElementById('txCatSection').style.display = type === 'expense' ? 'block' : 'none';
   document.getElementById('txMediaSection').style.display = type === 'expense' ? 'block' : 'none';
-  document.getElementById('txExpenseActions').style.display = type === 'expense' ? 'flex' : 'none';
-  document.getElementById('txSimpleActions').style.display = type === 'expense' ? 'none' : 'block';
-  document.getElementById('expenseCartBox').style.display = (type === 'expense' && expenseCart.length) ? 'block' : 'none';
+  document.getElementById('txExpenseActions').style.display = (type === 'expense' && !editingTxId) ? 'flex' : 'none';
+  document.getElementById('txSimpleActions').style.display = (type !== 'expense' && !editingTxId) ? 'block' : 'none';
+  document.getElementById('expenseCartBox').style.display = (type === 'expense' && !editingTxId && expenseCart.length) ? 'block' : 'none';
 }
 
 function renderTxCatGrid() {
@@ -2286,15 +2816,73 @@ function renderTxCatGrid() {
   `).join('');
 }
 
-function clearPendingMedia() {
+function clearPendingMedia(keepEditingPdf = false) {
   pendingPhotoData = null;
   pendingAudioData = null;
+  pendingPdfFile = null;
+  if (!keepEditingPdf) {
+    editingTxExistingPdf = null;
+    editingTxRemovePdf = false;
+  }
   document.getElementById('txPhotoPreview').style.display = 'none';
   document.getElementById('txAudioPreview').style.display = 'none';
   document.getElementById('txPhotoCam').value = '';
   document.getElementById('txPhotoGal').value = '';
   document.getElementById('txAudioFile').value = '';
+  const pdfInp = document.getElementById('txPdfFile');
+  if (pdfInp) pdfInp.value = '';
+  renderTxPdfPreview();
   stopVoiceIfRecording();
+}
+
+function handleTxPdfUpload(event) {
+  const input = event.target;
+  const file = input && input.files ? input.files[0] : null;
+  if (!file) return;
+  const check = validatePdfFile(file);
+  if (!check.ok) {
+    if (input) input.value = '';
+    showToast(check.error, 'err');
+    return;
+  }
+  pendingPdfFile = file;
+  editingTxRemovePdf = false;
+  if (input) input.value = '';
+  renderTxPdfPreview();
+}
+
+function clearPendingPdf() {
+  pendingPdfFile = null;
+  const pdfInp = document.getElementById('txPdfFile');
+  if (pdfInp) pdfInp.value = '';
+  if (editingTxId) {
+    editingTxRemovePdf = true;
+    editingTxExistingPdf = null;
+  }
+  renderTxPdfPreview();
+}
+
+function renderTxPdfPreview() {
+  const prev = document.getElementById('txPdfPreview');
+  const pickBtn = document.getElementById('txPdfPickBtn');
+  if (!prev) return;
+
+  const activeMeta = pendingPdfFile
+    ? { name: pendingPdfFile.name || 'document.pdf', size: pendingPdfFile.size }
+    : (editingTxExistingPdf && !editingTxRemovePdf ? editingTxExistingPdf : null);
+
+  if (activeMeta) {
+    prev.style.display = 'block';
+    prev.innerHTML = `<div class="pdf-file-pill">
+      <div class="pdf-file-info" title="${esc(activeMeta.name)}">📄 ${esc(activeMeta.name)} (${formatFileSize(activeMeta.size)})</div>
+      <button type="button" class="btn btn-xs btn-soft" style="flex:0 0 auto;color:#dc2626;" onclick="clearPendingPdf()">❌ إزالة</button>
+    </div>`;
+    if (pickBtn) pickBtn.textContent = '🔄 استبدال ملف PDF';
+  } else {
+    prev.style.display = 'none';
+    prev.innerHTML = '';
+    if (pickBtn) pickBtn.textContent = '📎 إرفاق ملف PDF (فاتورة، وصل بريدي موب، بون...)';
+  }
 }
 
 function compressImageFile(file, maxW = 1000, quality = 0.72) {
@@ -2411,7 +2999,8 @@ function buildCurrentExpenseDraft() {
     date: document.getElementById('txDate').value || getTodayStr(),
     note: (document.getElementById('txNote').value || '').trim(),
     photoData: pendingPhotoData,
-    audioData: pendingAudioData
+    audioData: pendingAudioData,
+    pdfFile: pendingPdfFile
   };
 }
 
@@ -2447,7 +3036,7 @@ function renderExpenseCart() {
     ${expenseCart.map(it => {
       const c = getCat(it.category);
       return `<div class="cart-row">
-        <span>${c.icon} ${esc(c.name)} ${it.note ? '(' + esc(it.note) + ')' : ''} ${it.photoData ? '📷' : ''}${it.audioData ? '🎤' : ''}</span>
+        <span>${c.icon} ${esc(c.name)} ${it.note ? '(' + esc(it.note) + ')' : ''} ${it.photoData ? '📷' : ''}${it.audioData ? '🎤' : ''}${it.pdfFile ? '📄' : ''}</span>
         <div style="display:flex;align-items:center;gap:6px;">
           <b>${fmt(it.amount)}</b>
           <button type="button" class="btn btn-xs btn-soft" onclick="removeFromCart('${it.tempId}')">✕</button>
@@ -2463,11 +3052,26 @@ async function commitAllTransactions() {
   if (draft) toSave.push(draft);
   if (!toSave.length) return showToast('دخل مبلغ واحد على الأقل');
 
+  let pdfSaveFailed = false;
   for (const item of toSave) {
-    let photoId = null, audioId = null;
+    let photoId = null, audioId = null, pdfAttachment = null;
     if (item.photoData) { photoId = uid('ph'); await saveMediaBlob(photoId, 'photo', item.photoData); }
     if (item.audioData) { audioId = uid('au'); await saveMediaBlob(audioId, 'audio', item.audioData); }
-    state.transactions.push({
+    if (item.pdfFile) {
+      const pdfId = uid('pdf');
+      const ok = await savePdfAttachment(pdfId, item.pdfFile);
+      if (ok) {
+        pdfAttachment = {
+          id: pdfId,
+          name: item.pdfFile.name || 'document.pdf',
+          size: Number(item.pdfFile.size || 0),
+          addedAt: new Date().toISOString()
+        };
+      } else {
+        pdfSaveFailed = true;
+      }
+    }
+    const txObj = {
       id: uid('tx'),
       type: 'expense',
       amount: item.amount,
@@ -2477,7 +3081,9 @@ async function commitAllTransactions() {
       photoId,
       audioId,
       createdAt: Date.now()
-    });
+    };
+    if (pdfAttachment) txObj.pdfAttachment = pdfAttachment;
+    state.transactions.push(txObj);
   }
   saveState();
   expenseCart = [];
@@ -2485,7 +3091,72 @@ async function commitAllTransactions() {
   closeModal('txModal');
   populateMonths();
   switchTab('home');
-  showToast(`✅ تم حفظ ${toSave.length} مصروف بنجاح!`);
+  renderPdfAttachmentsStats();
+  if (pdfSaveFailed) {
+    showToast('⚠️ تم حفظ المصروف لكن تعذّر حفظ ملف الـ PDF في ذاكرة الهاتف', 'err');
+  } else {
+    showToast(`✅ تم حفظ ${toSave.length} مصروف بنجاح!`, 'ok');
+  }
+}
+
+async function saveEditedTx() {
+  if (!editingTxId) return;
+  const tx = state.transactions.find(t => t.id === editingTxId);
+  if (!tx) return;
+  const amt = Number(document.getElementById('txAmount').value);
+  if (!amt || amt <= 0) return showToast('دخل مبلغ صحيح');
+
+  tx.amount = amt;
+  tx.category = selectedTxCat;
+  tx.date = document.getElementById('txDate').value || tx.date || getTodayStr();
+  tx.note = (document.getElementById('txNote').value || '').trim();
+
+  if (pendingPhotoData) {
+    const newPhotoId = uid('ph');
+    await saveMediaBlob(newPhotoId, 'photo', pendingPhotoData);
+    if (tx.photoId) await deleteMediaBlob(tx.photoId);
+    tx.photoId = newPhotoId;
+  }
+  if (pendingAudioData) {
+    const newAudioId = uid('au');
+    await saveMediaBlob(newAudioId, 'audio', pendingAudioData);
+    if (tx.audioId) await deleteMediaBlob(tx.audioId);
+    tx.audioId = newAudioId;
+  }
+
+  let pdfSaveFailed = false;
+  if (pendingPdfFile) {
+    const newPdfId = uid('pdf');
+    const ok = await savePdfAttachment(newPdfId, pendingPdfFile);
+    if (ok) {
+      const oldPdfId = tx.pdfAttachment && tx.pdfAttachment.id ? tx.pdfAttachment.id : null;
+      tx.pdfAttachment = {
+        id: newPdfId,
+        name: pendingPdfFile.name || 'document.pdf',
+        size: Number(pendingPdfFile.size || 0),
+        addedAt: new Date().toISOString()
+      };
+      if (oldPdfId) await deletePdfAttachment(oldPdfId);
+    } else {
+      pdfSaveFailed = true;
+    }
+  } else if (editingTxRemovePdf) {
+    const oldPdfId = tx.pdfAttachment && tx.pdfAttachment.id ? tx.pdfAttachment.id : null;
+    if (oldPdfId) await deletePdfAttachment(oldPdfId);
+    delete tx.pdfAttachment;
+  }
+
+  saveState();
+  clearPendingMedia();
+  closeModal('txModal');
+  populateMonths();
+  renderAll();
+  renderPdfAttachmentsStats();
+  if (pdfSaveFailed) {
+    showToast('⚠️ تم حفظ التعديل لكن تعذّر حفظ ملف الـ PDF الجديد', 'err');
+  } else {
+    showToast('✅ تم تحديث المصروف بنجاح!', 'ok');
+  }
 }
 
 function commitSingleNonExpense() {
@@ -2516,7 +3187,7 @@ function commitSingleNonExpense() {
 }
 
 /* =========================
-   8. CUSTOM CATEGORIES (ADD / EDIT + RICH ICON PICKER)
+   8. CUSTOM CATEGORIES (ADD / EDIT / SAFE DELETE + RICH ICON PICKER)
    ========================= */
 const EXPENSE_ICON_THEMES = [
   {
@@ -2614,10 +3285,12 @@ function openEditCategoryModal(catId) {
   const saveBtn = document.getElementById('catModalSaveBtn');
   if (titleEl) titleEl.textContent = '✏️ تعديل نوع المصروف';
   if (saveBtn) saveBtn.textContent = '💾 حفظ التعديلات';
+  const liveCapEl = document.querySelector(`.cap-input[data-cat-id="${cat.id}"]`);
+  const capVal = liveCapEl ? Number(liveCapEl.value || 0) : Number(cat.cap || 0);
   document.getElementById('newCatName').value = cat.name || '';
   document.getElementById('newCatIcon').value = cat.icon || '📌';
   document.getElementById('newCatColor').value = cat.color || '#0ea5e9';
-  document.getElementById('newCatCap').value = String(Number(cat.cap || 0));
+  document.getElementById('newCatCap').value = String(capVal);
   renderCatIconPicker(cat.icon || '📌');
   document.getElementById('catModal').classList.add('open');
 }
@@ -2632,15 +3305,15 @@ function saveNewCategory() {
   if (catModalEditId) {
     const existing = state.categories.find(c => c.id === catModalEditId);
     if (existing) {
+      // Keep exact same existing.id so all historical expenses reflect the updated name/icon automatically
       existing.name = name;
       existing.icon = icon;
       existing.color = color;
       existing.cap = cap;
       saveState();
       closeModal('catModal');
-      catModalEditId = null;
       renderAll();
-      showToast(`✅ تم تحديث نوع "${name}"`);
+      showToast(`✅ تم تحديث نوع "${name}"`, 'ok');
       return;
     }
   }
@@ -2662,15 +3335,94 @@ function saveNewCategory() {
   } else {
     renderSettings();
   }
-  showToast(`✅ تزاد نوع "${name}"`);
+  showToast(`✅ تزاد نوع "${name}"`, 'ok');
+}
+
+function openDeleteCategoryFlow(catId) {
+  const cat = state.categories.find(c => c.id === catId);
+  if (!cat) return;
+
+  if (state.categories.length <= 1) {
+    showToast('⚠️ لا يمكن حذف آخر نوع مصروف — لازم يبقى نوع واحد على الأقل', 'err');
+    return;
+  }
+
+  const linkedTxs = state.transactions.filter(t => t.type === 'expense' && t.category === cat.id);
+  if (linkedTxs.length === 0) {
+    if (!confirm(`تحذف نوع "${cat.name}"؟`)) return;
+    state.categories = state.categories.filter(c => c.id !== cat.id);
+    if (expFilter === cat.id) expFilter = 'all';
+    if (selectedTxCat === cat.id && state.categories.length) {
+      selectedTxCat = state.categories[0].id;
+    }
+    expenseCart.forEach(it => {
+      if (it.category === cat.id && state.categories.length) it.category = state.categories[0].id;
+    });
+    saveState();
+    renderAll();
+    showToast(`🗑️ تم حذف نوع "${cat.name}"`);
+    return;
+  }
+
+  catDeletePendingId = cat.id;
+  const summaryEl = document.getElementById('catDeleteSummary');
+  if (summaryEl) {
+    summaryEl.innerHTML = `⚠️ توجد <b>${linkedTxs.length}</b> مصاريف مسجلة تحت هذا النوع (<b>${cat.icon} ${esc(cat.name)}</b>).<br/>يرجى اختيار النوع البديل لنقل المصاريف القديمة إليه قبل الحذف.`;
+  }
+  const selectEl = document.getElementById('catDeleteTargetSelect');
+  if (selectEl) {
+    const others = state.categories.filter(c => c.id !== cat.id);
+    selectEl.innerHTML = `<option value="">-- اختر النوع البديل --</option>` +
+      others.map(c => `<option value="${esc(c.id)}">${c.icon} ${esc(c.name)}</option>`).join('');
+  }
+  document.getElementById('catDeleteModal').classList.add('open');
+}
+
+function confirmDeleteCategoryWithReassign() {
+  if (!catDeletePendingId) return;
+  const cat = state.categories.find(c => c.id === catDeletePendingId);
+  if (!cat) {
+    closeModal('catDeleteModal');
+    return;
+  }
+  if (state.categories.length <= 1) {
+    showToast('⚠️ لا يمكن حذف آخر نوع مصروف', 'err');
+    closeModal('catDeleteModal');
+    return;
+  }
+
+  const selectEl = document.getElementById('catDeleteTargetSelect');
+  const targetId = selectEl ? selectEl.value : '';
+  const targetCat = state.categories.find(c => c.id === targetId && c.id !== cat.id);
+  if (!targetCat) {
+    showToast('⚠️ اختر النوع البديل لنقل المصاريف القديمة أولاً', 'err');
+    if (selectEl) selectEl.focus();
+    return;
+  }
+
+  let movedCount = 0;
+  state.transactions.forEach(t => {
+    if (t.type === 'expense' && t.category === cat.id) {
+      t.category = targetCat.id;
+      movedCount++;
+    }
+  });
+  expenseCart.forEach(it => {
+    if (it.category === cat.id) it.category = targetCat.id;
+  });
+
+  state.categories = state.categories.filter(c => c.id !== cat.id);
+  if (expFilter === cat.id) expFilter = 'all';
+  if (selectedTxCat === cat.id) selectedTxCat = targetCat.id;
+
+  saveState();
+  closeModal('catDeleteModal');
+  renderAll();
+  showToast(`✅ تم نقل ${movedCount} مصاريف إلى "${targetCat.name}" وحذف "${cat.name}"`, 'ok');
 }
 
 function deleteCustomCategory(id) {
-  if (!confirm('تحذف هاد النوع؟')) return;
-  state.categories = state.categories.filter(c => c.id !== id);
-  saveState();
-  renderSettings();
-  showToast('تم حذف النوع');
+  openDeleteCategoryFlow(id);
 }
 
 /* =========================
@@ -4839,16 +5591,18 @@ function renderSettings() {
     document.getElementById('setKitchenPin').value = state.settings.kitchenPin || '';
 
     const listEl = document.getElementById('settingsCatsList');
+    const canDelete = state.categories.length > 1;
     listEl.innerHTML = state.categories.map(c => `
       <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;">
         <div style="flex:1.4;font-weight:700;font-size:13.5px;min-width:0;word-break:break-word;">${c.icon} ${esc(c.name)}</div>
         <input class="input cap-input" data-cat-id="${c.id}" type="number" inputmode="decimal" value="${c.cap || 0}" style="flex:1;padding:8px 10px;" oninput="updateSettingsCalc()" />
-        <button type="button" class="btn btn-xs btn-soft" style="flex:0 0 auto;" onclick="openEditCategoryModal('${c.id}')" title="تعديل الأيقونة والاسم">✏️</button>
-        ${c.custom ? `<button type="button" class="btn btn-xs btn-soft" style="flex:0 0 auto;color:#dc2626;" onclick="deleteCustomCategory('${c.id}')">🗑️</button>` : ''}
+        <button type="button" class="btn btn-xs btn-soft" style="flex:0 0 auto;" onclick="openEditCategoryModal('${c.id}')" title="تعديل النوع">✏️</button>
+        <button type="button" class="btn btn-xs btn-soft" style="flex:0 0 auto;color:#dc2626;${canDelete ? '' : 'opacity:0.4;'}" onclick="openDeleteCategoryFlow('${c.id}')" title="حذف النوع">🗑️</button>
       </div>
     `).join('');
 
     updateSettingsCalc();
+    renderPdfAttachmentsStats();
   } else {
     const kKeyInput = document.getElementById('kitchenAiKeyInput');
     const kModelInput = document.getElementById('kitchenAiModelInput');
@@ -4876,6 +5630,24 @@ function renderSettings() {
     syncFallbackPresetHighlight('kitchen');
   }
   updateSyncUI();
+}
+
+async function renderPdfAttachmentsStats() {
+  const noteEl = document.getElementById('settingsPdfStatsNote');
+  if (!noteEl) return;
+  try {
+    const { count, totalSize } = await getAttachmentsStats();
+    let countLabel = '0 ملفات';
+    if (count === 0) countLabel = 'لا توجد ملفات';
+    else if (count === 1) countLabel = 'ملف واحد';
+    else if (count === 2) countLabel = 'ملفان';
+    else if (count <= 10) countLabel = `${count} ملفات`;
+    else countLabel = `${count} ملف`;
+    const sizeLabel = count > 0 ? ` (${formatFileSize(totalSize)})` : '';
+    noteEl.textContent = `📎 ملفات PDF المحفوظة محلياً: ${countLabel}${sizeLabel} — لا تُضمّن في نسخة JSON وتبقى في ذاكرة الهاتف`;
+  } catch (e) {
+    noteEl.textContent = '📎 ملفات PDF المحفوظة محلياً: غير متاح — لا تُضمّن في نسخة JSON وتبقى في ذاكرة الهاتف';
+  }
 }
 
 function togglePasswordField(inputId, btnId) {
@@ -5976,7 +6748,7 @@ function importBackupFromText() {
   }
 }
 
-function resetAllData() {
+async function resetAllData() {
   if (!confirm('متأكد تحب تمسح كلش وترجع التطبيق للزيرو؟')) return;
   state = createFreshState();
   syncRuntime.status = 'idle';
@@ -5986,6 +6758,7 @@ function resetAllData() {
   mealExpandedSteps = {};
   mealLastCachedMeta = null;
   try { localStorage.removeItem(MEAL_SUGGESTIONS_CACHE_KEY); } catch (e) {}
+  await clearAllPdfAttachments();
   saveState();
   activeTab = 'home';
   activeShopTab = 'list';

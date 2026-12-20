@@ -337,6 +337,77 @@
     .muted { color: var(--muted); font-size: 12.5px; }
     .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .switch { width: 46px; height: 26px; accent-color: var(--primary); cursor: pointer; }
+
+    /* Meal Suggestions ("واش نطيبو اليوم؟") */
+    .meal-cta-card {
+      background: linear-gradient(135deg, #065f46 0%, #059669 58%, #d97706 140%);
+      color: #fff; border: none;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .meal-cta-btn {
+      background: #fff; color: #065f46; border: none;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+      white-space: nowrap; flex: 0 0 auto;
+    }
+    .meal-stock-pill {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--primary-soft); border: 1px solid #a7f3d0; color: #065f46;
+      border-radius: 11px; padding: 8px 11px; font-size: 12.5px; font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .meal-stock-pill.empty {
+      background: var(--warn-soft); border-color: #fde68a; color: #92400e;
+    }
+    .meal-filter-group { margin-bottom: 10px; }
+    .meal-filter-label { font-size: 12px; font-weight: 800; color: #475569; margin-bottom: 5px; }
+    .meal-chips-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+    .meal-card {
+      border: 1px solid var(--border); border-radius: 15px; padding: 13px;
+      margin-bottom: 11px; background: #fff; box-shadow: var(--shadow);
+    }
+    .meal-card-head {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+      margin-bottom: 6px;
+    }
+    .meal-card-title { font-size: 15.5px; font-weight: 900; color: var(--text); margin: 0; line-height: 1.35; }
+    .meal-badges { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+    .tag-dz { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+    .tag-foreign { background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; }
+    .tag-time { background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0; }
+    .meal-summary { font-size: 13px; color: #334155; margin: 0 0 10px; line-height: 1.5; }
+    .meal-ing-section { margin-bottom: 8px; }
+    .meal-ing-label { font-size: 12px; font-weight: 800; color: #334155; margin-bottom: 5px; }
+    .meal-ing-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+    .ing-tag {
+      display: inline-block; padding: 3px 9px; border-radius: 999px;
+      font-size: 12px; font-weight: 700;
+    }
+    .ing-tag-ok { background: #dcfce7; color: #166534; }
+    .ing-tag-miss { background: #ffedd5; color: #9a3412; border: 1px solid #fed7aa; }
+    .meal-steps-box {
+      margin-top: 9px; padding: 10px 12px; border-radius: 11px;
+      background: #f8fafc; border: 1px solid var(--border);
+    }
+    .meal-steps-list {
+      margin: 0; padding: 0 18px 0 0; font-size: 13px; color: #1e293b; line-height: 1.65;
+    }
+    .meal-steps-list li { margin-bottom: 5px; }
+    .meal-steps-list li:last-child { margin-bottom: 0; }
+    .meal-card-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+    .meal-loading {
+      text-align: center; padding: 26px 14px; color: #065f46;
+      background: var(--primary-soft); border: 1px solid #a7f3d0;
+      border-radius: 14px; margin-top: 10px;
+    }
+    .meal-spinner {
+      width: 34px; height: 34px; margin: 0 auto 10px;
+      border: 3.5px solid #a7f3d0; border-top-color: #059669;
+      border-radius: 50%; animation: mealSpin 0.8s linear infinite;
+    }
+    @keyframes mealSpin { to { transform: rotate(360deg); } }
+    .btn:disabled { opacity: 0.65; cursor: not-allowed; transform: none; }
+    .key-input-wrap { display: flex; gap: 6px; align-items: center; }
+    .key-input-wrap .input { flex: 1; min-width: 0; }
   </style>
 </head>
 <body>
@@ -500,6 +571,13 @@
 
     <!-- Subtab 2: Kitchen Stock -->
     <div id="shop-panel-stock" style="display:none;">
+      <div class="card meal-cta-card">
+        <div style="flex:1;min-width:0;">
+          <div style="font-weight:900;font-size:15px;">🍳 محتار واش تطيّب؟</div>
+          <div style="font-size:12px;opacity:0.92;margin-top:2px;">اقتراحات أطباق جزائرية حسب واش متوفر في الكوزينة</div>
+        </div>
+        <button type="button" class="btn btn-sm meal-cta-btn" onclick="openMealSuggestModal()">🍳 واش نطيبو اليوم؟</button>
+      </div>
       <div class="card">
         <div class="card-title">
           <span>🏠 الكوزينة والستوك</span>
@@ -647,6 +725,13 @@
           <label>كود سري للخروج من وضع الكوزينة (اختياري — 4 أرقام)</label>
           <input id="setKitchenPin" class="input mono-input" type="password" inputmode="numeric" maxlength="4" placeholder="مثلاً: 1234 (خليه فارغ بلا كود)" autocomplete="off" />
         </div>
+        <div class="switch-row" style="margin-bottom:10px;">
+          <div>
+            <div style="font-weight:700;font-size:13.5px;">تضمين مفتاح Gemini في كود الربط</div>
+            <div class="muted">باش تخدم "🍳 واش نطيبو اليوم؟" في هاتف الزوجة (ما يتبعثش لـ Supabase)</div>
+          </div>
+          <input id="setIncludeAiKeyPairing" type="checkbox" class="switch" checked />
+        </div>
         <div id="adminSyncStatusBox" style="margin-bottom:10px;"></div>
         <div style="display:flex;flex-direction:column;gap:8px;">
           <button type="button" class="btn btn-outline btn-sm btn-block" onclick="syncKitchenData('manual')">🔄 مزامنة الآن</button>
@@ -692,6 +777,18 @@
         <div class="card-title"><span>☁️ حالة مزامنة الكوزينة</span></div>
         <div id="kitchenSyncStatusBox" style="margin-bottom:10px;"></div>
         <button type="button" class="btn btn-primary btn-block" onclick="syncKitchenData('manual')">🔄 مزامنة الآن</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>🔑 مفتاح الذكاء الاصطناعي (Gemini)</span></div>
+        <div class="muted" style="margin-bottom:8px;">باش تخدم ميزة "🍳 واش نطيبو اليوم؟" — المفتاح يتخزّن محلياً في هاد الهاتف فقط وما يتبعثش لـ Supabase.</div>
+        <div class="field" style="margin-bottom:8px;">
+          <div class="key-input-wrap">
+            <input id="kitchenAiKeyInput" class="input mono-input" type="password" placeholder="AIza..." autocomplete="off" />
+            <button type="button" id="kitchenAiKeyToggleBtn" class="btn btn-soft btn-sm" style="flex:0 0 auto;" onclick="toggleKitchenAiKeyVisibility()" aria-label="إظهار أو إخفاء المفتاح">👁️</button>
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm btn-block" onclick="saveKitchenAiKey()">💾 حفظ</button>
       </div>
 
       <div class="card">
@@ -927,11 +1024,52 @@
   </div>
 </div>
 
+<!-- MODAL: AI MEAL SUGGESTIONS ("واش نطيبو اليوم؟") -->
+<div id="mealSuggestModal" class="modal-backdrop">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h3>🍳 واش نطيبو اليوم؟</h3>
+      <button type="button" class="close-btn" onclick="closeModal('mealSuggestModal')">✕</button>
+    </div>
+
+    <div id="mealStockSummary" class="meal-stock-pill"></div>
+
+    <div class="field">
+      <label for="mealExtraInput">مكونات أخرى متوفرة (اختياري)</label>
+      <input id="mealExtraInput" class="input" type="text" placeholder="مثلاً: بطاطا، بيض، بصل، فرماج..." autocomplete="off" />
+    </div>
+
+    <div class="meal-filter-group">
+      <div class="meal-filter-label">الوجبة</div>
+      <div class="meal-chips-wrap">
+        <button type="button" class="chip active" id="mealType-all" onclick="setMealTypeFilter('all')">🍽️ الكل</button>
+        <button type="button" class="chip" id="mealType-lunch" onclick="setMealTypeFilter('lunch')">☀️ فطور</button>
+        <button type="button" class="chip" id="mealType-dinner" onclick="setMealTypeFilter('dinner')">🌙 عشاء</button>
+        <button type="button" class="chip" id="mealType-light" onclick="setMealTypeFilter('light')">🥪 خفيف</button>
+        <button type="button" class="chip" id="mealType-dessert" onclick="setMealTypeFilter('dessert')">🍮 تحلية</button>
+      </div>
+    </div>
+
+    <div class="meal-filter-group">
+      <div class="meal-filter-label">الوقت</div>
+      <div class="meal-chips-wrap">
+        <button type="button" class="chip active" id="mealTime-any" onclick="setMealTimeFilter('any')">⏱️ أي وقت</button>
+        <button type="button" class="chip" id="mealTime-fast" onclick="setMealTimeFilter('fast')">⚡ سريع (أقل من 30 د)</button>
+      </div>
+    </div>
+
+    <button type="button" id="mealSuggestBtn" class="btn btn-primary btn-block" onclick="fetchMealSuggestions(false)">✨ اقترحلي أطباق</button>
+
+    <div id="mealSuggestResults" style="margin-top:12px;"></div>
+  </div>
+</div>
+
 <script>
 /* =========================
    1. STATE & DEFAULTS (START AT 0)
    ========================= */
 const STORAGE_KEY = 'masroufi_state_v2';
+const MEAL_SUGGESTIONS_CACHE_KEY = 'masroufi_meal_suggestions_v1';
 const SOFT_DELETE_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
 const DEFAULT_CATEGORIES = [
   { id: 'supermarket', name: 'السوبيرات', icon: '🛒', color: '#10b981', cap: 0, isFood: true },
@@ -2607,6 +2745,590 @@ async function saveAiScannedItems() {
 }
 
 /* =========================
+   10B. AI MEAL SUGGESTIONS ("🍳 واش نطيبو اليوم؟")
+   ========================= */
+let mealTypeFilter = 'all';
+let mealTimeFilter = 'any';
+let mealCurrentDishes = [];
+let mealShownDishNames = [];
+let mealIsLoading = false;
+let mealExpandedSteps = {};
+let mealLastCachedMeta = null;
+
+function normalizeIngredientKey(name) {
+  return String(name || '').trim().replace(/\s+/g, ' ').toLowerCase();
+}
+
+function getAvailableKitchenIngredients() {
+  return getActiveProducts()
+    .filter(p => {
+      const status = p.status || 'ok';
+      if (status === 'out') return false;
+      if (typeof p.qty === 'number' && p.qty <= 0) return false;
+      return !!String(p.name || '').trim();
+    })
+    .map(p => ({
+      name: String(p.name || '').trim(),
+      status: p.status === 'low' ? 'low' : 'ok',
+      unit: String(p.unit || '').trim()
+    }));
+}
+
+function parseExtraIngredients(raw) {
+  const seen = new Set();
+  const out = [];
+  String(raw || '')
+    .split(/[،,;\n؛•]+/)
+    .map(s => s.trim().replace(/\s+/g, ' '))
+    .filter(Boolean)
+    .forEach(item => {
+      const key = normalizeIngredientKey(item);
+      if (!seen.has(key)) {
+        seen.add(key);
+        out.push(item);
+      }
+    });
+  return out;
+}
+
+function loadMealSuggestionsCache() {
+  try {
+    const raw = localStorage.getItem(MEAL_SUGGESTIONS_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || !Array.isArray(parsed.dishes) || !parsed.dishes.length) return null;
+    return parsed;
+  } catch (e) {
+    return null;
+  }
+}
+
+function saveMealSuggestionsCache(payload) {
+  try {
+    localStorage.setItem(MEAL_SUGGESTIONS_CACHE_KEY, JSON.stringify(payload));
+  } catch (e) {}
+}
+
+function updateMealStockSummary() {
+  const el = document.getElementById('mealStockSummary');
+  if (!el) return;
+  const available = getAvailableKitchenIngredients();
+  if (available.length > 0) {
+    el.className = 'meal-stock-pill';
+    el.innerHTML = `<span>📦 تم رصد <b>${available.length}</b> مكون متوفر في الكوزينة</span>`;
+  } else {
+    el.className = 'meal-stock-pill empty';
+    el.innerHTML = `<span>📦 الستوك فارغ حالياً — اكتب المكونات اللي عندك لتحت</span>`;
+  }
+}
+
+function updateMealFilterChipsUI() {
+  ['all', 'lunch', 'dinner', 'light', 'dessert'].forEach(k => {
+    const btn = document.getElementById('mealType-' + k);
+    if (btn) btn.classList.toggle('active', k === mealTypeFilter);
+  });
+  ['any', 'fast'].forEach(k => {
+    const btn = document.getElementById('mealTime-' + k);
+    if (btn) btn.classList.toggle('active', k === mealTimeFilter);
+  });
+}
+
+function setMealTypeFilter(val) {
+  mealTypeFilter = val;
+  updateMealFilterChipsUI();
+}
+
+function setMealTimeFilter(val) {
+  mealTimeFilter = val;
+  updateMealFilterChipsUI();
+}
+
+function setMealLoadingState(loading) {
+  mealIsLoading = loading;
+  const btn = document.getElementById('mealSuggestBtn');
+  if (btn) {
+    btn.disabled = loading;
+    btn.textContent = loading ? '⏳ جاري التفكير...' : '✨ اقترحلي أطباق';
+  }
+  const moreBtn = document.getElementById('mealSuggestMoreBtn');
+  if (moreBtn) {
+    moreBtn.disabled = loading;
+    moreBtn.textContent = loading ? '⏳ جاري التفكير...' : '🔄 اقتراحات أخرى';
+  }
+}
+
+function openAiKeySettingsFromMeal() {
+  closeModal('mealSuggestModal');
+  if (isKitchenMode()) {
+    switchKitchenTab('sync');
+    setTimeout(() => {
+      const inp = document.getElementById('kitchenAiKeyInput');
+      if (inp) {
+        inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        inp.focus();
+      }
+    }, 120);
+  } else {
+    switchTab('settings');
+    setTimeout(() => {
+      const inp = document.getElementById('setAiKey');
+      if (inp) {
+        inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        inp.focus();
+      }
+    }, 120);
+  }
+}
+
+function renderMealError(message, options = {}) {
+  const container = document.getElementById('mealSuggestResults');
+  if (!container) return;
+  const settingsShortcut = options.showSettingsShortcut
+    ? `<button type="button" class="btn btn-outline btn-sm btn-block" style="margin-top:8px;" onclick="openAiKeySettingsFromMeal()">${isKitchenMode() ? '⚙️ افتح المزامنة لإضافة مفتاح Gemini' : '⚙️ افتح الإعدادات لإضافة مفتاح Gemini'}</button>`
+    : '';
+  const detailHtml = options.detail
+    ? `<div class="muted" style="margin-top:6px;">${esc(options.detail)}</div>`
+    : '';
+  container.innerHTML = `
+    <div class="alert alert-danger" style="margin-bottom:0;">
+      <div><b>${esc(message)}</b></div>
+      ${detailHtml}
+      ${settingsShortcut}
+    </div>
+  `;
+}
+
+function openMealSuggestModal() {
+  updateMealStockSummary();
+  const modal = document.getElementById('mealSuggestModal');
+  const container = document.getElementById('mealSuggestResults');
+  const extraInput = document.getElementById('mealExtraInput');
+
+  if (!mealCurrentDishes.length) {
+    const cached = loadMealSuggestionsCache();
+    if (cached && Array.isArray(cached.dishes) && cached.dishes.length) {
+      mealCurrentDishes = cached.dishes;
+      mealExpandedSteps = {};
+      mealLastCachedMeta = { fromCache: true, timestamp: cached.timestamp || 0 };
+      if (cached.mealType) mealTypeFilter = cached.mealType;
+      if (cached.timeFilter) mealTimeFilter = cached.timeFilter;
+      if (extraInput && !extraInput.value && cached.extraIngredients) {
+        extraInput.value = cached.extraIngredients;
+      }
+    }
+  }
+
+  updateMealFilterChipsUI();
+  setMealLoadingState(mealIsLoading);
+
+  if (mealIsLoading) {
+    if (container) {
+      container.innerHTML = `<div class="meal-loading"><div class="meal-spinner"></div><b>جاري التفكير...</b><div class="muted" style="margin-top:4px;">نخمملك في 3 أطباق بنان حسب واش عندك</div></div>`;
+    }
+  } else if (mealCurrentDishes.length) {
+    renderMealSuggestions();
+  } else if (!String(state.settings.aiApiKey || '').trim()) {
+    renderMealError('🔑 ما كاينش مفتاح Gemini API محفوظ حالياً.', {
+      detail: 'زيد مفتاح Gemini المجاني باش تخدم ميزة "واش نطيبو اليوم؟".',
+      showSettingsShortcut: true
+    });
+  } else if (container) {
+    container.innerHTML = `<div class="empty-state" style="padding:18px 10px;"><div class="big">🥘</div>اختر نوع الوجبة واضغط على <b>"✨ اقترحلي أطباق"</b> باش نلقالك 3 أفكار طبخ جزائرية من ستوك الكوزينة.</div>`;
+  }
+
+  if (modal) modal.classList.add('open');
+}
+
+function buildMealSuggestionPrompt({ stockItems, extraItems, mealType, timeFilter, excludedNames }) {
+  const mealLabels = {
+    all: 'أي وجبة (فطور أو عشاء أو خفيف)',
+    lunch: 'فطور / غداء (وجبة رئيسية)',
+    dinner: 'عشاء',
+    light: 'وجبة خفيفة وسهلة',
+    dessert: 'تحلية / حلوى منزلية بسيطة'
+  };
+  const timeLabel = timeFilter === 'fast'
+    ? 'سريع جداً (مدة التحضير والطهي أقل من 30 دقيقة)'
+    : 'أي وقت مناسب';
+
+  const stockLines = stockItems.map(it =>
+    `- ${it.name}${it.status === 'low' ? ' (كمية قليلة / قريب يخلص)' : ' (متوفر)'}`
+  );
+  const extraLines = extraItems.map(name => `- ${name} (مضاف يدوياً - متوفر)`);
+  const allIngredientsText = [...stockLines, ...extraLines].join('\n');
+
+  const excludeBlock = excludedNames && excludedNames.length
+    ? `\n- ممنوع منعاً باتاً اقتراح أي من هذه الأطباق لأنها عُرضت مسبقاً: ${excludedNames.join('، ')}. اقترح 3 أطباق مختلفة تماماً.`
+    : '';
+
+  return `أنت طباخ عائلي جزائري عملي واقتصادي وخبير في الطبخ المنزلي اليومي.
+
+المكونات المتوفرة حالياً في المطبخ:
+${allIngredientsText}
+
+تفضيلات المستخدم:
+- نوع الوجبة: ${mealLabels[mealType] || mealLabels.all}
+- الوقت المطلوب: ${timeLabel}
+
+التعليمات الصارمة:
+1. اقترح بالضبط 3 أطباق مناسبة للمكونات المتوفرة (افترض توفر أساسيات المطبخ العادية مثل: الملح، الزيت، الماء، والتوابل الأساسية).
+2. أولوية قصوى للأطباق الجزائرية الأصيلة والمعروفة في البيوت الجزائرية (origin: "dz") مثل: جواز، طاجين زيتون، مثوم، دولمة، شخشوخة، عدس، لوبيا، شربة، محاجب، شكشوكة، معقودة، قراتان جزايري، كسكس، طاجين بطاطا، إلخ. لا تقترح طبقاً أجنبياً بسيطاً (origin: "foreign") إلا إذا لم تسمح المكونات بطبق جزائري مناسب.
+3. قلّل المكونات الناقصة إلى أدنى حد ممكن (من 0 إلى 3 مكونات كحد أقصى لكل طبق).
+4. اكتب كل المحتوى بلغة عربية بسيطة وطبيعية مفهومة في الجزائر.
+5. قدّم لكل طبق من 4 إلى 6 خطوات تحضير قصيرة وواضحة ومرتبة.${excludeBlock}
+6. أرجع JSON صالحاً فقط مطابقاً تماماً لهذا المخطط بدون أي نص إضافي أو علامات Markdown:
+{
+  "dishes": [
+    {
+      "name": "اسم الطبق",
+      "origin": "dz",
+      "prepTime": "35 دقيقة",
+      "summary": "جملة قصيرة تشرح لماذا يناسب المكونات المتوفرة",
+      "availableIngredients": ["بطاطا", "دجاج"],
+      "missingIngredients": ["معدنوس"],
+      "steps": ["الخطوة 1", "الخطوة 2", "الخطوة 3", "الخطوة 4"]
+    }
+  ]
+}`;
+}
+
+function parseMealSuggestionsJson(textOut) {
+  let cleaned = String(textOut || '').trim();
+  cleaned = cleaned.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+  cleaned = cleaned.replace(/```json|```/gi, '').trim();
+
+  let parsed = null;
+  try {
+    parsed = JSON.parse(cleaned);
+  } catch (e) {
+    const objMatch = cleaned.match(/\{[\s\S]*\}/);
+    if (objMatch) {
+      parsed = JSON.parse(objMatch[0]);
+    } else {
+      const arrMatch = cleaned.match(/\[[\s\S]*\]/);
+      if (arrMatch) parsed = { dishes: JSON.parse(arrMatch[0]) };
+      else throw e;
+    }
+  }
+
+  const rawList = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.dishes) ? parsed.dishes : []);
+  const dishes = rawList
+    .filter(d => d && typeof d === 'object' && String(d.name || '').trim())
+    .slice(0, 3)
+    .map(d => ({
+      name: String(d.name || '').trim(),
+      origin: String(d.origin || '').trim().toLowerCase() === 'foreign' ? 'foreign' : 'dz',
+      prepTime: String(d.prepTime || '30 دقيقة').trim(),
+      summary: String(d.summary || '').trim(),
+      availableIngredients: Array.isArray(d.availableIngredients)
+        ? d.availableIngredients.map(x => String(x || '').trim()).filter(Boolean)
+        : [],
+      missingIngredients: Array.isArray(d.missingIngredients)
+        ? d.missingIngredients.map(x => String(x || '').trim()).filter(Boolean)
+        : [],
+      steps: Array.isArray(d.steps)
+        ? d.steps.map(x => String(x || '').trim()).filter(Boolean)
+        : []
+    }));
+
+  if (!dishes.length) {
+    throw new Error('لم يتمكن الذكاء الاصطناعي من اقتراح أطباق واضحة.');
+  }
+  return dishes;
+}
+
+async function fetchMealSuggestions(excludeCurrent = false) {
+  if (mealIsLoading) return;
+
+  const key = String(state.settings.aiApiKey || '').trim();
+  if (!key) {
+    renderMealError('🔑 ما كاينش مفتاح Gemini API محفوظ.', {
+      detail: 'لازم تدخل مفتاح Gemini API المجاني باش تقترح أطباق بالذكاء الاصطناعي.',
+      showSettingsShortcut: true
+    });
+    return;
+  }
+
+  updateMealStockSummary();
+  const stockItems = getAvailableKitchenIngredients();
+  const extraRaw = (document.getElementById('mealExtraInput')?.value || '').trim();
+  const extraItems = parseExtraIngredients(extraRaw);
+
+  if (!stockItems.length && !extraItems.length) {
+    renderMealError('🧺 ما كاين حتى مكون متوفر في الستوك وما كتبتش مكونات إضافية.', {
+      detail: 'اكتب المكونات اللي عندك في خانة "مكونات أخرى متوفرة" الفوق ولا عمّر الستوك أولاً.'
+    });
+    return;
+  }
+
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    renderMealError('📴 راك أوفلاين (ما كاينش اتصال بالأنترنت).', {
+      detail: 'اقترح الأطباق يحتاج أنترنت. كي ترجع الكونكسيون عاود جرّب.'
+    });
+    return;
+  }
+
+  if (excludeCurrent) {
+    mealCurrentDishes.forEach(d => {
+      const n = String(d && d.name || '').trim();
+      if (n && !mealShownDishNames.includes(n)) mealShownDishNames.push(n);
+    });
+    if (mealShownDishNames.length > 15) {
+      mealShownDishNames = mealShownDishNames.slice(-15);
+    }
+  } else {
+    mealShownDishNames = [];
+  }
+
+  const prompt = buildMealSuggestionPrompt({
+    stockItems,
+    extraItems,
+    mealType: mealTypeFilter,
+    timeFilter: mealTimeFilter,
+    excludedNames: excludeCurrent ? mealShownDishNames : []
+  });
+
+  setMealLoadingState(true);
+  const container = document.getElementById('mealSuggestResults');
+  if (container) {
+    container.innerHTML = `<div class="meal-loading"><div class="meal-spinner"></div><b>جاري التفكير...</b><div class="muted" style="margin-top:4px;">نخمملك في 3 أطباق بنان حسب واش عندك في الكوزينة</div></div>`;
+  }
+
+  try {
+    const configuredModel = String(state.settings.aiModel || '').trim();
+    const models = configuredModel
+      ? Array.from(new Set([configuredModel, 'gemini-2.5-flash', 'gemini-2.0-flash']))
+      : ['gemini-2.5-flash', 'gemini-2.0-flash'];
+
+    let textOut = null;
+    let lastErr = '';
+    let sawQuota429 = false;
+    let sawAuthErr = false;
+
+    for (const model of models) {
+      const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            temperature: 0.8
+          }
+        })
+      });
+
+      const data = await resp.json().catch(() => ({}));
+      const partText = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim();
+
+      if (resp.ok && partText) {
+        textOut = partText;
+        break;
+      }
+
+      const apiMsg = String(data?.error?.message || '');
+      const apiStatus = String(data?.error?.status || '').toUpperCase();
+      if (resp.status === 429 || data?.error?.code === 429 || apiStatus === 'RESOURCE_EXHAUSTED') {
+        sawQuota429 = true;
+      }
+      if (resp.status === 401 || resp.status === 403 || (resp.status === 400 && /api[\s_-]*key/i.test(apiMsg))) {
+        sawAuthErr = true;
+      }
+      lastErr = apiMsg || ('HTTP ' + resp.status);
+    }
+
+    if (!textOut) {
+      if (sawQuota429) {
+        const quotaErr = new Error('QUOTA_429');
+        quotaErr.code = 429;
+        throw quotaErr;
+      }
+      if (sawAuthErr) {
+        const authErr = new Error('AUTH_KEY');
+        authErr.code = 403;
+        throw authErr;
+      }
+      throw new Error(lastErr || 'تعذّر الاتصال بـ Gemini');
+    }
+
+    const dishes = parseMealSuggestionsJson(textOut);
+    mealCurrentDishes = dishes;
+    mealExpandedSteps = {};
+    mealLastCachedMeta = { fromCache: false, timestamp: Date.now() };
+    saveMealSuggestionsCache({
+      dishes,
+      mealType: mealTypeFilter,
+      timeFilter: mealTimeFilter,
+      extraIngredients: extraRaw,
+      timestamp: Date.now()
+    });
+    renderMealSuggestions();
+  } catch (err) {
+    if (err && err.code === 429) {
+      renderMealError('⏳ تجاوزت الحد المجاني لـ Gemini API (خطأ 429).', {
+        detail: 'استنى دقيقة وعاود جرّب، ولا تقدر تستعمل آخر اقتراحات محفوظة.'
+      });
+    } else if (err && err.code === 403) {
+      renderMealError('🔑 مفتاح Gemini API غير صالح أو مرفوض.', {
+        detail: 'تأكد أنك نسخت المفتاح صحيحاً من Google AI Studio.',
+        showSettingsShortcut: true
+      });
+    } else if ((typeof navigator !== 'undefined' && navigator.onLine === false) || (err && err.name === 'TypeError')) {
+      renderMealError('📴 تعذّر الاتصال بالأنترنت.', {
+        detail: 'تأكد من الكونكسيون وعاود جرّب.'
+      });
+    } else {
+      renderMealError('❌ صار خطأ أثناء اقتراح الأطباق.', {
+        detail: (err && err.message) ? err.message : 'عاود جرّب بعد ثواني.'
+      });
+    }
+  } finally {
+    setMealLoadingState(false);
+  }
+}
+
+function toggleMealSteps(idx) {
+  mealExpandedSteps[idx] = !mealExpandedSteps[idx];
+  const box = document.getElementById('mealSteps-' + idx);
+  const btn = document.getElementById('mealStepsBtn-' + idx);
+  if (box) box.style.display = mealExpandedSteps[idx] ? 'block' : 'none';
+  if (btn) btn.textContent = mealExpandedSteps[idx] ? '👨‍🍳 إخفاء طريقة التحضير' : '👨‍🍳 طريقة التحضير';
+}
+
+function addMissingIngredientsToShoppingList(dishIdx) {
+  const dish = mealCurrentDishes[dishIdx];
+  if (!dish || !Array.isArray(dish.missingIngredients) || !dish.missingIngredients.length) return;
+
+  const existingKeys = new Set(
+    getActiveShoppingList().map(s => normalizeIngredientKey(s.name))
+  );
+
+  const now = Date.now();
+  let addedCount = 0;
+  let skippedCount = 0;
+
+  dish.missingIngredients.forEach(rawIng => {
+    const cleanName = String(rawIng || '').trim().replace(/\s+/g, ' ');
+    if (!cleanName) return;
+    const key = normalizeIngredientKey(cleanName);
+    if (existingKeys.has(key)) {
+      skippedCount++;
+      return;
+    }
+    existingKeys.add(key);
+
+    const existingProd = findProductByName(cleanName);
+    state.shoppingList.push({
+      id: uid('sl'),
+      productId: existingProd ? existingProd.id : null,
+      name: existingProd ? existingProd.name : cleanName,
+      category: existingProd ? (existingProd.category || 'supermarket') : 'supermarket',
+      unit: existingProd ? (existingProd.unit || 'حبة') : 'حبة',
+      qty: 1,
+      price: existingProd ? (Number(existingProd.lastPrice) || 0) : 0,
+      isLuxury: existingProd ? !!existingProd.isLuxury : false,
+      checked: false,
+      updatedAt: now
+    });
+    addedCount++;
+  });
+
+  if (addedCount > 0) {
+    saveState();
+    renderShop();
+    scheduleKitchenSync('addMealMissingIngredients');
+    renderMealSuggestions();
+    if (skippedCount > 0) {
+      showToast(`✅ تزادو ${addedCount} مكونات لليستة (${skippedCount} موجودة من قبل)`);
+    } else {
+      showToast(`✅ تمت إضافة ${addedCount} ${addedCount === 1 ? 'مكون' : 'مكونات'} لليستة القضيان`);
+    }
+  } else {
+    showToast('🛒 كل المكونات الناقصة راهي ديجا في ليستة القضيان!');
+  }
+}
+
+function renderMealSuggestions() {
+  const container = document.getElementById('mealSuggestResults');
+  if (!container) return;
+  if (!mealCurrentDishes.length) {
+    container.innerHTML = '';
+    return;
+  }
+
+  const activeShopKeys = new Set(
+    getActiveShoppingList().map(s => normalizeIngredientKey(s.name))
+  );
+
+  const cacheBanner = mealLastCachedMeta && mealLastCachedMeta.fromCache
+    ? `<div class="muted" style="margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;">
+         <span>📌 آخر اقتراحات محفوظة (بلا استهلاك كوطا)</span>
+         ${mealLastCachedMeta.timestamp ? `<span>${esc(formatSyncTime(mealLastCachedMeta.timestamp))}</span>` : ''}
+       </div>`
+    : '';
+
+  const cardsHtml = mealCurrentDishes.map((dish, idx) => {
+    const isDz = dish.origin !== 'foreign';
+    const originBadge = isDz
+      ? `<span class="tag tag-dz">🇩🇿 جزايري</span>`
+      : `<span class="tag tag-foreign">🌍 أجنبي</span>`;
+    const timeBadge = `<span class="tag tag-time">⏱️ ${esc(dish.prepTime || '30 دقيقة')}</span>`;
+
+    const availHtml = dish.availableIngredients.length
+      ? `<div class="meal-ing-section">
+           <div class="meal-ing-label">المكونات المتوفرة عندك ✅</div>
+           <div class="meal-ing-tags">${dish.availableIngredients.map(i => `<span class="ing-tag ing-tag-ok">${esc(i)}</span>`).join('')}</div>
+         </div>`
+      : '';
+
+    const hasMissing = dish.missingIngredients.length > 0;
+    const allMissingInList = hasMissing && dish.missingIngredients.every(i => activeShopKeys.has(normalizeIngredientKey(i)));
+    const missHtml = hasMissing
+      ? `<div class="meal-ing-section">
+           <div class="meal-ing-label">المكونات الناقصة ⚠️</div>
+           <div class="meal-ing-tags">${dish.missingIngredients.map(i => `<span class="ing-tag ing-tag-miss">${esc(i)}</span>`).join('')}</div>
+         </div>`
+      : `<div class="muted" style="color:#065f46;font-weight:700;margin-bottom:6px;">✅ كل المكونات متوفرة عندك في الكوزينة!</div>`;
+
+    const stepsOpen = !!mealExpandedSteps[idx];
+    const stepsHtml = dish.steps.length
+      ? `<div id="mealSteps-${idx}" class="meal-steps-box" style="display:${stepsOpen ? 'block' : 'none'};">
+           <ol class="meal-steps-list">${dish.steps.map(st => `<li>${esc(st)}</li>`).join('')}</ol>
+         </div>`
+      : '';
+
+    const addMissingBtn = hasMissing
+      ? (allMissingInList
+          ? `<button type="button" class="btn btn-xs btn-soft" style="color:#065f46;" onclick="addMissingIngredientsToShoppingList(${idx})">✅ الناقص راهو في الليستة</button>`
+          : `<button type="button" class="btn btn-xs btn-outline" onclick="addMissingIngredientsToShoppingList(${idx})">➕ أضف الناقص لليستة القضيان</button>`)
+      : '';
+
+    return `
+      <div class="meal-card">
+        <div class="meal-card-head">
+          <h4 class="meal-card-title">${esc(dish.name)}</h4>
+        </div>
+        <div class="meal-badges">${originBadge}${timeBadge}</div>
+        ${dish.summary ? `<p class="meal-summary">${esc(dish.summary)}</p>` : ''}
+        ${availHtml}
+        ${missHtml}
+        <div class="meal-card-actions">
+          ${dish.steps.length ? `<button type="button" id="mealStepsBtn-${idx}" class="btn btn-xs btn-soft" onclick="toggleMealSteps(${idx})">${stepsOpen ? '👨‍🍳 إخفاء طريقة التحضير' : '👨‍🍳 طريقة التحضير'}</button>` : ''}
+          ${addMissingBtn}
+        </div>
+        ${stepsHtml}
+      </div>
+    `;
+  }).join('');
+
+  container.innerHTML = `
+    ${cacheBanner}
+    ${cardsHtml}
+    <button type="button" id="mealSuggestMoreBtn" class="btn btn-soft btn-block" onclick="fetchMealSuggestions(true)">🔄 اقتراحات أخرى</button>
+  `;
+}
+
+/* =========================
    11. PIGGY BANK
    ========================= */
 function getPiggyBalance() {
@@ -2741,8 +3463,38 @@ function renderSettings() {
     `).join('');
 
     updateSettingsCalc();
+  } else {
+    const kKeyInput = document.getElementById('kitchenAiKeyInput');
+    const kToggleBtn = document.getElementById('kitchenAiKeyToggleBtn');
+    if (kKeyInput) {
+      kKeyInput.value = state.settings.aiApiKey || '';
+      kKeyInput.type = 'password';
+    }
+    if (kToggleBtn) kToggleBtn.textContent = '👁️';
   }
   updateSyncUI();
+}
+
+function toggleKitchenAiKeyVisibility() {
+  const inp = document.getElementById('kitchenAiKeyInput');
+  const btn = document.getElementById('kitchenAiKeyToggleBtn');
+  if (!inp) return;
+  const showing = inp.type === 'text';
+  inp.type = showing ? 'password' : 'text';
+  if (btn) btn.textContent = showing ? '👁️' : '🙈';
+}
+
+function saveKitchenAiKey() {
+  const inp = document.getElementById('kitchenAiKeyInput');
+  if (!inp) return;
+  const key = (inp.value || '').trim();
+  state.settings.aiApiKey = key;
+  saveState();
+  inp.value = key;
+  inp.type = 'password';
+  const btn = document.getElementById('kitchenAiKeyToggleBtn');
+  if (btn) btn.textContent = '👁️';
+  showToast(key ? '✅ تم حفظ مفتاح Gemini محلياً' : '🗑️ تم مسح مفتاح Gemini');
 }
 
 function updateSettingsCalc() {
@@ -2829,6 +3581,10 @@ function buildKitchenPairingCode(cfg) {
     hidePricesInKitchen: cfg.hidePricesInKitchen !== false,
     kitchenPin: String(cfg.kitchenPin || '').trim()
   };
+  const aiApiKey = String(cfg.aiApiKey || '').trim();
+  if (aiApiKey) {
+    payload.aiApiKey = aiApiKey;
+  }
   return encodeBase64Utf8(JSON.stringify(payload));
 }
 
@@ -2838,6 +3594,10 @@ async function copyKitchenPairingCode() {
   const familyKey = (document.getElementById('setSyncFamilyKey').value || '').trim();
   const hidePricesInKitchen = document.getElementById('setHidePricesKitchen').checked;
   const kitchenPin = (document.getElementById('setKitchenPin').value || '').trim();
+  const includeAiKeyEl = document.getElementById('setIncludeAiKeyPairing');
+  const includeAiKey = includeAiKeyEl ? includeAiKeyEl.checked : true;
+  const formAiKey = (document.getElementById('setAiKey')?.value || '').trim();
+  const effectiveAiKey = formAiKey || String(state.settings.aiApiKey || '').trim();
 
   if (isForbiddenSupabaseKey(supabaseKey)) {
     alert('⚠️ ممنوع استعمال مفتاح سري (sb_secret_ أو service_role)!\nاستعمل فقط مفتاح Publishable (sb_publishable_...) أو مفتاح anon القديم (eyJ...).');
@@ -2866,6 +3626,9 @@ async function copyKitchenPairingCode() {
   state.settings.sync.familyKey = familyKey;
   state.settings.hidePricesInKitchen = hidePricesInKitchen;
   state.settings.kitchenPin = kitchenPin;
+  if (formAiKey) {
+    state.settings.aiApiKey = formAiKey;
+  }
   saveState();
 
   const code = buildKitchenPairingCode({
@@ -2873,7 +3636,8 @@ async function copyKitchenPairingCode() {
     supabaseKey,
     familyKey,
     hidePricesInKitchen,
-    kitchenPin
+    kitchenPin,
+    aiApiKey: includeAiKey ? effectiveAiKey : ''
   });
 
   const fbBox = document.getElementById('pairingCodeFallbackBox');
@@ -2928,6 +3692,7 @@ function activateKitchenWithPairingCode(inputId) {
   const familyKey = String((decoded && decoded.familyKey) || '').trim();
   const hidePricesInKitchen = decoded && typeof decoded.hidePricesInKitchen === 'boolean' ? decoded.hidePricesInKitchen : true;
   const kitchenPin = decoded && typeof decoded.kitchenPin === 'string' ? decoded.kitchenPin.trim() : '';
+  const pairedAiKey = decoded && typeof decoded.aiApiKey === 'string' ? decoded.aiApiKey.trim() : '';
 
   if (isForbiddenSupabaseKey(supabaseKey)) {
     alert('⚠️ كود الربط يحتوي على مفتاح سري غير مسموح به (sb_secret_ أو service_role)!\nأعد توليد الكود بمفتاح Publishable فقط.');
@@ -2947,6 +3712,9 @@ function activateKitchenWithPairingCode(inputId) {
   };
   state.settings.hidePricesInKitchen = hidePricesInKitchen;
   state.settings.kitchenPin = /^\d{4}$/.test(kitchenPin) ? kitchenPin : '';
+  if (pairedAiKey) {
+    state.settings.aiApiKey = pairedAiKey;
+  }
   state.settings.appMode = 'kitchen';
   syncRuntime.lastError = '';
   saveState();
@@ -3583,6 +4351,11 @@ function resetAllData() {
   state = createFreshState();
   syncRuntime.status = 'idle';
   syncRuntime.lastError = '';
+  mealCurrentDishes = [];
+  mealShownDishNames = [];
+  mealExpandedSteps = {};
+  mealLastCachedMeta = null;
+  try { localStorage.removeItem(MEAL_SUGGESTIONS_CACHE_KEY); } catch (e) {}
   saveState();
   activeTab = 'home';
   activeShopTab = 'list';

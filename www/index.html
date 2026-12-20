@@ -408,6 +408,148 @@
     .btn:disabled { opacity: 0.65; cursor: not-allowed; transform: none; }
     .key-input-wrap { display: flex; gap: 6px; align-items: center; }
     .key-input-wrap .input { flex: 1; min-width: 0; }
+
+    /* Stock & List Section Grouping + Picker */
+    .sec-picker {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    }
+    .sec-btn {
+      border: 1.5px solid var(--border); background: #f8fafc; color: #334155;
+      border-radius: 11px; padding: 8px 4px; font-family: inherit;
+      font-size: 12px; font-weight: 800; cursor: pointer; text-align: center;
+      transition: all 0.12s ease;
+    }
+    .sec-btn.active {
+      background: var(--primary-soft); border-color: var(--primary); color: #065f46;
+      box-shadow: 0 1px 4px rgba(5, 150, 105, 0.14);
+    }
+    .sec-picker-2 {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+    }
+    .sec-group { margin-bottom: 12px; }
+    .sec-group:last-child { margin-bottom: 0; }
+    .sec-group-head {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 12.5px; font-weight: 800; color: #475569;
+      padding: 4px 2px 6px; margin-bottom: 4px;
+      border-bottom: 1px dashed #e2e8f0;
+    }
+    .sec-group-count {
+      background: #f1f5f9; color: #64748b; border-radius: 999px;
+      padding: 1px 8px; font-size: 11px; font-weight: 700;
+    }
+    .chip-cnt {
+      display: inline-block; margin-right: 3px; opacity: 0.85;
+      font-size: 11px; font-weight: 800;
+    }
+
+    /* Design A: Ultra-clean compact Stock rows */
+    .stock-line {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 11px; margin-bottom: 7px;
+      background: #fff; border: 1px solid var(--border); border-radius: 12px;
+    }
+    .stock-line:last-child { margin-bottom: 0; }
+    .stock-line-main {
+      flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px;
+      cursor: pointer; padding: 2px 0;
+    }
+    .stock-line-more {
+      color: #94a3b8; font-size: 16px; line-height: 1; flex-shrink: 0;
+      padding: 2px 2px 2px 4px; user-select: none;
+    }
+    .stock-line-text { min-width: 0; flex: 1; }
+    .stock-line-name {
+      font-size: 14.5px; font-weight: 700; color: var(--text);
+      line-height: 1.3; word-break: break-word;
+    }
+    .stock-line-note {
+      font-size: 11.5px; color: #94a3b8; margin-top: 2px; line-height: 1.3;
+    }
+    .stock-line-actions {
+      display: flex; align-items: center; gap: 6px; flex-shrink: 0;
+    }
+    .status-pill {
+      border: 1px solid transparent; border-radius: 999px;
+      padding: 6px 11px; font-family: inherit; font-size: 12px; font-weight: 800;
+      cursor: pointer; white-space: nowrap; transition: transform 0.08s ease;
+    }
+    .status-pill:active { transform: scale(0.95); }
+    .status-pill.st-ok { background: #dcfce7; color: #166534; border-color: #bbf7d0; }
+    .status-pill.st-low { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+    .status-pill.st-out { background: #fee2e2; color: #991b1b; border-color: #fecaca; }
+    .stock-cart-btn {
+      height: 32px; min-width: 34px; padding: 0 8px;
+      border-radius: 999px; border: 1px solid var(--border);
+      background: #f8fafc; color: #64748b;
+      font-family: inherit; font-size: 13px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: transform 0.08s ease, background 0.15s ease;
+    }
+    .stock-cart-btn:active { transform: scale(0.94); }
+    .stock-cart-btn.in-list {
+      background: #ecfdf5; border-color: #a7f3d0; color: #059669;
+      font-size: 11.5px;
+    }
+
+    /* Bottom Action Snackbar (for 🔴 خلاص) */
+    .snackbar {
+      position: fixed; left: 50%; transform: translateX(-50%) translateY(18px);
+      bottom: calc(74px + var(--safe-bottom)); z-index: 125;
+      background: #0f172a; color: #fff;
+      padding: 9px 12px; border-radius: 14px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.32);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      width: calc(100% - 28px); max-width: 480px;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+    .snackbar.show {
+      opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0);
+    }
+    .snackbar-text { font-size: 13px; font-weight: 700; flex: 1; min-width: 0; }
+    .snackbar-btn {
+      flex-shrink: 0; border: none; border-radius: 999px;
+      background: #10b981; color: #fff; padding: 6px 12px;
+      font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
+      white-space: nowrap;
+    }
+    .snackbar-btn:active { transform: scale(0.96); }
+
+    /* Rich Expense Category Icon Picker */
+    .icon-picker-box {
+      max-height: 235px; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      border: 1.5px solid var(--border); border-radius: 13px;
+      padding: 10px; background: #f8fafc; margin-bottom: 10px;
+    }
+    .icon-theme-group { margin-bottom: 10px; }
+    .icon-theme-group:last-child { margin-bottom: 0; }
+    .icon-theme-title {
+      font-size: 11.5px; font-weight: 800; color: #475569;
+      margin-bottom: 6px; padding-right: 2px;
+    }
+    .icon-theme-grid {
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px;
+    }
+    .icon-opt {
+      height: 40px; border-radius: 10px;
+      border: 1.5px solid transparent; background: #fff;
+      font-size: 20px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      transition: transform 0.08s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+    .icon-opt:active { transform: scale(0.92); }
+    .icon-opt.selected {
+      border-color: var(--primary); background: var(--primary-soft);
+      box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.18);
+    }
+    .cat-icon-preview {
+      width: 44px; height: 44px; border-radius: 12px;
+      border: 1.5px solid var(--border); background: #f8fafc;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 23px; flex-shrink: 0;
+    }
   </style>
 </head>
 <body>
@@ -427,8 +569,12 @@
     </div>
   </header>
 
-  <!-- Toast -->
+  <!-- Toast & Bottom Action Snackbar -->
   <div id="toast" class="toast"></div>
+  <div id="stockOutSnackbar" class="snackbar" role="status" aria-live="polite">
+    <span id="stockOutSnackbarText" class="snackbar-text"></span>
+    <button id="stockOutSnackbarBtn" type="button" class="snackbar-btn" onclick="handleStockOutSnackbarAction()">➕ زيدو لليستة</button>
+  </div>
 
   <!-- PAGE 1: HOME -->
   <section id="page-home" class="page active">
@@ -518,8 +664,16 @@
           <span>➕ زيد سلعة لليستة القضيان</span>
         </div>
         <div class="field">
-          <input id="shopAddName" class="input" list="dictDatalist" placeholder="اسم السلعة (مثلاً: زيت إيليو 5ل، بطاطا...)" oninput="autoFillShopFromDict()" />
+          <input id="shopAddName" class="input" list="dictDatalist" placeholder="اسم السلعة (مثلاً: زيت إيليو 5ل، بطاطا، دجاج...)" oninput="onShopAddNameInput()" />
           <datalist id="dictDatalist"></datalist>
+        </div>
+        <div class="field">
+          <label>القسم</label>
+          <div class="sec-picker" id="shopAddCatPicker">
+            <button type="button" class="sec-btn active" id="shopAddCat-superette" onclick="selectShopAddCat('superette', true)">🛒 سوبيرات</button>
+            <button type="button" class="sec-btn" id="shopAddCat-produce" onclick="selectShopAddCat('produce', true)">🥬 خضر وفواكه</button>
+            <button type="button" class="sec-btn" id="shopAddCat-meat" onclick="selectShopAddCat('meat', true)">🥩 لحم وحوت</button>
+          </div>
         </div>
         <div class="row" style="margin-bottom:8px;">
           <div>
@@ -543,28 +697,25 @@
           </div>
         </div>
         <div class="row" style="margin-bottom:10px;">
-          <select id="shopAddCat" class="input">
-            <option value="supermarket">🛒 السوبيرات</option>
-            <option value="produce">🥬 الخضرة والفاكية</option>
-            <option value="meat">🥩 اللحوم والأسماك</option>
-          </select>
           <select id="shopAddType" class="input">
             <option value="essential">✅ أساسي</option>
             <option value="luxury">🍿 كماليات</option>
           </select>
+          <button type="button" class="btn btn-primary btn-sm" style="flex:1.4;" onclick="addShoppingItem()">➕ زيد لليستة</button>
         </div>
-        <button class="btn btn-primary btn-block btn-sm" onclick="addShoppingItem()">➕ زيد لليستة</button>
       </div>
 
       <div class="card">
         <div class="card-title">
-          <span>🛒 ليستة القضيان الحالية</span>
+          <span>📝 ليستة القضيان الحالية</span>
           <span style="color:var(--primary);font-size:14px;" id="shopTotalEst">0 دج</span>
         </div>
+        <div class="chips" id="shopListFilterChips" style="margin-bottom:10px;"></div>
         <div id="shopListContainer"></div>
         <div id="shopCheckoutBar" style="margin-top:10px;display:none;">
           <div class="alert alert-ok" style="margin-bottom:8px;font-weight:700;" id="shopCheckedSummary"></div>
-          <button class="btn btn-primary btn-block" onclick="checkoutShoppingList()">✅ خلّصت لاكاس — حوّل للمصاريف</button>
+          <button id="shopCheckoutExpenseBtn" type="button" class="btn btn-primary btn-block" style="margin-bottom:6px;" onclick="checkoutShoppingList()">✅ خلّصت لاكاس — حوّل للمصاريف</button>
+          <button id="shopClearCheckedBtn" type="button" class="btn btn-soft btn-sm btn-block" onclick="clearCheckedShoppingItems()">🧹 إزالة السلع المشتراة من الليستة</button>
         </div>
       </div>
     </div>
@@ -581,14 +732,9 @@
       <div class="card">
         <div class="card-title">
           <span>🏠 الكوزينة والستوك</span>
-          <span class="muted">تبع واش خلاص وبعثو لليستة</span>
+          <button type="button" class="btn btn-primary btn-xs" onclick="openAddStockModal()">➕ إضافة للستوك</button>
         </div>
-        <div class="chips" style="margin-bottom:10px;">
-          <button class="chip active" id="stf-all" onclick="setStockFilter('all')">الكل</button>
-          <button class="chip" id="stf-out" onclick="setStockFilter('out')">🔴 خلاص</button>
-          <button class="chip" id="stf-low" onclick="setStockFilter('low')">🟡 قريب يخلص</button>
-          <button class="chip" id="stf-ok" onclick="setStockFilter('ok')">🟢 مزال كاين</button>
-        </div>
+        <div class="chips" id="stockFilterChips" style="margin-bottom:10px;"></div>
         <div id="stockContainer"></div>
       </div>
     </div>
@@ -908,22 +1054,21 @@
   </div>
 </div>
 
-<!-- MODAL: ADD CUSTOM CATEGORY -->
+<!-- MODAL: ADD / EDIT EXPENSE CATEGORY -->
 <div id="catModal" class="modal-backdrop">
   <div class="modal-sheet">
     <div class="modal-header">
-      <h3>➕ زيد نوع مصروف جديد</h3>
-      <button class="close-btn" onclick="closeModal('catModal')">✕</button>
+      <h3 id="catModalTitle">➕ زيد نوع مصروف جديد</h3>
+      <button type="button" class="close-btn" onclick="closeModal('catModal')">✕</button>
     </div>
     <div class="field">
       <label>اسم النوع</label>
-      <input id="newCatName" class="input" placeholder="مثلاً: كراء، رياضة، دروس خصوصية..." />
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div id="catIconPreview" class="cat-icon-preview">📌</div>
+        <input id="newCatName" class="input" style="flex:1;" placeholder="مثلاً: كراء، رياضة، تجميل، دروس..." />
+      </div>
     </div>
     <div class="row">
-      <div class="field">
-        <label>الأيقونة</label>
-        <input id="newCatIcon" class="input" value="📌" />
-      </div>
       <div class="field">
         <label>اللون</label>
         <input id="newCatColor" class="input" type="color" value="#0ea5e9" style="height:44px;padding:4px;" />
@@ -933,17 +1078,80 @@
         <input id="newCatCap" class="input" type="number" inputmode="decimal" value="0" />
       </div>
     </div>
-    <div class="chips" style="margin-bottom:12px;">
-      <button type="button" class="chip" onclick="document.getElementById('newCatIcon').value='🏠'">🏠</button>
-      <button type="button" class="chip" onclick="document.getElementById('newCatIcon').value='👕'">👕</button>
-      <button type="button" class="chip" onclick="document.getElementById('newCatIcon').value='📚'">📚</button>
-      <button type="button" class="chip" onclick="document.getElementById('newCatIcon').value='🎁'">🎁</button>
-      <button type="button" class="chip" onclick="document.getElementById('newCatIcon').value='🔧'">🔧</button>
-      <button type="button" class="chip" onclick="document.getElementById('newCatIcon').value='✈️'">✈️</button>
-      <button type="button" class="chip" onclick="document.getElementById('newCatIcon').value='📱'">📱</button>
-      <button type="button" class="chip" onclick="document.getElementById('newCatIcon').value='⚽'">⚽</button>
+    <div class="field" style="margin-bottom:8px;">
+      <label>اختر أيقونة</label>
+      <div id="catIconPickerBox" class="icon-picker-box"></div>
     </div>
-    <button class="btn btn-primary btn-block" onclick="saveNewCategory()">✅ حفظ النوع الجديد</button>
+    <div class="field" style="margin-bottom:12px;">
+      <label for="newCatIcon">أو اكتب إيموجي خاص</label>
+      <input id="newCatIcon" class="input" value="📌" placeholder="اكتب أي إيموجي من الكلافيي..." oninput="onCustomCatIconInput(this.value)" />
+    </div>
+    <button id="catModalSaveBtn" type="button" class="btn btn-primary btn-block" onclick="saveNewCategory()">✅ حفظ النوع الجديد</button>
+  </div>
+</div>
+
+<!-- MODAL: DIRECT ADD TO STOCK -->
+<div id="stockAddModal" class="modal-backdrop">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h3>➕ إضافة للستوك</h3>
+      <button type="button" class="close-btn" onclick="closeModal('stockAddModal')">✕</button>
+    </div>
+    <div class="field">
+      <label for="stockAddName">اسم المنتج *</label>
+      <input id="stockAddName" class="input" list="dictDatalist" placeholder="مثلاً: بطاطا، حليب، دجاج، زيت..." autocomplete="off" oninput="onStockAddNameInput()" />
+    </div>
+    <div class="field">
+      <label>القسم</label>
+      <div class="sec-picker">
+        <button type="button" class="sec-btn active" id="stockAddCat-superette" onclick="selectStockAddCat('superette', true)">🛒 سوبيرات</button>
+        <button type="button" class="sec-btn" id="stockAddCat-produce" onclick="selectStockAddCat('produce', true)">🥬 خضر وفواكه</button>
+        <button type="button" class="sec-btn" id="stockAddCat-meat" onclick="selectStockAddCat('meat', true)">🥩 لحم وحوت</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>الحالة</label>
+      <div class="sec-picker-2">
+        <button type="button" class="sec-btn active" id="stockAddStatus-ok" onclick="selectStockAddStatus('ok')">🟢 متوفر</button>
+        <button type="button" class="sec-btn" id="stockAddStatus-low" onclick="selectStockAddStatus('low')">🟡 قريب</button>
+      </div>
+    </div>
+    <div class="field" style="margin-bottom:14px;">
+      <label for="stockAddNote">الكمية / ملاحظة (اختياري)</label>
+      <input id="stockAddNote" class="input" placeholder="مثلاً: 2 كغ، نص لتر، 3 علب..." autocomplete="off" />
+    </div>
+    <button type="button" class="btn btn-primary btn-block" onclick="saveDirectStockItem()">✅ إضافة للستوك</button>
+  </div>
+</div>
+
+<!-- MODAL: EDIT / DELETE STOCK PRODUCT -->
+<div id="stockEditModal" class="modal-backdrop">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h3>✏️ تعديل المنتج</h3>
+      <button type="button" class="close-btn" onclick="closeModal('stockEditModal')">✕</button>
+    </div>
+    <div class="field">
+      <label for="stockEditName">اسم المنتج *</label>
+      <input id="stockEditName" class="input" autocomplete="off" />
+    </div>
+    <div class="field">
+      <label>القسم</label>
+      <div class="sec-picker">
+        <button type="button" class="sec-btn" id="stockEditCat-superette" onclick="selectStockEditCat('superette')">🛒 سوبيرات</button>
+        <button type="button" class="sec-btn" id="stockEditCat-produce" onclick="selectStockEditCat('produce')">🥬 خضر وفواكه</button>
+        <button type="button" class="sec-btn" id="stockEditCat-meat" onclick="selectStockEditCat('meat')">🥩 لحم وحوت</button>
+      </div>
+    </div>
+    <div class="field" style="margin-bottom:14px;">
+      <label for="stockEditNote">الكمية / ملاحظة (اختياري)</label>
+      <input id="stockEditNote" class="input" placeholder="مثلاً: 2 كغ، نص لتر..." autocomplete="off" />
+    </div>
+    <button type="button" class="btn btn-primary btn-block" style="margin-bottom:10px;" onclick="saveEditStockItem()">💾 حفظ التعديل</button>
+    <div class="row">
+      <button type="button" class="btn btn-soft btn-sm" style="color:#b45309;" onclick="markProductWastedFromModal()">🗑️ فسدت (تبذير)</button>
+      <button type="button" class="btn btn-soft btn-sm" style="color:#dc2626;" onclick="deleteProductFromModal()">🗑️ حذف المنتج</button>
+    </div>
   </div>
 </div>
 
@@ -1112,6 +1320,129 @@ const DEFAULT_CATEGORIES = [
   { id: 'health', name: 'الصحة', icon: '💊', color: '#06b6d4', cap: 0 }
 ];
 
+const STOCK_CATEGORIES = [
+  { id: 'superette', label: '🛒 قضيان سوبيرات', shortLabel: '🛒 سوبيرات', icon: '🛒', expenseCat: 'supermarket' },
+  { id: 'produce',   label: '🥬 الخضر والفواكه', shortLabel: '🥬 خضر وفواكه', icon: '🥬', expenseCat: 'produce' },
+  { id: 'meat',      label: '🥩 الحوت واللحم',   shortLabel: '🥩 لحم وحوت',  icon: '🥩', expenseCat: 'meat' }
+];
+
+const STOCK_CATEGORY_MAP = {
+  superette: STOCK_CATEGORIES[0],
+  produce: STOCK_CATEGORIES[1],
+  meat: STOCK_CATEGORIES[2]
+};
+
+function _normalizeDetectText(raw) {
+  return String(raw || '')
+    .toLowerCase()
+    .replace(/œ/g, 'oe')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+const _MEAT_AR_KW = [
+  'لحم', 'دجاج', 'جاج', 'دند', 'ديك', 'سكالوب', 'كفته', 'فيونداشي',
+  'مرقاز', 'كبده', 'حوت', 'سمك', 'سردين', 'طون', 'تونه', 'كروفيت',
+  'جمبري', 'كالامار', 'دوراد', 'بوري', 'غنمي', 'بقري', 'عجل', 'كاشير',
+  'باتي', 'مرتديلا', 'نقانق', 'صوصيص', 'شاورما', 'فخذ', 'بوزلوف', 'دواره'
+];
+const _MEAT_FR_KW = [
+  'viande', 'poulet', 'poisson', 'sardine', 'escalope', 'merguez', 'dinde',
+  'thon', 'crevette', 'calamar', 'dorade', 'foie', 'boeuf', 'agneau',
+  'veau', 'steak', 'volaille', 'charcuterie', 'cachir', 'jambon', 'filet'
+];
+const _PRODUCE_AR_KW = [
+  'بطاطا', 'طماطم', 'طوماطيش', 'بصل', 'ثوم', 'زروديه', 'جزر', 'قرعه',
+  'كوسه', 'فلفل', 'خس', 'سلاطه', 'معدنوس', 'قزبر', 'حشيش', 'كرفس',
+  'خيار', 'باذنجان', 'بدنجان', 'لوبيا خضراء', 'جلبانه', 'شوفلور', 'قرنبيط',
+  'كرمب', 'ملفوف', 'تفاح', 'بنان', 'موز', 'برتقال', 'تشينه', 'مندرين',
+  'عنب', 'فراوله', 'فريز', 'بطيخ', 'دلاع', 'خوخ', 'مشماش', 'رمان',
+  'ليمون', 'قارص', 'تمر', 'خضر', 'فواكه', 'فاكيه', 'سبانخ', 'سلق',
+  'لفت', 'بسباس', 'خرشف', 'فول', 'بطراف', 'شمندر', 'نعناع', 'اجاص',
+  'كمثري', 'كيوي', 'اناناس', 'مانجو', 'برقوق', 'كرموس', 'تين'
+];
+const _PRODUCE_FR_KW = [
+  'tomate', 'pomme', 'oignon', 'ail', 'carotte', 'salade', 'legume', 'fruit',
+  'banane', 'orange', 'citron', 'poivron', 'courgette', 'aubergine',
+  'concombre', 'persil', 'coriandre', 'fraise', 'raisin', 'pasteque',
+  'melon', 'peche', 'abricot', 'poire', 'chou', 'navet', 'fenouil',
+  'epinard', 'menthe', 'datte', 'mandarine', 'grenade', 'celeri'
+];
+const _SUPERETTE_OVERRIDE_AR = [
+  'مصبره', 'معلب', 'عصير', 'قازوز', 'مربي', 'كونفيتور', 'فلفل اكحل',
+  'فلفل اسود', 'فلفل عكري', 'شيبس', 'بسكويت', 'شوكولا', 'ياغورت', 'ياوورت', 'معجون'
+];
+const _SUPERETTE_OVERRIDE_FR = [
+  'conserve', 'concentre', 'jus', 'chips', 'yaourt', 'confiture', 'biscuit', 'chocolat', 'soda'
+];
+
+function _matchesLatinWord(text, kw) {
+  const re = new RegExp('(?:^|[^a-z])' + kw + '(?:s|x)?(?:$|[^a-z])');
+  return re.test(text);
+}
+
+function detectStockCategory(name) {
+  const norm = _normalizeDetectText(name);
+  if (!norm) return 'superette';
+
+  // Meat / Fish keywords first
+  for (let i = 0; i < _MEAT_AR_KW.length; i++) {
+    if (norm.includes(_MEAT_AR_KW[i])) return 'meat';
+  }
+  for (let i = 0; i < _MEAT_FR_KW.length; i++) {
+    if (_matchesLatinWord(norm, _MEAT_FR_KW[i])) return 'meat';
+  }
+
+  // Packaged/processed supermarket items that might mention a fruit/veg word (e.g. عصير برتقال, طماطم مصبرة, فلفل أسود)
+  for (let i = 0; i < _SUPERETTE_OVERRIDE_AR.length; i++) {
+    if (norm.includes(_SUPERETTE_OVERRIDE_AR[i])) return 'superette';
+  }
+  for (let i = 0; i < _SUPERETTE_OVERRIDE_FR.length; i++) {
+    if (_matchesLatinWord(norm, _SUPERETTE_OVERRIDE_FR[i])) return 'superette';
+  }
+
+  // Produce (Fruits & Vegetables)
+  for (let i = 0; i < _PRODUCE_AR_KW.length; i++) {
+    if (norm.includes(_PRODUCE_AR_KW[i])) return 'produce';
+  }
+  for (let i = 0; i < _PRODUCE_FR_KW.length; i++) {
+    if (_matchesLatinWord(norm, _PRODUCE_FR_KW[i])) return 'produce';
+  }
+
+  return 'superette';
+}
+
+function normalizeStockCategory(cat, fallbackName) {
+  if (cat === 'superette' || cat === 'produce' || cat === 'meat') return cat;
+  if (cat === 'supermarket') return fallbackName ? detectStockCategory(fallbackName) : 'superette';
+  return fallbackName ? detectStockCategory(fallbackName) : 'superette';
+}
+
+function getItemStockCategory(item) {
+  if (!item) return 'superette';
+  if (item.stockCategory === 'superette' || item.stockCategory === 'produce' || item.stockCategory === 'meat') {
+    return item.stockCategory;
+  }
+  if (item.category === 'produce' || item.category === 'meat') return item.category;
+  return detectStockCategory(item.name);
+}
+
+function stockCategoryToExpenseCategory(sc) {
+  if (sc === 'produce') return 'produce';
+  if (sc === 'meat') return 'meat';
+  return 'supermarket';
+}
+
+function getStockCategoryMeta(sc) {
+  return STOCK_CATEGORY_MAP[sc] || STOCK_CATEGORIES[0];
+}
+
 function createFreshState() {
   return {
     settings: {
@@ -1135,8 +1466,8 @@ function createFreshState() {
     categories: DEFAULT_CATEGORIES.map(c => ({ ...c })),
     transactions: [],
     piggyLog: [],
-    products: [],       // { id, name, category, unit, isLuxury, lastPrice, priceHistory:[{date,price}], purchaseDates:[], status:'ok'|'low'|'out', wasteCount:0, wasteTotal:0, updatedAt, deleted? }
-    shoppingList: [],   // { id, productId, name, category, unit, qty, price, isLuxury, checked, updatedAt, deleted? }
+    products: [],       // { id, name, stockCategory, category, unit, stockNote, isLuxury, lastPrice, priceHistory:[{date,price}], purchaseDates:[], status:'ok'|'low'|'out', wasteCount:0, wasteTotal:0, updatedAt, deleted? }
+    shoppingList: [],   // { id, productId, name, stockCategory, category, unit, qty, price, isLuxury, checked, updatedAt, deleted? }
     wasteLog: []        // { id, productId, name, amount, date, updatedAt, deleted? }
   };
 }
@@ -1151,13 +1482,18 @@ function purgeOldDeleted(list, now = Date.now()) {
   });
 }
 
-function migrateKitchenArray(arr, now = Date.now()) {
+function migrateKitchenArray(arr, now = Date.now(), withStockCategory = false) {
   if (!Array.isArray(arr)) return [];
   const normalized = arr
     .filter(item => item && typeof item === 'object')
     .map(item => {
       const copy = { ...item, updatedAt: Number(item.updatedAt) || 1 };
       if (copy.deleted) copy.deleted = true;
+      if (withStockCategory) {
+        const sc = getItemStockCategory(copy);
+        copy.stockCategory = sc;
+        if (!copy.category) copy.category = stockCategoryToExpenseCategory(sc);
+      }
       return copy;
     });
   return purgeOldDeleted(normalized, now);
@@ -1190,9 +1526,9 @@ function migrateStateObject(parsed) {
     categories: Array.isArray(parsed.categories) && parsed.categories.length ? parsed.categories : fresh.categories,
     transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
     piggyLog: Array.isArray(parsed.piggyLog) ? parsed.piggyLog : [],
-    products: migrateKitchenArray(parsed.products, now),
-    shoppingList: migrateKitchenArray(parsed.shoppingList, now),
-    wasteLog: migrateKitchenArray(parsed.wasteLog, now)
+    products: migrateKitchenArray(parsed.products, now, true),
+    shoppingList: migrateKitchenArray(parsed.shoppingList, now, true),
+    wasteLog: migrateKitchenArray(parsed.wasteLog, now, false)
   };
 }
 
@@ -1201,13 +1537,24 @@ let selectedMonth = getCurrentMonthStr();
 let activeTab = 'home';
 let activeShopTab = 'list';
 let expFilter = 'all';
-let stockFilter = 'all';
+let stockFilter = 'all';       // 'all' | 'superette' | 'produce' | 'meat'
+let shopListFilter = 'all';    // 'all' | 'superette' | 'produce' | 'meat'
+let shopAddSelectedCat = 'superette';
+let shopAddCatManual = false;
+let stockAddSelectedCat = 'superette';
+let stockAddCatManual = false;
+let stockAddSelectedStatus = 'ok';
+let stockEditProdId = null;
+let stockEditSelectedCat = 'superette';
+let snackbarProdId = null;
+let snackbarTimer = null;
 let txType = 'expense';
 let selectedTxCat = 'supermarket';
 let expenseCart = [];
 let pendingPhotoData = null;
 let pendingAudioData = null;
 let catModalSource = 'settings';
+let catModalEditId = null;
 let piggyActionType = 'in';
 let aiScannedItems = [];
 let aiReceiptPhotoData = null;
@@ -2005,25 +2352,141 @@ function commitSingleNonExpense() {
 }
 
 /* =========================
-   8. CUSTOM CATEGORIES
+   8. CUSTOM CATEGORIES (ADD / EDIT + RICH ICON PICKER)
    ========================= */
+const EXPENSE_ICON_THEMES = [
+  {
+    title: '💄 تجميل وعناية',
+    icons: ['💄', '🧴', '💅', '💇‍♀️', '💈', '🪒', '🧼', '🪥', '🧖‍♀️', '🌸', '🪮', '🫧']
+  },
+  {
+    title: '👗 ملابس وأكسسوارات',
+    icons: ['👗', '👕', '👟', '👠', '👜', '🕶️', '💍', '🧥', '👶', '🧦', '👒', '⌚']
+  },
+  {
+    title: '☕ أكل، قهوة ومطاعم',
+    icons: ['☕', '🍔', '🍕', '🥐', '🍰', '🍦', '🍗', '🥖', '🧃', '🍽️', '🌮', '🫖']
+  },
+  {
+    title: '💊 صحة ورياضة',
+    icons: ['💊', '🏥', '🩺', '🦷', '👓', '🩹', '💉', '🏋️', '⚽', '🏃']
+  },
+  {
+    title: '🏠 البيت والفواتير',
+    icons: ['🏠', '💡', '💧', '🔥', '📶', '📱', '🛠️', '🧹', '🛋️', '🧺', '🔑', '🪴']
+  },
+  {
+    title: '🚗 سيارة ونقل',
+    icons: ['🚗', '⛽', '🚌', '🚕', '🔧', '🅿️', '🛣️', '✈️', '🛵']
+  },
+  {
+    title: '🎓 عائلة، تعليم وترفيه',
+    icons: ['🎓', '📚', '🎒', '🧸', '🎁', '💐', '🎮', '🎬', '🏖️', '🎉']
+  },
+  {
+    title: '💰 مالية، صدقة ومتفرقات',
+    icons: ['💰', '💳', '🏦', '🕌', '🤲', '🐾', '📦', '💼', '🧾', '⭐']
+  }
+];
+
+function renderCatIconPicker(selectedIcon) {
+  const box = document.getElementById('catIconPickerBox');
+  const preview = document.getElementById('catIconPreview');
+  const cur = String(selectedIcon || '📌').trim() || '📌';
+  if (preview) preview.textContent = cur;
+  if (!box) return;
+  box.innerHTML = EXPENSE_ICON_THEMES.map(group => `
+    <div class="icon-theme-group">
+      <div class="icon-theme-title">${group.title}</div>
+      <div class="icon-theme-grid">
+        ${group.icons.map(ic => `
+          <button type="button" class="icon-opt ${ic === cur ? 'selected' : ''}" data-ico="${esc(ic)}" onclick="selectCatIcon(this.dataset.ico)">${ic}</button>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function selectCatIcon(emoji) {
+  const inp = document.getElementById('newCatIcon');
+  if (inp) inp.value = emoji;
+  const preview = document.getElementById('catIconPreview');
+  if (preview) preview.textContent = emoji || '📌';
+  document.querySelectorAll('#catIconPickerBox .icon-opt').forEach(btn => {
+    btn.classList.toggle('selected', btn.dataset.ico === emoji);
+  });
+}
+
+function onCustomCatIconInput(val) {
+  const cur = String(val || '').trim() || '📌';
+  const preview = document.getElementById('catIconPreview');
+  if (preview) preview.textContent = cur;
+  document.querySelectorAll('#catIconPickerBox .icon-opt').forEach(btn => {
+    btn.classList.toggle('selected', btn.dataset.ico === cur);
+  });
+}
+
 function openAddCategoryModal(source) {
-  catModalSource = source;
+  catModalSource = source || 'settings';
+  catModalEditId = null;
+  const titleEl = document.getElementById('catModalTitle');
+  const saveBtn = document.getElementById('catModalSaveBtn');
+  if (titleEl) titleEl.textContent = '➕ زيد نوع مصروف جديد';
+  if (saveBtn) saveBtn.textContent = '✅ حفظ النوع الجديد';
   document.getElementById('newCatName').value = '';
   document.getElementById('newCatIcon').value = '📌';
+  document.getElementById('newCatColor').value = '#0ea5e9';
   document.getElementById('newCatCap').value = '0';
+  renderCatIconPicker('📌');
+  document.getElementById('catModal').classList.add('open');
+}
+
+function openEditCategoryModal(catId) {
+  const cat = state.categories.find(c => c.id === catId);
+  if (!cat) return;
+  catModalSource = 'settings';
+  catModalEditId = cat.id;
+  const titleEl = document.getElementById('catModalTitle');
+  const saveBtn = document.getElementById('catModalSaveBtn');
+  if (titleEl) titleEl.textContent = '✏️ تعديل نوع المصروف';
+  if (saveBtn) saveBtn.textContent = '💾 حفظ التعديلات';
+  document.getElementById('newCatName').value = cat.name || '';
+  document.getElementById('newCatIcon').value = cat.icon || '📌';
+  document.getElementById('newCatColor').value = cat.color || '#0ea5e9';
+  document.getElementById('newCatCap').value = String(Number(cat.cap || 0));
+  renderCatIconPicker(cat.icon || '📌');
   document.getElementById('catModal').classList.add('open');
 }
 
 function saveNewCategory() {
   const name = (document.getElementById('newCatName').value || '').trim();
   if (!name) return showToast('اكتب اسم النوع');
+  const icon = (document.getElementById('newCatIcon').value || '📌').trim() || '📌';
+  const color = document.getElementById('newCatColor').value || '#0ea5e9';
+  const cap = Number(document.getElementById('newCatCap').value || 0);
+
+  if (catModalEditId) {
+    const existing = state.categories.find(c => c.id === catModalEditId);
+    if (existing) {
+      existing.name = name;
+      existing.icon = icon;
+      existing.color = color;
+      existing.cap = cap;
+      saveState();
+      closeModal('catModal');
+      catModalEditId = null;
+      renderAll();
+      showToast(`✅ تم تحديث نوع "${name}"`);
+      return;
+    }
+  }
+
   const newCat = {
     id: uid('cat'),
     name,
-    icon: (document.getElementById('newCatIcon').value || '📌').trim(),
-    color: document.getElementById('newCatColor').value || '#0ea5e9',
-    cap: Number(document.getElementById('newCatCap').value || 0),
+    icon,
+    color,
+    cap,
     custom: true
   };
   state.categories.push(newCat);
@@ -2050,20 +2513,37 @@ function deleteCustomCategory(id) {
    9. FOOD & SHOPPING SYSTEM
    ========================= */
 function findProductByName(name) {
-  const norm = String(name || '').trim().toLowerCase();
+  const norm = String(name || '').trim().replace(/\s+/g, ' ').toLowerCase();
   if (!norm) return null;
-  return state.products.find(p => p && !p.deleted && String(p.name || '').trim().toLowerCase() === norm);
+  return state.products.find(p => p && !p.deleted && String(p.name || '').trim().replace(/\s+/g, ' ').toLowerCase() === norm);
 }
 
-function upsertProduct({ name, category, unit, price, isLuxury, purchaseDate, status }) {
+function isProductInShoppingList(prod) {
+  if (!prod) return false;
+  const norm = String(prod.name || '').trim().replace(/\s+/g, ' ').toLowerCase();
+  return getActiveShoppingList().some(s =>
+    (s.productId && s.productId === prod.id) ||
+    String(s.name || '').trim().replace(/\s+/g, ' ').toLowerCase() === norm
+  );
+}
+
+function upsertProduct({ name, stockCategory, category, unit, stockNote, price, isLuxury, purchaseDate, status }) {
   const now = Date.now();
-  let prod = findProductByName(name);
+  const cleanName = String(name || '').trim().replace(/\s+/g, ' ');
+  const resolvedSc = stockCategory
+    ? normalizeStockCategory(stockCategory, cleanName)
+    : normalizeStockCategory(category, cleanName);
+  const resolvedExpCat = stockCategoryToExpenseCategory(resolvedSc);
+
+  let prod = findProductByName(cleanName);
   if (!prod) {
     prod = {
       id: uid('pr'),
-      name: String(name || '').trim(),
-      category: category || 'supermarket',
+      name: cleanName,
+      stockCategory: resolvedSc,
+      category: resolvedExpCat,
       unit: unit || 'حبة',
+      stockNote: typeof stockNote === 'string' ? stockNote.trim() : '',
       isLuxury: !!isLuxury,
       lastPrice: Number(price || 0),
       priceHistory: [],
@@ -2075,8 +2555,12 @@ function upsertProduct({ name, category, unit, price, isLuxury, purchaseDate, st
     };
     state.products.push(prod);
   } else {
-    if (category) prod.category = category;
+    if (stockCategory || category || !prod.stockCategory) {
+      prod.stockCategory = resolvedSc;
+      prod.category = resolvedExpCat;
+    }
     if (unit) prod.unit = unit;
+    if (typeof stockNote === 'string' && stockNote.trim()) prod.stockNote = stockNote.trim();
     if (typeof isLuxury === 'boolean') prod.isLuxury = isLuxury;
     if (status) prod.status = status;
     if (!Array.isArray(prod.priceHistory)) prod.priceHistory = [];
@@ -2115,6 +2599,16 @@ function daysSinceLastPurchase(prod) {
   return Math.max(0, Math.round((new Date(getTodayStr()) - new Date(last)) / 86400000));
 }
 
+function selectShopAddCat(sc, isManual = false) {
+  const valid = (sc === 'produce' || sc === 'meat') ? sc : 'superette';
+  shopAddSelectedCat = valid;
+  if (isManual) shopAddCatManual = true;
+  ['superette', 'produce', 'meat'].forEach(k => {
+    const btn = document.getElementById('shopAddCat-' + k);
+    if (btn) btn.classList.toggle('active', k === valid);
+  });
+}
+
 function autoFillShopFromDict() {
   const val = document.getElementById('shopAddName').value;
   const prod = findProductByName(val);
@@ -2123,29 +2617,51 @@ function autoFillShopFromDict() {
     if (!isKitchenPricesHidden()) {
       document.getElementById('shopAddPrice').value = prod.lastPrice || '';
     }
-    document.getElementById('shopAddCat').value = prod.category || 'supermarket';
+    if (!shopAddCatManual) {
+      selectShopAddCat(getItemStockCategory(prod), false);
+    }
     document.getElementById('shopAddType').value = prod.isLuxury ? 'luxury' : 'essential';
   }
 }
 
+function onShopAddNameInput() {
+  const val = (document.getElementById('shopAddName').value || '').trim();
+  if (!val) {
+    shopAddCatManual = false;
+    selectShopAddCat('superette', false);
+    return;
+  }
+  const prod = findProductByName(val);
+  if (prod) {
+    autoFillShopFromDict();
+  } else if (!shopAddCatManual) {
+    selectShopAddCat(detectStockCategory(val), false);
+  }
+}
+
 function addShoppingItem() {
-  const name = (document.getElementById('shopAddName').value || '').trim();
+  const name = (document.getElementById('shopAddName').value || '').trim().replace(/\s+/g, ' ');
   if (!name) return showToast('اكتب اسم السلعة');
   const qty = Number(document.getElementById('shopAddQty').value) || 1;
   const unit = document.getElementById('shopAddUnit').value;
   const price = isKitchenPricesHidden() ? 0 : (Number(document.getElementById('shopAddPrice').value) || 0);
-  const category = document.getElementById('shopAddCat').value;
+  // Strictly decoupled: NEVER add or mutate state.products when adding to shoppingList
+  const existingProd = findProductByName(name);
+  const stockCategory = shopAddCatManual
+    ? shopAddSelectedCat
+    : (existingProd ? getItemStockCategory(existingProd) : detectStockCategory(name));
+  const category = stockCategoryToExpenseCategory(stockCategory);
   const isLuxury = document.getElementById('shopAddType').value === 'luxury';
 
-  const prod = upsertProduct({ name, category, unit, price, isLuxury });
   state.shoppingList.push({
     id: uid('sl'),
-    productId: prod.id,
-    name: prod.name,
+    productId: existingProd ? existingProd.id : null,
+    name,
+    stockCategory,
     category,
     unit,
     qty,
-    price: price || prod.lastPrice || 0,
+    price: price || (existingProd ? Number(existingProd.lastPrice) || 0 : 0),
     isLuxury,
     checked: false,
     updatedAt: Date.now()
@@ -2154,23 +2670,27 @@ function addShoppingItem() {
   document.getElementById('shopAddName').value = '';
   document.getElementById('shopAddQty').value = '1';
   document.getElementById('shopAddPrice').value = '';
+  shopAddCatManual = false;
+  selectShopAddCat('superette', false);
   renderShop();
   scheduleKitchenSync('addShoppingItem');
-  showToast('تزادت لليستة القضيان');
+  showToast('📝 تزادت لليستة القضيان');
 }
 
 function sendProdToList(prodId) {
   const p = state.products.find(x => x && !x.deleted && x.id === prodId);
   if (!p) return;
-  if (getActiveShoppingList().some(s => s.productId === p.id || String(s.name || '').trim().toLowerCase() === String(p.name || '').trim().toLowerCase())) {
+  if (isProductInShoppingList(p)) {
     return showToast('راهي ديجا في ليستة القضيان!');
   }
+  const sc = getItemStockCategory(p);
   state.shoppingList.push({
     id: uid('sl'),
     productId: p.id,
     name: p.name,
-    category: p.category,
-    unit: p.unit,
+    stockCategory: sc,
+    category: stockCategoryToExpenseCategory(sc),
+    unit: p.unit || 'حبة',
     qty: 1,
     price: p.lastPrice || 0,
     isLuxury: !!p.isLuxury,
@@ -2183,43 +2703,36 @@ function sendProdToList(prodId) {
   showToast(`🛒 "${p.name}" تبعثت لليستة القضيان`);
 }
 
-function markOutAndSendToList(prodId) {
-  const p = state.products.find(x => x && !x.deleted && x.id === prodId);
-  if (!p) return;
-  const now = Date.now();
-  p.status = 'out';
-  p.updatedAt = now;
-  const alreadyInList = getActiveShoppingList().some(s =>
-    s.productId === p.id || String(s.name || '').trim().toLowerCase() === String(p.name || '').trim().toLowerCase()
-  );
-  if (!alreadyInList) {
-    state.shoppingList.push({
-      id: uid('sl'),
-      productId: p.id,
-      name: p.name,
-      category: p.category,
-      unit: p.unit,
-      qty: 1,
-      price: p.lastPrice || 0,
-      isLuxury: !!p.isLuxury,
-      checked: false,
-      updatedAt: now
-    });
-  }
-  saveState();
-  renderShop();
-  scheduleKitchenSync('markOutAndSendToList');
-  showToast(alreadyInList ? `🔴 "${p.name}" خلاص (راهو ديجا في الليستة)` : `🔴 "${p.name}" خلاص وتبعث لليستة`);
-}
-
 function updateShopRow(id, field, val) {
   const item = state.shoppingList.find(s => s && !s.deleted && s.id === id);
   if (!item) return;
-  if (field === 'checked') item.checked = !!val;
-  else item[field] = Number(val) || 0;
-  item.updatedAt = Date.now();
+  const now = Date.now();
+  if (field === 'checked') {
+    const isNowChecked = !!val;
+    item.checked = isNowChecked;
+    item.updatedAt = now;
+    if (isNowChecked) {
+      const sc = getItemStockCategory(item);
+      item.stockCategory = sc;
+      item.category = stockCategoryToExpenseCategory(sc);
+      const prod = upsertProduct({
+        name: item.name,
+        stockCategory: sc,
+        category: item.category,
+        unit: item.unit || 'حبة',
+        price: Number(item.price) || 0,
+        isLuxury: !!item.isLuxury,
+        status: 'ok'
+      });
+      item.productId = prod.id;
+      showToast(`✅ "${item.name}" تحوّل للستوك (متوفر)`);
+    }
+  } else {
+    item[field] = Number(val) || 0;
+    item.updatedAt = now;
+  }
   saveState();
-  renderShopList();
+  renderShop();
   scheduleKitchenSync('updateShopRow');
 }
 
@@ -2229,8 +2742,25 @@ function removeShopRow(id) {
   item.deleted = true;
   item.updatedAt = Date.now();
   saveState();
-  renderShopList();
+  renderShop();
   scheduleKitchenSync('removeShopRow');
+}
+
+function clearCheckedShoppingItems() {
+  const now = Date.now();
+  let count = 0;
+  state.shoppingList.forEach(s => {
+    if (s && !s.deleted && s.checked) {
+      s.deleted = true;
+      s.updatedAt = now;
+      count++;
+    }
+  });
+  if (!count) return;
+  saveState();
+  renderShop();
+  scheduleKitchenSync('clearCheckedShoppingItems');
+  showToast(`🧹 تمت إزالة ${count} سلعة مشتراة من الليستة`);
 }
 
 function checkoutShoppingList() {
@@ -2238,16 +2768,18 @@ function checkoutShoppingList() {
   const checked = getActiveShoppingList().filter(s => s.checked);
   if (!checked.length) return showToast('كوشي السلع اللي شريتهم أولاً');
   const today = getTodayStr();
-  // Group checked items by category
+  // Group checked items by expense category
   const groups = {};
   checked.forEach(item => {
-    const cat = item.category || 'supermarket';
+    const sc = getItemStockCategory(item);
+    const cat = stockCategoryToExpenseCategory(sc);
     if (!groups[cat]) groups[cat] = [];
     groups[cat].push(item);
     upsertProduct({
       name: item.name,
+      stockCategory: sc,
       category: cat,
-      unit: item.unit,
+      unit: item.unit || 'حبة',
       price: item.price,
       isLuxury: item.isLuxury,
       purchaseDate: today,
@@ -2281,6 +2813,218 @@ function checkoutShoppingList() {
   renderAll();
   scheduleKitchenSync('checkoutShoppingList');
   showToast('✅ تحوّلت الليستة لمصاريف وتحدّث الستوك والأسعار!');
+}
+
+/* Direct Add to Stock Modal */
+function selectStockAddCat(sc, isManual = false) {
+  const valid = (sc === 'produce' || sc === 'meat') ? sc : 'superette';
+  stockAddSelectedCat = valid;
+  if (isManual) stockAddCatManual = true;
+  ['superette', 'produce', 'meat'].forEach(k => {
+    const btn = document.getElementById('stockAddCat-' + k);
+    if (btn) btn.classList.toggle('active', k === valid);
+  });
+}
+
+function selectStockAddStatus(st) {
+  stockAddSelectedStatus = (st === 'low') ? 'low' : 'ok';
+  ['ok', 'low'].forEach(k => {
+    const btn = document.getElementById('stockAddStatus-' + k);
+    if (btn) btn.classList.toggle('active', k === stockAddSelectedStatus);
+  });
+}
+
+function onStockAddNameInput() {
+  const val = (document.getElementById('stockAddName').value || '').trim();
+  if (!val) {
+    stockAddCatManual = false;
+    selectStockAddCat('superette', false);
+    return;
+  }
+  if (!stockAddCatManual) {
+    const existing = findProductByName(val);
+    selectStockAddCat(existing ? getItemStockCategory(existing) : detectStockCategory(val), false);
+  }
+}
+
+function openAddStockModal() {
+  stockAddCatManual = false;
+  document.getElementById('stockAddName').value = '';
+  document.getElementById('stockAddNote').value = '';
+  const initialCat = (stockFilter !== 'all') ? stockFilter : 'superette';
+  selectStockAddCat(initialCat, false);
+  selectStockAddStatus('ok');
+  document.getElementById('stockAddModal').classList.add('open');
+  setTimeout(() => {
+    const inp = document.getElementById('stockAddName');
+    if (inp) inp.focus();
+  }, 80);
+}
+
+function saveDirectStockItem() {
+  const cleanName = (document.getElementById('stockAddName').value || '').trim().replace(/\s+/g, ' ');
+  if (!cleanName) return showToast('اكتب اسم المنتج');
+  const note = (document.getElementById('stockAddNote').value || '').trim();
+  const existing = findProductByName(cleanName);
+  const sc = stockAddCatManual
+    ? stockAddSelectedCat
+    : (existing ? getItemStockCategory(existing) : detectStockCategory(cleanName));
+  const expCat = stockCategoryToExpenseCategory(sc);
+  const status = stockAddSelectedStatus === 'low' ? 'low' : 'ok';
+  const now = Date.now();
+
+  if (existing) {
+    existing.stockCategory = sc;
+    existing.category = expCat;
+    existing.status = status;
+    if (note) existing.stockNote = note;
+    existing.updatedAt = now;
+    saveState();
+    closeModal('stockAddModal');
+    renderShop();
+    scheduleKitchenSync('addDirectStockUpdate');
+    showToast(`✅ "${existing.name}" راهو موجود — تم تحديثه في الستوك`);
+    return;
+  }
+
+  state.products.push({
+    id: uid('pr'),
+    name: cleanName,
+    stockCategory: sc,
+    category: expCat,
+    unit: 'حبة',
+    stockNote: note,
+    isLuxury: false,
+    lastPrice: 0,
+    priceHistory: [],
+    purchaseDates: [],
+    status,
+    wasteCount: 0,
+    wasteTotal: 0,
+    updatedAt: now
+  });
+  saveState();
+  closeModal('stockAddModal');
+  renderShop();
+  scheduleKitchenSync('addDirectStock');
+  showToast(`✅ تزاد "${cleanName}" للستوك`);
+}
+
+/* Edit / Delete Stock Product Modal */
+function selectStockEditCat(sc) {
+  const valid = (sc === 'produce' || sc === 'meat') ? sc : 'superette';
+  stockEditSelectedCat = valid;
+  ['superette', 'produce', 'meat'].forEach(k => {
+    const btn = document.getElementById('stockEditCat-' + k);
+    if (btn) btn.classList.toggle('active', k === valid);
+  });
+}
+
+function openEditStockModal(prodId) {
+  const p = state.products.find(x => x && !x.deleted && x.id === prodId);
+  if (!p) return;
+  stockEditProdId = p.id;
+  document.getElementById('stockEditName').value = p.name || '';
+  document.getElementById('stockEditNote').value = p.stockNote || '';
+  selectStockEditCat(getItemStockCategory(p));
+  document.getElementById('stockEditModal').classList.add('open');
+}
+
+function saveEditStockItem() {
+  const p = state.products.find(x => x && !x.deleted && x.id === stockEditProdId);
+  if (!p) return closeModal('stockEditModal');
+  const cleanName = (document.getElementById('stockEditName').value || '').trim().replace(/\s+/g, ' ');
+  if (!cleanName) return showToast('اكتب اسم المنتج');
+
+  const duplicate = findProductByName(cleanName);
+  if (duplicate && duplicate.id !== p.id) {
+    return showToast('⚠️ كاين منتج آخر بنفس الاسم في الستوك');
+  }
+
+  const sc = stockEditSelectedCat || detectStockCategory(cleanName);
+  p.name = cleanName;
+  p.stockCategory = sc;
+  p.category = stockCategoryToExpenseCategory(sc);
+  p.stockNote = (document.getElementById('stockEditNote').value || '').trim();
+  p.updatedAt = Date.now();
+  saveState();
+  closeModal('stockEditModal');
+  renderShop();
+  scheduleKitchenSync('editStockProduct');
+  showToast('✅ تم تعديل المنتج');
+}
+
+function deleteProductFromModal() {
+  const id = stockEditProdId;
+  if (!id) return;
+  const p = state.products.find(x => x && !x.deleted && x.id === id);
+  if (!p) return closeModal('stockEditModal');
+  if (!confirm(`تحذف "${p.name}" من الستوك؟`)) return;
+  p.deleted = true;
+  p.updatedAt = Date.now();
+  saveState();
+  closeModal('stockEditModal');
+  renderShop();
+  scheduleKitchenSync('deleteProduct');
+  showToast('🗑️ تم حذف المنتج');
+}
+
+function markProductWastedFromModal() {
+  const id = stockEditProdId;
+  closeModal('stockEditModal');
+  if (id) markProductWasted(id);
+}
+
+/* Cyclic Status Pill + Optional Out-of-Stock Snackbar */
+function hideStockOutSnackbar() {
+  clearTimeout(snackbarTimer);
+  snackbarTimer = null;
+  snackbarProdId = null;
+  const bar = document.getElementById('stockOutSnackbar');
+  if (bar) bar.classList.remove('show');
+}
+
+function showStockOutSnackbar(prod) {
+  if (!prod) return;
+  const bar = document.getElementById('stockOutSnackbar');
+  const txt = document.getElementById('stockOutSnackbarText');
+  if (!bar || !txt) return;
+  snackbarProdId = prod.id;
+  txt.textContent = `🔴 «${prod.name}» خلاص من الستوك`;
+  bar.classList.add('show');
+  clearTimeout(snackbarTimer);
+  snackbarTimer = setTimeout(() => {
+    hideStockOutSnackbar();
+  }, 4000);
+}
+
+function handleStockOutSnackbarAction() {
+  const id = snackbarProdId;
+  hideStockOutSnackbar();
+  if (id) sendProdToList(id);
+}
+
+function cycleProductStatus(prodId) {
+  const p = state.products.find(x => x && !x.deleted && x.id === prodId);
+  if (!p) return;
+  const cur = p.status || 'ok';
+  const next = cur === 'ok' ? 'low' : (cur === 'low' ? 'out' : 'ok');
+  p.status = next;
+  p.updatedAt = Date.now();
+  saveState();
+  renderStock();
+  scheduleKitchenSync('cycleProductStatus');
+
+  // Strict rule: NEVER auto-add to shoppingList on 'out'; show optional 4s snackbar if not already in list
+  if (next === 'out') {
+    if (!isProductInShoppingList(p)) {
+      showStockOutSnackbar(p);
+    } else if (snackbarProdId === p.id) {
+      hideStockOutSnackbar();
+    }
+  } else if (snackbarProdId === p.id) {
+    hideStockOutSnackbar();
+  }
 }
 
 function setProductStatus(prodId, status) {
@@ -2339,23 +3083,23 @@ function deleteProduct(prodId) {
 
 function seedAlgerianProducts() {
   const staples = [
-    { name: 'حليب شكاير', category: 'supermarket', unit: 'شكارة', price: 25, isLuxury: false },
-    { name: 'زيت إيليو 5ل', category: 'supermarket', unit: 'علبة', price: 650, isLuxury: false },
-    { name: 'سميد 10كغ', category: 'supermarket', unit: 'شكارة', price: 400, isLuxury: false },
-    { name: 'فرينة 1كغ', category: 'supermarket', unit: 'كغ', price: 60, isLuxury: false },
-    { name: 'سكر 1كغ', category: 'supermarket', unit: 'كغ', price: 95, isLuxury: false },
-    { name: 'قهوة 250غ', category: 'supermarket', unit: 'علبة', price: 320, isLuxury: false },
-    { name: 'بيض (بلاطو)', category: 'supermarket', unit: 'علبة', price: 480, isLuxury: false },
-    { name: 'فرماج', category: 'supermarket', unit: 'علبة', price: 220, isLuxury: false },
-    { name: 'قازوز / عصير', category: 'supermarket', unit: 'حبة', price: 120, isLuxury: true },
-    { name: 'بسكويت / شوكولا', category: 'supermarket', unit: 'حبة', price: 150, isLuxury: true },
-    { name: 'بطاطا', category: 'produce', unit: 'كغ', price: 90, isLuxury: false },
-    { name: 'بصل', category: 'produce', unit: 'كغ', price: 70, isLuxury: false },
-    { name: 'طماطم', category: 'produce', unit: 'كغ', price: 110, isLuxury: false },
-    { name: 'سلاطة', category: 'produce', unit: 'ربطة', price: 60, isLuxury: false },
-    { name: 'دجاج', category: 'meat', unit: 'كغ', price: 420, isLuxury: false },
-    { name: 'لحم مفروم / كفتة', category: 'meat', unit: 'كغ', price: 1500, isLuxury: false },
-    { name: 'سردين', category: 'meat', unit: 'كغ', price: 600, isLuxury: false }
+    { name: 'حليب شكاير', stockCategory: 'superette', category: 'supermarket', unit: 'شكارة', price: 25, isLuxury: false },
+    { name: 'زيت إيليو 5ل', stockCategory: 'superette', category: 'supermarket', unit: 'علبة', price: 650, isLuxury: false },
+    { name: 'سميد 10كغ', stockCategory: 'superette', category: 'supermarket', unit: 'شكارة', price: 400, isLuxury: false },
+    { name: 'فرينة 1كغ', stockCategory: 'superette', category: 'supermarket', unit: 'كغ', price: 60, isLuxury: false },
+    { name: 'سكر 1كغ', stockCategory: 'superette', category: 'supermarket', unit: 'كغ', price: 95, isLuxury: false },
+    { name: 'قهوة 250غ', stockCategory: 'superette', category: 'supermarket', unit: 'علبة', price: 320, isLuxury: false },
+    { name: 'بيض (بلاطو)', stockCategory: 'superette', category: 'supermarket', unit: 'علبة', price: 480, isLuxury: false },
+    { name: 'فرماج', stockCategory: 'superette', category: 'supermarket', unit: 'علبة', price: 220, isLuxury: false },
+    { name: 'قازوز / عصير', stockCategory: 'superette', category: 'supermarket', unit: 'حبة', price: 120, isLuxury: true },
+    { name: 'بسكويت / شوكولا', stockCategory: 'superette', category: 'supermarket', unit: 'حبة', price: 150, isLuxury: true },
+    { name: 'بطاطا', stockCategory: 'produce', category: 'produce', unit: 'كغ', price: 90, isLuxury: false },
+    { name: 'بصل', stockCategory: 'produce', category: 'produce', unit: 'كغ', price: 70, isLuxury: false },
+    { name: 'طماطم', stockCategory: 'produce', category: 'produce', unit: 'كغ', price: 110, isLuxury: false },
+    { name: 'سلاطة', stockCategory: 'produce', category: 'produce', unit: 'ربطة', price: 60, isLuxury: false },
+    { name: 'دجاج', stockCategory: 'meat', category: 'meat', unit: 'كغ', price: 420, isLuxury: false },
+    { name: 'لحم مفروم / كفتة', stockCategory: 'meat', category: 'meat', unit: 'كغ', price: 1500, isLuxury: false },
+    { name: 'سردين', stockCategory: 'meat', category: 'meat', unit: 'كغ', price: 600, isLuxury: false }
   ];
   let added = 0;
   staples.forEach(s => {
@@ -2380,6 +3124,55 @@ function renderShop() {
   else if (activeShopTab === 'stats') renderFoodStats();
 }
 
+function renderStockCategoryFilterBar(containerId, items, activeFilter, handlerName) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  const counts = { all: items.length, superette: 0, produce: 0, meat: 0 };
+  items.forEach(it => {
+    const sc = getItemStockCategory(it);
+    counts[sc] = (counts[sc] || 0) + 1;
+  });
+  const chips = [
+    { id: 'all', label: '📦 الكل', count: counts.all },
+    { id: 'superette', label: '🛒 سوبيرات', count: counts.superette },
+    { id: 'produce', label: '🥬 خضر وفواكه', count: counts.produce },
+    { id: 'meat', label: '🥩 لحم وحوت', count: counts.meat }
+  ];
+  el.innerHTML = chips.map(c =>
+    `<button type="button" class="chip ${activeFilter === c.id ? 'active' : ''}" onclick="${handlerName}('${c.id}')">${c.label} <span class="chip-cnt">(${c.count})</span></button>`
+  ).join('');
+}
+
+function renderGroupedByStockCategory(items, activeFilter, renderItemFn) {
+  if (activeFilter !== 'all') {
+    const filtered = items.filter(it => getItemStockCategory(it) === activeFilter);
+    if (!filtered.length) return '';
+    return filtered.map(renderItemFn).join('');
+  }
+  const buckets = { superette: [], produce: [], meat: [] };
+  items.forEach(it => {
+    const sc = getItemStockCategory(it);
+    if (!buckets[sc]) buckets.superette.push(it);
+    else buckets[sc].push(it);
+  });
+  return STOCK_CATEGORIES
+    .filter(cat => buckets[cat.id] && buckets[cat.id].length > 0)
+    .map(cat => `
+      <div class="sec-group">
+        <div class="sec-group-head">
+          <span>${cat.label}</span>
+          <span class="sec-group-count">${buckets[cat.id].length}</span>
+        </div>
+        ${buckets[cat.id].map(renderItemFn).join('')}
+      </div>
+    `).join('');
+}
+
+function setShopListFilter(f) {
+  shopListFilter = (f === 'superette' || f === 'produce' || f === 'meat') ? f : 'all';
+  renderShopList();
+}
+
 function renderShopList() {
   const kitchen = isKitchenMode();
   const hidePrices = isKitchenPricesHidden();
@@ -2390,9 +3183,8 @@ function renderShopList() {
   if (priceWrap) priceWrap.style.display = hidePrices ? 'none' : 'block';
 
   // Smart suggestions: items marked out/low or overdue based on cycle, not already in list
-  const inListIds = new Set(activeList.map(s => s.productId));
   const suggestions = activeProds.filter(p => {
-    if (inListIds.has(p.id)) return false;
+    if (isProductInShoppingList(p)) return false;
     if (p.status === 'out' || p.status === 'low') return true;
     const cyc = getAvgCycleDays(p);
     const since = daysSinceLastPurchase(p);
@@ -2421,28 +3213,30 @@ function renderShopList() {
     totalEstEl.textContent = 'تقديري: ' + fmt(totalEst);
   }
 
+  renderStockCategoryFilterBar('shopListFilterChips', activeList, shopListFilter, 'setShopListFilter');
+
   const container = document.getElementById('shopListContainer');
   if (!activeList.length) {
     container.innerHTML = kitchen
-      ? `<div class="empty-state"><div class="big">📝</div>ليستة القضيان فارغة.<br/>زيد السلع الفوق أو ابعثهم ديريكت من <b>الستوك</b>.</div>`
-      : `<div class="empty-state"><div class="big">📝</div>ليستة القضيان فارغة.<br/>زيد السلع الفوق ولا اضغط على <b>"سلع جزائرية شائعة"</b> في القاموس.</div>`;
+      ? `<div class="empty-state"><div class="big">📝</div>ليستة القضيان فارغة.<br/>زيد السلع الفوق أو ابعثهم من <b>الستوك</b>.</div>`
+      : `<div class="empty-state"><div class="big">📝</div>ليستة القضيان فارغة.<br/>زيد السلع الفوق أو ابعثهم من <b>الستوك</b>.</div>`;
     document.getElementById('shopCheckoutBar').style.display = 'none';
     return;
   }
 
-  container.innerHTML = activeList.map(item => `
+  const renderRow = (item) => `
     <div class="shop-row ${item.checked ? 'checked' : ''}">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
-        <label style="display:flex;align-items:center;gap:8px;font-weight:800;cursor:pointer;flex:1;">
-          <input type="checkbox" ${item.checked ? 'checked' : ''} style="width:20px;height:20px;accent-color:#059669;" onchange="updateShopRow('${item.id}','checked',this.checked)" />
-          <span>${getCat(item.category).icon} ${esc(item.name)}</span>
-          <span class="tag ${item.isLuxury ? 'tag-lux' : 'tag-ess'}">${item.isLuxury ? 'كماليات' : 'أساسي'}</span>
+        <label style="display:flex;align-items:center;gap:8px;font-weight:800;cursor:pointer;flex:1;min-width:0;">
+          <input type="checkbox" ${item.checked ? 'checked' : ''} style="width:20px;height:20px;accent-color:#059669;flex-shrink:0;" onchange="updateShopRow('${item.id}','checked',this.checked)" />
+          <span style="word-break:break-word;">${esc(item.name)}</span>
+          ${item.checked ? `<span class="tag tag-ok">✓ تم الشراء</span>` : `<span class="tag ${item.isLuxury ? 'tag-lux' : 'tag-ess'}">${item.isLuxury ? 'كماليات' : 'أساسي'}</span>`}
         </label>
-        <button class="btn btn-xs btn-soft" onclick="removeShopRow('${item.id}')">✕</button>
+        <button type="button" class="btn btn-xs btn-soft" onclick="removeShopRow('${item.id}')">✕</button>
       </div>
       <div class="row">
         <div>
-          <span class="muted">الكمية (${esc(item.unit)})</span>
+          <span class="muted">الكمية (${esc(item.unit || 'حبة')})</span>
           <input class="input" style="padding:6px 8px;font-size:13px;" type="number" inputmode="decimal" step="0.1" value="${item.qty}" onchange="updateShopRow('${item.id}','qty',this.value)" />
         </div>
         ${hidePrices ? '' : `
@@ -2455,63 +3249,80 @@ function renderShopList() {
         </div>`}
       </div>
     </div>
-  `).join('');
+  `;
+
+  const groupedHtml = renderGroupedByStockCategory(activeList, shopListFilter, renderRow);
+  if (!groupedHtml) {
+    const meta = getStockCategoryMeta(shopListFilter);
+    container.innerHTML = `<div class="empty-state"><div class="big">${meta.icon}</div>ما كاين حتى سلعة في قسم <b>${esc(meta.label)}</b> حالياً.</div>`;
+  } else {
+    container.innerHTML = groupedHtml;
+  }
 
   const checked = activeList.filter(s => s.checked);
   const bar = document.getElementById('shopCheckoutBar');
-  if (checked.length && !kitchen && !hidePrices) {
-    const chTotal = checked.reduce((a, s) => a + (Number(s.qty)||1) * (Number(s.price)||0), 0);
+  const expBtn = document.getElementById('shopCheckoutExpenseBtn');
+  if (checked.length) {
     bar.style.display = 'block';
-    document.getElementById('shopCheckedSummary').textContent = `✅ راك حطيت ${checked.length} سلعة في الشاريو — المجموع: ${fmt(chTotal)}`;
+    if (!kitchen && !hidePrices) {
+      const chTotal = checked.reduce((a, s) => a + (Number(s.qty)||1) * (Number(s.price)||0), 0);
+      document.getElementById('shopCheckedSummary').textContent = `✅ تم شراء ${checked.length} سلعة (تحوّلت للستوك) — المجموع: ${fmt(chTotal)}`;
+      if (expBtn) expBtn.style.display = 'block';
+    } else {
+      document.getElementById('shopCheckedSummary').textContent = `✅ تم شراء ${checked.length} سلعة وتحويلها للستوك (متوفر)`;
+      if (expBtn) expBtn.style.display = 'none';
+    }
   } else {
     bar.style.display = 'none';
   }
 }
 
 function setStockFilter(f) {
-  stockFilter = f;
-  ['all','out','low','ok'].forEach(k => document.getElementById('stf-' + k).classList.toggle('active', k === f));
+  stockFilter = (f === 'superette' || f === 'produce' || f === 'meat') ? f : 'all';
   renderStock();
 }
 
 function renderStock() {
   const el = document.getElementById('stockContainer');
-  const hidePrices = isKitchenPricesHidden();
-  let list = getActiveProducts();
-  if (stockFilter !== 'all') list = list.filter(p => (p.status || 'ok') === stockFilter);
-  if (!list.length) {
-    el.innerHTML = isKitchenMode()
-      ? `<div class="empty-state"><div class="big">🏠</div>ما كاين حتى سلعة هنا بعد.<br/>اضغط على <b>🔄 مزامنة</b> أو زيد سلع من <b>الليستة</b>.</div>`
-      : `<div class="empty-state"><div class="big">🏠</div>ما كاين حتى سلعة هنا بعد. كي تقضي ولا تزيد سلع في القاموس يبانو هنا.</div>`;
+  const activeProds = getActiveProducts();
+
+  renderStockCategoryFilterBar('stockFilterChips', activeProds, stockFilter, 'setStockFilter');
+
+  if (!activeProds.length) {
+    el.innerHTML = `<div class="empty-state"><div class="big">🏠</div>الستوك فارغ حالياً.<br/>اضغط على <b>➕ إضافة للستوك</b> الفوق باش تزيد واش راهو كاين في الكوزينة.</div>`;
     return;
   }
-  el.innerHTML = list.map(p => {
+
+  const renderStockLine = (p) => {
     const st = p.status || 'ok';
-    const since = daysSinceLastPurchase(p);
-    const cyc = getAvgCycleDays(p);
-    const metaParts = [];
-    if (!hidePrices) metaParts.push(p.lastPrice ? 'آخر سعر: ' + fmt(p.lastPrice) : 'بلا سعر');
-    if (since !== null) metaParts.push('آخر شراء منذ ' + since + ' يوم');
-    if (cyc) metaParts.push('يشد ~' + cyc + ' يوم');
-    if (!metaParts.length && p.unit) metaParts.push('الوحدة: ' + p.unit);
-    return `<div class="shop-row">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-        <div>
-          <b>${getCat(p.category).icon} ${esc(p.name)}</b>
-          <div class="muted">${esc(metaParts.join(' • '))}</div>
+    const stClass = st === 'ok' ? 'st-ok' : (st === 'low' ? 'st-low' : 'st-out');
+    const stLabel = st === 'ok' ? '🟢 متوفر' : (st === 'low' ? '🟡 قريب' : '🔴 خلاص');
+    const inList = isProductInShoppingList(p);
+    const noteText = String(p.stockNote || '').trim();
+    return `
+      <div class="stock-line">
+        <div class="stock-line-main" onclick="openEditStockModal('${p.id}')" role="button" tabindex="0">
+          <span class="stock-line-more" aria-label="تعديل">⋮</span>
+          <div class="stock-line-text">
+            <div class="stock-line-name">${esc(p.name)}</div>
+            ${noteText ? `<div class="stock-line-note">${esc(noteText)}</div>` : ''}
+          </div>
         </div>
-        <span class="tag ${st==='ok'?'tag-ok':(st==='low'?'tag-low':'tag-out')}">${st==='ok'?'🟢 مزال':(st==='low'?'🟡 قريب':'🔴 خلاص')}</span>
+        <div class="stock-line-actions">
+          <button type="button" class="status-pill ${stClass}" onclick="cycleProductStatus('${p.id}')">${stLabel}</button>
+          <button type="button" class="stock-cart-btn ${inList ? 'in-list' : ''}" onclick="sendProdToList('${p.id}')" title="${inList ? 'موجود في الليستة' : 'زيدو لليستة'}">${inList ? '✓🛒' : '🛒'}</button>
+        </div>
       </div>
-      <div style="display:flex;flex-wrap:wrap;gap:5px;">
-        <button class="btn btn-xs ${st==='ok'?'btn-primary':'btn-soft'}" onclick="setProductStatus('${p.id}','ok')">🟢 مزال</button>
-        <button class="btn btn-xs ${st==='low'?'btn-accent':'btn-soft'}" onclick="setProductStatus('${p.id}','low')">🟡 قريب يخلص</button>
-        <button class="btn btn-xs ${st==='out'?'btn-danger':'btn-soft'}" onclick="setProductStatus('${p.id}','out')">🔴 خلاص</button>
-        <button class="btn btn-xs btn-danger" onclick="markOutAndSendToList('${p.id}')">🔴 خلاص + لليستة</button>
-        <button class="btn btn-xs btn-outline" onclick="sendProdToList('${p.id}')">🛒 لليستة</button>
-        <button class="btn btn-xs btn-soft" style="color:#dc2626;" onclick="markProductWasted('${p.id}')">🗑️ فسدت</button>
-      </div>
-    </div>`;
-  }).join('');
+    `;
+  };
+
+  const groupedHtml = renderGroupedByStockCategory(activeProds, stockFilter, renderStockLine);
+  if (!groupedHtml) {
+    const meta = getStockCategoryMeta(stockFilter);
+    el.innerHTML = `<div class="empty-state"><div class="big">${meta.icon}</div>ما كاين حتى منتج في قسم <b>${esc(meta.label)}</b> حالياً.</div>`;
+  } else {
+    el.innerHTML = groupedHtml;
+  }
 }
 
 function renderDictionary() {
@@ -2759,10 +3570,12 @@ async function saveAiScannedItems() {
   const groups = {};
   aiScannedItems.forEach(it => {
     const cat = ['supermarket','produce','meat'].includes(it.category) ? it.category : 'supermarket';
+    const sc = cat === 'produce' ? 'produce' : (cat === 'meat' ? 'meat' : detectStockCategory(it.name));
     if (!groups[cat]) groups[cat] = [];
     groups[cat].push(it);
     upsertProduct({
       name: it.name,
+      stockCategory: sc,
       category: cat,
       unit: it.unit || 'حبة',
       price: Number(it.price) || 0,
@@ -2821,7 +3634,7 @@ function getAvailableKitchenIngredients() {
     .map(p => ({
       name: String(p.name || '').trim(),
       status: p.status === 'low' ? 'low' : 'ok',
-      unit: String(p.unit || '').trim()
+      unit: String(p.stockNote || p.unit || '').trim()
     }));
 }
 
@@ -3265,11 +4078,13 @@ function addMissingIngredientsToShoppingList(dishIdx) {
     existingKeys.add(key);
 
     const existingProd = findProductByName(cleanName);
+    const sc = existingProd ? getItemStockCategory(existingProd) : detectStockCategory(cleanName);
     state.shoppingList.push({
       id: uid('sl'),
       productId: existingProd ? existingProd.id : null,
       name: existingProd ? existingProd.name : cleanName,
-      category: existingProd ? (existingProd.category || 'supermarket') : 'supermarket',
+      stockCategory: sc,
+      category: stockCategoryToExpenseCategory(sc),
       unit: existingProd ? (existingProd.unit || 'حبة') : 'حبة',
       qty: 1,
       price: existingProd ? (Number(existingProd.lastPrice) || 0) : 0,
@@ -3504,9 +4319,10 @@ function renderSettings() {
 
     const listEl = document.getElementById('settingsCatsList');
     listEl.innerHTML = state.categories.map(c => `
-      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
-        <div style="flex:1.4;font-weight:700;font-size:13.5px;">${c.icon} ${esc(c.name)}</div>
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;">
+        <div style="flex:1.4;font-weight:700;font-size:13.5px;min-width:0;word-break:break-word;">${c.icon} ${esc(c.name)}</div>
         <input class="input cap-input" data-cat-id="${c.id}" type="number" inputmode="decimal" value="${c.cap || 0}" style="flex:1;padding:8px 10px;" oninput="updateSettingsCalc()" />
+        <button type="button" class="btn btn-xs btn-soft" style="flex:0 0 auto;" onclick="openEditCategoryModal('${c.id}')" title="تعديل الأيقونة والاسم">✏️</button>
         ${c.custom ? `<button type="button" class="btn btn-xs btn-soft" style="flex:0 0 auto;color:#dc2626;" onclick="deleteCustomCategory('${c.id}')">🗑️</button>` : ''}
       </div>
     `).join('');
@@ -3991,11 +4807,14 @@ function mergeKitchenData(localData, remoteData, now = Date.now()) {
   const dedupedActiveProducts = [];
   activeByName.forEach(group => {
     if (group.length === 1) {
-      dedupedActiveProducts.push(group[0]);
+      const single = group[0];
+      const sc = getItemStockCategory(single);
+      dedupedActiveProducts.push(single.stockCategory === sc ? single : { ...single, stockCategory: sc });
       return;
     }
     group.sort((a, b) => (Number(b.updatedAt) || 1) - (Number(a.updatedAt) || 1));
     const winner = { ...group[0] };
+    winner.stockCategory = getItemStockCategory(winner);
     const combined = mergeProductHistories(group);
     winner.priceHistory = combined.priceHistory;
     winner.purchaseDates = combined.purchaseDates;
@@ -4015,8 +4834,11 @@ function mergeKitchenData(localData, remoteData, now = Date.now()) {
   });
 
   const remappedShopping = mergedShoppingRaw.map(s => {
-    if (s && s.productId && idRemap.has(s.productId)) {
-      return { ...s, productId: idRemap.get(s.productId) };
+    if (!s) return s;
+    const nextProductId = (s.productId && idRemap.has(s.productId)) ? idRemap.get(s.productId) : s.productId;
+    const sc = getItemStockCategory(s);
+    if (nextProductId !== s.productId || s.stockCategory !== sc) {
+      return { ...s, productId: nextProductId, stockCategory: sc };
     }
     return s;
   });

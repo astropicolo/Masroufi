@@ -328,6 +328,8 @@
       box-shadow: 0 6px 20px rgba(0,0,0,0.25); max-width: 90%; text-align: center;
     }
     .toast.show { display: block; }
+    .toast.toast-ok { background: #059669; }
+    .toast.toast-err { background: #dc2626; }
 
     .empty-state {
       text-align: center; padding: 26px 14px; color: var(--muted); font-size: 13.5px;
@@ -408,6 +410,38 @@
     .btn:disabled { opacity: 0.65; cursor: not-allowed; transform: none; }
     .key-input-wrap { display: flex; gap: 6px; align-items: center; }
     .key-input-wrap .input { flex: 1; min-width: 0; }
+
+    /* Fallback AI Settings & Provider Badges */
+    .ai-preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .ai-preset-btn {
+      flex: 1 1 auto; border: 1.5px solid var(--border); background: #f8fafc; color: #1e293b;
+      border-radius: 10px; padding: 7px 8px; font-family: inherit;
+      font-size: 12px; font-weight: 800; cursor: pointer; text-align: center;
+      transition: all 0.12s ease;
+    }
+    .ai-preset-btn:active { transform: scale(0.97); }
+    .ai-preset-btn.active { border-color: var(--primary); background: var(--primary-soft); color: #065f46; }
+    .ai-provider-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap; margin-bottom: 8px;
+    }
+    .ai-provider-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 800; border: 1px solid transparent;
+    }
+    .ai-provider-badge.gemini { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+    .ai-provider-badge.fallback { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+    .fallback-details { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--border); }
+    .fallback-details summary {
+      cursor: pointer; font-weight: 800; font-size: 13.5px; color: #0f172a;
+      list-style: none; display: flex; align-items: center; justify-content: space-between;
+      padding: 4px 0;
+    }
+    .fallback-details summary::-webkit-details-marker { display: none; }
+    .fallback-details summary::after { content: '▾'; font-size: 14px; color: var(--muted); transition: transform 0.15s ease; }
+    .fallback-details[open] summary::after { transform: rotate(180deg); }
+    .fallback-details-body { margin-top: 10px; }
 
     /* Stock & List Section Grouping + Picker */
     .sec-picker {
@@ -838,10 +872,38 @@
         </div>
       </div>
 
+      <!-- AI Fallback Provider Settings -->
+      <div class="card">
+        <div class="card-title"><span>⚡ مزود الذكاء الاصطناعي الاحتياطي (Fallback)</span></div>
+        <div class="muted" style="margin-bottom:10px;">يشتغل تلقائياً إذا تبلوكا Gemini (كوطا، ضغط أو خطأ) — المفتاح يتخزّن محلياً في تلفونك وما يتبعثش لـ Supabase.</div>
+        <div class="ai-preset-row">
+          <button type="button" class="ai-preset-btn" data-preset-scope="admin" data-preset="groq" onclick="applyFallbackPreset('groq', 'admin')">⚡ Groq (موصى به)</button>
+          <button type="button" class="ai-preset-btn" data-preset-scope="admin" data-preset="openrouter" onclick="applyFallbackPreset('openrouter', 'admin')">🔀 OpenRouter</button>
+          <button type="button" class="ai-preset-btn" data-preset-scope="admin" data-preset="mistral" onclick="applyFallbackPreset('mistral', 'admin')">🌊 Mistral</button>
+        </div>
+        <div class="field">
+          <label for="setAiFallbackKey">🔑 مفتاح الـ API الاحتياطي</label>
+          <div class="key-input-wrap">
+            <input id="setAiFallbackKey" class="input mono-input" type="password" placeholder="gsk_... أو sk-or-..." autocomplete="off" />
+            <button type="button" id="setAiFallbackKeyToggleBtn" class="btn btn-soft btn-sm" style="flex:0 0 auto;" onclick="togglePasswordField('setAiFallbackKey', 'setAiFallbackKeyToggleBtn')" aria-label="إظهار أو إخفاء المفتاح">👁️</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="setAiFallbackUrl">🌐 رابط الـ Endpoint</label>
+          <input id="setAiFallbackUrl" class="input mono-input" type="url" placeholder="https://api.groq.com/openai/v1/chat/completions" value="https://api.groq.com/openai/v1/chat/completions" autocomplete="off" autocapitalize="off" spellcheck="false" oninput="syncFallbackPresetHighlight('admin')" />
+        </div>
+        <div class="field">
+          <label for="setAiFallbackModel">🤖 اسم الموديل الاحتياطي</label>
+          <input id="setAiFallbackModel" class="input mono-input" type="text" placeholder="llama-3.3-70b-versatile" value="llama-3.3-70b-versatile" autocomplete="off" autocapitalize="off" spellcheck="false" />
+        </div>
+        <button type="button" id="adminTestFallbackBtn" class="btn btn-outline btn-sm btn-block" onclick="testFallbackAi('admin')">🧪 اختبار الاحتياطي</button>
+        <div id="adminTestFallbackResult" style="margin-top:8px;"></div>
+      </div>
+
       <!-- Supabase Kitchen Sync Settings -->
       <div class="card">
         <div class="card-title"><span>☁️ مزامنة الكوزينة (Supabase)</span></div>
-        <div class="muted" style="margin-bottom:10px;">🔒 يتزامن غير الستوك، ليستة القضيان، وسجل التبذير. مصاريفك، شهريتك، الحصّالة ومفتاح Gemini يبقو 100% محليين في تلفونك.</div>
+        <div class="muted" style="margin-bottom:10px;">🔒 يتزامن غير الستوك، ليستة القضيان، وسجل التبذير. مصاريفك، شهريتك، الحصّالة ومفاتيح الذكاء الاصطناعي يبقو 100% محليين في تلفونك.</div>
         <div class="field">
           <label>Supabase Project URL</label>
           <input id="setSyncUrl" class="input mono-input" type="url" placeholder="https://xxxx.supabase.co" autocomplete="off" />
@@ -878,8 +940,8 @@
         </div>
         <div class="switch-row" style="margin-bottom:10px;">
           <div>
-            <div style="font-weight:700;font-size:13.5px;">تضمين مفتاح Gemini في كود الربط</div>
-            <div class="muted">باش تخدم "🍳 واش نطيبو اليوم؟" في هاتف الزوجة (ما يتبعثش لـ Supabase)</div>
+            <div style="font-weight:700;font-size:13.5px;">تضمين مفاتيح الذكاء الاصطناعي في كود الربط</div>
+            <div class="muted">يشمل Gemini والمزود الاحتياطي باش تخدم "🍳 واش نطيبو اليوم؟" في هاتف الزوجة (ما يتبعثوش لـ Supabase)</div>
           </div>
           <input id="setIncludeAiKeyPairing" type="checkbox" class="switch" checked />
         </div>
@@ -944,6 +1006,38 @@
           <input id="kitchenAiModelInput" class="input mono-input" type="text" placeholder="gemini-3.8-flash" value="gemini-3.8-flash" autocomplete="off" autocapitalize="off" spellcheck="false" />
         </div>
         <button type="button" class="btn btn-primary btn-sm btn-block" onclick="saveKitchenAiKey()">💾 حفظ</button>
+
+        <details class="fallback-details" id="kitchenFallbackDetails">
+          <summary>⚡ مزود الذكاء الاصطناعي الاحتياطي (Fallback)</summary>
+          <div class="fallback-details-body">
+            <div class="muted" style="margin-bottom:8px;">يشتغل تلقائياً إذا تبلوكا Gemini — يتخزّن محلياً فقط وما يتبعثش لـ Supabase.</div>
+            <div class="ai-preset-row">
+              <button type="button" class="ai-preset-btn" data-preset-scope="kitchen" data-preset="groq" onclick="applyFallbackPreset('groq', 'kitchen')">⚡ Groq (موصى به)</button>
+              <button type="button" class="ai-preset-btn" data-preset-scope="kitchen" data-preset="openrouter" onclick="applyFallbackPreset('openrouter', 'kitchen')">🔀 OpenRouter</button>
+              <button type="button" class="ai-preset-btn" data-preset-scope="kitchen" data-preset="mistral" onclick="applyFallbackPreset('mistral', 'kitchen')">🌊 Mistral</button>
+            </div>
+            <div class="field" style="margin-bottom:8px;">
+              <label for="kitchenAiFallbackKeyInput">🔑 مفتاح الـ API الاحتياطي</label>
+              <div class="key-input-wrap">
+                <input id="kitchenAiFallbackKeyInput" class="input mono-input" type="password" placeholder="gsk_... أو sk-or-..." autocomplete="off" />
+                <button type="button" id="kitchenAiFallbackKeyToggleBtn" class="btn btn-soft btn-sm" style="flex:0 0 auto;" onclick="togglePasswordField('kitchenAiFallbackKeyInput', 'kitchenAiFallbackKeyToggleBtn')" aria-label="إظهار أو إخفاء المفتاح">👁️</button>
+              </div>
+            </div>
+            <div class="field" style="margin-bottom:8px;">
+              <label for="kitchenAiFallbackUrlInput">🌐 رابط الـ Endpoint</label>
+              <input id="kitchenAiFallbackUrlInput" class="input mono-input" type="url" placeholder="https://api.groq.com/openai/v1/chat/completions" value="https://api.groq.com/openai/v1/chat/completions" autocomplete="off" autocapitalize="off" spellcheck="false" oninput="syncFallbackPresetHighlight('kitchen')" />
+            </div>
+            <div class="field" style="margin-bottom:8px;">
+              <label for="kitchenAiFallbackModelInput">🤖 اسم الموديل الاحتياطي</label>
+              <input id="kitchenAiFallbackModelInput" class="input mono-input" type="text" placeholder="llama-3.3-70b-versatile" value="llama-3.3-70b-versatile" autocomplete="off" autocapitalize="off" spellcheck="false" />
+            </div>
+            <div class="row">
+              <button type="button" class="btn btn-primary btn-sm" onclick="saveKitchenFallbackAi()">💾 حفظ الاحتياطي</button>
+              <button type="button" id="kitchenTestFallbackBtn" class="btn btn-outline btn-sm" onclick="testFallbackAi('kitchen')">🧪 اختبار الاحتياطي</button>
+            </div>
+            <div id="kitchenTestFallbackResult" style="margin-top:8px;"></div>
+          </div>
+        </details>
       </div>
 
       <div class="card">
@@ -1288,6 +1382,25 @@
 const STORAGE_KEY = 'masroufi_state_v2';
 const MEAL_SUGGESTIONS_CACHE_KEY = 'masroufi_meal_suggestions_v1';
 const DEFAULT_AI_MODEL = 'gemini-3.8-flash';
+const DEFAULT_AI_FALLBACK_URL = 'https://api.groq.com/openai/v1/chat/completions';
+const DEFAULT_AI_FALLBACK_MODEL = 'llama-3.3-70b-versatile';
+const AI_FALLBACK_PRESETS = {
+  groq: {
+    label: 'Groq',
+    url: 'https://api.groq.com/openai/v1/chat/completions',
+    model: 'llama-3.3-70b-versatile'
+  },
+  openrouter: {
+    label: 'OpenRouter',
+    url: 'https://openrouter.ai/api/v1/chat/completions',
+    model: 'meta-llama/llama-3.3-70b-instruct:free'
+  },
+  mistral: {
+    label: 'Mistral',
+    url: 'https://api.mistral.ai/api/v1/chat/completions',
+    model: 'mistral-small-latest'
+  }
+};
 const SOFT_DELETE_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
 
 function normalizeAiModel(raw) {
@@ -1297,6 +1410,42 @@ function normalizeAiModel(raw) {
 
 function getConfiguredAiModel() {
   return normalizeAiModel(state && state.settings ? state.settings.aiModel : '');
+}
+
+function normalizeAiFallbackUrl(raw) {
+  const cleaned = String(raw || '').trim();
+  return cleaned || DEFAULT_AI_FALLBACK_URL;
+}
+
+function normalizeAiFallbackModel(raw) {
+  const cleaned = String(raw || '').trim();
+  return cleaned || DEFAULT_AI_FALLBACK_MODEL;
+}
+
+function getConfiguredAiFallbackUrl() {
+  return normalizeAiFallbackUrl(state && state.settings ? state.settings.aiFallbackUrl : '');
+}
+
+function getConfiguredAiFallbackModel() {
+  return normalizeAiFallbackModel(state && state.settings ? state.settings.aiFallbackModel : '');
+}
+
+function hasFallbackAiConfigured() {
+  const s = state && state.settings ? state.settings : {};
+  return !!(String(s.aiFallbackApiKey || '').trim() && String(s.aiFallbackUrl || '').trim());
+}
+
+function hasAnyTextAiConfigured() {
+  const s = state && state.settings ? state.settings : {};
+  return !!(String(s.aiApiKey || '').trim() || hasFallbackAiConfigured());
+}
+
+function detectFallbackProviderLabel(url) {
+  const u = String(url || '').trim().toLowerCase();
+  if (u.includes('groq.com')) return 'Groq';
+  if (u.includes('openrouter.ai')) return 'OpenRouter';
+  if (u.includes('mistral.ai')) return 'Mistral';
+  return '';
 }
 
 function isGeminiModelNotFoundError(status, apiMsg, apiStatus) {
@@ -1452,6 +1601,9 @@ function createFreshState() {
       aiEnabled: false,
       aiApiKey: '',
       aiModel: DEFAULT_AI_MODEL,
+      aiFallbackUrl: DEFAULT_AI_FALLBACK_URL,
+      aiFallbackApiKey: '',
+      aiFallbackModel: DEFAULT_AI_FALLBACK_MODEL,
       appMode: 'admin',           // 'admin' | 'kitchen'
       hidePricesInKitchen: true,
       kitchenPin: '',
@@ -1510,6 +1662,9 @@ function migrateStateObject(parsed) {
       ...fresh.settings,
       ...parsedSettings,
       aiModel: normalizeAiModel(parsedSettings.aiModel),
+      aiFallbackUrl: normalizeAiFallbackUrl(parsedSettings.aiFallbackUrl),
+      aiFallbackApiKey: typeof parsedSettings.aiFallbackApiKey === 'string' ? parsedSettings.aiFallbackApiKey.trim() : '',
+      aiFallbackModel: normalizeAiFallbackModel(parsedSettings.aiFallbackModel),
       appMode: parsedSettings.appMode === 'kitchen' ? 'kitchen' : 'admin',
       hidePricesInKitchen: typeof parsedSettings.hidePricesInKitchen === 'boolean' ? parsedSettings.hidePricesInKitchen : true,
       kitchenPin: typeof parsedSettings.kitchenPin === 'string' ? parsedSettings.kitchenPin : '',
@@ -1681,12 +1836,17 @@ function getCurrentMonthStr() {
 function getCat(id) {
   return state.categories.find(c => c.id === id) || { id, name: 'أخرى', icon: '📌', color: '#64748b', cap: 0 };
 }
-function showToast(msg) {
+function showToast(msg, type = '') {
   const el = document.getElementById('toast');
   el.textContent = msg;
+  el.classList.remove('toast-ok', 'toast-err');
+  if (type === 'ok') el.classList.add('toast-ok');
+  else if (type === 'err') el.classList.add('toast-err');
   el.classList.add('show');
   clearTimeout(showToast._t);
-  showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
+  showToast._t = setTimeout(() => {
+    el.classList.remove('show', 'toast-ok', 'toast-err');
+  }, type ? 3400 : 2600);
 }
 function closeModal(id) {
   document.getElementById(id).classList.remove('open');
@@ -3440,7 +3600,321 @@ function renderFoodStats() {
 }
 
 /* =========================
-   10. AI RECEIPT SCANNER (GEMINI)
+   10. UNIFIED AI ENGINE (GEMINI + OPENAI-COMPATIBLE FALLBACK)
+   ========================= */
+async function fetchWithTimeout(url, options = {}, timeoutMs = 20000) {
+  if (typeof AbortController === 'undefined') {
+    return fetch(url, options);
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } catch (err) {
+    if (err && err.name === 'AbortError') {
+      const timeoutErr = new Error(`انتهت مهلة الاتصال (${Math.round(timeoutMs / 1000)} ثانية)`);
+      timeoutErr.code = 'TIMEOUT';
+      timeoutErr.isTimeout = true;
+      timeoutErr.shortReason = 'انتهت المهلة (Timeout)';
+      throw timeoutErr;
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function extractJsonFromAiText(rawText) {
+  let cleaned = String(rawText || '').trim();
+  if (!cleaned) {
+    const emptyErr = new Error('رد فارغ من مزود الذكاء الاصطناعي');
+    emptyErr.isJsonError = true;
+    emptyErr.shortReason = 'رد فارغ';
+    throw emptyErr;
+  }
+  cleaned = cleaned.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+  cleaned = cleaned.replace(/```json|```/gi, '').trim();
+
+  try {
+    return JSON.parse(cleaned);
+  } catch (e) {
+    const objMatch = cleaned.match(/\{[\s\S]*\}/);
+    if (objMatch) {
+      try {
+        return JSON.parse(objMatch[0]);
+      } catch (e2) {}
+    }
+    const arrMatch = cleaned.match(/\[[\s\S]*\]/);
+    if (arrMatch) {
+      try {
+        return JSON.parse(arrMatch[0]);
+      } catch (e3) {}
+    }
+    const parseErr = new Error('الرد ليس JSON صالحاً');
+    parseErr.isJsonError = true;
+    parseErr.shortReason = 'JSON غير صالح';
+    throw parseErr;
+  }
+}
+
+function extractOpenAICompatibleContent(data) {
+  const choice = data && Array.isArray(data.choices) ? data.choices[0] : null;
+  const content = choice && choice.message ? choice.message.content : '';
+  if (typeof content === 'string') return content.trim();
+  if (Array.isArray(content)) {
+    return content.map(part => (typeof part === 'string' ? part : (part && part.text) || '')).join('').trim();
+  }
+  return '';
+}
+
+function formatAiShortReason(err) {
+  if (!err) return 'خطأ غير معروف';
+  if (err.shortReason) return err.shortReason;
+  if (err.isTimeout || err.code === 'TIMEOUT') return 'انتهت المهلة (Timeout)';
+  if (err.status) return `HTTP ${err.status}`;
+  if (typeof err.code === 'number') return `HTTP ${err.code}`;
+  if (err.isJsonError) return 'JSON غير صالح';
+  if (err.name === 'TypeError') return 'خطأ شبكة/اتصال';
+  return String(err.message || 'خطأ').slice(0, 80);
+}
+
+async function callGeminiText({ apiKey, model, systemPrompt = '', userPrompt, expectJson = true, temperature = 0.7, timeoutMs = 20000 }) {
+  const body = {
+    contents: [{ parts: [{ text: String(userPrompt || '') }] }],
+    generationConfig: { temperature }
+  };
+  if (systemPrompt && String(systemPrompt).trim()) {
+    body.systemInstruction = { parts: [{ text: String(systemPrompt).trim() }] };
+  }
+  if (expectJson) {
+    body.generationConfig.responseMimeType = 'application/json';
+  }
+
+  const resp = await fetchWithTimeout(
+    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    },
+    timeoutMs
+  );
+
+  const rawJson = await resp.json().catch(() => ({}));
+  const partText = resp.ok
+    ? (rawJson?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim() || '')
+    : '';
+
+  if (!resp.ok || !partText) {
+    const apiMsg = String(rawJson?.error?.message || '');
+    const apiStatus = String(rawJson?.error?.status || '').toUpperCase();
+    if (resp.status === 429 || rawJson?.error?.code === 429 || apiStatus === 'RESOURCE_EXHAUSTED') {
+      const quotaErr = new Error(apiMsg || 'تجاوز الحد المجاني لـ Gemini (429)');
+      quotaErr.code = 429;
+      quotaErr.status = 429;
+      quotaErr.shortReason = 'HTTP 429 (كوطا)';
+      throw quotaErr;
+    }
+    if (resp.status === 401 || resp.status === 403 || (resp.status === 400 && /api[\s_-]*key/i.test(apiMsg))) {
+      const authErr = new Error(apiMsg || 'مفتاح Gemini API غير صالح');
+      authErr.code = 403;
+      authErr.status = resp.status || 403;
+      authErr.shortReason = `HTTP ${resp.status || 403} (مفتاح غير صالح)`;
+      throw authErr;
+    }
+    if (isGeminiModelNotFoundError(resp.status, apiMsg, apiStatus)) {
+      const modelErr = new Error(apiMsg || ('HTTP ' + resp.status));
+      modelErr.code = 404;
+      modelErr.status = resp.status || 404;
+      modelErr.model = model;
+      modelErr.shortReason = `HTTP ${resp.status || 404} (موديل غير متاح)`;
+      throw modelErr;
+    }
+    const genErr = new Error(apiMsg || (resp.status ? 'HTTP ' + resp.status : 'تعذّر الاتصال بـ Gemini'));
+    genErr.status = resp.status || 0;
+    genErr.code = resp.status || 'GEMINI_ERR';
+    genErr.shortReason = resp.status ? `HTTP ${resp.status}` : 'خطأ Gemini';
+    throw genErr;
+  }
+
+  const parsedData = expectJson ? extractJsonFromAiText(partText) : partText;
+  return {
+    data: parsedData,
+    rawText: partText,
+    provider: 'gemini',
+    providerLabel: 'Gemini',
+    fallbackUsed: false
+  };
+}
+
+async function callOpenAICompatibleFallback({
+  url,
+  apiKey,
+  model,
+  systemPrompt = '',
+  userPrompt,
+  expectJson = true,
+  temperature = 0.7,
+  timeoutMs = 25000
+}) {
+  const cleanUrl = String(url || '').trim();
+  const cleanKey = String(apiKey || '').trim();
+  const cleanModel = normalizeAiFallbackModel(model);
+
+  const headers = {
+    'Authorization': `Bearer ${cleanKey}`,
+    'Content-Type': 'application/json'
+  };
+  if (/openrouter\.ai/i.test(cleanUrl)) {
+    headers['HTTP-Referer'] = 'https://masroufi.app';
+    headers['X-Title'] = 'Masroufi';
+  }
+
+  const messages = [];
+  if (systemPrompt && String(systemPrompt).trim()) {
+    messages.push({ role: 'system', content: String(systemPrompt).trim() });
+  }
+  messages.push({ role: 'user', content: String(userPrompt || '').trim() });
+
+  const sendRequest = async (useJsonFormat) => {
+    const payload = {
+      model: cleanModel,
+      messages,
+      temperature
+    };
+    if (useJsonFormat) {
+      payload.response_format = { type: 'json_object' };
+    }
+    const resp = await fetchWithTimeout(
+      cleanUrl,
+      {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(payload)
+      },
+      timeoutMs
+    );
+    const data = await resp.json().catch(() => ({}));
+    return { resp, data };
+  };
+
+  let { resp, data } = await sendRequest(!!expectJson);
+
+  // Compatibility retry: if endpoint returns 400 when response_format is sent, retry once without it
+  if (expectJson && resp.status === 400) {
+    ({ resp, data } = await sendRequest(false));
+  }
+
+  if (!resp.ok) {
+    const apiMsg = String(data?.error?.message || data?.message || data?.detail || '').trim();
+    const err = new Error(apiMsg ? `HTTP ${resp.status}: ${apiMsg}` : `HTTP ${resp.status}`);
+    err.status = resp.status;
+    err.code = resp.status;
+    err.shortReason = `HTTP ${resp.status}`;
+    throw err;
+  }
+
+  const content = extractOpenAICompatibleContent(data);
+  if (!content) {
+    const emptyErr = new Error('رد فارغ من المزود الاحتياطي');
+    emptyErr.shortReason = 'رد فارغ';
+    throw emptyErr;
+  }
+
+  const parsedData = expectJson ? extractJsonFromAiText(content) : content;
+  const detectedName = detectFallbackProviderLabel(cleanUrl);
+  const providerLabel = detectedName ? `احتياطي (${detectedName})` : 'مزود احتياطي';
+
+  return {
+    data: parsedData,
+    rawText: content,
+    provider: 'fallback',
+    providerName: detectedName || 'مزود احتياطي',
+    providerLabel,
+    fallbackUsed: true
+  };
+}
+
+async function callTextAI({ systemPrompt = '', userPrompt, expectJson = true, temperature = 0.7, validate = null }) {
+  const geminiKey = String(state.settings.aiApiKey || '').trim();
+  const geminiModel = normalizeAiModel(state.settings.aiModel || DEFAULT_AI_MODEL);
+  const fallbackKey = String(state.settings.aiFallbackApiKey || '').trim();
+  const fallbackUrl = String(state.settings.aiFallbackUrl || '').trim();
+  const fallbackModel = normalizeAiFallbackModel(state.settings.aiFallbackModel);
+  const canUseFallback = !!(fallbackKey && fallbackUrl && /^https?:\/\/.+/i.test(fallbackUrl));
+
+  let geminiErr = null;
+
+  // Step 1: Try Gemini first if key is configured (20s timeout)
+  if (geminiKey) {
+    try {
+      const res = await callGeminiText({
+        apiKey: geminiKey,
+        model: geminiModel,
+        systemPrompt,
+        userPrompt,
+        expectJson,
+        temperature,
+        timeoutMs: 20000
+      });
+      if (typeof validate === 'function') {
+        res.data = validate(res.data);
+      }
+      return res;
+    } catch (err) {
+      geminiErr = err;
+    }
+  }
+
+  // Step 2: Automatic fallback to OpenAI-compatible provider
+  if (canUseFallback) {
+    try {
+      const fbRes = await callOpenAICompatibleFallback({
+        url: fallbackUrl,
+        apiKey: fallbackKey,
+        model: fallbackModel,
+        systemPrompt,
+        userPrompt,
+        expectJson,
+        temperature,
+        timeoutMs: 25000
+      });
+      if (typeof validate === 'function') {
+        fbRes.data = validate(fbRes.data);
+      }
+      return {
+        data: fbRes.data,
+        rawText: fbRes.rawText,
+        provider: 'fallback',
+        providerLabel: fbRes.providerLabel,
+        fallbackUsed: true
+      };
+    } catch (fbErr) {
+      const fbName = detectFallbackProviderLabel(fallbackUrl) || 'المزود الاحتياطي';
+      if (geminiErr) {
+        const bothErr = new Error('تعذر الاتصال بـ Gemini والمزود الاحتياطي معاً');
+        bothErr.code = 'BOTH_FAILED';
+        bothErr.detail = `Gemini: ${formatAiShortReason(geminiErr)} | ${fbName}: ${formatAiShortReason(fbErr)}`;
+        throw bothErr;
+      }
+      const onlyFbErr = new Error(`تعذر الاتصال بالمزود الاحتياطي (${fbName})`);
+      onlyFbErr.code = 'FALLBACK_FAILED';
+      onlyFbErr.detail = (fbErr && fbErr.message) ? fbErr.message : formatAiShortReason(fbErr);
+      throw onlyFbErr;
+    }
+  }
+
+  // No fallback configured: rethrow Gemini error or report missing key
+  if (geminiErr) {
+    throw geminiErr;
+  }
+  const noKeyErr = new Error('ما كاينش مفتاح ذكاء اصطناعي محفوظ.');
+  noKeyErr.code = 'NO_AI_KEY';
+  throw noKeyErr;
+}
+
+/* =========================
+   10A. AI RECEIPT SCANNER (GEMINI VISION)
    ========================= */
 function triggerAiScan() {
   if (!state.settings.aiEnabled || !state.settings.aiApiKey) {
@@ -3486,7 +3960,7 @@ Rules:
     const key = state.settings.aiApiKey.trim();
     const model = normalizeAiModel(state.settings.aiModel || DEFAULT_AI_MODEL);
 
-    const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, {
+    const resp = await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -3497,13 +3971,19 @@ Rules:
           ]
         }]
       })
-    });
+    }, 25000);
     const data = await resp.json().catch(() => ({}));
     const textOut = resp.ok ? data?.candidates?.[0]?.content?.parts?.[0]?.text : null;
 
     if (!textOut) {
       const apiMsg = String(data?.error?.message || '');
       const apiStatus = String(data?.error?.status || '').toUpperCase();
+      if (resp.status === 429 || data?.error?.code === 429 || apiStatus === 'RESOURCE_EXHAUSTED' || resp.status === 503) {
+        const busyErr = new Error(apiMsg || ('HTTP ' + resp.status));
+        busyErr.code = resp.status || 429;
+        busyErr.isSaturated = true;
+        throw busyErr;
+      }
       if (isGeminiModelNotFoundError(resp.status, apiMsg, apiStatus)) {
         const modelErr = new Error(apiMsg || ('HTTP ' + resp.status));
         modelErr.code = 404;
@@ -3513,20 +3993,30 @@ Rules:
       throw new Error(apiMsg || ('HTTP ' + resp.status) || 'تعذّر الاتصال بـ Gemini');
     }
 
-    const cleaned = textOut.replace(/```json|```/gi, '').trim();
-    const match = cleaned.match(/\[[\s\S]*\]/);
-    aiScannedItems = JSON.parse(match ? match[0] : cleaned);
+    const parsedItems = extractJsonFromAiText(textOut);
+    aiScannedItems = Array.isArray(parsedItems) ? parsedItems : [];
     if (!Array.isArray(aiScannedItems) || !aiScannedItems.length) throw new Error('ما قدرش يستخرج سلع واضحة من الصورة');
     renderAiScanReview();
   } catch (err) {
+    const hasFb = hasFallbackAiConfigured();
+    const visionNote = hasFb
+      ? `<div class="alert alert-warn" style="margin-bottom:10px;">⚡ <b>ملاحظة:</b> Gemini مضغوط أو غير متاح مؤقتاً. المزود الاحتياطي شغّال لميزة «واش نطيبو اليوم؟»، لكن سكان صور التيكي يحتاج إلى Gemini (أو موديل يدعم تحليل الصور). عاود جرّب بعد قليل.</div>`
+      : '';
+
     if (err && err.code === 404) {
       const badModel = err.model || getConfiguredAiModel();
       body.innerHTML = `<div class="alert alert-danger">🤖 موديل الذكاء الاصطناعي (<b>${esc(badModel)}</b>) غير متاح أو غير موجود (خطأ 404).<br/><div style="margin-top:4px;font-size:12px;">${esc(err.message)}</div></div>
+        ${visionNote}
         <div class="muted" style="margin-bottom:10px;">حدّث اسم موديل Gemini في الإعدادات (🤖 موديل الذكاء الاصطناعي) إلى موديل متاح وعاود جرّب.</div>
         <button class="btn btn-outline btn-sm btn-block" style="margin-bottom:8px;" onclick="openAiModelSettingsFromScan()">⚙️ افتح الإعدادات لتحديث الموديل</button>
         <button class="btn btn-soft btn-block" onclick="closeModal('aiScanModal')">إغلاق</button>`;
+    } else if (err && err.isSaturated) {
+      body.innerHTML = `<div class="alert alert-danger">⏳ خدمة <b>Gemini</b> مضغوطة مؤقتاً (خطأ ${esc(err.code)}).<br/><div style="margin-top:4px;font-size:12px;">${esc(err.message)}</div></div>
+        ${visionNote || `<div class="muted" style="margin-bottom:10px;">سكان صور التيكي يحتاج إلى Gemini (أو موديل يدعم تحليل الصور). استنى دقيقة وعاود جرّب.</div>`}
+        <button class="btn btn-soft btn-block" onclick="closeModal('aiScanModal')">إغلاق</button>`;
     } else {
-      body.innerHTML = `<div class="alert alert-danger">❌ صار خطأ أثناء قراءة التيكي:<br/><b>${esc(err.message)}</b></div>
+      body.innerHTML = `<div class="alert alert-danger">❌ صار خطأ أثناء قراءة التيكي:<br/><b>${esc(err && err.message ? err.message : 'خطأ غير معروف')}</b></div>
+        ${visionNote}
         <div class="muted" style="margin-bottom:10px;">تأكد من الاتصال بالأنترنت، وضوح الصورة، وصحة مفتاح وموديل Gemini في الإعدادات.</div>
         <button class="btn btn-soft btn-block" onclick="closeModal('aiScanModal')">إغلاق</button>`;
     }
@@ -3726,7 +4216,15 @@ function openAiKeySettingsFromMeal(target = 'key') {
   if (isKitchenMode()) {
     switchKitchenTab('sync');
     setTimeout(() => {
-      const inp = document.getElementById(target === 'model' ? 'kitchenAiModelInput' : 'kitchenAiKeyInput');
+      if (target === 'fallback') {
+        const det = document.getElementById('kitchenFallbackDetails');
+        if (det) det.open = true;
+      }
+      const inp = document.getElementById(
+        target === 'model'
+          ? 'kitchenAiModelInput'
+          : (target === 'fallback' ? 'kitchenAiFallbackKeyInput' : 'kitchenAiKeyInput')
+      );
       if (inp) {
         inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
         inp.focus();
@@ -3736,7 +4234,11 @@ function openAiKeySettingsFromMeal(target = 'key') {
   } else {
     switchTab('settings');
     setTimeout(() => {
-      const inp = document.getElementById(target === 'model' ? 'setAiModel' : 'setAiKey');
+      const inp = document.getElementById(
+        target === 'model'
+          ? 'setAiModel'
+          : (target === 'fallback' ? 'setAiFallbackKey' : 'setAiKey')
+      );
       if (inp) {
         inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
         inp.focus();
@@ -3749,15 +4251,17 @@ function openAiKeySettingsFromMeal(target = 'key') {
 function renderMealError(message, options = {}) {
   const container = document.getElementById('mealSuggestResults');
   if (!container) return;
-  const target = options.settingsTarget === 'model' ? 'model' : 'key';
+  const target = options.settingsTarget || 'key';
   const shortcutLabel = target === 'model'
     ? (isKitchenMode() ? '⚙️ افتح المزامنة لتحديث موديل Gemini' : '⚙️ افتح الإعدادات لتحديث موديل Gemini')
-    : (isKitchenMode() ? '⚙️ افتح المزامنة لإضافة مفتاح Gemini' : '⚙️ افتح الإعدادات لإضافة مفتاح Gemini');
+    : (target === 'fallback'
+        ? (isKitchenMode() ? '⚡ افتح إعدادات المزود الاحتياطي' : '⚡ افتح إعدادات المزود الاحتياطي')
+        : (isKitchenMode() ? '⚙️ افتح المزامنة لإعداد الذكاء الاصطناعي' : '⚙️ افتح الإعدادات لإعداد الذكاء الاصطناعي'));
   const settingsShortcut = options.showSettingsShortcut
     ? `<button type="button" class="btn btn-outline btn-sm btn-block" style="margin-top:8px;" onclick="openAiKeySettingsFromMeal('${target}')">${shortcutLabel}</button>`
     : '';
   const detailHtml = options.detail
-    ? `<div class="muted" style="margin-top:6px;">${esc(options.detail)}</div>`
+    ? `<div class="muted" style="margin-top:6px;word-break:break-word;">${esc(options.detail)}</div>`
     : '';
   container.innerHTML = `
     <div class="alert alert-danger" style="margin-bottom:0;">
@@ -3779,7 +4283,12 @@ function openMealSuggestModal() {
     if (cached && Array.isArray(cached.dishes) && cached.dishes.length) {
       mealCurrentDishes = cached.dishes;
       mealExpandedSteps = {};
-      mealLastCachedMeta = { fromCache: true, timestamp: cached.timestamp || 0 };
+      mealLastCachedMeta = {
+        fromCache: true,
+        timestamp: cached.timestamp || 0,
+        provider: cached.provider || '',
+        providerLabel: cached.providerLabel || ''
+      };
       if (cached.mealType) mealTypeFilter = cached.mealType;
       if (cached.timeFilter) mealTimeFilter = cached.timeFilter;
       if (extraInput && !extraInput.value && cached.extraIngredients) {
@@ -3797,9 +4306,9 @@ function openMealSuggestModal() {
     }
   } else if (mealCurrentDishes.length) {
     renderMealSuggestions();
-  } else if (!String(state.settings.aiApiKey || '').trim()) {
-    renderMealError('🔑 ما كاينش مفتاح Gemini API محفوظ حالياً.', {
-      detail: 'زيد مفتاح Gemini المجاني باش تخدم ميزة "واش نطيبو اليوم؟".',
+  } else if (!hasAnyTextAiConfigured()) {
+    renderMealError('🔑 ما كاينش مفتاح ذكاء اصطناعي محفوظ حالياً.', {
+      detail: 'زيد مفتاح Gemini المجاني أو مفتاح مزود احتياطي (Groq / OpenRouter / Mistral) باش تخدم ميزة "واش نطيبو اليوم؟".',
       showSettingsShortcut: true
     });
   } else if (container) {
@@ -3831,9 +4340,9 @@ function buildMealSuggestionPrompt({ stockItems, extraItems, mealType, timeFilte
     ? `\n- ممنوع منعاً باتاً اقتراح أي من هذه الأطباق لأنها عُرضت مسبقاً: ${excludedNames.join('، ')}. اقترح 3 أطباق مختلفة تماماً.`
     : '';
 
-  return `أنت طباخ عائلي جزائري عملي واقتصادي وخبير في الطبخ المنزلي اليومي.
+  const systemPrompt = 'أنت طباخ عائلي جزائري عملي واقتصادي وخبير في الطبخ المنزلي اليومي. أرجع دائماً JSON صالحاً فقط بدون أي نص إضافي أو علامات Markdown.';
 
-المكونات المتوفرة حالياً في المطبخ:
+  const userPrompt = `المكونات المتوفرة حالياً في المطبخ:
 ${allIngredientsText}
 
 تفضيلات المستخدم:
@@ -3860,26 +4369,14 @@ ${allIngredientsText}
     }
   ]
 }`;
+
+  return { systemPrompt, userPrompt };
 }
 
-function parseMealSuggestionsJson(textOut) {
-  let cleaned = String(textOut || '').trim();
-  cleaned = cleaned.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
-  cleaned = cleaned.replace(/```json|```/gi, '').trim();
-
-  let parsed = null;
-  try {
-    parsed = JSON.parse(cleaned);
-  } catch (e) {
-    const objMatch = cleaned.match(/\{[\s\S]*\}/);
-    if (objMatch) {
-      parsed = JSON.parse(objMatch[0]);
-    } else {
-      const arrMatch = cleaned.match(/\[[\s\S]*\]/);
-      if (arrMatch) parsed = { dishes: JSON.parse(arrMatch[0]) };
-      else throw e;
-    }
-  }
+function parseMealSuggestionsJson(parsedOrText) {
+  const parsed = typeof parsedOrText === 'string'
+    ? extractJsonFromAiText(parsedOrText)
+    : parsedOrText;
 
   const rawList = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.dishes) ? parsed.dishes : []);
   const dishes = rawList
@@ -3902,7 +4399,10 @@ function parseMealSuggestionsJson(textOut) {
     }));
 
   if (!dishes.length) {
-    throw new Error('لم يتمكن الذكاء الاصطناعي من اقتراح أطباق واضحة.');
+    const emptyErr = new Error('لم يتمكن الذكاء الاصطناعي من اقتراح أطباق واضحة.');
+    emptyErr.isJsonError = true;
+    emptyErr.shortReason = 'رد بدون أطباق صالحة';
+    throw emptyErr;
   }
   return dishes;
 }
@@ -3910,10 +4410,9 @@ function parseMealSuggestionsJson(textOut) {
 async function fetchMealSuggestions(excludeCurrent = false) {
   if (mealIsLoading) return;
 
-  const key = String(state.settings.aiApiKey || '').trim();
-  if (!key) {
-    renderMealError('🔑 ما كاينش مفتاح Gemini API محفوظ.', {
-      detail: 'لازم تدخل مفتاح Gemini API المجاني باش تقترح أطباق بالذكاء الاصطناعي.',
+  if (!hasAnyTextAiConfigured()) {
+    renderMealError('🔑 ما كاينش مفتاح ذكاء اصطناعي محفوظ.', {
+      detail: 'لازم تدخل مفتاح Gemini API المجاني أو مفتاح مزود احتياطي (Groq / OpenRouter / Mistral) باش تقترح أطباق.',
       showSettingsShortcut: true
     });
     return;
@@ -3950,7 +4449,7 @@ async function fetchMealSuggestions(excludeCurrent = false) {
     mealShownDishNames = [];
   }
 
-  const prompt = buildMealSuggestionPrompt({
+  const { systemPrompt, userPrompt } = buildMealSuggestionPrompt({
     stockItems,
     extraItems,
     mealType: mealTypeFilter,
@@ -3965,61 +4464,56 @@ async function fetchMealSuggestions(excludeCurrent = false) {
   }
 
   try {
-    const model = normalizeAiModel(state.settings.aiModel || DEFAULT_AI_MODEL);
-
-    const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-          responseMimeType: 'application/json',
-          temperature: 0.8
-        }
-      })
+    const result = await callTextAI({
+      systemPrompt,
+      userPrompt,
+      expectJson: true,
+      temperature: 0.7,
+      validate: parseMealSuggestionsJson
     });
 
-    const data = await resp.json().catch(() => ({}));
-    const partText = resp.ok ? data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim() : '';
-
-    if (!partText) {
-      const apiMsg = String(data?.error?.message || '');
-      const apiStatus = String(data?.error?.status || '').toUpperCase();
-      if (resp.status === 429 || data?.error?.code === 429 || apiStatus === 'RESOURCE_EXHAUSTED') {
-        const quotaErr = new Error('QUOTA_429');
-        quotaErr.code = 429;
-        throw quotaErr;
-      }
-      if (resp.status === 401 || resp.status === 403 || (resp.status === 400 && /api[\s_-]*key/i.test(apiMsg))) {
-        const authErr = new Error('AUTH_KEY');
-        authErr.code = 403;
-        throw authErr;
-      }
-      if (isGeminiModelNotFoundError(resp.status, apiMsg, apiStatus)) {
-        const modelErr = new Error(apiMsg || ('HTTP ' + resp.status));
-        modelErr.code = 404;
-        modelErr.model = model;
-        throw modelErr;
-      }
-      throw new Error(apiMsg || ('HTTP ' + resp.status) || 'تعذّر الاتصال بـ Gemini');
-    }
-
-    const dishes = parseMealSuggestionsJson(partText);
+    const dishes = result.data;
+    const nowTs = Date.now();
     mealCurrentDishes = dishes;
     mealExpandedSteps = {};
-    mealLastCachedMeta = { fromCache: false, timestamp: Date.now() };
+    mealLastCachedMeta = {
+      fromCache: false,
+      timestamp: nowTs,
+      provider: result.provider,
+      providerLabel: result.providerLabel
+    };
     saveMealSuggestionsCache({
       dishes,
       mealType: mealTypeFilter,
       timeFilter: mealTimeFilter,
       extraIngredients: extraRaw,
-      timestamp: Date.now()
+      timestamp: nowTs,
+      provider: result.provider,
+      providerLabel: result.providerLabel
     });
     renderMealSuggestions();
+
+    if (result.fallbackUsed) {
+      showToast('⚡ تم التحويل تلقائياً للمزود الاحتياطي');
+    }
   } catch (err) {
-    if (err && err.code === 429) {
+    if (err && err.code === 'BOTH_FAILED') {
+      renderMealError('❌ تعذر الاتصال بـ Gemini والمزود الاحتياطي معاً.', {
+        detail: err.detail || 'راجع مفاتيح الذكاء الاصطناعي والأنترنت ثم عاود جرّب.',
+        showSettingsShortcut: true,
+        settingsTarget: 'fallback'
+      });
+    } else if (err && err.code === 'FALLBACK_FAILED') {
+      renderMealError(`❌ ${err.message || 'تعذر الاتصال بالمزود الاحتياطي.'}`, {
+        detail: err.detail || 'راجع مفتاح وموديل المزود الاحتياطي في الإعدادات.',
+        showSettingsShortcut: true,
+        settingsTarget: 'fallback'
+      });
+    } else if (err && err.code === 429) {
       renderMealError('⏳ تجاوزت الحد المجاني لـ Gemini API (خطأ 429).', {
-        detail: 'استنى دقيقة وعاود جرّب، ولا تقدر تستعمل آخر اقتراحات محفوظة.'
+        detail: 'استنى دقيقة وعاود جرّب، ولا أضف مزود احتياطي (Groq / OpenRouter / Mistral) في الإعدادات للتحويل التلقائي.',
+        showSettingsShortcut: true,
+        settingsTarget: 'fallback'
       });
     } else if (err && err.code === 403) {
       renderMealError('🔑 مفتاح Gemini API غير صالح أو مرفوض.', {
@@ -4122,11 +4616,21 @@ function renderMealSuggestions() {
     getActiveShoppingList().map(s => normalizeIngredientKey(s.name))
   );
 
-  const cacheBanner = mealLastCachedMeta && mealLastCachedMeta.fromCache
-    ? `<div class="muted" style="margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;">
-         <span>📌 آخر اقتراحات محفوظة (بلا استهلاك كوطا)</span>
-         ${mealLastCachedMeta.timestamp ? `<span>${esc(formatSyncTime(mealLastCachedMeta.timestamp))}</span>` : ''}
-       </div>`
+  const provider = mealLastCachedMeta && mealLastCachedMeta.provider;
+  const providerLabel = mealLastCachedMeta && mealLastCachedMeta.providerLabel;
+  let providerBadgeHtml = '';
+  if (provider === 'fallback') {
+    providerBadgeHtml = `<span class="ai-provider-badge fallback">⚡ ${esc(providerLabel || 'مزود احتياطي')}</span>`;
+  } else if (provider === 'gemini') {
+    providerBadgeHtml = `<span class="ai-provider-badge gemini">✨ ${esc(providerLabel || 'Gemini')}</span>`;
+  }
+
+  const cacheText = mealLastCachedMeta && mealLastCachedMeta.fromCache
+    ? `<span class="muted">📌 آخر اقتراحات محفوظة${mealLastCachedMeta.timestamp ? ' • ' + esc(formatSyncTime(mealLastCachedMeta.timestamp)) : ''}</span>`
+    : '';
+
+  const topMetaBar = (providerBadgeHtml || cacheText)
+    ? `<div class="ai-provider-bar">${providerBadgeHtml}${cacheText}</div>`
     : '';
 
   const cardsHtml = mealCurrentDishes.map((dish, idx) => {
@@ -4184,7 +4688,7 @@ function renderMealSuggestions() {
   }).join('');
 
   container.innerHTML = `
-    ${cacheBanner}
+    ${topMetaBar}
     ${cardsHtml}
     <button type="button" id="mealSuggestMoreBtn" class="btn btn-soft btn-block" onclick="fetchMealSuggestions(true)">🔄 اقتراحات أخرى</button>
   `;
@@ -4309,6 +4813,19 @@ function renderSettings() {
     const setAiModelEl = document.getElementById('setAiModel');
     if (setAiModelEl) setAiModelEl.value = getConfiguredAiModel();
 
+    const setFbKeyEl = document.getElementById('setAiFallbackKey');
+    const setFbKeyToggleEl = document.getElementById('setAiFallbackKeyToggleBtn');
+    const setFbUrlEl = document.getElementById('setAiFallbackUrl');
+    const setFbModelEl = document.getElementById('setAiFallbackModel');
+    if (setFbKeyEl) {
+      setFbKeyEl.value = state.settings.aiFallbackApiKey || '';
+      setFbKeyEl.type = 'password';
+    }
+    if (setFbKeyToggleEl) setFbKeyToggleEl.textContent = '👁️';
+    if (setFbUrlEl) setFbUrlEl.value = getConfiguredAiFallbackUrl();
+    if (setFbModelEl) setFbModelEl.value = getConfiguredAiFallbackModel();
+    syncFallbackPresetHighlight('admin');
+
     const sync = state.settings.sync || {};
     document.getElementById('setSyncUrl').value = sync.supabaseUrl || '';
     document.getElementById('setSyncKey').value = sync.supabaseKey || '';
@@ -4340,17 +4857,83 @@ function renderSettings() {
       kModelInput.value = getConfiguredAiModel();
     }
     if (kToggleBtn) kToggleBtn.textContent = '👁️';
+
+    const kFbKeyInput = document.getElementById('kitchenAiFallbackKeyInput');
+    const kFbKeyToggle = document.getElementById('kitchenAiFallbackKeyToggleBtn');
+    const kFbUrlInput = document.getElementById('kitchenAiFallbackUrlInput');
+    const kFbModelInput = document.getElementById('kitchenAiFallbackModelInput');
+    if (kFbKeyInput) {
+      kFbKeyInput.value = state.settings.aiFallbackApiKey || '';
+      kFbKeyInput.type = 'password';
+    }
+    if (kFbKeyToggle) kFbKeyToggle.textContent = '👁️';
+    if (kFbUrlInput) kFbUrlInput.value = getConfiguredAiFallbackUrl();
+    if (kFbModelInput) kFbModelInput.value = getConfiguredAiFallbackModel();
+    syncFallbackPresetHighlight('kitchen');
   }
   updateSyncUI();
 }
 
-function toggleKitchenAiKeyVisibility() {
-  const inp = document.getElementById('kitchenAiKeyInput');
-  const btn = document.getElementById('kitchenAiKeyToggleBtn');
+function togglePasswordField(inputId, btnId) {
+  const inp = document.getElementById(inputId);
+  const btn = document.getElementById(btnId);
   if (!inp) return;
   const showing = inp.type === 'text';
   inp.type = showing ? 'password' : 'text';
   if (btn) btn.textContent = showing ? '👁️' : '🙈';
+}
+
+function toggleKitchenAiKeyVisibility() {
+  togglePasswordField('kitchenAiKeyInput', 'kitchenAiKeyToggleBtn');
+}
+
+function getFallbackFieldIds(scope = 'admin') {
+  if (scope === 'kitchen') {
+    return {
+      keyId: 'kitchenAiFallbackKeyInput',
+      toggleId: 'kitchenAiFallbackKeyToggleBtn',
+      urlId: 'kitchenAiFallbackUrlInput',
+      modelId: 'kitchenAiFallbackModelInput',
+      testBtnId: 'kitchenTestFallbackBtn',
+      testResultId: 'kitchenTestFallbackResult'
+    };
+  }
+  return {
+    keyId: 'setAiFallbackKey',
+    toggleId: 'setAiFallbackKeyToggleBtn',
+    urlId: 'setAiFallbackUrl',
+    modelId: 'setAiFallbackModel',
+    testBtnId: 'adminTestFallbackBtn',
+    testResultId: 'adminTestFallbackResult'
+  };
+}
+
+function syncFallbackPresetHighlight(scope = 'admin') {
+  const { urlId } = getFallbackFieldIds(scope);
+  const urlVal = String(document.getElementById(urlId)?.value || '').trim().toLowerCase();
+  let matched = '';
+  if (urlVal.includes('groq.com')) matched = 'groq';
+  else if (urlVal.includes('openrouter.ai')) matched = 'openrouter';
+  else if (urlVal.includes('mistral.ai')) matched = 'mistral';
+  document.querySelectorAll(`.ai-preset-btn[data-preset-scope="${scope}"]`).forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-preset') === matched);
+  });
+}
+
+function applyFallbackPreset(presetKey, scope = 'admin') {
+  const preset = AI_FALLBACK_PRESETS[presetKey];
+  if (!preset) return;
+  const { urlId, modelId, keyId } = getFallbackFieldIds(scope);
+  const urlEl = document.getElementById(urlId);
+  const modelEl = document.getElementById(modelId);
+  if (urlEl) urlEl.value = preset.url;
+  if (modelEl) modelEl.value = preset.model;
+  syncFallbackPresetHighlight(scope);
+  const keyEl = document.getElementById(keyId);
+  if (keyEl && !String(keyEl.value || '').trim()) {
+    keyEl.focus();
+  }
+  showToast(`⚡ تم ضبط إعدادات ${preset.label} (${preset.model})`);
 }
 
 function saveKitchenAiKey() {
@@ -4372,6 +4955,107 @@ function saveKitchenAiKey() {
   const btn = document.getElementById('kitchenAiKeyToggleBtn');
   if (btn) btn.textContent = '👁️';
   showToast(key ? `✅ تم حفظ إعدادات Gemini محلياً (${model})` : `🗑️ تم مسح مفتاح Gemini (الموديل: ${model})`);
+}
+
+function saveKitchenFallbackAi() {
+  const { keyId, toggleId, urlId, modelId } = getFallbackFieldIds('kitchen');
+  const keyEl = document.getElementById(keyId);
+  const urlEl = document.getElementById(urlId);
+  const modelEl = document.getElementById(modelId);
+  const toggleBtn = document.getElementById(toggleId);
+
+  const key = keyEl ? (keyEl.value || '').trim() : '';
+  const rawUrl = urlEl ? (urlEl.value || '').trim() : '';
+  if (rawUrl && !/^https?:\/\/.+/i.test(rawUrl)) {
+    showToast('⚠️ رابط الـ Endpoint الاحتياطي غير صالح (لازم يبدأ بـ https://)', 'err');
+    return;
+  }
+  const url = normalizeAiFallbackUrl(rawUrl);
+  const model = normalizeAiFallbackModel(modelEl ? modelEl.value : '');
+
+  state.settings.aiFallbackApiKey = key;
+  state.settings.aiFallbackUrl = url;
+  state.settings.aiFallbackModel = model;
+  saveState();
+
+  if (keyEl) {
+    keyEl.value = key;
+    keyEl.type = 'password';
+  }
+  if (toggleBtn) toggleBtn.textContent = '👁️';
+  if (urlEl) urlEl.value = url;
+  if (modelEl) modelEl.value = model;
+  syncFallbackPresetHighlight('kitchen');
+
+  const label = detectFallbackProviderLabel(url) || 'المزود الاحتياطي';
+  showToast(key ? `✅ تم حفظ المزود الاحتياطي (${label}) محلياً` : `🗑️ تم مسح مفتاح المزود الاحتياطي`, key ? 'ok' : '');
+}
+
+async function testFallbackAi(scope = 'admin') {
+  const { keyId, urlId, modelId, testBtnId, testResultId } = getFallbackFieldIds(scope);
+  const key = String(document.getElementById(keyId)?.value || '').trim();
+  const rawUrl = String(document.getElementById(urlId)?.value || '').trim();
+  const model = normalizeAiFallbackModel(document.getElementById(modelId)?.value);
+  const btn = document.getElementById(testBtnId);
+  const resBox = document.getElementById(testResultId);
+
+  if (!key) {
+    const msg = '⚠️ أدخل مفتاح الـ API الاحتياطي أولاً قبل الاختبار.';
+    if (resBox) resBox.innerHTML = `<div class="alert alert-warn" style="margin:0;">${esc(msg)}</div>`;
+    showToast(msg, 'err');
+    return;
+  }
+  if (!rawUrl || !/^https?:\/\/.+/i.test(rawUrl)) {
+    const msg = '⚠️ أدخل رابط Endpoint صحيح (يبدأ بـ https://).';
+    if (resBox) resBox.innerHTML = `<div class="alert alert-warn" style="margin:0;">${esc(msg)}</div>`;
+    showToast(msg, 'err');
+    return;
+  }
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    const msg = '📴 راك أوفلاين — الاتصال بالأنترنت مطلوب لاختبار المزود الاحتياطي.';
+    if (resBox) resBox.innerHTML = `<div class="alert alert-warn" style="margin:0;">${esc(msg)}</div>`;
+    showToast(msg, 'err');
+    return;
+  }
+
+  const label = detectFallbackProviderLabel(rawUrl) || 'المزود الاحتياطي';
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = '⏳ جاري اختبار الاحتياطي...';
+  }
+  if (resBox) {
+    resBox.innerHTML = `<div class="alert alert-info" style="margin:0;">⏳ جاري إرسال اختبار سريع إلى <b>${esc(label)}</b>...</div>`;
+  }
+
+  try {
+    const result = await callOpenAICompatibleFallback({
+      url: rawUrl,
+      apiKey: key,
+      model,
+      systemPrompt: '',
+      userPrompt: 'أجب بكلمة: جاهز',
+      expectJson: false,
+      temperature: 0.1,
+      timeoutMs: 20000
+    });
+    const reply = String(result.rawText || result.data || '').trim().slice(0, 60) || 'جاهز';
+    const okMsg = `✅ ${label} شغّال (${reply})`;
+    if (resBox) {
+      resBox.innerHTML = `<div class="alert alert-ok" style="margin:0;">✅ <b>نجح الاتصال بـ ${esc(label)}!</b><br/><span style="font-size:12px;">الموديل: <code>${esc(model)}</code> — الرد: «${esc(reply)}»</span></div>`;
+    }
+    showToast(okMsg, 'ok');
+  } catch (err) {
+    const errDetail = (err && err.message) ? err.message : 'خطأ غير معروف';
+    if (resBox) {
+      resBox.innerHTML = `<div class="alert alert-danger" style="margin:0;">❌ <b>فشل اختبار ${esc(label)}:</b><br/><span style="font-size:12px;word-break:break-word;">${esc(errDetail)}</span></div>`;
+    }
+    showToast(`❌ فشل اختبار الاحتياطي: ${errDetail.slice(0, 90)}`, 'err');
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = '🧪 اختبار الاحتياطي';
+    }
+  }
 }
 
 function updateSettingsCalc() {
@@ -4463,6 +5147,18 @@ function buildKitchenPairingCode(cfg) {
   if (aiApiKey) {
     payload.aiApiKey = aiApiKey;
   }
+  const aiFallbackUrl = String(cfg.aiFallbackUrl || '').trim();
+  const aiFallbackApiKey = String(cfg.aiFallbackApiKey || '').trim();
+  const aiFallbackModel = String(cfg.aiFallbackModel || '').trim();
+  if (aiFallbackUrl) {
+    payload.aiFallbackUrl = aiFallbackUrl;
+  }
+  if (aiFallbackApiKey) {
+    payload.aiFallbackApiKey = aiFallbackApiKey;
+  }
+  if (aiFallbackModel) {
+    payload.aiFallbackModel = aiFallbackModel;
+  }
   return encodeBase64Utf8(JSON.stringify(payload));
 }
 
@@ -4478,6 +5174,13 @@ async function copyKitchenPairingCode() {
   const effectiveAiKey = formAiKey || String(state.settings.aiApiKey || '').trim();
   const formAiModelEl = document.getElementById('setAiModel');
   const effectiveAiModel = normalizeAiModel(formAiModelEl ? formAiModelEl.value : state.settings.aiModel);
+
+  const formFbKey = (document.getElementById('setAiFallbackKey')?.value || '').trim();
+  const effectiveFbKey = formFbKey || String(state.settings.aiFallbackApiKey || '').trim();
+  const formFbUrlRaw = (document.getElementById('setAiFallbackUrl')?.value || '').trim();
+  const effectiveFbUrl = normalizeAiFallbackUrl(formFbUrlRaw || state.settings.aiFallbackUrl);
+  const formFbModelRaw = (document.getElementById('setAiFallbackModel')?.value || '').trim();
+  const effectiveFbModel = normalizeAiFallbackModel(formFbModelRaw || state.settings.aiFallbackModel);
 
   if (isForbiddenSupabaseKey(supabaseKey)) {
     alert('⚠️ ممنوع استعمال مفتاح سري (sb_secret_ أو service_role)!\nاستعمل فقط مفتاح Publishable (sb_publishable_...) أو مفتاح anon القديم (eyJ...).');
@@ -4510,6 +5213,13 @@ async function copyKitchenPairingCode() {
     state.settings.aiApiKey = formAiKey;
   }
   state.settings.aiModel = effectiveAiModel;
+  if (formFbKey) {
+    state.settings.aiFallbackApiKey = formFbKey;
+  }
+  if (!formFbUrlRaw || /^https?:\/\/.+/i.test(formFbUrlRaw)) {
+    state.settings.aiFallbackUrl = effectiveFbUrl;
+  }
+  state.settings.aiFallbackModel = effectiveFbModel;
   saveState();
 
   const code = buildKitchenPairingCode({
@@ -4519,7 +5229,10 @@ async function copyKitchenPairingCode() {
     hidePricesInKitchen,
     kitchenPin,
     aiApiKey: includeAiKey ? effectiveAiKey : '',
-    aiModel: effectiveAiModel
+    aiModel: effectiveAiModel,
+    aiFallbackUrl: includeAiKey && effectiveFbKey ? state.settings.aiFallbackUrl : '',
+    aiFallbackApiKey: includeAiKey ? effectiveFbKey : '',
+    aiFallbackModel: includeAiKey && effectiveFbKey ? effectiveFbModel : ''
   });
 
   const fbBox = document.getElementById('pairingCodeFallbackBox');
@@ -4576,6 +5289,9 @@ function activateKitchenWithPairingCode(inputId) {
   const kitchenPin = decoded && typeof decoded.kitchenPin === 'string' ? decoded.kitchenPin.trim() : '';
   const pairedAiKey = decoded && typeof decoded.aiApiKey === 'string' ? decoded.aiApiKey.trim() : '';
   const pairedAiModel = normalizeAiModel(decoded && typeof decoded.aiModel === 'string' ? decoded.aiModel : '');
+  const pairedFallbackUrl = decoded && typeof decoded.aiFallbackUrl === 'string' ? decoded.aiFallbackUrl.trim() : '';
+  const pairedFallbackKey = decoded && typeof decoded.aiFallbackApiKey === 'string' ? decoded.aiFallbackApiKey.trim() : '';
+  const pairedFallbackModel = decoded && typeof decoded.aiFallbackModel === 'string' ? decoded.aiFallbackModel.trim() : '';
 
   if (isForbiddenSupabaseKey(supabaseKey)) {
     alert('⚠️ كود الربط يحتوي على مفتاح سري غير مسموح به (sb_secret_ أو service_role)!\nأعد توليد الكود بمفتاح Publishable فقط.');
@@ -4599,6 +5315,15 @@ function activateKitchenWithPairingCode(inputId) {
     state.settings.aiApiKey = pairedAiKey;
   }
   state.settings.aiModel = pairedAiModel;
+  if (pairedFallbackUrl && /^https?:\/\/.+/i.test(pairedFallbackUrl)) {
+    state.settings.aiFallbackUrl = pairedFallbackUrl;
+  }
+  if (pairedFallbackKey) {
+    state.settings.aiFallbackApiKey = pairedFallbackKey;
+  }
+  if (pairedFallbackModel) {
+    state.settings.aiFallbackModel = pairedFallbackModel;
+  }
   state.settings.appMode = 'kitchen';
   syncRuntime.lastError = '';
   saveState();
@@ -4619,6 +5344,9 @@ function saveAllSettings() {
   const syncEnabled = document.getElementById('setSyncEnabled').checked;
   const hidePricesInKitchen = document.getElementById('setHidePricesKitchen').checked;
   const kitchenPin = (document.getElementById('setKitchenPin').value || '').trim();
+  const rawFallbackUrl = (document.getElementById('setAiFallbackUrl')?.value || '').trim();
+  const rawFallbackKey = (document.getElementById('setAiFallbackKey')?.value || '').trim();
+  const rawFallbackModel = (document.getElementById('setAiFallbackModel')?.value || '').trim();
 
   if (isForbiddenSupabaseKey(rawKey)) {
     alert('⚠️ تحذير أمني: ممنوع حفظ مفتاح سري (sb_secret_ أو service_role) في التطبيق!\nاستعمل فقط مفتاح Publishable (sb_publishable_...) أو مفتاح anon القديم (eyJ...).');
@@ -4626,6 +5354,10 @@ function saveAllSettings() {
   }
   if (kitchenPin && !/^\d{4}$/.test(kitchenPin)) {
     showToast('⚠️ الكود السري للخروج لازم يكون 4 أرقام أو خليه فارغ');
+    return false;
+  }
+  if (rawFallbackUrl && !/^https?:\/\/.+/i.test(rawFallbackUrl)) {
+    showToast('⚠️ رابط الـ Endpoint الاحتياطي غير صالح (لازم يبدأ بـ https://)', 'err');
     return false;
   }
   if (syncEnabled) {
@@ -4652,6 +5384,9 @@ function saveAllSettings() {
   state.settings.aiEnabled = document.getElementById('setAiEnabled').checked;
   state.settings.aiApiKey = (document.getElementById('setAiKey').value || '').trim();
   state.settings.aiModel = normalizeAiModel(document.getElementById('setAiModel')?.value);
+  state.settings.aiFallbackUrl = normalizeAiFallbackUrl(rawFallbackUrl);
+  state.settings.aiFallbackApiKey = rawFallbackKey;
+  state.settings.aiFallbackModel = normalizeAiFallbackModel(rawFallbackModel);
 
   state.settings.hidePricesInKitchen = hidePricesInKitchen;
   state.settings.kitchenPin = kitchenPin;

@@ -910,6 +910,27 @@
       padding: 9px; margin-bottom: 8px;
     }
     .quick-darja-item.unchecked { opacity: 0.55; background: #f8fafc; }
+    .btn-voice {
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      color: #fff; border: none; font-weight: 800; white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(5, 150, 105, 0.28);
+    }
+    .btn-voice:active { transform: scale(0.96); }
+    .btn-voice.recording {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      color: #fff;
+      box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55);
+      animation: voicePulse 1.25s infinite;
+    }
+    @keyframes voicePulse {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
+      70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+    .btn-voice-cancel {
+      background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca;
+      font-weight: 800; white-space: nowrap;
+    }
 
     /* Basket Check Button & Stats Reconciliation */
     .basket-check-btn {
@@ -1344,18 +1365,20 @@
     <div id="homeDarjaQuickCard" class="card quick-darja-card">
       <button type="button" class="quick-darja-toggle" onclick="toggleDarjaQuickAdd()">
         <div>
-          <div class="quick-darja-toggle-title">✨ اكتب واش صرفت</div>
-          <div class="quick-darja-toggle-sub">إضافة سريعة بالدارجة مع مراجعة قبل الحفظ</div>
+          <div class="quick-darja-toggle-title">✨ اكتب أو احكي واش صرفت</div>
+          <div class="quick-darja-toggle-sub">إضافة سريعة بالكتابة أو الصوت 🎤 بالدارجة مع مراجعة قبل الحفظ</div>
         </div>
         <span class="quick-darja-arrow">▾</span>
       </button>
       <div id="darjaQuickBody" class="quick-darja-body" style="display:none;">
         <div class="field" style="margin-top:10px;margin-bottom:8px;">
-          <textarea id="darjaQuickInput" class="input" rows="2" placeholder="مثلاً: شريت 2 كلغ بطاطا ب 240 وقرعة زيت ب 650 وقهوة ب 320"></textarea>
+          <textarea id="darjaQuickInput" class="input" rows="2" placeholder="اكتب ولا اضغط 🎤 احكي — مثلاً: شريت 2 كلغ بطاطا بعشرين ألف وقرعة زيت بخمسة وستين ألف"></textarea>
         </div>
-        <div class="row" style="margin-bottom:6px;">
-          <button type="button" id="darjaQuickParseBtn" class="btn btn-primary btn-sm" style="flex:1.6;" onclick="parseDarjaQuickExpenses()">✨ حلّل بالذكاء الاصطناعي</button>
-          <button type="button" class="btn btn-soft btn-sm" style="flex:0.6;" onclick="clearDarjaQuickAdd()">مسح</button>
+        <div class="row" style="margin-bottom:6px;gap:6px;">
+          <button type="button" id="darjaVoiceBtn" class="btn btn-voice btn-sm" style="flex:1.15;" onclick="toggleDarjaVoiceRecording()">🎤 احكي</button>
+          <button type="button" id="darjaVoiceCancelBtn" class="btn btn-voice-cancel btn-sm" style="display:none;flex:0.65;" onclick="cancelDarjaVoiceRecording()">✖️ إلغاء</button>
+          <button type="button" id="darjaQuickParseBtn" class="btn btn-primary btn-sm" style="flex:1.45;" onclick="parseDarjaQuickExpenses()">✨ حلّل النص</button>
+          <button type="button" id="darjaQuickClearBtn" class="btn btn-soft btn-sm" style="flex:0.5;" onclick="clearDarjaQuickAdd()">مسح</button>
         </div>
         <div id="darjaQuickPreview"></div>
       </div>
@@ -9981,6 +10004,7 @@ let plannerBudgetCapManual = false;
 let plannerIncludeToddlerManual = false;
 let plannerIncludeToddler = false;
 let plannerIsLoading = false;
+let plannerLoadingStartedAt = 0;
 let plannerSwappingDayIdx = -1;
 let plannerRecalcLoading = false;
 let plannerExpandedYoutube = {}; // key: `${dayIdx}_${slot}` -> boolean
@@ -10138,6 +10162,10 @@ function switchMealModalMode(mode, fromOpen = false) {
   }
 
   if (activeMealModalMode === 'planner') {
+    if (plannerIsLoading && plannerLoadingStartedAt > 0 && (Date.now() - plannerLoadingStartedAt) > 75000) {
+      plannerIsLoading = false;
+      plannerLoadingStartedAt = 0;
+    }
     refreshPlannerConfigUI(fromOpen);
     renderMealPlanner();
   } else {
@@ -10488,6 +10516,7 @@ async function generateSmartMealPlan() {
   const { systemPrompt, userPrompt } = buildSmartMealPlanPrompt(payload);
 
   plannerIsLoading = true;
+  plannerLoadingStartedAt = Date.now();
   plannerExpandedYoutube = {};
   plannerYoutubeLoading = {};
   refreshPlannerConfigUI(false);
@@ -10520,9 +10549,16 @@ async function generateSmartMealPlan() {
 
     state.mealPlan = plan;
     saveState();
-    renderStock();
+
+    // CRITICAL: Clear loading state & unlock button BEFORE re-rendering so renderMealPlanner() never exits early
+    plannerIsLoading = false;
+    plannerLoadingStartedAt = 0;
+    refreshPlannerConfigUI(false);
     renderMealPlanner();
-    scheduleKitchenSync('generateMealPlan');
+    renderStock();
+
+    // Never block UI rendering on background Supabase sync
+    Promise.resolve().then(() => scheduleKitchenSync('generateMealPlan')).catch(() => {});
 
     if (result.fallbackUsed) {
       showToast('⚡ تم بناء المخطط عبر المزود الاحتياطي');
@@ -10530,6 +10566,8 @@ async function generateSmartMealPlan() {
       showToast(`🗓️ تم بناء مخطط ${plan.days.length === 1 ? 'اليوم' : (plan.days.length + ' أيام')} بنجاح!`, 'ok');
     }
   } catch (err) {
+    plannerIsLoading = false;
+    plannerLoadingStartedAt = 0;
     if (err && (err.isAll429 || err.code === 'ALL_429')) {
       renderPlannerError('⏳ وصلت للحد المؤقت للطلبات، استنى دقيقة وعاود جرّب', {
         detail: err.detail || 'تجاوز مؤقت للطلبات على المزودات المفعلة.',
@@ -10572,7 +10610,12 @@ async function generateSmartMealPlan() {
     }
   } finally {
     plannerIsLoading = false;
+    plannerLoadingStartedAt = 0;
     refreshPlannerConfigUI(false);
+    const resContainer = document.getElementById('mealPlannerResults');
+    if (resContainer && resContainer.querySelector('.meal-loading')) {
+      renderMealPlanner();
+    }
   }
 }
 
@@ -10849,9 +10892,12 @@ JSON المطلوب:
     plan.updatedAt = Date.now();
     state.mealPlan = plan;
     saveState();
-    scheduleKitchenSync('mealPlanSwapDay');
+    plannerSwappingDayIdx = -1;
+    renderMealPlanner();
+    Promise.resolve().then(() => scheduleKitchenSync('mealPlanSwapDay')).catch(() => {});
     showToast(`🔄 تم تبديل ${plan.days[dayIdx].dayLabel} بنجاح!`, 'ok');
   } catch (err) {
+    plannerSwappingDayIdx = -1;
     if (err && (err.isAll429 || err.code === 'ALL_429')) {
       showToast('⏳ وصلت للحد المؤقت للطلبات، استنى دقيقة وعاود جرّب');
     } else {
@@ -10936,9 +10982,12 @@ JSON المطلوب:
     plan.updatedAt = Date.now();
     state.mealPlan = plan;
     saveState();
-    scheduleKitchenSync('mealPlanRecalcNeeds');
+    plannerRecalcLoading = false;
+    renderMealPlanner();
+    Promise.resolve().then(() => scheduleKitchenSync('mealPlanRecalcNeeds')).catch(() => {});
     showToast('♻️ تم تحديث حساب النواقص والأسعار بنجاح!', 'ok');
   } catch (err) {
+    plannerRecalcLoading = false;
     if (err && (err.isAll429 || err.code === 'ALL_429')) {
       showToast('⏳ وصلت للحد المؤقت للطلبات، استنى دقيقة وعاود جرّب');
     } else {
@@ -12533,7 +12582,7 @@ JSON المطلوب:
 }
 
 /* =========================
-   10E. DARJA QUICK-ADD AI ("💬 إضافة سريعة بالدارجة" — HOME)
+   10E. DARJA QUICK-ADD AI ("💬 إضافة سريعة بالدارجة" + "🎤 احكي واش صرفت" — HOME)
    ========================= */
 let darjaQuickOpen = false;
 let darjaQuickLoading = false;
@@ -12541,13 +12590,32 @@ let darjaQuickItems = [];
 let darjaQuickSyncStock = true;
 let darjaQuickAddNewCatalog = false;
 
+const VOICE_MAX_SECONDS = 30;
+let darjaVoiceRecorder = null;
+let darjaVoiceStream = null;
+let darjaVoiceChunks = [];
+let darjaVoiceTimer = null;
+let darjaVoiceSeconds = 0;
+let darjaVoiceCancelled = false;
+let darjaVoiceProcessing = false;
+let darjaVoiceMimeType = 'audio/webm';
+
+const ALGERIAN_CURRENCY_CENTIMES_RULE = `قواعد العملة الجزائرية (تحويل السنتيم إلى الدينار الجزائري DZD إلزامي):
+- الجزائريون يذكرون الأسعار غالباً بالسنتيم (100 سنتيم = 1 دج): ألفين=20 دج، خمسلاف=50 دج، عشرة آلاف/عشرالاف=100 دج، عشرين ألف=200 دج، أربعة وعشرين ألف=240 دج، خمسين ألف=500 دج، خمسة وستين ألف=650 دج، مية ألف=1000 دج، ميتين ألف=2000 دج.
+- أو مباشرة بالدينار: ميتين دينار=200 دج، خمسمية دج=500 دج.
+- حوّل دائماً كل مبلغ إلى الدينار الجزائري (DZD) بما يتوافق مع أسعار السوق الجزائري الحقيقية (مثال: 1 كلغ بطاطا بـ «عشرة آلاف» = 100 دج وليس 10000 دج؛ زيت 5 لتر بـ «خمسة وستين ألف» = 650 دج).`;
+
 function toggleDarjaQuickAdd() {
   darjaQuickOpen = !darjaQuickOpen;
+  if (!darjaQuickOpen && (isDarjaVoiceRecording() || darjaVoiceStream)) {
+    cancelDarjaVoiceRecording();
+  }
   const card = document.getElementById('homeDarjaQuickCard');
   const body = document.getElementById('darjaQuickBody');
   if (card) card.classList.toggle('open', darjaQuickOpen);
   if (body) body.style.display = darjaQuickOpen ? 'block' : 'none';
   if (darjaQuickOpen) {
+    updateDarjaVoiceUI();
     setTimeout(() => {
       const inp = document.getElementById('darjaQuickInput');
       if (inp) inp.focus();
@@ -12556,6 +12624,9 @@ function toggleDarjaQuickAdd() {
 }
 
 function clearDarjaQuickAdd() {
+  if (isDarjaVoiceRecording() || darjaVoiceStream) {
+    cancelDarjaVoiceRecording();
+  }
   darjaQuickItems = [];
   const inp = document.getElementById('darjaQuickInput');
   const prev = document.getElementById('darjaQuickPreview');
@@ -12598,8 +12669,532 @@ function parseDarjaQuickJson(parsedOrText) {
   return items;
 }
 
+function parseDarjaVoiceJson(parsedOrText) {
+  const parsed = typeof parsedOrText === 'string' ? extractJsonFromAiText(parsedOrText) : parsedOrText;
+  const rawTranscript = String(parsed?.transcript || parsed?.text || '').trim();
+  const transcript = rawTranscript ? normalizeAlgerianTerms(rawTranscript, { isFoodContext: true }) : '';
+  const items = parseDarjaQuickJson(parsed);
+  return { transcript, items };
+}
+
+function isDarjaVoiceRecording() {
+  return !!(darjaVoiceRecorder && darjaVoiceRecorder.state === 'recording');
+}
+
+function formatVoiceTimer(sec) {
+  const total = Math.max(0, Math.floor(Number(sec) || 0));
+  const m = String(Math.floor(total / 60)).padStart(2, '0');
+  const s = String(total % 60).padStart(2, '0');
+  return `${m}:${s}`;
+}
+
+function pickBestAudioMimeType() {
+  if (typeof MediaRecorder === 'undefined' || typeof MediaRecorder.isTypeSupported !== 'function') {
+    return '';
+  }
+  const candidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'];
+  for (const mt of candidates) {
+    try {
+      if (MediaRecorder.isTypeSupported(mt)) return mt;
+    } catch (e) {}
+  }
+  return '';
+}
+
+function audioExtensionFromMime(mimeType) {
+  const clean = String(mimeType || '').split(';')[0].trim().toLowerCase();
+  if (clean.includes('mp4') || clean.includes('m4a')) return 'm4a';
+  if (clean.includes('ogg')) return 'ogg';
+  if (clean.includes('wav')) return 'wav';
+  if (clean.includes('mpeg') || clean.includes('mp3')) return 'mp3';
+  return 'webm';
+}
+
+function releaseDarjaVoiceResources() {
+  if (darjaVoiceTimer) {
+    clearInterval(darjaVoiceTimer);
+    darjaVoiceTimer = null;
+  }
+  if (darjaVoiceStream) {
+    try {
+      darjaVoiceStream.getTracks().forEach(t => {
+        try { t.stop(); } catch (e) {}
+      });
+    } catch (e) {}
+    darjaVoiceStream = null;
+  }
+}
+
+function updateDarjaVoiceUI() {
+  const voiceBtn = document.getElementById('darjaVoiceBtn');
+  const cancelBtn = document.getElementById('darjaVoiceCancelBtn');
+  const parseBtn = document.getElementById('darjaQuickParseBtn');
+  const recording = isDarjaVoiceRecording();
+
+  if (voiceBtn) {
+    voiceBtn.classList.toggle('recording', recording);
+    if (recording) {
+      voiceBtn.disabled = false;
+      voiceBtn.textContent = `⏹️ حبس وحلّل (${formatVoiceTimer(darjaVoiceSeconds)})`;
+    } else if (darjaVoiceProcessing) {
+      voiceBtn.disabled = true;
+      voiceBtn.textContent = '⏳ جاري التحليل...';
+    } else {
+      voiceBtn.disabled = !!darjaQuickLoading;
+      voiceBtn.textContent = '🎤 احكي';
+    }
+  }
+  if (cancelBtn) {
+    cancelBtn.style.display = recording ? 'inline-flex' : 'none';
+  }
+  if (parseBtn && !darjaQuickLoading) {
+    parseBtn.disabled = recording || darjaVoiceProcessing;
+  }
+}
+
+function getGroqWhisperKey() {
+  const s = state && state.settings ? state.settings : {};
+  const fbKey = String(s.aiFallbackApiKey || '').trim();
+  const fbUrl = String(s.aiFallbackUrl || '').trim();
+  if (!fbKey) return '';
+  if (!fbUrl || /groq\.com/i.test(fbUrl) || /^gsk_/i.test(fbKey)) {
+    return fbKey;
+  }
+  return '';
+}
+
+function hasVoiceAiConfigured() {
+  const geminiKey = String(state?.settings?.aiApiKey || '').trim();
+  return !!(geminiKey || getGroqWhisperKey());
+}
+
+function blobToBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const res = String(reader.result || '');
+      const commaIdx = res.indexOf(',');
+      if (commaIdx === -1) return reject(new Error('تعذر تحويل التسجيل الصوتي'));
+      resolve(res.slice(commaIdx + 1));
+    };
+    reader.onerror = () => reject(new Error('تعذر قراءة التسجيل الصوتي'));
+    reader.readAsDataURL(blob);
+  });
+}
+
+async function callGeminiAudioExpenses({ apiKey, audioBase64, mimeType, catsCompact, timeoutMs = 60000 }) {
+  const cleanMime = String(mimeType || 'audio/webm').split(';')[0].trim() || 'audio/webm';
+  const systemPrompt = `مساعد لتسجيل المصاريف الصوتية بالدارجة الجزائرية في «مصروفي». أرجع JSON صالحاً فقط بدون Markdown.\n\n${ALGERIAN_MARKET_LEXICON_PROMPT}\n\n${ALGERIAN_CURRENCY_CENTIMES_RULE}`;
+  const userPrompt = `اسمع التسجيل الصوتي بالدارجة الجزائرية، اكتب النص المفهوم في حقل "transcript"، واستخرج كل المصاريف والسلع بدقة مع تحويل الأسعار من السنتيم إلى الدينار الجزائري (DZD).
+الفئات(categoryId): ${catsCompact}
+قواعد:
+- amount=الإجمالي بالدينار الجزائري DZD (رقم صحيح؛ مثال: «كيلو بطاطا بعشرالاف» -> qty=1,amount=100؛ «2 كلغ بطاطا بأربعة وعشرين ألف» -> qty=2,amount=240).
+- groceryType: "supermarket"|"produce"|"meat"|"other"؛ priority: "essential"|"optional"؛ addToStock: true للسلع الغذائية/المنزلية وfalse للخدمات.
+JSON المطلوب:
+{"transcript":"النص المفهوم بالدارجة","items":[{"name":"بطاطا","amount":240,"qty":2,"unit":"كغ","categoryId":"produce","groceryType":"produce","priority":"essential","addToStock":true}]}`;
+
+  const invokeModel = async (targetModel) => {
+    const cleanModel = normalizeAiModel(targetModel);
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cleanModel)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+    const sendReq = async (useThinkingConfig) => {
+      const body = {
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        contents: [{
+          parts: [
+            { text: userPrompt },
+            { inlineData: { mimeType: cleanMime, data: audioBase64 } }
+          ]
+        }],
+        generationConfig: {
+          temperature: 0.2,
+          responseMimeType: 'application/json'
+        }
+      };
+      if (useThinkingConfig) {
+        body.generationConfig.thinkingConfig = { thinkingBudget: 0 };
+      }
+      const resp = await fetchWithTimeout(
+        endpoint,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        },
+        timeoutMs
+      );
+      const { rawText: respText, parsed: parsedResp } = await readApiResponse(resp);
+      return { resp, respText, rawJson: parsedResp || {} };
+    };
+
+    let { resp, respText, rawJson } = await sendReq(true);
+    if (!resp.ok && resp.status === 400) {
+      const rawApiMsg0 = String(rawJson?.error?.message || respText || '');
+      if (!/api[\s_-]*key/i.test(rawApiMsg0)) {
+        ({ resp, respText, rawJson } = await sendReq(false));
+      }
+    }
+
+    if (!resp.ok) {
+      const apiMsg = extractApiErrorDetail(rawJson, respText, 240);
+      const rawApiMsg = String(rawJson?.error?.message || respText || '');
+      const apiStatus = String(rawJson?.error?.status || '').toUpperCase();
+      const statusCode = resp.status || 0;
+      const detail = apiMsg ? `HTTP ${statusCode} - ${apiMsg}` : `HTTP ${statusCode}`;
+      if (resp.status === 429 || rawJson?.error?.code === 429 || apiStatus === 'RESOURCE_EXHAUSTED') {
+        const quotaErr = new Error(detail);
+        quotaErr.status = 429;
+        quotaErr.code = 429;
+        quotaErr.isQuota429 = true;
+        quotaErr.model = cleanModel;
+        quotaErr.shortReason = detail;
+        throw quotaErr;
+      }
+      if (isGeminiModelNotFoundError(resp.status, rawApiMsg, apiStatus)) {
+        const nfErr = new Error(detail);
+        nfErr.status = resp.status || 404;
+        nfErr.code = 404;
+        nfErr.isModelUnavailable = true;
+        nfErr.model = cleanModel;
+        nfErr.shortReason = detail;
+        throw nfErr;
+      }
+      const err = new Error(detail);
+      err.status = statusCode;
+      err.code = statusCode || 'GEMINI_AUDIO_ERR';
+      err.model = cleanModel;
+      err.shortReason = detail;
+      throw err;
+    }
+
+    const partText = rawJson?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim() || '';
+    if (!partText) {
+      const emptyErr = new Error('رد فارغ من Gemini');
+      emptyErr.code = 'EMPTY_RESPONSE';
+      emptyErr.model = cleanModel;
+      throw emptyErr;
+    }
+
+    const parsed = parseDarjaVoiceJson(partText);
+    return { ...parsed, provider: 'gemini', modelUsed: cleanModel };
+  };
+
+  let heavyModel = getConfiguredAiModel();
+  let lightModel = getConfiguredGeminiLightModel();
+  const tried = new Set();
+  let healed = false;
+
+  try {
+    tried.add(heavyModel);
+    return await invokeModel(heavyModel);
+  } catch (err) {
+    // Transparent Auto-Heal on HTTP 404 / model unavailable
+    if (err && (err.isModelUnavailable || err.status === 404 || err.code === 404) && !healed) {
+      healed = true;
+      try {
+        const disc = await fetchAvailableGeminiModels(apiKey, { forceRefresh: true });
+        if (disc && disc.recommendedHeavy) {
+          const saved = persistDiscoveredGeminiModels(disc.recommendedHeavy, disc.recommendedLight, disc.models);
+          heavyModel = saved.heavy;
+          lightModel = saved.light;
+          if (!tried.has(heavyModel)) {
+            tried.add(heavyModel);
+            return await invokeModel(heavyModel);
+          }
+        }
+      } catch (healErr) {
+        throw healErr;
+      }
+    }
+    // Single downgrade to Gemini Lite on HTTP 429 before falling back to Groq Whisper
+    if (err && isQuota429Error(err) && lightModel && !tried.has(lightModel)) {
+      tried.add(lightModel);
+      return await invokeModel(lightModel);
+    }
+    throw err;
+  }
+}
+
+async function transcribeAudioWithGroqWhisper({ apiKey, blob, mimeType, timeoutMs = 45000 }) {
+  const endpoint = 'https://api.groq.com/openai/v1/audio/transcriptions';
+  const ext = audioExtensionFromMime(mimeType || blob.type);
+  const whisperPrompt = 'دارجة جزائرية، شريت، بطاطا، طوماطيش، زيت، حليب، فرماج، دينار، ألف';
+
+  const sendWhisper = async (modelName) => {
+    const fd = new FormData();
+    fd.append('file', blob, `masroufi_voice.${ext}`);
+    fd.append('model', modelName);
+    fd.append('language', 'ar');
+    fd.append('prompt', whisperPrompt);
+
+    const resp = await fetchWithTimeout(
+      endpoint,
+      {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${String(apiKey || '').trim()}` },
+        body: fd
+      },
+      timeoutMs
+    );
+    const { rawText, parsed } = await readApiResponse(resp);
+    if (!resp.ok) {
+      const apiMsg = extractApiErrorDetail(parsed, rawText, 240);
+      const rawApiMsg = String(parsed?.error?.message || rawText || '');
+      const apiErrCode = String(parsed?.error?.code || '');
+      const detail = apiMsg ? `HTTP ${resp.status} - ${apiMsg}` : `HTTP ${resp.status}`;
+      const err = new Error(detail);
+      err.status = resp.status;
+      err.code = resp.status;
+      err.model = modelName;
+      err.shortReason = detail;
+      if (resp.status === 429) err.isQuota429 = true;
+      if (isGroqModelNotFoundOrDecommissionedError(resp.status, rawApiMsg, apiErrCode)) {
+        err.isModelUnavailable = true;
+      }
+      throw err;
+    }
+    const text = String(parsed?.text || rawText || '').trim();
+    if (!text) {
+      throw new Error('لم يتم التقاط كلام واضح في التسجيل الصوتي');
+    }
+    return { text: normalizeAlgerianTerms(text, { isFoodContext: true }), modelUsed: modelName };
+  };
+
+  try {
+    return await sendWhisper('whisper-large-v3-turbo');
+  } catch (err) {
+    if (err && (err.status === 404 || err.isModelUnavailable)) {
+      return await sendWhisper('whisper-large-v3');
+    }
+    throw err;
+  }
+}
+
+async function processDarjaVoiceBlob(blob, mimeType) {
+  const prevEl = document.getElementById('darjaQuickPreview');
+  const inp = document.getElementById('darjaQuickInput');
+
+  if (!blob || blob.size < 200) {
+    showToast('🎙️ التسجيل قصير بزاف، عاود احكي بهدوء');
+    return;
+  }
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    if (prevEl) prevEl.innerHTML = `<div class="alert alert-warn" style="margin:8px 0 0;">📴 تحتاج اتصال بالأنترنت لتحليل التسجيل الصوتي.</div>`;
+    return;
+  }
+
+  darjaVoiceProcessing = true;
+  updateDarjaVoiceUI();
+  if (prevEl) {
+    prevEl.innerHTML = `<div class="meal-loading" style="margin-top:8px;">
+      <div class="meal-spinner"></div>
+      <b>⏳ جاري سماع وتحليل كلامك...</b>
+    </div>`;
+  }
+
+  const geminiKey = String(state?.settings?.aiApiKey || '').trim();
+  const groqKey = getGroqWhisperKey();
+  const catsCompact = (state.categories || []).map(c => `${c.id}:${c.name}`).join('|');
+
+  let geminiErr = null;
+  let groqErr = null;
+
+  try {
+    // Primary path: Gemini Multimodal Audio (single call)
+    if (geminiKey) {
+      try {
+        const audioBase64 = await blobToBase64(blob);
+        const res = await callGeminiAudioExpenses({
+          apiKey: geminiKey,
+          audioBase64,
+          mimeType: mimeType || blob.type || 'audio/webm',
+          catsCompact
+        });
+        if (inp && res.transcript) {
+          inp.value = res.transcript;
+        }
+        darjaQuickItems = res.items;
+        darjaQuickSyncStock = true;
+        darjaQuickAddNewCatalog = false;
+        darjaVoiceProcessing = false;
+        updateDarjaVoiceUI();
+        renderDarjaQuickPreview('gemini');
+        showToast('🎤 تم سماع وتحليل مصاريفك بنجاح ✅');
+        return;
+      } catch (err) {
+        geminiErr = err;
+      }
+    }
+
+    // Automatic fallback path: Groq Whisper transcription -> existing Darja text parser
+    if (groqKey) {
+      try {
+        const whisperRes = await transcribeAudioWithGroqWhisper({
+          apiKey: groqKey,
+          blob,
+          mimeType: mimeType || blob.type || 'audio/webm'
+        });
+        if (inp) {
+          inp.value = whisperRes.text;
+        }
+        darjaVoiceProcessing = false;
+        updateDarjaVoiceUI();
+        await parseDarjaQuickExpenses();
+        return;
+      } catch (err) {
+        groqErr = err;
+      }
+    }
+
+    // Both failed or no compatible audio provider
+    const had429 = (geminiErr && isQuota429Error(geminiErr)) || (groqErr && isQuota429Error(groqErr));
+    if (prevEl) {
+      if (had429) {
+        prevEl.innerHTML = `<div class="alert alert-danger" style="margin:8px 0 0;"><b>⏳ وصلت للحد المؤقت للطلبات، استنى دقيقة وعاود جرّب</b></div>`;
+      } else {
+        const parts = [];
+        if (geminiErr) parts.push(`Gemini: ${formatAiShortReason(geminiErr)}`);
+        if (groqErr) parts.push(`Groq Whisper: ${formatAiShortReason(groqErr)}`);
+        const detail = parts.length ? parts.join(' | ') : 'تأكد من إعداد مفتاح Gemini أو Groq في الإعدادات';
+        prevEl.innerHTML = `<div class="alert alert-danger" style="margin:8px 0 0;">❌ تعذر تحليل التسجيل الصوتي: ${esc(detail)}</div>`;
+      }
+    }
+  } finally {
+    darjaVoiceProcessing = false;
+    updateDarjaVoiceUI();
+  }
+}
+
+function cancelDarjaVoiceRecording() {
+  darjaVoiceCancelled = true;
+  if (darjaVoiceRecorder && darjaVoiceRecorder.state === 'recording') {
+    try { darjaVoiceRecorder.stop(); } catch (e) {}
+  }
+  releaseDarjaVoiceResources();
+  darjaVoiceRecorder = null;
+  darjaVoiceChunks = [];
+  darjaVoiceSeconds = 0;
+  updateDarjaVoiceUI();
+}
+
+async function toggleDarjaVoiceRecording() {
+  if (darjaVoiceProcessing || darjaQuickLoading) return;
+  const prevEl = document.getElementById('darjaQuickPreview');
+
+  // 2nd click: stop & analyze
+  if (isDarjaVoiceRecording()) {
+    darjaVoiceCancelled = false;
+    try {
+      darjaVoiceRecorder.stop();
+    } catch (e) {
+      releaseDarjaVoiceResources();
+      darjaVoiceRecorder = null;
+      updateDarjaVoiceUI();
+    }
+    return;
+  }
+
+  // 1st click: validate AI key & network & mic support
+  if (!hasVoiceAiConfigured()) {
+    if (prevEl) {
+      prevEl.innerHTML = `<div class="alert alert-warn" style="margin:8px 0 0;">
+        🔑 باش تخدم الإدخال الصوتي <b>🎤 احكي</b>، زيد مفتاح <b>Gemini</b> أو <b>Groq</b> في الإعدادات.
+        <button type="button" class="btn btn-outline btn-xs btn-block" style="margin-top:6px;" onclick="openAiSettingsFromAnalysis('key')">⚙️ فتح الإعدادات</button>
+      </div>`;
+    }
+    return;
+  }
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    if (prevEl) prevEl.innerHTML = `<div class="alert alert-warn" style="margin:8px 0 0;">📴 تحتاج اتصال بالأنترنت لتحليل التسجيل الصوتي.</div>`;
+    return;
+  }
+  if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function' || typeof MediaRecorder === 'undefined') {
+    const micMsg = '🎙️ لازم تسمح للتطبيق يستعمل الميكروفون من إعدادات الهاتف';
+    if (prevEl) prevEl.innerHTML = `<div class="alert alert-warn" style="margin:8px 0 0;">${micMsg}</div>`;
+    showToast(micMsg);
+    return;
+  }
+
+  let stream = null;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    darjaVoiceStream = stream;
+    darjaVoiceChunks = [];
+    darjaVoiceCancelled = false;
+    darjaVoiceSeconds = 0;
+
+    const preferredMime = pickBestAudioMimeType();
+    const recorder = preferredMime
+      ? new MediaRecorder(stream, { mimeType: preferredMime })
+      : new MediaRecorder(stream);
+    darjaVoiceMimeType = recorder.mimeType || preferredMime || 'audio/webm';
+    darjaVoiceRecorder = recorder;
+
+    recorder.ondataavailable = (ev) => {
+      if (ev && ev.data && ev.data.size > 0) {
+        darjaVoiceChunks.push(ev.data);
+      }
+    };
+
+    recorder.onerror = () => {
+      try {
+        cancelDarjaVoiceRecording();
+      } finally {
+        releaseDarjaVoiceResources();
+      }
+      showToast('🎙️ لازم تسمح للتطبيق يستعمل الميكروفون من إعدادات الهاتف');
+    };
+
+    recorder.onstop = () => {
+      let blob = null;
+      let mimeUsed = darjaVoiceMimeType || 'audio/webm';
+      const wasCancelled = darjaVoiceCancelled;
+      try {
+        if (!wasCancelled && darjaVoiceChunks.length) {
+          mimeUsed = darjaVoiceRecorder?.mimeType || darjaVoiceMimeType || 'audio/webm';
+          blob = new Blob(darjaVoiceChunks, { type: mimeUsed });
+        }
+      } finally {
+        releaseDarjaVoiceResources();
+        darjaVoiceRecorder = null;
+        darjaVoiceChunks = [];
+        darjaVoiceSeconds = 0;
+        darjaVoiceCancelled = false;
+        updateDarjaVoiceUI();
+      }
+      if (!wasCancelled && blob) {
+        processDarjaVoiceBlob(blob, mimeUsed);
+      }
+    };
+
+    recorder.start(250);
+    updateDarjaVoiceUI();
+    darjaVoiceTimer = setInterval(() => {
+      darjaVoiceSeconds += 1;
+      updateDarjaVoiceUI();
+      if (darjaVoiceSeconds >= VOICE_MAX_SECONDS && isDarjaVoiceRecording()) {
+        darjaVoiceCancelled = false;
+        try { darjaVoiceRecorder.stop(); } catch (e) {}
+      }
+    }, 1000);
+  } catch (err) {
+    try {
+      if (stream) stream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
+    } finally {
+      releaseDarjaVoiceResources();
+      darjaVoiceRecorder = null;
+      darjaVoiceChunks = [];
+      darjaVoiceSeconds = 0;
+      updateDarjaVoiceUI();
+    }
+    const micMsg = '🎙️ لازم تسمح للتطبيق يستعمل الميكروفون من إعدادات الهاتف';
+    if (prevEl) prevEl.innerHTML = `<div class="alert alert-warn" style="margin:8px 0 0;">${micMsg}</div>`;
+    showToast(micMsg);
+  }
+}
+
 async function parseDarjaQuickExpenses() {
-  if (darjaQuickLoading) return;
+  if (darjaQuickLoading || darjaVoiceProcessing) return;
   const text = (document.getElementById('darjaQuickInput')?.value || '').trim();
   const prevEl = document.getElementById('darjaQuickPreview');
   if (!text) return showToast('اكتب واش صرفت أولاً');
@@ -12624,6 +13219,7 @@ async function parseDarjaQuickExpenses() {
     btn.disabled = true;
     btn.textContent = '⏳ جاري التحليل...';
   }
+  updateDarjaVoiceUI();
   if (prevEl) {
     prevEl.innerHTML = `<div class="meal-loading" style="margin-top:8px;">
       <div class="meal-spinner"></div>
@@ -12632,11 +13228,11 @@ async function parseDarjaQuickExpenses() {
   }
 
   const catsCompact = (state.categories || []).map(c => `${c.id}:${c.name}`).join('|');
-  const systemPrompt = 'مساعد لتسجيل المصاريف بالدارجة الجزائرية في «مصروفي». أرجع JSON صالحاً فقط بدون Markdown.';
+  const systemPrompt = `مساعد لتسجيل المصاريف بالدارجة الجزائرية في «مصروفي». أرجع JSON صالحاً فقط بدون Markdown.\n\n${ALGERIAN_CURRENCY_CENTIMES_RULE}`;
   const userPrompt = `استخرج كل المصاريف والسلع من: «${text}»
 الفئات(categoryId): ${catsCompact}
 قواعد:
-- amount=الإجمالي بالدج (رقم صحيح: «2 كلغ بطاطا ب 240» -> qty=2,amount=240؛ «الواحد ب 120» -> احسب الإجمالي).
+- amount=الإجمالي بالدينار الجزائري DZD (رقم صحيح؛ حوّل السنتيم إلى الدج: «2 كلغ بطاطا بـ 24 ألف» -> qty=2,amount=240؛ «كيلو بطاطا بعشرالاف» -> qty=1,amount=100؛ «الواحد بـ 120 دج» -> احسب الإجمالي).
 - groceryType: "supermarket"|"produce"|"meat"|"other"؛ priority: "essential"|"optional"؛ addToStock: true للسلع الغذائية/المنزلية وfalse للخدمات.
 JSON المطلوب:
 {"items":[{"name":"بطاطا","amount":240,"qty":2,"unit":"كغ","categoryId":"produce","groceryType":"produce","priority":"essential","addToStock":true}]}`;
@@ -12653,8 +13249,9 @@ JSON المطلوب:
     darjaQuickLoading = false;
     if (btn) {
       btn.disabled = false;
-      btn.textContent = '✨ حلّل بالذكاء الاصطناعي';
+      btn.textContent = '✨ حلّل النص';
     }
+    updateDarjaVoiceUI();
     darjaQuickItems = result.data;
     darjaQuickSyncStock = true;
     darjaQuickAddNewCatalog = false;
@@ -12663,8 +13260,9 @@ JSON المطلوب:
     darjaQuickLoading = false;
     if (btn) {
       btn.disabled = false;
-      btn.textContent = '✨ حلّل بالذكاء الاصطناعي';
+      btn.textContent = '✨ حلّل النص';
     }
+    updateDarjaVoiceUI();
     if (prevEl) {
       if (err && (err.isAll429 || err.code === 'ALL_429')) {
         prevEl.innerHTML = `<div class="alert alert-danger" style="margin:8px 0 0;"><b>⏳ وصلت للحد المؤقت للطلبات، استنى دقيقة وعاود جرّب</b>${err.detail ? `<div class="muted" style="margin-top:4px;">${esc(err.detail)}</div>` : ''}</div>`;

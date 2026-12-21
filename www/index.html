@@ -1049,6 +1049,191 @@
       background: #fefce8; border: 1px solid #fde047; color: #854d0e;
       font-size: 12.5px; line-height: 1.5;
     }
+
+    /* Smart Meal Planner ("🗓️ مخطط الأيام والأسبوع الذكي") */
+    .meal-cta-card.meal-cta-dual {
+      flex-direction: column; align-items: stretch; gap: 10px;
+    }
+    .meal-cta-dual-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .meal-cta-dual-actions {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    }
+    .meal-cta-btn-alt {
+      background: rgba(255,255,255,0.18); color: #fff;
+      border: 1.5px solid rgba(255,255,255,0.45);
+      box-shadow: none; white-space: nowrap;
+    }
+    .meal-cta-btn-alt:active { background: rgba(255,255,255,0.28); }
+    .meal-plan-mini-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: rgba(255,255,255,0.2); color: #fff;
+      border: 1px solid rgba(255,255,255,0.35);
+      padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800;
+      white-space: nowrap;
+    }
+    .meal-mode-switch {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 5px;
+      background: #f1f5f9; border: 1px solid var(--border);
+      border-radius: 13px; padding: 4px; margin-bottom: 12px;
+    }
+    .meal-mode-btn {
+      border: none; background: transparent; color: #475569;
+      border-radius: 10px; padding: 8px 6px; font-family: inherit;
+      font-size: 12.5px; font-weight: 800; cursor: pointer;
+      transition: all 0.14s ease; text-align: center;
+    }
+    .meal-mode-btn.active {
+      background: #fff; color: #065f46;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.09);
+    }
+    .planner-config-box {
+      background: #f8fafc; border: 1px solid var(--border);
+      border-radius: 14px; padding: 11px 12px; margin-bottom: 12px;
+    }
+    .planner-pill-row {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    }
+    .planner-pill {
+      border: 1.5px solid var(--border); background: #fff; color: #334155;
+      border-radius: 10px; padding: 7px 6px; font-family: inherit;
+      font-size: 12px; font-weight: 800; cursor: pointer; text-align: center;
+      transition: all 0.12s ease;
+    }
+    .planner-pill.active {
+      background: var(--primary-soft); border-color: var(--primary); color: #065f46;
+    }
+    .planner-hh-box {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      background: #fff; border: 1px solid #d1fae5; border-radius: 11px;
+      padding: 8px 10px; margin-bottom: 8px;
+    }
+    .planner-hh-text {
+      font-size: 12px; font-weight: 800; color: #065f46; line-height: 1.4;
+    }
+    .planner-hh-link {
+      border: none; background: #ecfdf5; color: #047857;
+      border-radius: 8px; padding: 4px 8px; font-family: inherit;
+      font-size: 11.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
+    .planner-toddler-toggle {
+      display: flex; align-items: center; gap: 8px; cursor: pointer;
+      background: #fefce8; border: 1px solid #fde68a; color: #854d0e;
+      border-radius: 10px; padding: 8px 10px; font-size: 12.5px; font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .planner-toddler-toggle input {
+      width: 18px; height: 18px; accent-color: #d97706; flex-shrink: 0;
+    }
+    .planner-summary-card {
+      background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 100%);
+      border: 1.5px solid #a7f3d0; border-radius: 15px; padding: 12px;
+      margin-bottom: 12px;
+    }
+    .planner-summary-card.over-cap {
+      background: linear-gradient(135deg, #fff7ed 0%, #fef3c7 100%);
+      border-color: #fdba74;
+    }
+    .planner-summary-stats {
+      display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px;
+    }
+    .planner-stat-line {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      font-size: 13px; font-weight: 800; color: #0f172a;
+    }
+    .planner-cap-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 900;
+    }
+    .planner-cap-badge.ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .planner-cap-badge.warn { background: #ffedd5; color: #9a3412; border: 1px solid #fdba74; }
+    .planner-cap-badge.neutral { background: #e2e8f0; color: #334155; }
+    .planner-budget-note {
+      font-size: 12.5px; color: #334155; line-height: 1.5;
+      background: rgba(255,255,255,0.75); border-radius: 10px; padding: 7px 9px;
+      margin-bottom: 10px;
+    }
+    .planner-day-card {
+      border: 1px solid var(--border); border-radius: 15px; padding: 12px;
+      margin-bottom: 10px; background: #fff; box-shadow: var(--shadow);
+    }
+    .planner-day-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid #f1f5f9;
+    }
+    .planner-day-title { font-size: 14.5px; font-weight: 900; color: #065f46; }
+    .planner-meal-slot {
+      padding: 7px 9px; border-radius: 11px; background: #f8fafc;
+      border: 1px solid #e2e8f0; margin-bottom: 7px;
+    }
+    .planner-meal-slot:last-of-type { margin-bottom: 0; }
+    .planner-meal-slot-top {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+    }
+    .planner-meal-slot-label {
+      font-size: 11px; font-weight: 800; color: #64748b; margin-bottom: 2px;
+    }
+    .planner-meal-dish-title {
+      font-size: 14px; font-weight: 900; color: #0f172a; line-height: 1.35;
+      cursor: pointer;
+    }
+    .planner-meal-dish-title:hover { color: #059669; }
+    .planner-yt-mini-btn {
+      flex: 0 0 auto; border: 1px solid #fecaca; background: #fef2f2; color: #b91c1c;
+      border-radius: 9px; padding: 4px 8px; font-family: inherit;
+      font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
+    .planner-yt-mini-btn:active { background: #fee2e2; transform: scale(0.96); }
+    .planner-stock-tags {
+      display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px;
+    }
+    .planner-stock-tag {
+      font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+      background: #dcfce7; color: #166534;
+    }
+
+    /* Shopping Needs Review Modal ("🛒 مراجعة النواقص وتعمار الليستة") */
+    .needs-modal-sheet {
+      display: flex; flex-direction: column; max-height: 88vh; padding: 0 !important; overflow: hidden;
+    }
+    .needs-modal-head {
+      padding: 16px 16px 10px; border-bottom: 1px solid var(--border); flex-shrink: 0;
+    }
+    .needs-modal-body {
+      padding: 12px 16px; overflow-y: auto; flex: 1 1 auto; -webkit-overflow-scrolling: touch;
+    }
+    .needs-modal-foot {
+      padding: 11px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+      border-top: 1.5px solid var(--border); background: #fff; flex-shrink: 0;
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
+    }
+    .need-item-card {
+      border: 1.5px solid var(--border); border-radius: 13px; padding: 10px;
+      margin-bottom: 8px; background: #fff; transition: border-color 0.12s ease, background 0.12s ease;
+    }
+    .need-item-card.selected { border-color: #6ee7b7; background: #f0fdf4; }
+    .need-item-card.in-list { background: #f8fafc; opacity: 0.92; }
+    .need-item-top {
+      display: flex; align-items: center; gap: 8px; margin-bottom: 7px;
+    }
+    .need-item-name { font-size: 13.5px; font-weight: 900; color: #0f172a; flex: 1; min-width: 0; }
+    .need-badge-exists {
+      font-size: 10.5px; font-weight: 900; padding: 2px 7px; border-radius: 999px;
+      background: #dbeafe; color: #1d4ed8; border: 1px solid #93c5fd; white-space: nowrap;
+    }
+    .need-source-pill {
+      font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px; white-space: nowrap;
+    }
+    .need-source-pill.catalog { background: #dcfce7; color: #166534; }
+    .need-source-pill.est { background: #f1f5f9; color: #475569; }
+    .need-item-inputs {
+      display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 7px;
+    }
+    .need-item-inputs label {
+      display: block; font-size: 10.5px; font-weight: 800; color: #64748b; margin-bottom: 2px;
+    }
+    .need-item-inputs .input { padding: 6px 8px; font-size: 13px; }
   </style>
 </head>
 <body>
@@ -1207,7 +1392,6 @@
         <div class="field">
           <input id="shopAddName" class="input" autocomplete="off" placeholder="اسم السلعة (مثلاً: زيت إيليو 5ل، بطاطا، دجاج...)" oninput="onShopAddNameInput()" />
           <div id="shopNameChipsBar" class="shop-chips-bar" style="display:none;" aria-label="اقتراحات القاموس"></div>
-          <datalist id="dictDatalist"></datalist>
         </div>
         <div class="field">
           <label>النوع</label>
@@ -1272,12 +1456,18 @@
 
     <!-- Subtab 2: Kitchen Stock -->
     <div id="shop-panel-stock" style="display:none;">
-      <div class="card meal-cta-card">
-        <div style="flex:1;min-width:0;">
-          <div style="font-weight:900;font-size:15px;">🍳 تلفتلك واش تطيّب؟</div>
-          <div style="font-size:12px;opacity:0.92;margin-top:2px;">اقتراحات أطباق جزائرية حسب واش متوفر في الكوزينة</div>
+      <div class="card meal-cta-card meal-cta-dual">
+        <div class="meal-cta-dual-head">
+          <div style="flex:1;min-width:0;">
+            <div style="font-weight:900;font-size:15px;">🍳 تلفتلك واش تطيّب؟</div>
+            <div style="font-size:12px;opacity:0.92;margin-top:2px;">اقتراحات أطباق جزائرية أو مخطط أسبوعي ذكي حسب الستوك والميزانية</div>
+          </div>
+          <span id="stockMealPlanBadge" class="meal-plan-mini-pill" style="display:none;"></span>
         </div>
-        <button type="button" class="btn btn-sm meal-cta-btn" onclick="openMealSuggestModal()">🍳 واش نطيبو اليوم؟</button>
+        <div class="meal-cta-dual-actions">
+          <button type="button" class="btn btn-sm meal-cta-btn" onclick="openMealSuggestModal('quick')">🍽️ اقتراح سريع لليوم</button>
+          <button type="button" class="btn btn-sm meal-cta-btn-alt" onclick="openMealSuggestModal('planner')">🗓️ مخطط الأيام والأسبوع</button>
+        </div>
       </div>
       <div class="card">
         <div class="card-title" style="flex-wrap:wrap;gap:6px;">
@@ -1996,7 +2186,8 @@
     </div>
     <div class="field">
       <label for="stockAddName">اسم المنتج *</label>
-      <input id="stockAddName" class="input" list="dictDatalist" placeholder="مثلاً: بطاطا، حليب، دجاج، زيت..." autocomplete="off" oninput="onStockAddNameInput()" />
+      <input id="stockAddName" class="input" placeholder="مثلاً: بطاطا، حليب، دجاج، زيت..." autocomplete="off" oninput="onStockAddNameInput()" />
+      <div id="stockNameChipsBar" class="shop-chips-bar" style="display:none;" aria-label="اقتراحات القاموس"></div>
     </div>
     <div class="field">
       <label>النوع</label>
@@ -2178,43 +2369,117 @@
   </div>
 </div>
 
-<!-- MODAL: AI MEAL SUGGESTIONS ("واش نطيبو اليوم؟") -->
+<!-- MODAL: AI MEAL SUGGESTIONS & SMART MEAL PLANNER -->
 <div id="mealSuggestModal" class="modal-backdrop">
   <div class="modal-sheet">
     <div class="modal-header">
-      <h3>🍳 واش نطيبو اليوم؟</h3>
+      <h3 id="mealModalTitle">🍳 واش نطيبو اليوم؟</h3>
       <button type="button" class="close-btn" onclick="closeModal('mealSuggestModal')">✕</button>
     </div>
 
-    <div id="mealStockSummary" class="meal-stock-pill"></div>
-
-    <div class="field">
-      <label for="mealExtraInput">مكونات أخرى متوفرة (اختياري)</label>
-      <input id="mealExtraInput" class="input" type="text" placeholder="مثلاً: بطاطا، بيض، بصل، فرماج..." autocomplete="off" />
+    <div class="meal-mode-switch" role="tablist" aria-label="وضع الطبخ">
+      <button type="button" class="meal-mode-btn active" id="mealModeBtn-quick" onclick="switchMealModalMode('quick')">🍽️ اقتراح سريع لليوم</button>
+      <button type="button" class="meal-mode-btn" id="mealModeBtn-planner" onclick="switchMealModalMode('planner')">🗓️ مخطط الأيام والأسبوع</button>
     </div>
 
-    <div class="meal-filter-group">
-      <div class="meal-filter-label">الوجبة</div>
-      <div class="meal-chips-wrap">
-        <button type="button" class="chip active" id="mealType-all" onclick="setMealTypeFilter('all')">🍽️ الكل</button>
-        <button type="button" class="chip" id="mealType-lunch" onclick="setMealTypeFilter('lunch')">☀️ فطور</button>
-        <button type="button" class="chip" id="mealType-dinner" onclick="setMealTypeFilter('dinner')">🌙 عشاء</button>
-        <button type="button" class="chip" id="mealType-light" onclick="setMealTypeFilter('light')">🥪 خفيف</button>
-        <button type="button" class="chip" id="mealType-dessert" onclick="setMealTypeFilter('dessert')">🍮 تحلية</button>
+    <!-- MODE 1: Quick Daily Suggestions (existing flow preserved 100%) -->
+    <div id="mealQuickPane">
+      <div id="mealStockSummary" class="meal-stock-pill"></div>
+
+      <div class="field">
+        <label for="mealExtraInput">مكونات أخرى متوفرة (اختياري)</label>
+        <input id="mealExtraInput" class="input" type="text" placeholder="مثلاً: بطاطا، بيض، بصل، فرماج..." autocomplete="off" />
       </div>
-    </div>
 
-    <div class="meal-filter-group">
-      <div class="meal-filter-label">الوقت</div>
-      <div class="meal-chips-wrap">
-        <button type="button" class="chip active" id="mealTime-any" onclick="setMealTimeFilter('any')">⏱️ أي وقت</button>
-        <button type="button" class="chip" id="mealTime-fast" onclick="setMealTimeFilter('fast')">⚡ سريع (أقل من 30 د)</button>
+      <div class="meal-filter-group">
+        <div class="meal-filter-label">الوجبة</div>
+        <div class="meal-chips-wrap">
+          <button type="button" class="chip active" id="mealType-all" onclick="setMealTypeFilter('all')">🍽️ الكل</button>
+          <button type="button" class="chip" id="mealType-lunch" onclick="setMealTypeFilter('lunch')">☀️ فطور</button>
+          <button type="button" class="chip" id="mealType-dinner" onclick="setMealTypeFilter('dinner')">🌙 عشاء</button>
+          <button type="button" class="chip" id="mealType-light" onclick="setMealTypeFilter('light')">🥪 خفيف</button>
+          <button type="button" class="chip" id="mealType-dessert" onclick="setMealTypeFilter('dessert')">🍮 تحلية</button>
+        </div>
       </div>
+
+      <div class="meal-filter-group">
+        <div class="meal-filter-label">الوقت</div>
+        <div class="meal-chips-wrap">
+          <button type="button" class="chip active" id="mealTime-any" onclick="setMealTimeFilter('any')">⏱️ أي وقت</button>
+          <button type="button" class="chip" id="mealTime-fast" onclick="setMealTimeFilter('fast')">⚡ سريع (أقل من 30 د)</button>
+        </div>
+      </div>
+
+      <button type="button" id="mealSuggestBtn" class="btn btn-primary btn-block" onclick="fetchMealSuggestions(false)">✨ اقترحلي أطباق</button>
+
+      <div id="mealSuggestResults" style="margin-top:12px;"></div>
     </div>
 
-    <button type="button" id="mealSuggestBtn" class="btn btn-primary btn-block" onclick="fetchMealSuggestions(false)">✨ اقترحلي أطباق</button>
+    <!-- MODE 2: Smart Multi-Day & Weekly Meal Planner -->
+    <div id="mealPlannerPane" style="display:none;">
+      <div id="plannerStockPill" class="meal-stock-pill"></div>
 
-    <div id="mealSuggestResults" style="margin-top:12px;"></div>
+      <div class="planner-config-box">
+        <div class="meal-filter-group">
+          <div class="meal-filter-label">المدة</div>
+          <div class="planner-pill-row">
+            <button type="button" class="planner-pill" id="plannerDur-1" onclick="setPlannerDuration(1)">اليوم (1)</button>
+            <button type="button" class="planner-pill active" id="plannerDur-3" onclick="setPlannerDuration(3)">3 أيام</button>
+            <button type="button" class="planner-pill" id="plannerDur-7" onclick="setPlannerDuration(7)">أسبوع كامل (7 أيام)</button>
+          </div>
+        </div>
+
+        <div class="meal-filter-group">
+          <div class="meal-filter-label">نمط الميزانية</div>
+          <div class="planner-pill-row">
+            <button type="button" class="planner-pill" id="plannerStyle-eco" onclick="setPlannerBudgetStyle('eco')">🪙 اقتصادي</button>
+            <button type="button" class="planner-pill active" id="plannerStyle-balanced" onclick="setPlannerBudgetStyle('balanced')">⚖️ متوازن</button>
+            <button type="button" class="planner-pill" id="plannerStyle-generous" onclick="setPlannerBudgetStyle('generous')">🌟 واسع</button>
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom:9px;">
+          <label for="plannerBudgetCapInput">السقف المالي للنواقص (دج)</label>
+          <input id="plannerBudgetCapInput" class="input" type="number" inputmode="decimal" min="0" step="100" placeholder="سقف تقديري (اختياري)" oninput="onPlannerBudgetCapInput()" />
+          <div id="plannerBudgetCapHint" class="muted" style="font-size:11.5px;margin-top:4px;"></div>
+        </div>
+
+        <div class="planner-hh-box">
+          <div id="plannerHhBadge" class="planner-hh-text"></div>
+          <button type="button" class="planner-hh-link" onclick="openHouseholdSettingsFromMeal()">⚙️ الإعدادات</button>
+        </div>
+
+        <label class="planner-toddler-toggle">
+          <input id="plannerIncludeToddler" type="checkbox" onchange="onPlannerToddlerToggle(this.checked)" />
+          <span>👶 تفعيل منيو الصغار (تكييف ذكي من نفس الطبق العائلي)</span>
+        </label>
+
+        <button type="button" id="plannerGenerateBtn" class="btn btn-primary btn-block" onclick="generateSmartMealPlan()">✨ ابني المخطط وخرّج النواقص</button>
+      </div>
+
+      <div id="mealPlannerResults"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: SHOPPING NEEDS REVIEW ("🛒 مراجعة النواقص وتعمار الليستة") -->
+<div id="mealPlanNeedsModal" class="modal-backdrop" style="z-index:95;" onclick="if(event.target===this) closeModal('mealPlanNeedsModal')">
+  <div class="modal-sheet needs-modal-sheet">
+    <div class="needs-modal-head">
+      <div class="modal-header" style="margin-bottom:4px;">
+        <h3>🛒 مراجعة النواقص وتعمار الليستة</h3>
+        <button type="button" class="close-btn" onclick="closeModal('mealPlanNeedsModal')">✕</button>
+      </div>
+      <div id="mealPlanNeedsSubtitle" class="muted" style="font-size:12px;"></div>
+    </div>
+    <div id="mealPlanNeedsBody" class="needs-modal-body"></div>
+    <div class="needs-modal-foot">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+        <div id="mealPlanNeedsTotalText" style="font-size:14px;font-weight:900;">المجموع المحدد: 0 دج</div>
+        <div id="mealPlanNeedsCapCompare" style="font-size:12px;font-weight:800;"></div>
+      </div>
+      <button type="button" id="mealPlanNeedsConfirmBtn" class="btn btn-primary btn-block" onclick="confirmMealPlanShoppingNeeds()">✅ عمّر الليستة (0)</button>
+    </div>
   </div>
 </div>
 
@@ -2654,6 +2919,8 @@ function createFreshState() {
       emergencyGoal: 0,
       monthlySavingsGoal: 0,      // Admin-only (DZD) — NEVER sent in kitchen_sync
       fixedBillsReserve: 0,       // Admin-only (DZD) — NEVER sent in kitchen_sync
+      syncedWeeklyGroceryCap: 0,  // Privacy-safe derived weekly cap ONLY (synced to Kitchen Mode)
+      syncedWeeklyGroceryCapUpdatedAt: 0,
       cycleStartDay: 1,
       household: createDefaultHousehold(), // Synced in kitchen_sync
       aiEnabled: false,
@@ -2685,7 +2952,85 @@ function createFreshState() {
     catalog: [],        // Permanent product & price reference: { id, name, category:'supermarket'|'produce'|'meat'|'other', dictCategory, stockCategory, unit, price, lastPrice, previousPrice, priceUpdatedAt, priceHistory, purchaseDates, priority:'essential'|'optional', isLuxury, updatedAt, deleted? }
     stock: [],          // Physical kitchen/fridge inventory today: { id, name, category:'supermarket'|'produce'|'meat'|'other', dictCategory, stockCategory, qty, unit, stockNote, status:'available'|'low', wasteCount, wasteTotal, updatedAt, deleted? }
     shoppingList: [],   // { id, catalogId?, productId?, name, dictCategory, stockCategory, category, unit, qty, price, priority, isLuxury, checked, urgent?, updatedAt, deleted? }
-    wasteLog: []        // { id, productId, name, amount, date, updatedAt, deleted? }
+    wasteLog: [],       // { id, productId, name, amount, date, updatedAt, deleted? }
+    mealPlan: null      // Active Smart Meal Plan (synced bidirectionally via kitchen_sync)
+  };
+}
+
+function normalizeMealPlan(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const rawDays = Array.isArray(raw.days) ? raw.days : [];
+  if (!rawDays.length) return null;
+  const dur = raw.durationDays === 1 ? 1 : (raw.durationDays === 7 ? 7 : 3);
+  const style = (raw.budgetStyle === 'eco' || raw.budgetStyle === 'generous') ? raw.budgetStyle : 'balanced';
+  const normalizeSlot = (slot) => {
+    if (!slot || typeof slot !== 'object') return null;
+    const title = String(slot.title || '').trim();
+    if (!title) return null;
+    const usesStock = Array.isArray(slot.usesStock)
+      ? slot.usesStock.map(x => String(x || '').trim()).filter(Boolean).slice(0, 10)
+      : [];
+    return { title, usesStock };
+  };
+  const days = rawDays
+    .filter(d => d && typeof d === 'object')
+    .slice(0, 7)
+    .map((d, idx) => ({
+      dayIndex: Number(d.dayIndex) || (idx + 1),
+      dayLabel: String(d.dayLabel || `اليوم ${idx + 1}`).trim() || `اليوم ${idx + 1}`,
+      lunch: normalizeSlot(d.lunch),
+      dinner: normalizeSlot(d.dinner),
+      toddlerMeal: String(d.toddlerMeal || '').trim()
+    }))
+    .filter(d => d.lunch || d.dinner);
+  if (!days.length) return null;
+
+  const shoppingNeeds = Array.isArray(raw.shoppingNeeds)
+    ? raw.shoppingNeeds
+        .filter(it => it && typeof it === 'object' && String(it.name || '').trim())
+        .map((it, idx) => {
+          const name = String(it.name || '').trim().replace(/\s+/g, ' ');
+          const qtyNum = Number(it.qty);
+          const qty = (Number.isFinite(qtyNum) && qtyNum > 0) ? qtyNum : 1;
+          const unit = String(it.unit || 'حبة').trim() || 'حبة';
+          const qtyText = String(it.qtyText || `${qty} ${unit}`).trim();
+          const catRaw = String(it.category || '').trim().toLowerCase();
+          const category = (catRaw === 'supermarket' || catRaw === 'produce' || catRaw === 'meat' || catRaw === 'other')
+            ? catRaw
+            : detectDictCategory(name);
+          const prio = (it.priority === 'optional' || it.priority === 'luxury') ? 'optional' : 'essential';
+          const estPrice = Math.max(0, Math.round(Number(it.estimatedPrice) || 0));
+          const catPrice = Math.max(0, Math.round(Number(it.catalogPrice) || 0));
+          const priceSource = it.priceSource === 'catalog' && catPrice > 0 ? 'catalog' : 'estimated';
+          return {
+            id: String(it.id || `need_${idx + 1}`),
+            name,
+            qtyText,
+            qty,
+            unit,
+            category,
+            estimatedPrice: estPrice,
+            catalogPrice: catPrice,
+            priceSource,
+            priority: prio
+          };
+        })
+    : [];
+
+  return {
+    id: String(raw.id || uid('mp')),
+    durationDays: dur,
+    budgetStyle: style,
+    budgetCapDZD: Math.max(0, Math.round(Number(raw.budgetCapDZD) || 0)),
+    includeToddlerMenu: !!raw.includeToddlerMenu,
+    householdSnapshot: normalizeHousehold(raw.householdSnapshot),
+    coveragePercent: Math.max(0, Math.min(100, Math.round(Number(raw.coveragePercent) || 0))),
+    budgetNote: String(raw.budgetNote || '').trim(),
+    days,
+    shoppingNeeds,
+    provider: String(raw.provider || ''),
+    providerLabel: String(raw.providerLabel || ''),
+    updatedAt: Number(raw.updatedAt) || Date.now()
   };
 }
 
@@ -2880,6 +3225,8 @@ function migrateStateObject(parsed) {
       ...parsedSettings,
       monthlySavingsGoal: Math.max(0, Math.round(Number(parsedSettings.monthlySavingsGoal) || 0)),
       fixedBillsReserve: Math.max(0, Math.round(Number(parsedSettings.fixedBillsReserve) || 0)),
+      syncedWeeklyGroceryCap: Math.max(0, Math.round(Number(parsedSettings.syncedWeeklyGroceryCap) || 0)),
+      syncedWeeklyGroceryCapUpdatedAt: Number(parsedSettings.syncedWeeklyGroceryCapUpdatedAt) || 0,
       cycleStartDay: normalizeCycleStartDay(parsedSettings.cycleStartDay),
       household: normalizeHousehold(parsedSettings.household),
       aiModel: normalizeAiModel(parsedSettings.aiModel),
@@ -2911,7 +3258,8 @@ function migrateStateObject(parsed) {
     catalog,
     stock,
     shoppingList: migrateKitchenArray(parsed.shoppingList, now, true, false),
-    wasteLog: migrateKitchenArray(parsed.wasteLog, now, false, false)
+    wasteLog: migrateKitchenArray(parsed.wasteLog, now, false, false),
+    mealPlan: normalizeMealPlan(parsed.mealPlan)
   };
 }
 
@@ -2928,6 +3276,7 @@ let shopAddSelectedCat = 'superette';
 let shopAddCatManual = false;
 let shopAddPriceManual = false;
 let shopChipsDebounceTimer = null;
+let stockChipsDebounceTimer = null;
 let lastDictPriceUndo = null;
 let priceUndoTimer = null;
 let pendingCatalogAddItem = null;
@@ -3054,6 +3403,14 @@ function getBudgetGuardStats(overrides = null) {
     weeksRemaining,
     weeklyGroceryCap
   };
+}
+
+function getEffectiveWeeklyGroceryCap() {
+  if (isKitchenMode()) {
+    return Math.max(0, Math.round(Number(state.settings && state.settings.syncedWeeklyGroceryCap) || 0));
+  }
+  const guard = getBudgetGuardStats();
+  return Math.max(0, Math.round(Number(guard && guard.weeklyGroceryCap) || 0));
 }
 
 /* =========================
@@ -3515,6 +3872,8 @@ function closeModal(id) {
   } else if (id === 'youtubePlayerModal') {
     const ytIframe = document.getElementById('ytPlayerIframe');
     if (ytIframe) ytIframe.src = '';
+  } else if (id === 'stockAddModal') {
+    hideStockNameChips();
   }
 }
 
@@ -5635,11 +5994,88 @@ function selectStockAddStatus(st) {
   });
 }
 
+function hideStockNameChips() {
+  clearTimeout(stockChipsDebounceTimer);
+  stockChipsDebounceTimer = null;
+  const bar = document.getElementById('stockNameChipsBar');
+  if (bar) {
+    bar.style.display = 'none';
+    bar.innerHTML = '';
+  }
+}
+
+function setStockUnitSelectValue(selectEl, rawUnit) {
+  if (!selectEl || !rawUnit) return;
+  const clean = String(rawUnit).trim();
+  const mapped = (clean === 'كلغ' || clean === 'كيلو' || clean.toLowerCase() === 'kg')
+    ? 'كغ'
+    : ((clean === 'ل' || clean.toLowerCase() === 'l') ? 'لتر' : clean);
+  const hasOpt = Array.from(selectEl.options).some(o => o.value === mapped);
+  if (hasOpt) selectEl.value = mapped;
+}
+
+function applyStockChipSuggestion(catalogId) {
+  const item = (state.catalog || []).find(c => c && !c.deleted && c.id === catalogId);
+  if (!item) return;
+  const nameInp = document.getElementById('stockAddName');
+  if (nameInp) nameInp.value = item.name;
+  selectStockAddCat(getItemStockCategory(item), false);
+  const unitEl = document.getElementById('stockAddUnit');
+  if (unitEl && item.unit) {
+    setStockUnitSelectValue(unitEl, item.unit);
+  }
+  hideStockNameChips();
+}
+
+function renderStockNameChips(rawVal) {
+  const bar = document.getElementById('stockNameChipsBar');
+  if (!bar) return;
+  const trimmed = String(rawVal || '').trim();
+  if (trimmed.length < 3) {
+    hideStockNameChips();
+    return;
+  }
+  const qNorm = _normalizeDetectText(trimmed);
+  if (!qNorm) {
+    hideStockNameChips();
+    return;
+  }
+  const matches = getActiveCatalog()
+    .filter(p => {
+      const pNorm = _normalizeDetectText(p.name);
+      return pNorm && pNorm.includes(qNorm);
+    })
+    .sort((a, b) => {
+      const aNorm = _normalizeDetectText(a.name);
+      const bNorm = _normalizeDetectText(b.name);
+      const aStarts = aNorm.startsWith(qNorm) ? 0 : 1;
+      const bStarts = bNorm.startsWith(qNorm) ? 0 : 1;
+      if (aStarts !== bStarts) return aStarts - bStarts;
+      return a.name.localeCompare(b.name, 'ar');
+    })
+    .slice(0, 10);
+
+  if (!matches.length) {
+    hideStockNameChips();
+    return;
+  }
+
+  bar.innerHTML = matches.map(p => {
+    const icon = getDictCategoryMeta(getItemDictCategory(p)).icon;
+    const unitBadge = p.unit ? `<span class="shop-sug-chip-price">${esc(p.unit)}</span>` : '';
+    return `<button type="button" class="shop-sug-chip" onmousedown="event.preventDefault()" onclick="applyStockChipSuggestion('${p.id}')">${icon} ${esc(p.name)}${unitBadge}</button>`;
+  }).join('');
+  bar.style.display = 'flex';
+}
+
 function onStockAddNameInput() {
   const val = (document.getElementById('stockAddName').value || '').trim();
+  clearTimeout(stockChipsDebounceTimer);
+
   if (!val) {
     stockAddCatManual = false;
     selectStockAddCat('superette', false);
+    hideStockNameChips();
     return;
   }
   // Read-only autocomplete hint from stock or catalog
@@ -5651,13 +6087,27 @@ function onStockAddNameInput() {
   }
   const unitEl = document.getElementById('stockAddUnit');
   if (unitEl && hint && hint.unit) {
-    const hasOpt = Array.from(unitEl.options).some(o => o.value === hint.unit);
-    if (hasOpt) unitEl.value = hint.unit;
+    setStockUnitSelectValue(unitEl, hint.unit);
   }
+
+  if (val.length < 3) {
+    hideStockNameChips();
+    return;
+  }
+
+  stockChipsDebounceTimer = setTimeout(() => {
+    const latest = (document.getElementById('stockAddName')?.value || '').trim();
+    if (latest.length >= 3) {
+      renderStockNameChips(latest);
+    } else {
+      hideStockNameChips();
+    }
+  }, 250);
 }
 
 function openAddStockModal() {
   stockAddCatManual = false;
+  hideStockNameChips();
   document.getElementById('stockAddName').value = '';
   const qtyEl = document.getElementById('stockAddQty');
   const unitEl = document.getElementById('stockAddUnit');
@@ -5697,6 +6147,7 @@ function saveDirectStockItem() {
     status
   });
   saveState();
+  hideStockNameChips();
   closeModal('stockAddModal');
   renderShop();
   scheduleKitchenSync(existing ? 'addDirectStockUpdate' : 'addDirectStock');
@@ -6349,10 +6800,6 @@ function seedAlgerianProducts() {
 }
 
 function renderShop() {
-  const activeCatalog = getActiveCatalog();
-  // Update datalist (used as read-only autocomplete in Stock add modal)
-  const dl = document.getElementById('dictDatalist');
-  if (dl) dl.innerHTML = activeCatalog.map(c => `<option value="${esc(c.name)}"></option>`).join('');
   if (activeShopTab === 'list') renderShopList();
   else if (activeShopTab === 'stock') renderStock();
   else if (activeShopTab === 'dict') renderDictionary();
@@ -6561,6 +7008,17 @@ function renderStock() {
   const toggleBtn = document.getElementById('stockMultiSelectBtn');
   const barEl = document.getElementById('stockMultiSelectBar');
   const clearFooterEl = document.getElementById('stockClearFooter');
+  const planBadge = document.getElementById('stockMealPlanBadge');
+  if (planBadge) {
+    const mp = state.mealPlan;
+    if (mp && Array.isArray(mp.days) && mp.days.length) {
+      planBadge.style.display = 'inline-flex';
+      planBadge.textContent = `🗓️ مخطط ${mp.days.length === 1 ? 'يوم واحد' : (mp.days.length + ' أيام')}`;
+    } else {
+      planBadge.style.display = 'none';
+      planBadge.textContent = '';
+    }
+  }
 
   if (!activeStock.length && stockSelectMode) {
     stockSelectMode = false;
@@ -7933,7 +8391,7 @@ function renderMealError(message, options = {}) {
   `;
 }
 
-function openMealSuggestModal() {
+function openMealSuggestModal(initialMode = 'quick') {
   updateMealStockSummary();
   const modal = document.getElementById('mealSuggestModal');
   const container = document.getElementById('mealSuggestResults');
@@ -7978,6 +8436,7 @@ function openMealSuggestModal() {
     container.innerHTML = `<div class="empty-state" style="padding:18px 10px;"><div class="big">🥘</div>اختر نوع الوجبة واضغط على <b>"✨ اقترحلي أطباق"</b> باش نلقالك 3 أفكار طبخ جزائرية من ستوك الكوزينة.</div>`;
   }
 
+  switchMealModalMode(initialMode === 'planner' ? 'planner' : 'quick', true);
   if (modal) modal.classList.add('open');
 }
 
@@ -8589,6 +9048,1356 @@ function renderMealSuggestions() {
     ${cardsHtml}
     <button type="button" id="mealSuggestMoreBtn" class="btn btn-soft btn-block" onclick="fetchMealSuggestions(true)">🔄 اقتراحات أخرى</button>
   `;
+}
+
+/* =========================
+   10B-2. SMART MEAL PLANNER ("🗓️ مخطط الأيام والأسبوع الذكي")
+   ========================= */
+let activeMealModalMode = 'quick'; // 'quick' | 'planner'
+let plannerDurationDays = 3;       // 1 | 3 | 7
+let plannerBudgetStyle = 'balanced'; // 'eco' | 'balanced' | 'generous'
+let plannerBudgetCapManual = false;
+let plannerIncludeToddlerManual = false;
+let plannerIncludeToddler = false;
+let plannerIsLoading = false;
+let plannerSwappingDayIdx = -1;
+let plannerRecalcLoading = false;
+let plannerExpandedYoutube = {}; // key: `${dayIdx}_${slot}` -> boolean
+let plannerYoutubeLoading = {};  // key: `${dayIdx}_${slot}` -> boolean
+let plannerNeedsReviewItems = []; // working copy inside #mealPlanNeedsModal
+
+function computeSuggestedPlannerCap(durationDays = plannerDurationDays) {
+  const weeklyCap = getEffectiveWeeklyGroceryCap();
+  if (!(weeklyCap > 0)) return 0;
+  const dur = durationDays === 1 ? 1 : (durationDays === 7 ? 7 : 3);
+  const raw = dur === 7 ? weeklyCap : (weeklyCap * dur / 7);
+  if (raw >= 100) return Math.round(raw / 100) * 100;
+  return Math.max(0, Math.round(raw));
+}
+
+function formatPlannerHouseholdBadge(hh) {
+  const h = normalizeHousehold(hh || state.settings.household);
+  const parts = [];
+  if (h.adults > 0) parts.push(`${h.adults} كبار`);
+  if (h.toddlers > 0) parts.push(`${h.toddlers} صغير (6 أشهر – 3 سنوات)`);
+  if (h.kids > 0) parts.push(`${h.kids} أطفال (4 – 12)`);
+  if (h.teens > 0) parts.push(`${h.teens} مراهقين`);
+  const mealsTxt = h.mealsPerDay === 'one' ? 'وجبة واحدة/يوم' : 'فطور + عشاء';
+  return `👨‍👩‍👦 ${parts.join(' • ')} (${mealsTxt})`;
+}
+
+function openHouseholdSettingsFromMeal() {
+  closeModal('mealSuggestModal');
+  if (isKitchenMode()) {
+    switchKitchenTab('sync');
+    setTimeout(() => {
+      const card = document.getElementById('kitchenHouseholdCard');
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 120);
+  } else {
+    switchTab('settings');
+    setTimeout(() => {
+      const card = document.getElementById('adminHouseholdCard');
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 120);
+  }
+}
+
+function updatePlannerConfigPillsUI() {
+  [1, 3, 7].forEach(d => {
+    const btn = document.getElementById('plannerDur-' + d);
+    if (btn) btn.classList.toggle('active', d === plannerDurationDays);
+  });
+  ['eco', 'balanced', 'generous'].forEach(st => {
+    const btn = document.getElementById('plannerStyle-' + st);
+    if (btn) btn.classList.toggle('active', st === plannerBudgetStyle);
+  });
+}
+
+function refreshPlannerBudgetCapUI(forceAutoFill = false) {
+  const capInput = document.getElementById('plannerBudgetCapInput');
+  const capHint = document.getElementById('plannerBudgetCapHint');
+  const weeklyCap = getEffectiveWeeklyGroceryCap();
+  const suggested = computeSuggestedPlannerCap(plannerDurationDays);
+
+  if (capInput && (forceAutoFill || !plannerBudgetCapManual)) {
+    capInput.value = suggested > 0 ? String(suggested) : '';
+  }
+  if (capHint) {
+    if (weeklyCap > 0) {
+      capHint.textContent = `محسوب تلقائياً من السقف الأسبوعي (${fmt(weeklyCap)}) حسب المدة — قابل للتعديل يدوياً`;
+    } else {
+      capHint.textContent = 'سقف تقديري (اختياري) — تقدر تكتب المبلغ اللي حاب ما تفوتوش للنواقص';
+    }
+  }
+}
+
+function refreshPlannerConfigUI(fromModalOpen = false) {
+  const hh = normalizeHousehold(state.settings.household);
+  const available = getAvailableKitchenIngredients();
+  const stockPill = document.getElementById('plannerStockPill');
+  if (stockPill) {
+    const hhSum = formatHouseholdSummary(hh);
+    if (available.length > 0) {
+      stockPill.className = 'meal-stock-pill';
+      stockPill.innerHTML = `<span>📦 <b>${available.length}</b> سلعة متوفرة في الستوك</span><span style="font-size:11.5px;opacity:0.9;">${esc(hhSum.short)}</span>`;
+    } else {
+      stockPill.className = 'meal-stock-pill empty';
+      stockPill.innerHTML = `<span>📦 الستوك فارغ — المخطط يخرجلك كامل النواقص</span><span style="font-size:11.5px;opacity:0.9;">${esc(hhSum.short)}</span>`;
+    }
+  }
+
+  if (fromModalOpen) {
+    if (state.mealPlan && !plannerBudgetCapManual) {
+      plannerDurationDays = state.mealPlan.durationDays || 3;
+      plannerBudgetStyle = state.mealPlan.budgetStyle || 'balanced';
+    }
+    if (!plannerIncludeToddlerManual) {
+      plannerIncludeToddler = hh.toddlers > 0;
+    }
+  } else if (!plannerIncludeToddlerManual) {
+    plannerIncludeToddler = hh.toddlers > 0;
+  }
+
+  const hhBadge = document.getElementById('plannerHhBadge');
+  if (hhBadge) hhBadge.textContent = formatPlannerHouseholdBadge(hh);
+
+  const toddlerCb = document.getElementById('plannerIncludeToddler');
+  if (toddlerCb) toddlerCb.checked = !!plannerIncludeToddler;
+
+  updatePlannerConfigPillsUI();
+  refreshPlannerBudgetCapUI(fromModalOpen && !plannerBudgetCapManual);
+
+  const genBtn = document.getElementById('plannerGenerateBtn');
+  if (genBtn) {
+    genBtn.disabled = plannerIsLoading;
+    genBtn.textContent = plannerIsLoading ? '⏳ جاري بناء المخطط...' : '✨ ابني المخطط وخرّج النواقص';
+  }
+}
+
+function setPlannerDuration(days) {
+  plannerDurationDays = (days === 1 || days === 7) ? days : 3;
+  plannerBudgetCapManual = false;
+  updatePlannerConfigPillsUI();
+  refreshPlannerBudgetCapUI(true);
+}
+
+function setPlannerBudgetStyle(style) {
+  plannerBudgetStyle = (style === 'eco' || style === 'generous') ? style : 'balanced';
+  updatePlannerConfigPillsUI();
+}
+
+function onPlannerBudgetCapInput() {
+  plannerBudgetCapManual = true;
+}
+
+function onPlannerToddlerToggle(checked) {
+  plannerIncludeToddlerManual = true;
+  plannerIncludeToddler = !!checked;
+}
+
+function switchMealModalMode(mode, fromOpen = false) {
+  activeMealModalMode = mode === 'planner' ? 'planner' : 'quick';
+  const quickPane = document.getElementById('mealQuickPane');
+  const plannerPane = document.getElementById('mealPlannerPane');
+  const quickBtn = document.getElementById('mealModeBtn-quick');
+  const plannerBtn = document.getElementById('mealModeBtn-planner');
+  const titleEl = document.getElementById('mealModalTitle');
+
+  if (quickPane) quickPane.style.display = activeMealModalMode === 'quick' ? 'block' : 'none';
+  if (plannerPane) plannerPane.style.display = activeMealModalMode === 'planner' ? 'block' : 'none';
+  if (quickBtn) quickBtn.classList.toggle('active', activeMealModalMode === 'quick');
+  if (plannerBtn) plannerBtn.classList.toggle('active', activeMealModalMode === 'planner');
+  if (titleEl) {
+    titleEl.textContent = activeMealModalMode === 'planner'
+      ? '🗓️ مخطط الأيام والأسبوع الذكي'
+      : '🍳 واش نطيبو اليوم؟';
+  }
+
+  if (activeMealModalMode === 'planner') {
+    refreshPlannerConfigUI(fromOpen);
+    renderMealPlanner();
+  }
+}
+
+function normalizePlannerUnit(rawUnit) {
+  const u = String(rawUnit || '').trim();
+  if (!u) return 'حبة';
+  const low = u.toLowerCase();
+  if (u === 'كلغ' || u === 'كيلو' || u === 'كيلوغرام' || low === 'kg') return 'كغ';
+  if (u === 'ل' || low === 'l' || u === 'ليتر') return 'لتر';
+  if (u === 'غ' || u === 'غرام' || low === 'g' || low === 'gr') return 'غ';
+  return u;
+}
+
+function parsePlannerQtyText(qtyText, fallbackQty = 1, fallbackUnit = 'حبة') {
+  const txt = String(qtyText || '').trim();
+  const numMatch = txt.match(/(\d+(?:[.,]\d+)?)/);
+  let qty = numMatch ? Number(numMatch[1].replace(',', '.')) : Number(fallbackQty);
+  if (!Number.isFinite(qty) || qty <= 0) qty = 1;
+  let unit = fallbackUnit;
+  if (numMatch) {
+    const rest = txt.slice(numMatch.index + numMatch[0].length).trim();
+    if (rest) unit = rest.split(/\s+/)[0];
+  }
+  unit = normalizePlannerUnit(unit);
+  if (unit === 'غ' && qty >= 50) {
+    // Convert grams to kg cleanly so shopping list quantity matches catalog kg pricing
+    qty = Math.round((qty / 1000) * 100) / 100;
+    unit = 'كغ';
+  }
+  return { qty, unit };
+}
+
+function normalizeNeedItemWithCatalog(rawNeed, idx = 0) {
+  const cleanName = normalizeAlgerianTerms(String(rawNeed?.name || '').trim().replace(/\s+/g, ' '), { isFoodContext: true });
+  if (!cleanName) return null;
+
+  const rawQty = Number(rawNeed?.qty);
+  const baseQty = (Number.isFinite(rawQty) && rawQty > 0) ? rawQty : 1;
+  const rawUnit = normalizePlannerUnit(rawNeed?.unit || 'حبة');
+  const rawQtyText = normalizeAlgerianTerms(String(rawNeed?.qtyText || '').trim(), { isFoodContext: false }) || `${baseQty} ${rawUnit}`;
+  const parsedQty = parsePlannerQtyText(rawQtyText, baseQty, rawUnit);
+
+  const catItem = findCatalogItemByName(cleanName);
+  const finalName = catItem ? catItem.name : cleanName;
+  const rawCat = String(rawNeed?.category || '').trim().toLowerCase();
+  const validCat = (rawCat === 'supermarket' || rawCat === 'produce' || rawCat === 'meat' || rawCat === 'other')
+    ? rawCat
+    : (catItem ? getItemDictCategory(catItem) : detectDictCategory(finalName));
+  const priority = (rawNeed?.priority === 'optional' || rawNeed?.priority === 'luxury')
+    ? 'optional'
+    : 'essential';
+
+  const aiEstimatedPrice = Math.max(0, Math.round(Number(rawNeed?.estimatedPrice) || 0));
+  const catUnitPrice = catItem ? Math.max(0, Math.round(Number(catItem.price ?? catItem.lastPrice) || 0)) : 0;
+
+  let priceSource = 'estimated';
+  let catalogPrice = 0;
+  let finalPrice = aiEstimatedPrice;
+
+  if (catItem && catUnitPrice > 0) {
+    priceSource = 'catalog';
+    const catUnitNorm = normalizePlannerUnit(catItem.unit || '');
+    const sameUnit = !catUnitNorm || !parsedQty.unit || catUnitNorm === parsedQty.unit;
+    const multiplier = sameUnit ? Math.max(0.25, parsedQty.qty) : 1;
+    catalogPrice = Math.max(10, Math.round(catUnitPrice * multiplier));
+    finalPrice = catalogPrice;
+  }
+
+  return {
+    id: `need_${idx + 1}_${Math.random().toString(36).slice(2, 6)}`,
+    name: finalName,
+    qtyText: rawQtyText,
+    qty: parsedQty.qty,
+    unit: parsedQty.unit || (catItem && catItem.unit) || rawUnit,
+    category: validCat,
+    estimatedPrice: finalPrice,
+    catalogPrice,
+    priceSource,
+    priority
+  };
+}
+
+function dedupeAndEnrichShoppingNeeds(rawNeeds) {
+  const byKey = new Map();
+  (Array.isArray(rawNeeds) ? rawNeeds : []).forEach((raw, idx) => {
+    const item = normalizeNeedItemWithCatalog(raw, idx);
+    if (!item) return;
+    const key = _normalizeDetectText(item.name) || normalizeIngredientKey(item.name);
+    if (!key) return;
+    if (!byKey.has(key)) {
+      byKey.set(key, item);
+    } else {
+      const existing = byKey.get(key);
+      if (existing.unit === item.unit) {
+        const summedQty = Math.round((existing.qty + item.qty) * 100) / 100;
+        existing.qty = summedQty;
+        existing.qtyText = `${summedQty} ${existing.unit}`;
+        if (existing.priceSource === 'catalog') {
+          const catItem = findCatalogItemByName(existing.name);
+          const catUnitPrice = catItem ? Math.max(0, Math.round(Number(catItem.price ?? catItem.lastPrice) || 0)) : 0;
+          if (catUnitPrice > 0) {
+            existing.catalogPrice = Math.max(10, Math.round(catUnitPrice * summedQty));
+            existing.estimatedPrice = existing.catalogPrice;
+          } else {
+            existing.estimatedPrice += item.estimatedPrice;
+          }
+        } else {
+          existing.estimatedPrice += item.estimatedPrice;
+        }
+      } else {
+        existing.estimatedPrice = Math.max(existing.estimatedPrice, item.estimatedPrice);
+      }
+      if (item.priority === 'essential') existing.priority = 'essential';
+    }
+  });
+  return Array.from(byKey.values());
+}
+
+function getMealPlanTotalNeedsDZD(plan) {
+  if (!plan || !Array.isArray(plan.shoppingNeeds)) return 0;
+  return plan.shoppingNeeds.reduce((sum, it) => {
+    const p = it.priceSource === 'catalog' && Number(it.catalogPrice) > 0
+      ? Number(it.catalogPrice)
+      : Number(it.estimatedPrice || 0);
+    return sum + Math.max(0, Math.round(p));
+  }, 0);
+}
+
+function buildCompactPlannerPayload({ durationDays, budgetStyle, budgetCapDZD, includeToddlerMenu }) {
+  const hh = normalizeHousehold(state.settings.household);
+  const availableStock = getAvailableKitchenIngredients()
+    .slice(0, 75)
+    .map(s => ({
+      name: s.name,
+      qty: s.qty,
+      unit: s.unit || 'حبة',
+      status: s.status
+    }));
+
+  const catalogPrices = getActiveCatalog()
+    .filter(c => Number(c.price ?? c.lastPrice) > 0)
+    .sort((a, b) => (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0))
+    .slice(0, 75)
+    .map(c => ({
+      name: c.name,
+      price: Math.round(Number(c.price ?? c.lastPrice)),
+      unit: c.unit || 'حبة'
+    }));
+
+  return {
+    durationDays,
+    budgetStyle,
+    budgetCapDZD,
+    includeToddlerMenu,
+    household: {
+      adults: hh.adults,
+      toddlers: hh.toddlers,
+      kids: hh.kids,
+      teens: hh.teens,
+      mealsPerDay: hh.mealsPerDay,
+      notes: hh.notes || ''
+    },
+    availableStock,
+    catalogPrices
+  };
+}
+
+function buildSmartMealPlanPrompt(payload) {
+  const styleLabels = {
+    eco: 'اقتصادي (أطباق جزائرية موفّرة، بقوليات، خضر موسمية، تقليل اللحوم الغالية)',
+    balanced: 'متوازن (تنويع معقول بين الخضر والبقوليات والدجاج/اللحم حسب الميزانية)',
+    generous: 'واسع (تنويع غني بالأطباق الجزائرية واللحوم والدجاج مع احترام السقف)'
+  };
+  const capRule = payload.budgetCapDZD > 0
+    ? `- السقف المالي الصارم للنواقص: ${payload.budgetCapDZD} دج. ممنوع تماماً تجاوز هذا السقف في مجموع estimatedPrice لـ shoppingNeeds! استعمل الستوك لأقصى حد واختار أطباق اقتصادية باش تبقى تحت ${payload.budgetCapDZD} دج.`
+    : '- السقف المالي غير محدد: اقترح نواقص معقولة واقتصادية بدون تبذير أو تعمار زائد لليستة.';
+  const mealsRule = payload.household.mealsPerDay === 'one'
+    ? '- نظام العائلة: وجبة رئيسية واحدة في اليوم -> املأ حقل "lunch" فقط واترك "dinner": null في كل يوم.'
+    : '- نظام العائلة: وجبتان في اليوم -> املأ "lunch" (فطور) و "dinner" (عشاء) في كل يوم مع تنويع خفيف ومنطقي للعشاء.';
+  const toddlerRule = payload.includeToddlerMenu
+    ? `- القاعدة الذهبية لـ "👶 منيو الصغار" (مفعّل): في كل يوم اكتب حقل "toddlerMeal" بالدارجة الجزائرية يشرح تكييف ذكي من نفس الطبق العائلي (مثلاً: نحيو حصة للصغير قبل الحار/التوابل القوية، نرحيو الخضر الطرية، أو نزيدولو مكمل سريع مثل سوب/ياغورت/فاكهة) باش ما نضطروش نطيبو كوزينتين كل يوم.`
+    : `- منيو الصغار غير مفعّل: اترك "toddlerMeal": "" (نص فارغ) في كل يوم.`;
+
+  const systemPrompt = `أنت مخطط وجبات عائلي جزائري خبير في الاقتصاد المنزلي والمطبخ الجزائري اليومي. أرجع دائماً JSON صالحاً فقط بدون أي نص إضافي أو Markdown.\n\n${ALGERIAN_MARKET_LEXICON_PROMPT}`;
+
+  const userPrompt = `بيانات العائلة والمطبخ والميزانية (JSON مضغوط):
+${JSON.stringify(payload)}
+
+التعليمات الصارمة:
+1. ابنِ مخطط وجبات جزائري 100% لمدة بالضبط ${payload.durationDays} ${payload.durationDays === 1 ? 'يوم (اليوم 1 فقط)' : `أيام (اليوم 1 إلى اليوم ${payload.durationDays})`} بنمط ميزانية: ${styleLabels[payload.budgetStyle] || styleLabels.balanced}.
+2. استعمل المكونات الموجودة في availableStock إلى أقصى حد ممكن لتفادي التبذير وتقليل الشراء.
+3. ${capRule}
+4. اضبط كميات shoppingNeeds (qtyText, qty, unit) بدقة حسب عدد وأعمار أفراد household (مثلاً: عائلة من 2 كبار وطفل صغير ما تشريش نفس كمية عائلة من 8 أشخاص). استعمل أسعار catalogPrices كمرجع واقعي بالدينار الجزائري.
+5. ${mealsRule}
+6. ${toddlerRule}
+7. اجعل JSON خفيفاً وسريعاً: عناوين أطباق واضحة بالدارجة الجزائرية فقط (بدون كتابة وصفات طويلة أو خطوات تحضير) لتفادي البطء في مخطط 7 أيام.
+8. في shoppingNeeds أدرج فقط المواد الناقصة فعلاً (غير المتوفرة أو القريبة تخلص في availableStock)، مصنفة ضمن: "supermarket" أو "produce" أو "meat" أو "other"، وأولوية "essential" أو "optional".
+9. أرجع JSON صالحاً فقط مطابقاً تماماً لهذا المخطط:
+{
+  "coveragePercent": 65,
+  "budgetNote": "ملاحظة قصيرة بالدارجة حول التوازن مع السقف",
+  "days": [
+    {
+      "dayIndex": 1,
+      "dayLabel": "اليوم 1",
+      "lunch": { "title": "جواز بطاطا وزرودية", "usesStock": ["بطاطا", "بصل"] },
+      "dinner": { "title": "شربة فريك خفيفة", "usesStock": ["فريك"] },
+      "toddlerMeal": "نفس جواز البطاطا والزرودية مسلوقين ومطحونين شوية قبل ما تزيدي الحار + ياغورت"
+    }
+  ],
+  "shoppingNeeds": [
+    {
+      "name": "زرودية",
+      "qtyText": "1 كلغ",
+      "qty": 1,
+      "unit": "كلغ",
+      "category": "produce",
+      "estimatedPrice": 120,
+      "priority": "essential"
+    }
+  ]
+}`;
+
+  return { systemPrompt, userPrompt };
+}
+
+function parseAndPostProcessMealPlan(parsedOrText, config) {
+  const parsed = typeof parsedOrText === 'string'
+    ? extractJsonFromAiText(parsedOrText)
+    : parsedOrText;
+
+  if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.days) || !parsed.days.length) {
+    const err = new Error('الذكاء الاصطناعي لم يرجع مخطط أيام صالح.');
+    err.isJsonError = true;
+    throw err;
+  }
+
+  const hh = normalizeHousehold(state.settings.household);
+  const oneMealOnly = hh.mealsPerDay === 'one';
+  const normSlot = (slot) => {
+    if (!slot || typeof slot !== 'object') return null;
+    const title = normalizeAlgerianTerms(String(slot.title || '').trim(), { isFoodContext: true });
+    if (!title) return null;
+    const usesStock = Array.isArray(slot.usesStock)
+      ? slot.usesStock.map(x => normalizeAlgerianTerms(String(x || '').trim(), { isFoodContext: true })).filter(Boolean).slice(0, 8)
+      : [];
+    return { title, usesStock };
+  };
+
+  const days = parsed.days
+    .filter(d => d && typeof d === 'object')
+    .slice(0, config.durationDays)
+    .map((d, idx) => {
+      const lunch = normSlot(d.lunch);
+      const dinner = oneMealOnly ? null : normSlot(d.dinner);
+      const toddlerMeal = config.includeToddlerMenu
+        ? normalizeAlgerianTerms(String(d.toddlerMeal || '').trim(), { isFoodContext: false })
+        : '';
+      return {
+        dayIndex: idx + 1,
+        dayLabel: `اليوم ${idx + 1}`,
+        lunch,
+        dinner,
+        toddlerMeal
+      };
+    })
+    .filter(d => d.lunch || d.dinner);
+
+  if (!days.length) {
+    const err = new Error('المخطط الناتج فارغ بدون وجبات واضحة.');
+    err.isJsonError = true;
+    throw err;
+  }
+
+  const shoppingNeeds = dedupeAndEnrichShoppingNeeds(parsed.shoppingNeeds);
+  const rawCov = Number(parsed.coveragePercent);
+  const coveragePercent = Number.isFinite(rawCov)
+    ? Math.max(0, Math.min(100, Math.round(rawCov)))
+    : (shoppingNeeds.length === 0 ? 100 : 50);
+
+  const budgetNote = normalizeAlgerianTerms(String(parsed.budgetNote || '').trim(), { isFoodContext: false });
+
+  return {
+    id: uid('mp'),
+    durationDays: config.durationDays,
+    budgetStyle: config.budgetStyle,
+    budgetCapDZD: config.budgetCapDZD,
+    includeToddlerMenu: !!config.includeToddlerMenu,
+    householdSnapshot: hh,
+    coveragePercent,
+    budgetNote,
+    days,
+    shoppingNeeds,
+    updatedAt: Date.now()
+  };
+}
+
+function renderPlannerError(message, options = {}) {
+  const container = document.getElementById('mealPlannerResults');
+  if (!container) return;
+  const target = options.settingsTarget || 'key';
+  const shortcutLabel = target === 'model'
+    ? (isKitchenMode() ? '⚙️ افتح المزامنة لتحديث موديل Gemini' : '⚙️ افتح الإعدادات لتحديث موديل Gemini')
+    : (target === 'fallback'
+        ? '⚡ افتح إعدادات المزود الاحتياطي'
+        : (isKitchenMode() ? '⚙️ افتح المزامنة لإعداد الذكاء الاصطناعي' : '⚙️ افتح الإعدادات لإعداد الذكاء الاصطناعي'));
+  const settingsShortcut = options.showSettingsShortcut
+    ? `<button type="button" class="btn btn-outline btn-sm btn-block" style="margin-top:8px;" onclick="openAiKeySettingsFromMeal('${target}')">${shortcutLabel}</button>`
+    : '';
+  const detailHtml = options.detail
+    ? `<div class="muted" style="margin-top:6px;word-break:break-word;">${esc(options.detail)}</div>`
+    : '';
+  container.innerHTML = `
+    <div class="alert alert-danger" style="margin-bottom:0;">
+      <div><b>${esc(message)}</b></div>
+      ${detailHtml}
+      ${settingsShortcut}
+    </div>
+  `;
+}
+
+async function generateSmartMealPlan() {
+  if (plannerIsLoading) return;
+
+  if (!hasAnyTextAiConfigured()) {
+    renderPlannerError('🔑 ما كاينش مفتاح ذكاء اصطناعي محفوظ.', {
+      detail: 'لازم تدخل مفتاح Gemini API المجاني أو مفتاح مزود احتياطي باش تبني مخطط الأيام والأسبوع.',
+      showSettingsShortcut: true
+    });
+    return;
+  }
+
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    renderPlannerError('📴 راك أوفلاين (ما كاينش اتصال بالأنترنت).', {
+      detail: 'بناء المخطط الذكي يحتاج أنترنت. كي ترجع الكونكسيون عاود جرّب.'
+    });
+    return;
+  }
+
+  const capInput = document.getElementById('plannerBudgetCapInput');
+  const rawCap = capInput ? Number(capInput.value) : 0;
+  const budgetCapDZD = (Number.isFinite(rawCap) && rawCap > 0) ? Math.round(rawCap) : 0;
+  const includeToddlerMenu = !!(document.getElementById('plannerIncludeToddler')?.checked);
+
+  const config = {
+    durationDays: plannerDurationDays,
+    budgetStyle: plannerBudgetStyle,
+    budgetCapDZD,
+    includeToddlerMenu
+  };
+
+  const payload = buildCompactPlannerPayload(config);
+  const { systemPrompt, userPrompt } = buildSmartMealPlanPrompt(payload);
+
+  plannerIsLoading = true;
+  plannerExpandedYoutube = {};
+  plannerYoutubeLoading = {};
+  refreshPlannerConfigUI(false);
+
+  const container = document.getElementById('mealPlannerResults');
+  if (container) {
+    container.innerHTML = `
+      <div class="meal-loading">
+        <div class="meal-spinner"></div>
+        <b>جاري بناء مخطط ${config.durationDays === 1 ? 'اليوم' : (config.durationDays + ' أيام')}...</b>
+        <div class="muted" style="margin-top:4px;">نرتّبلك الوجبات حسب الستوك${budgetCapDZD > 0 ? ` وتحت سقف ${fmt(budgetCapDZD)}` : ''} ونحسب النواقص</div>
+      </div>
+    `;
+  }
+
+  try {
+    const result = await callTextAI({
+      systemPrompt,
+      userPrompt,
+      expectJson: true,
+      temperature: 0.65,
+      validate: (raw) => parseAndPostProcessMealPlan(raw, config)
+    });
+
+    const plan = result.data;
+    plan.provider = result.provider || '';
+    plan.providerLabel = result.providerLabel || '';
+    plan.updatedAt = Date.now();
+
+    state.mealPlan = plan;
+    saveState();
+    renderStock();
+    renderMealPlanner();
+    scheduleKitchenSync('generateMealPlan');
+
+    if (result.fallbackUsed) {
+      showToast('⚡ تم بناء المخطط عبر المزود الاحتياطي');
+    } else {
+      showToast(`🗓️ تم بناء مخطط ${plan.days.length === 1 ? 'اليوم' : (plan.days.length + ' أيام')} بنجاح!`, 'ok');
+    }
+  } catch (err) {
+    if (err && err.code === 'BOTH_FAILED') {
+      renderPlannerError('❌ تعذر الاتصال بـ Gemini والمزود الاحتياطي معاً.', {
+        detail: err.detail || 'راجع مفاتيح الذكاء الاصطناعي والأنترنت ثم عاود جرّب.',
+        showSettingsShortcut: true,
+        settingsTarget: 'fallback'
+      });
+    } else if (err && err.code === 'FALLBACK_FAILED') {
+      renderPlannerError(`❌ ${err.message || 'تعذر الاتصال بالمزود الاحتياطي.'}`, {
+        detail: err.detail || 'راجع مفتاح وموديل المزود الاحتياطي في الإعدادات.',
+        showSettingsShortcut: true,
+        settingsTarget: 'fallback'
+      });
+    } else if (err && err.code === 429) {
+      renderPlannerError('⏳ تجاوزت الحد المجاني لـ Gemini API (خطأ 429).', {
+        detail: 'استنى دقيقة وعاود جرّب، ولا أضف مزود احتياطي في الإعدادات.',
+        showSettingsShortcut: true,
+        settingsTarget: 'fallback'
+      });
+    } else if (err && err.code === 403) {
+      renderPlannerError('🔑 مفتاح Gemini API غير صالح أو مرفوض.', {
+        detail: 'تأكد أنك نسخت المفتاح صحيحاً من Google AI Studio.',
+        showSettingsShortcut: true
+      });
+    } else if (err && err.code === 404) {
+      renderPlannerError(`🤖 موديل Gemini (${err.model || getConfiguredAiModel()}) غير متاح (خطأ 404).`, {
+        detail: 'حدّث اسم الموديل في الإعدادات وعاود جرّب.',
+        showSettingsShortcut: true,
+        settingsTarget: 'model'
+      });
+    } else {
+      renderPlannerError('❌ صار خطأ أثناء بناء المخطط.', {
+        detail: (err && err.message) ? err.message : 'عاود جرّب بعد ثواني.'
+      });
+    }
+  } finally {
+    plannerIsLoading = false;
+    refreshPlannerConfigUI(false);
+  }
+}
+
+function renderPlannerYoutubeVideosHtml(slotKey, videos, query) {
+  const cards = videos.map((v, vidIdx) => `
+    <button type="button" class="yt-video-item" onclick="openPlannerYoutubeVideo('${esc(slotKey)}', ${vidIdx})">
+      <div class="yt-thumb-wrap">
+        <img src="${esc(v.thumb)}" alt="" loading="lazy" />
+        <span class="yt-thumb-play">▶</span>
+      </div>
+      <div class="yt-video-meta">
+        <div class="yt-video-title">${esc(v.title)}</div>
+        <div class="yt-video-channel">📺 ${esc(v.channelTitle || 'YouTube')}</div>
+      </div>
+    </button>
+  `).join('');
+
+  const searchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
+  return `
+    <div class="yt-results-head">
+      <span>▶️ فيديوهات مقترحة للوصفة</span>
+      <a href="${esc(searchUrl)}" target="_blank" rel="noopener noreferrer" style="color:#dc2626;text-decoration:none;font-weight:800;">↗️ المزيد</a>
+    </div>
+    <div class="yt-video-list">${cards}</div>
+  `;
+}
+
+function getPlannerSlotDishTitle(dayIdx, mealSlot) {
+  const plan = state.mealPlan;
+  if (!plan || !Array.isArray(plan.days) || !plan.days[dayIdx]) return '';
+  const slotObj = plan.days[dayIdx][mealSlot];
+  return slotObj && slotObj.title ? String(slotObj.title).trim() : '';
+}
+
+function openPlannerYoutubeVideo(slotKey, vidIdx) {
+  const [dayIdxStr, mealSlot] = String(slotKey || '').split('_');
+  const title = getPlannerSlotDishTitle(Number(dayIdxStr), mealSlot);
+  if (!title) return;
+  const query = getDishYoutubeQuery({ name: title });
+  const cached = mealYoutubeCache.get(query.toLowerCase());
+  const video = cached && cached[vidIdx];
+  if (!video) return;
+  openYoutubePlayerModal(video.videoId, video.title, video.channelTitle);
+}
+
+async function handlePlannerDishYoutubeClick(dayIdx, mealSlot) {
+  const title = getPlannerSlotDishTitle(dayIdx, mealSlot);
+  if (!title) return;
+  const slotKey = `${dayIdx}_${mealSlot}`;
+  if (plannerYoutubeLoading[slotKey]) return;
+
+  const query = getDishYoutubeQuery({ name: title });
+  const ytKey = String(state.settings.youtubeApiKey || '').trim();
+
+  if (!ytKey) {
+    openYoutubeSearchExternal(query);
+    return;
+  }
+
+  const cacheKey = query.toLowerCase();
+  const box = document.getElementById('plannerYtBox-' + slotKey);
+  const btn = document.getElementById('plannerYtBtn-' + slotKey);
+
+  if (plannerExpandedYoutube[slotKey] && mealYoutubeCache.has(cacheKey)) {
+    plannerExpandedYoutube[slotKey] = false;
+    if (box) box.style.display = 'none';
+    if (btn) btn.textContent = '🎥 وصفة يوتيوب';
+    return;
+  }
+
+  if (mealYoutubeCache.has(cacheKey)) {
+    const cachedVideos = mealYoutubeCache.get(cacheKey);
+    plannerExpandedYoutube[slotKey] = true;
+    if (box) {
+      box.innerHTML = renderPlannerYoutubeVideosHtml(slotKey, cachedVideos, query);
+      box.style.display = 'block';
+    }
+    if (btn) btn.textContent = '🎥 إخفاء الفيديو';
+    return;
+  }
+
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    openYoutubeSearchExternal(query, '📴 راك أوفلاين — جاري فتح بحث يوتيوب');
+    return;
+  }
+
+  plannerYoutubeLoading[slotKey] = true;
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = '⏳...';
+  }
+  if (box) {
+    box.innerHTML = `<div class="muted" style="text-align:center;padding:8px 0;">⏳ جاري البحث عن فيديوهات الوصفة...</div>`;
+    box.style.display = 'block';
+  }
+
+  try {
+    const apiUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=3&q=${encodeURIComponent(query)}&key=${encodeURIComponent(ytKey)}`;
+    const resp = await fetchWithTimeout(apiUrl, { method: 'GET' }, 12000);
+    if (!resp.ok) {
+      if (box) { box.style.display = 'none'; box.innerHTML = ''; }
+      openYoutubeSearchExternal(query, '⚡ تعذّر البحث داخل التطبيق — جاري فتح يوتيوب');
+      return;
+    }
+    const data = await resp.json().catch(() => ({}));
+    const rawItems = Array.isArray(data && data.items) ? data.items : [];
+    const videos = rawItems
+      .map(item => {
+        const videoId = String(item && item.id && item.id.videoId || '').trim();
+        const sn = (item && item.snippet) || {};
+        const thumbs = sn.thumbnails || {};
+        const thumb = (thumbs.medium && thumbs.medium.url) || (thumbs.high && thumbs.high.url) || (thumbs.default && thumbs.default.url) || '';
+        return {
+          videoId,
+          title: decodeHtmlEntities(sn.title || title),
+          channelTitle: decodeHtmlEntities(sn.channelTitle || ''),
+          thumb
+        };
+      })
+      .filter(v => /^[a-zA-Z0-9_-]{6,20}$/.test(v.videoId))
+      .slice(0, 3);
+
+    if (!videos.length) {
+      if (box) { box.style.display = 'none'; box.innerHTML = ''; }
+      openYoutubeSearchExternal(query, '🔎 جاري فتح نتائج البحث على يوتيوب');
+      return;
+    }
+
+    mealYoutubeCache.set(cacheKey, videos);
+    plannerExpandedYoutube[slotKey] = true;
+    if (box) {
+      box.innerHTML = renderPlannerYoutubeVideosHtml(slotKey, videos, query);
+      box.style.display = 'block';
+    }
+  } catch (err) {
+    if (box) { box.style.display = 'none'; box.innerHTML = ''; }
+    openYoutubeSearchExternal(query, '⚡ تعذّر الاتصال بـ YouTube API — جاري فتح يوتيوب');
+  } finally {
+    plannerYoutubeLoading[slotKey] = false;
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = plannerExpandedYoutube[slotKey] ? '🎥 إخفاء الفيديو' : '🎥 وصفة يوتيوب';
+    }
+  }
+}
+
+async function swapMealPlanDay(dayIdx) {
+  const plan = state.mealPlan;
+  if (!plan || !Array.isArray(plan.days) || !plan.days[dayIdx]) return;
+  if (plannerIsLoading || plannerSwappingDayIdx >= 0) return;
+
+  if (!hasAnyTextAiConfigured()) {
+    showToast('🔑 زيد مفتاح ذكاء اصطناعي في الإعدادات أولاً');
+    return;
+  }
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    showToast('📴 راك أوفلاين — التبديل يحتاج أنترنت');
+    return;
+  }
+
+  const targetDay = plan.days[dayIdx];
+  const excludedTitles = [];
+  plan.days.forEach(d => {
+    if (d.lunch && d.lunch.title) excludedTitles.push(d.lunch.title);
+    if (d.dinner && d.dinner.title) excludedTitles.push(d.dinner.title);
+  });
+
+  const payload = buildCompactPlannerPayload({
+    durationDays: 1,
+    budgetStyle: plan.budgetStyle || plannerBudgetStyle,
+    budgetCapDZD: plan.budgetCapDZD || 0,
+    includeToddlerMenu: !!plan.includeToddlerMenu
+  });
+  const hh = payload.household;
+  const oneMealOnly = hh.mealsPerDay === 'one';
+
+  const systemPrompt = `أنت مخطط وجبات عائلي جزائري عملي واقتصادي. أرجع JSON صالحاً فقط بدون أي نص إضافي أو Markdown.\n\n${ALGERIAN_MARKET_LEXICON_PROMPT}`;
+  const userPrompt = `نريد تبديل وجبات يوم واحد فقط (${targetDay.dayLabel}) داخل مخطط عائلي قائم.
+بيانات العائلة والستوك:
+${JSON.stringify({
+    budgetStyle: payload.budgetStyle,
+    budgetCapDZD: payload.budgetCapDZD,
+    includeToddlerMenu: payload.includeToddlerMenu,
+    household: payload.household,
+    availableStock: payload.availableStock,
+    catalogPrices: payload.catalogPrices
+  })}
+
+الأطباق الموجودة بالفعل في المخطط (ممنوع تكرار أي واحد منها):
+${excludedTitles.join('، ')}
+
+التعليمات:
+1. اقترح بديلاً جزائرياً مختلفاً تماماً لـ ${targetDay.dayLabel} يستعمل availableStock لأقصى حد ويحترم نمط الميزانية وحجم العائلة.
+2. ${oneMealOnly ? 'وجبة رئيسية واحدة فقط: املأ "lunch" واترك "dinner": null.' : 'املأ "lunch" (فطور) و "dinner" (عشاء) بأطباق جزائرية عملية.'}
+3. ${payload.includeToddlerMenu ? 'اكتب "toddlerMeal" كنسخة مكيّفة من نفس الطبق العائلي (بدون طبخ وجبة منفصلة كاملة).' : 'اترك "toddlerMeal": "".'}
+4. في "addedShoppingNeeds" اذكر فقط المكونات الناقصة الجديدة لهذا اليوم غير الموجودة في availableStock (يمكن أن تكون فارغة []).
+5. أرجع JSON صالحاً فقط بهذا الشكل:
+{
+  "lunch": { "title": "اسم الطبق", "usesStock": ["مكون1"] },
+  "dinner": { "title": "اسم العشاء", "usesStock": ["مكون2"] },
+  "toddlerMeal": "",
+  "addedShoppingNeeds": [
+    { "name": "سلعة", "qtyText": "1 كلغ", "qty": 1, "unit": "كلغ", "category": "produce", "estimatedPrice": 120, "priority": "essential" }
+  ]
+}`;
+
+  plannerSwappingDayIdx = dayIdx;
+  renderMealPlanner();
+
+  try {
+    const result = await callTextAI({
+      systemPrompt,
+      userPrompt,
+      expectJson: true,
+      temperature: 0.8,
+      validate: (raw) => {
+        const parsed = typeof raw === 'string' ? extractJsonFromAiText(raw) : raw;
+        if (!parsed || typeof parsed !== 'object' || (!parsed.lunch && !parsed.dinner)) {
+          const e = new Error('رد التبديل غير صالح');
+          e.isJsonError = true;
+          throw e;
+        }
+        const normSlot = (s) => {
+          if (!s || typeof s !== 'object') return null;
+          const title = normalizeAlgerianTerms(String(s.title || '').trim(), { isFoodContext: true });
+          if (!title) return null;
+          const usesStock = Array.isArray(s.usesStock)
+            ? s.usesStock.map(x => normalizeAlgerianTerms(String(x || '').trim(), { isFoodContext: true })).filter(Boolean).slice(0, 8)
+            : [];
+          return { title, usesStock };
+        };
+        const lunch = normSlot(parsed.lunch);
+        const dinner = oneMealOnly ? null : normSlot(parsed.dinner);
+        if (!lunch && !dinner) {
+          const e = new Error('لم يتم اقتراح طبق بديل واضح');
+          e.isJsonError = true;
+          throw e;
+        }
+        return {
+          lunch,
+          dinner,
+          toddlerMeal: payload.includeToddlerMenu
+            ? normalizeAlgerianTerms(String(parsed.toddlerMeal || '').trim(), { isFoodContext: false })
+            : '',
+          addedShoppingNeeds: Array.isArray(parsed.addedShoppingNeeds) ? parsed.addedShoppingNeeds : []
+        };
+      }
+    });
+
+    const swapped = result.data;
+    plan.days[dayIdx] = {
+      dayIndex: targetDay.dayIndex || (dayIdx + 1),
+      dayLabel: targetDay.dayLabel || `اليوم ${dayIdx + 1}`,
+      lunch: swapped.lunch,
+      dinner: swapped.dinner,
+      toddlerMeal: swapped.toddlerMeal
+    };
+
+    if (swapped.addedShoppingNeeds && swapped.addedShoppingNeeds.length) {
+      const existingNeeds = Array.isArray(plan.shoppingNeeds) ? plan.shoppingNeeds : [];
+      const existingKeys = new Set(existingNeeds.map(n => _normalizeDetectText(n.name) || normalizeIngredientKey(n.name)));
+      const newOnes = dedupeAndEnrichShoppingNeeds(swapped.addedShoppingNeeds)
+        .filter(n => {
+          const k = _normalizeDetectText(n.name) || normalizeIngredientKey(n.name);
+          if (!k || existingKeys.has(k)) return false;
+          existingKeys.add(k);
+          return true;
+        });
+      plan.shoppingNeeds = [...existingNeeds, ...newOnes];
+    }
+
+    delete plannerExpandedYoutube[`${dayIdx}_lunch`];
+    delete plannerExpandedYoutube[`${dayIdx}_dinner`];
+
+    plan.updatedAt = Date.now();
+    state.mealPlan = plan;
+    saveState();
+    scheduleKitchenSync('mealPlanSwapDay');
+    showToast(`🔄 تم تبديل ${plan.days[dayIdx].dayLabel} بنجاح!`, 'ok');
+  } catch (err) {
+    showToast(`⚠️ تعذّر تبديل اليوم: ${(err && err.message) ? err.message : 'عاود جرّب'}`);
+  } finally {
+    plannerSwappingDayIdx = -1;
+    renderMealPlanner();
+  }
+}
+
+async function recalculateMealPlanNeeds() {
+  const plan = state.mealPlan;
+  if (!plan || !Array.isArray(plan.days) || !plan.days.length) return;
+  if (plannerIsLoading || plannerRecalcLoading || plannerSwappingDayIdx >= 0) return;
+
+  if (!hasAnyTextAiConfigured()) {
+    showToast('🔑 زيد مفتاح ذكاء اصطناعي في الإعدادات أولاً');
+    return;
+  }
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    showToast('📴 راك أوفلاين — إعادة حساب النواقص تحتاج أنترنت');
+    return;
+  }
+
+  const payload = buildCompactPlannerPayload({
+    durationDays: plan.durationDays,
+    budgetStyle: plan.budgetStyle,
+    budgetCapDZD: plan.budgetCapDZD,
+    includeToddlerMenu: plan.includeToddlerMenu
+  });
+
+  const menuSummary = plan.days.map(d => ({
+    dayLabel: d.dayLabel,
+    lunch: d.lunch ? d.lunch.title : null,
+    dinner: d.dinner ? d.dinner.title : null,
+    toddlerMeal: d.toddlerMeal || ''
+  }));
+
+  const systemPrompt = `أنت خبير اقتصاد منزلي جزائري. احسب فقط المكونات الناقصة بدقة لمخطط الوجبات المرفق مقارنة بالستوك المتوفر. أرجع JSON صالحاً فقط.\n\n${ALGERIAN_MARKET_LEXICON_PROMPT}`;
+  const userPrompt = `المخطط الحالي:
+${JSON.stringify(menuSummary)}
+
+العائلة والستوك والأسعار المرجعية:
+${JSON.stringify({
+    budgetCapDZD: payload.budgetCapDZD,
+    household: payload.household,
+    availableStock: payload.availableStock,
+    catalogPrices: payload.catalogPrices
+  })}
+
+احسب قائمة النواقص الفعلية (shoppingNeeds) غير المتوفرة في availableStock بكميات مضبوطة لحجم العائلة وأسعار جزائرية واقعية، ونسبة تغطية الستوك (coveragePercent).
+أرجع JSON صالحاً فقط:
+{
+  "coveragePercent": 65,
+  "budgetNote": "ملاحظة قصيرة بالدارجة",
+  "shoppingNeeds": [
+    { "name": "زرودية", "qtyText": "1 كلغ", "qty": 1, "unit": "كلغ", "category": "produce", "estimatedPrice": 120, "priority": "essential" }
+  ]
+}`;
+
+  plannerRecalcLoading = true;
+  renderMealPlanner();
+
+  try {
+    const result = await callTextAI({
+      systemPrompt,
+      userPrompt,
+      expectJson: true,
+      temperature: 0.35,
+      validate: (raw) => {
+        const parsed = typeof raw === 'string' ? extractJsonFromAiText(raw) : raw;
+        if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.shoppingNeeds)) {
+          const e = new Error('تعذر استخراج قائمة النواقص');
+          e.isJsonError = true;
+          throw e;
+        }
+        return parsed;
+      }
+    });
+
+    const parsed = result.data;
+    plan.shoppingNeeds = dedupeAndEnrichShoppingNeeds(parsed.shoppingNeeds);
+    if (Number.isFinite(Number(parsed.coveragePercent))) {
+      plan.coveragePercent = Math.max(0, Math.min(100, Math.round(Number(parsed.coveragePercent))));
+    }
+    if (parsed.budgetNote) {
+      plan.budgetNote = normalizeAlgerianTerms(String(parsed.budgetNote).trim(), { isFoodContext: false });
+    }
+    plan.updatedAt = Date.now();
+    state.mealPlan = plan;
+    saveState();
+    scheduleKitchenSync('mealPlanRecalcNeeds');
+    showToast('♻️ تم تحديث حساب النواقص والأسعار بنجاح!', 'ok');
+  } catch (err) {
+    showToast(`⚠️ تعذّر إعادة الحساب: ${(err && err.message) ? err.message : 'عاود جرّب'}`);
+  } finally {
+    plannerRecalcLoading = false;
+    renderMealPlanner();
+  }
+}
+
+function renderMealPlanner() {
+  const container = document.getElementById('mealPlannerResults');
+  if (!container) return;
+  if (plannerIsLoading) return;
+
+  const plan = state.mealPlan;
+  if (!plan || !Array.isArray(plan.days) || !plan.days.length) {
+    if (!hasAnyTextAiConfigured()) {
+      renderPlannerError('🔑 ما كاينش مفتاح ذكاء اصطناعي محفوظ حالياً.', {
+        detail: 'زيد مفتاح Gemini المجاني أو مفتاح مزود احتياطي في الإعدادات باش يخدم مخطط الأيام والأسبوع.',
+        showSettingsShortcut: true
+      });
+    } else {
+      container.innerHTML = `<div class="empty-state" style="padding:18px 10px;"><div class="big">🗓️</div>اختر المدة ونمط الميزانية واضغط <b>"✨ ابني المخطط وخرّج النواقص"</b> باش نرتّبلك وجبات الأسبوع ونحسبلك النواقص تحت السقف.</div>`;
+    }
+    return;
+  }
+
+  // Re-enrich catalog prices live on render so catalog price updates stay fresh
+  const liveNeeds = (plan.shoppingNeeds || []).map((it, idx) => {
+    const catItem = findCatalogItemByName(it.name);
+    const catUnitPrice = catItem ? Math.max(0, Math.round(Number(catItem.price ?? catItem.lastPrice) || 0)) : 0;
+    if (catItem && catUnitPrice > 0) {
+      const catUnitNorm = normalizePlannerUnit(catItem.unit || '');
+      const itemUnitNorm = normalizePlannerUnit(it.unit || '');
+      const sameUnit = !catUnitNorm || !itemUnitNorm || catUnitNorm === itemUnitNorm;
+      const mult = sameUnit ? Math.max(0.25, Number(it.qty) || 1) : 1;
+      const computedCatPrice = Math.max(10, Math.round(catUnitPrice * mult));
+      return { ...it, priceSource: 'catalog', catalogPrice: computedCatPrice, estimatedPrice: computedCatPrice };
+    }
+    return it;
+  });
+  plan.shoppingNeeds = liveNeeds;
+
+  const totalNeeds = getMealPlanTotalNeedsDZD(plan);
+  const cap = Math.max(0, Math.round(Number(plan.budgetCapDZD) || 0));
+  const isOverCap = cap > 0 && totalNeeds > cap;
+  const needsCount = liveNeeds.length;
+
+  let capBadgeHtml = `<span class="planner-cap-badge neutral">💡 سقف مفتوح</span>`;
+  let capCompareTxt = '';
+  if (cap > 0) {
+    capCompareTxt = ` مقابل السقف: <b>${fmt(cap)}</b>`;
+    if (isOverCap) {
+      capBadgeHtml = `<span class="planner-cap-badge warn">⚠️ فوق السقف بـ ${fmt(totalNeeds - cap)}</span>`;
+    } else {
+      capBadgeHtml = `<span class="planner-cap-badge ok">✅ داخل السقف</span>`;
+    }
+  }
+
+  let providerBadgeHtml = '';
+  if (plan.provider === 'fallback') {
+    providerBadgeHtml = `<span class="ai-provider-badge fallback">⚡ ${esc(plan.providerLabel || 'مزود احتياطي')}</span>`;
+  } else if (plan.provider === 'gemini') {
+    providerBadgeHtml = `<span class="ai-provider-badge gemini">✨ ${esc(plan.providerLabel || 'Gemini')}</span>`;
+  }
+  const updatedTimeHtml = plan.updatedAt
+    ? `<span class="muted">🕒 ${esc(formatSyncTime(plan.updatedAt))}</span>`
+    : '';
+
+  const summaryHtml = `
+    ${(providerBadgeHtml || updatedTimeHtml) ? `<div class="ai-provider-bar">${providerBadgeHtml}${updatedTimeHtml}</div>` : ''}
+    <div class="planner-summary-card ${isOverCap ? 'over-cap' : ''}">
+      <div class="planner-summary-stats">
+        <div class="planner-stat-line">
+          <span>📦 الستوك يغطي ~<b>${plan.coveragePercent}%</b> من المخطط</span>
+          ${capBadgeHtml}
+        </div>
+        <div class="planner-stat-line" style="font-weight:700;font-size:12.5px;">
+          <span>💰 النواقص تتقام ~<b>${fmt(totalNeeds)}</b>${capCompareTxt}</span>
+        </div>
+      </div>
+      ${plan.budgetNote ? `<div class="planner-budget-note">💡 ${esc(plan.budgetNote)}</div>` : ''}
+      ${needsCount > 0
+        ? `<button type="button" class="btn btn-primary btn-block" style="margin-bottom:7px;" onclick="openMealPlanNeedsModal()">🛒 مراجعة النواقص وتعمار الليستة (${needsCount})</button>`
+        : `<div class="alert alert-ok" style="margin:0 0 7px;padding:8px 10px;font-size:12.5px;">✅ الستوك يكفي كامل هذا المخطط — ما كاين حتى نواقص للشراء!</div>`}
+      <button type="button" class="btn btn-soft btn-xs btn-block" ${plannerRecalcLoading ? 'disabled' : ''} onclick="recalculateMealPlanNeeds()">${plannerRecalcLoading ? '⏳ جاري إعادة حساب النواقص...' : '♻️ إعادة حساب النواقص حسب الستوك الحالي'}</button>
+    </div>
+  `;
+
+  const renderSlotHtml = (dayIdx, mealSlot, label, slotObj) => {
+    if (!slotObj || !slotObj.title) return '';
+    const slotKey = `${dayIdx}_${mealSlot}`;
+    const ytQuery = getDishYoutubeQuery({ name: slotObj.title });
+    const cachedYts = mealYoutubeCache.get(ytQuery.toLowerCase());
+    const ytOpen = !!(plannerExpandedYoutube[slotKey] && cachedYts && cachedYts.length);
+    const stockTagsHtml = Array.isArray(slotObj.usesStock) && slotObj.usesStock.length
+      ? `<div class="planner-stock-tags">${slotObj.usesStock.map(s => `<span class="planner-stock-tag">📦 ${esc(s)}</span>`).join('')}</div>`
+      : '';
+    return `
+      <div class="planner-meal-slot">
+        <div class="planner-meal-slot-top">
+          <div style="flex:1;min-width:0;">
+            <div class="planner-meal-slot-label">${label}</div>
+            <div class="planner-meal-dish-title" onclick="handlePlannerDishYoutubeClick(${dayIdx}, '${mealSlot}')">${esc(slotObj.title)}</div>
+          </div>
+          <button type="button" id="plannerYtBtn-${slotKey}" class="planner-yt-mini-btn" onclick="handlePlannerDishYoutubeClick(${dayIdx}, '${mealSlot}')">${ytOpen ? '🎥 إخفاء الفيديو' : '🎥 وصفة يوتيوب'}</button>
+        </div>
+        ${stockTagsHtml}
+        <div id="plannerYtBox-${slotKey}" class="yt-results-box" style="display:${ytOpen ? 'block' : 'none'};">${ytOpen ? renderPlannerYoutubeVideosHtml(slotKey, cachedYts, ytQuery) : ''}</div>
+      </div>
+    `;
+  };
+
+  const daysHtml = plan.days.map((day, idx) => {
+    const isSwapping = plannerSwappingDayIdx === idx;
+    const lunchHtml = renderSlotHtml(idx, 'lunch', '☀️ الفطور', day.lunch);
+    const dinnerHtml = (day.dinner && day.dinner.title)
+      ? renderSlotHtml(idx, 'dinner', '🌙 العشاء', day.dinner)
+      : '';
+    const toddlerHtml = day.toddlerMeal
+      ? `<div class="meal-toddler-note"><b>👶 للصغير:</b> ${esc(day.toddlerMeal)}</div>`
+      : '';
+
+    return `
+      <div class="planner-day-card">
+        <div class="planner-day-head">
+          <div class="planner-day-title">📅 ${esc(day.dayLabel || ('اليوم ' + (idx + 1)))}</div>
+          <button type="button" class="btn btn-xs btn-soft" ${isSwapping || plannerSwappingDayIdx >= 0 ? 'disabled' : ''} onclick="swapMealPlanDay(${idx})">${isSwapping ? '⏳ جاري التبديل...' : '🔄 بدّل'}</button>
+        </div>
+        ${lunchHtml}
+        ${dinnerHtml}
+        ${toddlerHtml}
+      </div>
+    `;
+  }).join('');
+
+  container.innerHTML = summaryHtml + daysHtml;
+}
+
+/* Step 3: Shopping Needs Review Modal ("🛒 مراجعة النواقص وتعمار الليستة") */
+function isNeedAlreadyInUnboughtShoppingList(name) {
+  const norm = _normalizeDetectText(name);
+  const key = normalizeIngredientKey(name);
+  return getActiveShoppingList().some(s => {
+    if (s.checked) return false;
+    const sNorm = _normalizeDetectText(s.name);
+    const sKey = normalizeIngredientKey(s.name);
+    return (norm && sNorm === norm) || (key && sKey === key);
+  });
+}
+
+function openMealPlanNeedsModal() {
+  const plan = state.mealPlan;
+  if (!plan || !Array.isArray(plan.shoppingNeeds) || !plan.shoppingNeeds.length) {
+    showToast('✅ ما كاين حتى نواقص حالياً في هذا المخطط');
+    return;
+  }
+
+  plannerNeedsReviewItems = plan.shoppingNeeds.map((it, idx) => {
+    const alreadyInList = isNeedAlreadyInUnboughtShoppingList(it.name);
+    const displayPrice = it.priceSource === 'catalog' && Number(it.catalogPrice) > 0
+      ? Math.round(Number(it.catalogPrice))
+      : Math.round(Number(it.estimatedPrice) || 0);
+    return {
+      idx,
+      id: it.id || `need_${idx}`,
+      name: it.name,
+      qtyText: it.qtyText || `${it.qty || 1} ${it.unit || 'حبة'}`,
+      qty: Number(it.qty) || 1,
+      unit: it.unit || 'حبة',
+      category: it.category || detectDictCategory(it.name),
+      price: Math.max(0, displayPrice),
+      priceSource: it.priceSource === 'catalog' ? 'catalog' : 'estimated',
+      priority: it.priority === 'optional' ? 'optional' : 'essential',
+      alreadyInList,
+      selected: !alreadyInList
+    };
+  });
+
+  renderMealPlanNeedsModal();
+  const modal = document.getElementById('mealPlanNeedsModal');
+  if (modal) modal.classList.add('open');
+}
+
+function toggleMealPlanNeedSelected(idx, checked) {
+  if (!plannerNeedsReviewItems[idx]) return;
+  plannerNeedsReviewItems[idx].selected = !!checked;
+  const card = document.getElementById('needCard-' + idx);
+  if (card) card.classList.toggle('selected', !!checked);
+  updateMealPlanNeedsFooter();
+}
+
+function updateMealPlanNeedQtyText(idx, val) {
+  if (!plannerNeedsReviewItems[idx]) return;
+  plannerNeedsReviewItems[idx].qtyText = String(val || '').trim();
+}
+
+function updateMealPlanNeedPrice(idx, val) {
+  if (!plannerNeedsReviewItems[idx]) return;
+  const num = Number(val);
+  plannerNeedsReviewItems[idx].price = (Number.isFinite(num) && num >= 0) ? Math.round(num) : 0;
+  updateMealPlanNeedsFooter();
+}
+
+function updateMealPlanNeedsFooter() {
+  const selected = plannerNeedsReviewItems.filter(it => it.selected);
+  const selectedCount = selected.length;
+  const selectedTotal = selected.reduce((sum, it) => sum + Math.max(0, Number(it.price) || 0), 0);
+  const cap = state.mealPlan ? Math.max(0, Math.round(Number(state.mealPlan.budgetCapDZD) || 0)) : 0;
+  const overCap = cap > 0 && selectedTotal > cap;
+
+  const totalEl = document.getElementById('mealPlanNeedsTotalText');
+  if (totalEl) {
+    totalEl.textContent = `المجموع المحدد: ${fmt(selectedTotal)}`;
+    totalEl.style.color = overCap ? '#dc2626' : '#059669';
+  }
+
+  const compareEl = document.getElementById('mealPlanNeedsCapCompare');
+  if (compareEl) {
+    if (cap > 0) {
+      compareEl.style.color = overCap ? '#dc2626' : '#047857';
+      compareEl.textContent = overCap
+        ? `⚠️ فوق السقف (${fmt(cap)}) بـ ${fmt(selectedTotal - cap)}`
+        : `✅ داخل السقف (${fmt(cap)})`;
+    } else {
+      compareEl.textContent = '';
+    }
+  }
+
+  const confirmBtn = document.getElementById('mealPlanNeedsConfirmBtn');
+  if (confirmBtn) {
+    confirmBtn.disabled = selectedCount === 0;
+    confirmBtn.textContent = `✅ عمّر الليستة (${selectedCount})`;
+  }
+}
+
+function renderMealPlanNeedsModal() {
+  const body = document.getElementById('mealPlanNeedsBody');
+  const subtitle = document.getElementById('mealPlanNeedsSubtitle');
+  if (!body) return;
+
+  const alreadyCount = plannerNeedsReviewItems.filter(it => it.alreadyInList).length;
+  if (subtitle) {
+    subtitle.textContent = alreadyCount > 0
+      ? `تم إلغاء تحديد ${alreadyCount} سلعة موجودة مسبقاً في الليستة لتفادي التكرار. عدّل الكميات أو الأسعار بحرية.`
+      : 'راجع النواقص وعدّل الكمية أو السعر التقديري قبل تعمار ليستة القضيان.';
+  }
+
+  body.innerHTML = plannerNeedsReviewItems.map((it, idx) => {
+    const catMeta = getDictCategoryMeta(it.category);
+    const sourcePill = it.priceSource === 'catalog'
+      ? `<span class="need-source-pill catalog">📖 من القاموس</span>`
+      : `<span class="need-source-pill est">✨ تقديري</span>`;
+    const existsBadge = it.alreadyInList
+      ? `<span class="need-badge-exists">موجود فالليستة</span>`
+      : '';
+
+    return `
+      <div id="needCard-${idx}" class="need-item-card ${it.selected ? 'selected' : ''} ${it.alreadyInList ? 'in-list' : ''}">
+        <label class="need-item-top" style="cursor:pointer;">
+          <input type="checkbox" ${it.selected ? 'checked' : ''} style="width:19px;height:19px;accent-color:#059669;flex-shrink:0;" onchange="toggleMealPlanNeedSelected(${idx}, this.checked)" />
+          <span class="need-item-name">${esc(it.name)}</span>
+          ${existsBadge}
+          ${sourcePill}
+        </label>
+        <div style="display:flex;align-items:center;gap:5px;margin-bottom:7px;flex-wrap:wrap;">
+          <span class="type-mini-badge">${catMeta.label}</span>
+          <span class="tag ${it.priority === 'optional' ? 'tag-lux' : 'tag-ess'}">${it.priority === 'optional' ? 'كماليات' : 'أساسي'}</span>
+        </div>
+        <div class="need-item-inputs">
+          <div>
+            <label for="needQty-${idx}">الكمية</label>
+            <input id="needQty-${idx}" class="input" type="text" value="${esc(it.qtyText)}" oninput="updateMealPlanNeedQtyText(${idx}, this.value)" />
+          </div>
+          <div>
+            <label for="needPrice-${idx}">السعر التقديري (دج)</label>
+            <input id="needPrice-${idx}" class="input" type="number" inputmode="decimal" min="0" value="${it.price}" oninput="updateMealPlanNeedPrice(${idx}, this.value)" />
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  updateMealPlanNeedsFooter();
+}
+
+function confirmMealPlanShoppingNeeds() {
+  const chosen = plannerNeedsReviewItems.filter(it => it.selected);
+  if (!chosen.length) {
+    showToast('اختر سلعة واحدة على الأقل');
+    return;
+  }
+
+  const now = Date.now();
+  const existingUnboughtKeys = new Set();
+  getActiveShoppingList().forEach(s => {
+    if (!s.checked) {
+      const n1 = _normalizeDetectText(s.name);
+      const n2 = normalizeIngredientKey(s.name);
+      if (n1) existingUnboughtKeys.add(n1);
+      if (n2) existingUnboughtKeys.add(n2);
+    }
+  });
+
+  let addedCount = 0;
+  let skippedCount = 0;
+
+  chosen.forEach(it => {
+    const cleanName = normalizeAlgerianTerms(String(it.name || '').trim().replace(/\s+/g, ' '), { isFoodContext: true });
+    if (!cleanName) return;
+    const norm1 = _normalizeDetectText(cleanName);
+    const norm2 = normalizeIngredientKey(cleanName);
+    if ((norm1 && existingUnboughtKeys.has(norm1)) || (norm2 && existingUnboughtKeys.has(norm2))) {
+      skippedCount++;
+      return;
+    }
+    if (norm1) existingUnboughtKeys.add(norm1);
+    if (norm2) existingUnboughtKeys.add(norm2);
+
+    const catItem = findCatalogItemByName(cleanName);
+    const finalName = catItem ? catItem.name : cleanName;
+    const dc = normalizeDictCategory(it.category || (catItem ? getItemDictCategory(catItem) : ''), finalName);
+    const sc = dictCategoryToStockCategory(dc);
+    const prio = it.priority === 'optional' ? 'optional' : 'essential';
+    const parsed = parsePlannerQtyText(it.qtyText, it.qty || 1, it.unit || (catItem && catItem.unit) || 'حبة');
+    const qty = parsed.qty > 0 ? parsed.qty : 1;
+    const unit = parsed.unit || (catItem && catItem.unit) || 'حبة';
+    const totalEst = Math.max(0, Math.round(Number(it.price) || 0));
+    const unitPrice = (qty > 0 && totalEst > 0) ? Math.round(totalEst / qty) : totalEst;
+
+    state.shoppingList.push({
+      id: uid('sl'),
+      catalogId: catItem ? catItem.id : null,
+      productId: catItem ? catItem.id : null,
+      name: finalName,
+      dictCategory: dc,
+      stockCategory: sc,
+      category: dc === 'other' ? 'other' : stockCategoryToExpenseCategory(sc),
+      unit,
+      qty,
+      qtyText: it.qtyText || `${qty} ${unit}`,
+      price: unitPrice,
+      unitPrice,
+      priority: prio,
+      isLuxury: prio === 'optional',
+      checked: false,
+      urgent: false,
+      updatedAt: now
+    });
+    queueAddedShoppingPush(finalName);
+    addedCount++;
+  });
+
+  // Persist any edited quantities/prices back onto state.mealPlan.shoppingNeeds
+  if (state.mealPlan && Array.isArray(state.mealPlan.shoppingNeeds)) {
+    plannerNeedsReviewItems.forEach(item => {
+      const target = state.mealPlan.shoppingNeeds[item.idx];
+      if (!target) return;
+      target.qtyText = item.qtyText;
+      const parsed = parsePlannerQtyText(item.qtyText, target.qty, target.unit);
+      target.qty = parsed.qty;
+      target.unit = parsed.unit;
+      target.estimatedPrice = item.price;
+      if (target.priceSource === 'catalog') target.catalogPrice = item.price;
+    });
+    state.mealPlan.updatedAt = now;
+  }
+
+  closeModal('mealPlanNeedsModal');
+
+  if (addedCount > 0) {
+    saveState();
+    renderShop();
+    renderMealPlanner();
+    scheduleKitchenSync('mealPlanFillList');
+    showToast(`تمت إضافة ${addedCount} سلع لليستة القضيان ✅`, 'ok');
+  } else if (skippedCount > 0) {
+    showToast('🛒 كل السلع المحددة راهي ديجا في ليستة القضيان!');
+  }
 }
 
 /* =========================
@@ -11348,6 +13157,43 @@ function dedupeCatalogByName(mergedCatalogRaw) {
   return { list: [...dedupedActive, ...deletedCatalog], idRemap };
 }
 
+function mergeMealPlanLWW(localPlan, remotePlan) {
+  const loc = normalizeMealPlan(localPlan);
+  const rem = normalizeMealPlan(remotePlan);
+  if (!loc && !rem) return null;
+  if (!loc) return rem;
+  if (!rem) return loc;
+  return (Number(rem.updatedAt) || 0) > (Number(loc.updatedAt) || 0) ? rem : loc;
+}
+
+function mergeWeeklyCapLWW(localCapMeta, remoteCapMeta, isAdmin, now = Date.now()) {
+  const normMeta = (m) => (m && typeof m === 'object')
+    ? {
+        weeklyGroceryCap: Math.max(0, Math.round(Number(m.weeklyGroceryCap) || 0)),
+        updatedAt: Number(m.updatedAt) || 0
+      }
+    : null;
+  const loc = normMeta(localCapMeta);
+  const rem = normMeta(remoteCapMeta);
+
+  if (isAdmin) {
+    const liveAdminCap = Math.max(0, Math.round(Number(getBudgetGuardStats().weeklyGroceryCap) || 0));
+    if (rem && rem.weeklyGroceryCap === liveAdminCap && rem.updatedAt > 0) {
+      return { weeklyGroceryCap: liveAdminCap, updatedAt: rem.updatedAt };
+    }
+    if (loc && loc.weeklyGroceryCap === liveAdminCap && loc.updatedAt > 0) {
+      return { weeklyGroceryCap: liveAdminCap, updatedAt: loc.updatedAt };
+    }
+    return { weeklyGroceryCap: liveAdminCap, updatedAt: liveAdminCap > 0 || (rem && rem.weeklyGroceryCap > 0) ? now : 0 };
+  }
+
+  // Kitchen Mode: accept remote cap (privacy-safe single number) via LWW
+  if (rem && (!loc || rem.updatedAt >= loc.updatedAt)) {
+    return rem;
+  }
+  return loc || { weeklyGroceryCap: 0, updatedAt: 0 };
+}
+
 function mergeKitchenData(localData, remoteData, now = Date.now()) {
   const mergedStockRaw = mergeByIdLWW(localData.stock, remoteData.stock);
   const mergedCatalogRaw = mergeByIdLWW(localData.catalog, remoteData.catalog);
@@ -11370,13 +13216,17 @@ function mergeKitchenData(localData, remoteData, now = Date.now()) {
   });
 
   const mergedHousehold = mergeHouseholdLWW(localData.household, remoteData.household);
+  const mergedMealPlan = mergeMealPlanLWW(localData.mealPlan, remoteData.mealPlan);
+  const mergedWeeklyCapMeta = mergeWeeklyCapLWW(localData.weeklyCapMeta, remoteData.weeklyCapMeta, !isKitchenMode(), now);
 
   return {
     stock: purgeOldDeleted(dedupedStock, now),
     catalog: purgeOldDeleted(dedupedCatalog, now),
     shoppingList: purgeOldDeleted(remappedShopping, now),
     wasteLog: purgeOldDeleted(mergedWasteRaw, now),
-    household: mergedHousehold
+    household: mergedHousehold,
+    mealPlan: mergedMealPlan,
+    weeklyCapMeta: mergedWeeklyCapMeta
   };
 }
 
@@ -11388,6 +13238,7 @@ function unpackKitchenRemoteRow(remoteRow, now = Date.now()) {
 
   // Optional native separated columns if Supabase schema adds them in the future
   if (Array.isArray(remoteRow?.stock) || Array.isArray(remoteRow?.catalog)) {
+    const rawCap = remoteRow.weekly_grocery_cap ?? remoteRow.weeklyGroceryCap;
     return {
       stock: migrateStockArray(remoteRow.stock || [], now),
       catalog: migrateCatalogArray(remoteRow.catalog || [], now),
@@ -11395,6 +13246,10 @@ function unpackKitchenRemoteRow(remoteRow, now = Date.now()) {
       wasteLog: remoteWasteLog,
       household: (remoteRow && remoteRow.household && typeof remoteRow.household === 'object')
         ? normalizeHousehold(remoteRow.household)
+        : null,
+      mealPlan: normalizeMealPlan(remoteRow.meal_plan || remoteRow.mealPlan),
+      weeklyCapMeta: rawCap !== undefined && rawCap !== null
+        ? { weeklyGroceryCap: Math.max(0, Math.round(Number(rawCap) || 0)), updatedAt: Number(remoteRow.updated_at_ms || now) }
         : null,
       rawProducts: remoteProducts
     };
@@ -11404,6 +13259,8 @@ function unpackKitchenRemoteRow(remoteRow, now = Date.now()) {
   const taggedCatalog = [];
   const untaggedLegacy = [];
   let remoteHousehold = null;
+  let remoteMealPlan = null;
+  let remoteWeeklyCapMeta = null;
   let hasV2Tags = false;
 
   remoteProducts.forEach(entry => {
@@ -11415,6 +13272,15 @@ function unpackKitchenRemoteRow(remoteRow, now = Date.now()) {
     } else if (entry._syncKind === 'household' && entry.payload && typeof entry.payload === 'object') {
       hasV2Tags = true;
       remoteHousehold = normalizeHousehold(entry.payload);
+    } else if (entry._syncKind === 'mealPlan' && entry.payload && typeof entry.payload === 'object') {
+      hasV2Tags = true;
+      remoteMealPlan = normalizeMealPlan(entry.payload);
+    } else if (entry._syncKind === 'weeklyGroceryCap' && entry.payload && typeof entry.payload === 'object') {
+      hasV2Tags = true;
+      remoteWeeklyCapMeta = {
+        weeklyGroceryCap: Math.max(0, Math.round(Number(entry.payload.weeklyGroceryCap) || 0)),
+        updatedAt: Number(entry.payload.updatedAt) || Number(entry.updatedAt) || 0
+      };
     } else if (entry._syncKind === 'stock') {
       hasV2Tags = true;
       const item = normalizeStockItem(entry);
@@ -11436,6 +13302,8 @@ function unpackKitchenRemoteRow(remoteRow, now = Date.now()) {
       shoppingList: remoteShoppingList,
       wasteLog: remoteWasteLog,
       household: remoteHousehold,
+      mealPlan: remoteMealPlan,
+      weeklyCapMeta: remoteWeeklyCapMeta,
       rawProducts: remoteProducts
     };
   }
@@ -11448,11 +13316,13 @@ function unpackKitchenRemoteRow(remoteRow, now = Date.now()) {
     shoppingList: remoteShoppingList,
     wasteLog: remoteWasteLog,
     household: null,
+    mealPlan: null,
+    weeklyCapMeta: null,
     rawProducts: remoteProducts
   };
 }
 
-function packKitchenProductsWire(stock, catalog, household, now = Date.now()) {
+function packKitchenProductsWire(stock, catalog, household, mealPlan, weeklyCapMeta, now = Date.now()) {
   const weekMs = 7 * 86400000;
   const weekBucketTs = Math.floor(now / weekMs) * weekMs;
   const keepAliveTs = (realTs, isDeleted) => {
@@ -11509,6 +13379,34 @@ function packKitchenProductsWire(stock, catalog, household, now = Date.now()) {
     updatedAt: keepAliveTs(hh.updatedAt || 1, false),
     payload: hh
   });
+
+  // 4. Active Smart Meal Plan (bidirectional sync so both phones see the same weekly menu)
+  const normPlan = normalizeMealPlan(mealPlan);
+  if (normPlan) {
+    wire.push({
+      id: '__meta__:mealPlan',
+      _syncKind: 'mealPlan',
+      deleted: true,
+      updatedAt: keepAliveTs(normPlan.updatedAt || 1, false),
+      payload: normPlan
+    });
+  }
+
+  // 5. Privacy-safe weeklyGroceryCap number ONLY (NEVER salary, global expenses, monthlySavingsGoal, or fixedBillsReserve!)
+  if (weeklyCapMeta && typeof weeklyCapMeta === 'object' && (Number(weeklyCapMeta.updatedAt) > 0 || Number(weeklyCapMeta.weeklyGroceryCap) > 0)) {
+    const capVal = Math.max(0, Math.round(Number(weeklyCapMeta.weeklyGroceryCap) || 0));
+    const capTs = Number(weeklyCapMeta.updatedAt) || 1;
+    wire.push({
+      id: '__meta__:weeklyGroceryCap',
+      _syncKind: 'weeklyGroceryCap',
+      deleted: true,
+      updatedAt: keepAliveTs(capTs, false),
+      payload: {
+        weeklyGroceryCap: capVal,
+        updatedAt: capTs
+      }
+    });
+  }
 
   return wire;
 }
@@ -11661,22 +13559,31 @@ async function syncKitchenData(reason = 'auto') {
     const remoteRow = Array.isArray(rows) && rows.length > 0 ? rows[0] : null;
     const unpacked = unpackKitchenRemoteRow(remoteRow, now);
 
-    // 2. Merge locally with strict separation between stock and catalog + LWW household
+    // 2. Merge locally with strict separation between stock and catalog + LWW household, mealPlan & weeklyGroceryCap
     const prevHhUpdatedAt = Number(state.settings.household && state.settings.household.updatedAt) || 0;
+    const prevPlanUpdatedAt = Number(state.mealPlan && state.mealPlan.updatedAt) || 0;
+    const prevCapVal = Number(state.settings.syncedWeeklyGroceryCap) || 0;
     const merged = mergeKitchenData(
       {
         stock: state.stock,
         catalog: state.catalog,
         shoppingList: state.shoppingList,
         wasteLog: state.wasteLog,
-        household: state.settings.household
+        household: state.settings.household,
+        mealPlan: state.mealPlan,
+        weeklyCapMeta: {
+          weeklyGroceryCap: state.settings.syncedWeeklyGroceryCap || 0,
+          updatedAt: state.settings.syncedWeeklyGroceryCapUpdatedAt || 0
+        }
       },
       {
         stock: unpacked.stock,
         catalog: unpacked.catalog,
         shoppingList: unpacked.shoppingList,
         wasteLog: unpacked.wasteLog,
-        household: unpacked.household
+        household: unpacked.household,
+        mealPlan: unpacked.mealPlan,
+        weeklyCapMeta: unpacked.weeklyCapMeta
       },
       now
     );
@@ -11686,6 +13593,11 @@ async function syncKitchenData(reason = 'auto') {
     state.shoppingList = merged.shoppingList;
     state.wasteLog = merged.wasteLog;
     state.settings.household = merged.household;
+    state.mealPlan = merged.mealPlan;
+    if (merged.weeklyCapMeta) {
+      state.settings.syncedWeeklyGroceryCap = Math.max(0, Math.round(Number(merged.weeklyCapMeta.weeklyGroceryCap) || 0));
+      state.settings.syncedWeeklyGroceryCapUpdatedAt = Number(merged.weeklyCapMeta.updatedAt) || 0;
+    }
     saveState();
 
     // Refresh visible view without wiping unsaved Settings form inputs
@@ -11698,8 +13610,24 @@ async function syncKitchenData(reason = 'auto') {
       renderAll();
     }
 
+    // Refresh open planner modal if synced mealPlan or weeklyGroceryCap updated
+    const mealModalEl = document.getElementById('mealSuggestModal');
+    const planChanged = (Number(merged.mealPlan && merged.mealPlan.updatedAt) || 0) > prevPlanUpdatedAt;
+    const capChanged = (Number(state.settings.syncedWeeklyGroceryCap) || 0) !== prevCapVal;
+    if (mealModalEl && mealModalEl.classList.contains('open') && activeMealModalMode === 'planner' && (planChanged || capChanged)) {
+      refreshPlannerConfigUI(false);
+      renderMealPlanner();
+    }
+
     // 3. Conditional Push (only if merged wire payload differs from remote or remote row did not exist)
-    const packedWire = packKitchenProductsWire(merged.stock, merged.catalog, merged.household, now);
+    const packedWire = packKitchenProductsWire(
+      merged.stock,
+      merged.catalog,
+      merged.household,
+      merged.mealPlan,
+      merged.weeklyCapMeta,
+      now
+    );
     const needsPush = !remoteRow ||
       canonicalKitchenPayload(packedWire, merged.shoppingList, merged.wasteLog) !==
       canonicalKitchenPayload(unpacked.rawProducts, unpacked.shoppingList, unpacked.wasteLog);

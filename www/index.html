@@ -1724,15 +1724,21 @@
         <div class="field">
           <label for="setAiModel">🤖 موديل الذكاء الاصطناعي (Gemini Model)</label>
           <input id="setAiModel" class="input mono-input" type="text" placeholder="gemini-2.5-flash" value="gemini-2.5-flash" autocomplete="off" autocapitalize="off" spellcheck="false" />
-          <div class="muted" style="margin-top:4px;">الافتراضي: <code>gemini-2.5-flash</code> — بدّلو هنا إذا تبدّل الموديل مستقبلاً بلا ما تعاود تثبّت التطبيق.</div>
+          <select id="setAiModelSelect" class="input mono-input" style="display:none;margin-top:6px;" onchange="onAiModelSelectChange('admin','gemini')" aria-label="اختر موديل Gemini"></select>
+          <div class="muted" style="margin-top:4px;">يتحدّث تلقائياً إذا انتهت صلاحية الموديل (Auto-Heal)، ولا بدّلو من القائمة بعد الجلب.</div>
         </div>
-        <div class="switch-row" style="margin-bottom:0;padding-top:8px;border-top:1px dashed var(--border);">
+        <div class="switch-row" style="margin-bottom:10px;padding-top:8px;border-top:1px dashed var(--border);">
           <div>
             <div style="font-weight:700;font-size:13.5px;">⚡ وضع توفير الكوطة الذكي (توزيع تلقائي بين الموديل السريع والقوي)</div>
             <div class="muted">يستعمل الموديل السريع للمهام الخفيفة والقوي للمخطط والتحليل لتفادي نفاد الكوطة</div>
           </div>
           <input id="setAiSmartQuota" type="checkbox" class="switch" checked />
         </div>
+        <div class="row" style="margin-bottom:6px;">
+          <button type="button" id="adminTestGeminiBtn" class="btn btn-outline btn-sm" onclick="testGeminiAi('admin')">🧪 اختبار Gemini</button>
+          <button type="button" id="adminRefreshModelsBtn" class="btn btn-soft btn-sm" onclick="discoverAndApplyAiModels('admin')">🔄 جلب أحدث الموديلات الشغّالة تلقائياً</button>
+        </div>
+        <div id="adminTestGeminiResult" style="margin-top:6px;"></div>
       </div>
 
       <!-- AI Fallback Provider Settings -->
@@ -1758,6 +1764,7 @@
         <div class="field">
           <label for="setAiFallbackModel">🤖 اسم الموديل الاحتياطي</label>
           <input id="setAiFallbackModel" class="input mono-input" type="text" placeholder="llama-3.3-70b-versatile" value="llama-3.3-70b-versatile" autocomplete="off" autocapitalize="off" spellcheck="false" />
+          <select id="setAiFallbackModelSelect" class="input mono-input" style="display:none;margin-top:6px;" onchange="onAiModelSelectChange('admin','fallback')" aria-label="اختر الموديل الاحتياطي"></select>
         </div>
         <button type="button" id="adminTestFallbackBtn" class="btn btn-outline btn-sm btn-block" onclick="testFallbackAi('admin')">🧪 اختبار الاحتياطي</button>
         <div id="adminTestFallbackResult" style="margin-top:8px;"></div>
@@ -1976,6 +1983,7 @@
         <div class="field" style="margin-bottom:8px;">
           <label for="kitchenAiModelInput">🤖 موديل الذكاء الاصطناعي (Gemini Model)</label>
           <input id="kitchenAiModelInput" class="input mono-input" type="text" placeholder="gemini-2.5-flash" value="gemini-2.5-flash" autocomplete="off" autocapitalize="off" spellcheck="false" />
+          <select id="kitchenAiModelSelect" class="input mono-input" style="display:none;margin-top:6px;" onchange="onAiModelSelectChange('kitchen','gemini')" aria-label="اختر موديل Gemini"></select>
         </div>
         <div class="switch-row" style="margin-bottom:10px;">
           <div>
@@ -1984,7 +1992,12 @@
           </div>
           <input id="kitchenAiSmartQuota" type="checkbox" class="switch" checked />
         </div>
-        <button type="button" class="btn btn-primary btn-sm btn-block" onclick="saveKitchenAiKey()">💾 حفظ</button>
+        <button type="button" class="btn btn-primary btn-sm btn-block" style="margin-bottom:8px;" onclick="saveKitchenAiKey()">💾 حفظ</button>
+        <div class="row" style="margin-bottom:6px;">
+          <button type="button" id="kitchenTestGeminiBtn" class="btn btn-outline btn-sm" onclick="testGeminiAi('kitchen')">🧪 اختبار Gemini</button>
+          <button type="button" id="kitchenRefreshModelsBtn" class="btn btn-soft btn-sm" onclick="discoverAndApplyAiModels('kitchen')">🔄 جلب أحدث الموديلات الشغّالة تلقائياً</button>
+        </div>
+        <div id="kitchenTestGeminiResult" style="margin-top:6px;"></div>
 
         <details class="fallback-details" id="kitchenFallbackDetails">
           <summary>⚡ مزود الذكاء الاصطناعي الاحتياطي (Fallback)</summary>
@@ -2009,6 +2022,7 @@
             <div class="field" style="margin-bottom:8px;">
               <label for="kitchenAiFallbackModelInput">🤖 اسم الموديل الاحتياطي</label>
               <input id="kitchenAiFallbackModelInput" class="input mono-input" type="text" placeholder="llama-3.3-70b-versatile" value="llama-3.3-70b-versatile" autocomplete="off" autocapitalize="off" spellcheck="false" />
+              <select id="kitchenAiFallbackModelSelect" class="input mono-input" style="display:none;margin-top:6px;" onchange="onAiModelSelectChange('kitchen','fallback')" aria-label="اختر الموديل الاحتياطي"></select>
             </div>
             <div class="row">
               <button type="button" class="btn btn-primary btn-sm" onclick="saveKitchenFallbackAi()">💾 حفظ الاحتياطي</button>
@@ -2656,7 +2670,13 @@ const GEMINI_LITE_MODEL = 'gemini-2.5-flash-lite';
 const DEFAULT_AI_FALLBACK_URL = 'https://api.groq.com/openai/v1/chat/completions';
 const DEFAULT_AI_FALLBACK_MODEL = 'llama-3.3-70b-versatile';
 const GROQ_LITE_MODEL = 'llama-3.1-8b-instant';
-const GROQ_NON_CHAT_MODEL_RE = /(guard|whisper|tts|safeguard)/i;
+const GEMINI_EXCLUDED_MODEL_RE = /(embedding|imagen|veo|tts|audio|robotics|aqa|image|computer-use|deep-research|learnlm|nano-banana|live)/i;
+const GROQ_NON_CHAT_MODEL_RE = /(guard|prompt-guard|safeguard|whisper|tts|audio|playai|orpheus|speech|transcribe|distil-whisper|allam|embed)/i;
+const AI_MODELS_CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes
+const aiModelsSessionCache = {
+  gemini: new Map(),
+  groq: new Map()
+};
 const AI_FALLBACK_PRESETS = {
   groq: {
     label: 'Groq',
@@ -2682,7 +2702,14 @@ function normalizeAiModel(raw) {
 }
 
 function getConfiguredAiModel() {
-  return normalizeAiModel(state && state.settings ? state.settings.aiModel : '');
+  const s = state && state.settings ? state.settings : {};
+  return normalizeAiModel(s.aiModel || s.geminiModel || '');
+}
+
+function getConfiguredGeminiLightModel() {
+  const s = state && state.settings ? state.settings : {};
+  const cleaned = String(s.geminiLightModel || '').trim().replace(/^models\//i, '').trim();
+  return cleaned || GEMINI_LITE_MODEL;
 }
 
 function normalizeAiFallbackUrl(raw) {
@@ -2712,10 +2739,16 @@ function getConfiguredAiFallbackUrl() {
 }
 
 function getConfiguredAiFallbackModel() {
+  const s = state && state.settings ? state.settings : {};
   return normalizeAiFallbackModel(
-    state && state.settings ? state.settings.aiFallbackModel : '',
-    state && state.settings ? state.settings.aiFallbackUrl : ''
+    s.aiFallbackModel || s.groqModel || '',
+    s.aiFallbackUrl || ''
   );
+}
+
+function getConfiguredGroqLightModel() {
+  const s = state && state.settings ? state.settings : {};
+  return sanitizeGroqChatModel(s.groqLightModel, GROQ_LITE_MODEL);
 }
 
 function hasFallbackAiConfigured() {
@@ -2738,7 +2771,18 @@ function detectFallbackProviderLabel(url) {
 
 function isGeminiModelNotFoundError(status, apiMsg, apiStatus) {
   if (status === 404 || apiStatus === 'NOT_FOUND') return true;
-  return /model.*(not found|no longer available|not supported|unavailable|deprecated)|is not found for api version/i.test(String(apiMsg || ''));
+  return /model.*(not found|no longer available|not supported|unavailable|deprecated|decommissioned)|is not found for api version|model_not_found|model_decommissioned/i.test(String(apiMsg || ''));
+}
+
+function isGroqModelNotFoundOrDecommissionedError(status, apiMsg, errCode = '') {
+  const msg = String(apiMsg || '');
+  const codeStr = String(errCode || '');
+  if (status === 404) return true;
+  if (/model_not_found|model_decommissioned/i.test(codeStr)) return true;
+  if (status === 400 && /(model_not_found|model_decommissioned|decommissioned|no longer available|not found|does not exist|text classification|not supported|invalid model)/i.test(msg)) {
+    return true;
+  }
+  return /(model_not_found|model_decommissioned|has been decommissioned|no longer available|does not exist)/i.test(msg);
 }
 
 const DEFAULT_CATEGORIES = [
@@ -3126,10 +3170,14 @@ function createFreshState() {
       aiEnabled: false,
       aiApiKey: '',
       aiModel: DEFAULT_AI_MODEL,
+      geminiModel: DEFAULT_AI_MODEL,
+      geminiLightModel: GEMINI_LITE_MODEL,
       aiSmartQuota: true,
       aiFallbackUrl: DEFAULT_AI_FALLBACK_URL,
       aiFallbackApiKey: '',
       aiFallbackModel: DEFAULT_AI_FALLBACK_MODEL,
+      groqModel: DEFAULT_AI_FALLBACK_MODEL,
+      groqLightModel: GROQ_LITE_MODEL,
       youtubeApiKey: '',
       appMode: 'admin',           // 'admin' | 'kitchen'
       hidePricesInKitchen: true,
@@ -3430,11 +3478,15 @@ function migrateStateObject(parsed) {
       syncedWeeklyGroceryCapUpdatedAt: Number(parsedSettings.syncedWeeklyGroceryCapUpdatedAt) || 0,
       cycleStartDay: normalizeCycleStartDay(parsedSettings.cycleStartDay),
       household: normalizeHousehold(parsedSettings.household),
-      aiModel: normalizeAiModel(parsedSettings.aiModel),
+      aiModel: normalizeAiModel(parsedSettings.aiModel || parsedSettings.geminiModel),
+      geminiModel: normalizeAiModel(parsedSettings.geminiModel || parsedSettings.aiModel),
+      geminiLightModel: normalizeAiModel(parsedSettings.geminiLightModel || GEMINI_LITE_MODEL),
       aiSmartQuota: typeof parsedSettings.aiSmartQuota === 'boolean' ? parsedSettings.aiSmartQuota : true,
       aiFallbackUrl: normalizeAiFallbackUrl(parsedSettings.aiFallbackUrl),
       aiFallbackApiKey: typeof parsedSettings.aiFallbackApiKey === 'string' ? parsedSettings.aiFallbackApiKey.trim() : '',
-      aiFallbackModel: normalizeAiFallbackModel(parsedSettings.aiFallbackModel, parsedSettings.aiFallbackUrl),
+      aiFallbackModel: normalizeAiFallbackModel(parsedSettings.aiFallbackModel || parsedSettings.groqModel, parsedSettings.aiFallbackUrl),
+      groqModel: normalizeAiFallbackModel(parsedSettings.groqModel || parsedSettings.aiFallbackModel, parsedSettings.aiFallbackUrl),
+      groqLightModel: sanitizeGroqChatModel(parsedSettings.groqLightModel, GROQ_LITE_MODEL),
       youtubeApiKey: typeof parsedSettings.youtubeApiKey === 'string' ? parsedSettings.youtubeApiKey.trim() : '',
       appMode: parsedSettings.appMode === 'kitchen' ? 'kitchen' : 'admin',
       hidePricesInKitchen: typeof parsedSettings.hidePricesInKitchen === 'boolean' ? parsedSettings.hidePricesInKitchen : true,
@@ -7834,7 +7886,7 @@ async function readApiResponse(resp) {
   return { rawText, parsed };
 }
 
-function extractApiErrorDetail(parsed, rawText = '', maxLen = 120) {
+function extractApiErrorDetail(parsed, rawText = '', maxLen = 240) {
   const candidate =
     parsed?.error?.message ||
     (typeof parsed?.error === 'string' ? parsed.error : '') ||
@@ -7849,6 +7901,309 @@ function extractApiErrorDetail(parsed, rawText = '', maxLen = 120) {
     .trim();
   if (!clean) return '';
   return clean.length > maxLen ? clean.slice(0, maxLen) : clean;
+}
+
+function makeAiCacheKey(apiKey) {
+  const k = String(apiKey || '').trim();
+  if (!k) return '';
+  return `${k.slice(0, 6)}:${k.slice(-4)}:${k.length}`;
+}
+
+function extractGeminiModelVersion(id) {
+  const m = String(id || '').match(/gemini-(\d+(?:\.\d+)?)/i);
+  return m ? parseFloat(m[1]) : 0;
+}
+
+function isUnstableModelTag(id) {
+  return /(?:^|[-_.])(exp|preview|alpha|beta)(?:$|[-_.\d])/i.test(String(id || ''));
+}
+
+async function fetchAvailableGeminiModels(apiKey, { forceRefresh = false } = {}) {
+  const cleanKey = String(apiKey || '').trim();
+  if (!cleanKey) {
+    const err = new Error('مفتاح Gemini API فارغ');
+    err.code = 400;
+    throw err;
+  }
+  const cacheKey = makeAiCacheKey(cleanKey);
+  const cached = !forceRefresh ? aiModelsSessionCache.gemini.get(cacheKey) : null;
+  if (cached && (Date.now() - cached.fetchedAt) < AI_MODELS_CACHE_TTL_MS) {
+    return {
+      models: [...cached.models],
+      recommendedHeavy: cached.recommendedHeavy,
+      recommendedLight: cached.recommendedLight,
+      fromCache: true
+    };
+  }
+
+  const resp = await fetchWithTimeout(
+    `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(cleanKey)}`,
+    { method: 'GET' },
+    15000
+  );
+  const { rawText, parsed } = await readApiResponse(resp);
+  const data = parsed || {};
+  if (!resp.ok) {
+    const apiMsg = extractApiErrorDetail(data, rawText, 240);
+    const err = new Error(apiMsg ? `HTTP ${resp.status} - ${apiMsg}` : `HTTP ${resp.status}`);
+    err.status = resp.status;
+    err.code = resp.status;
+    err.shortReason = err.message;
+    throw err;
+  }
+
+  const rawModels = Array.isArray(data.models) ? data.models : [];
+  const seen = new Set();
+  const candidates = [];
+  for (let i = 0; i < rawModels.length; i++) {
+    const m = rawModels[i];
+    if (!m || typeof m !== 'object') continue;
+    const methods = Array.isArray(m.supportedGenerationMethods) ? m.supportedGenerationMethods : [];
+    if (!methods.includes('generateContent')) continue;
+    const id = String(m.name || '').trim().replace(/^models\//i, '').trim();
+    if (!id || !/gemini/i.test(id)) continue;
+    if (GEMINI_EXCLUDED_MODEL_RE.test(id)) continue;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    candidates.push(id);
+  }
+
+  const tierScore = (id) => {
+    const low = id.toLowerCase();
+    if (low.includes('flash') && !low.includes('lite') && !low.includes('thinking')) return 4;
+    if (low.includes('flash') && !low.includes('lite')) return 3;
+    if (low.includes('flash') && low.includes('lite')) return 2;
+    if (low.includes('pro')) return 1;
+    return 0;
+  };
+
+  candidates.sort((a, b) => {
+    const va = extractGeminiModelVersion(a);
+    const vb = extractGeminiModelVersion(b);
+    if (vb !== va) return vb - va;
+    const ua = isUnstableModelTag(a) ? 1 : 0;
+    const ub = isUnstableModelTag(b) ? 1 : 0;
+    if (ua !== ub) return ua - ub; // stable before -exp / -preview at same version
+    const ta = tierScore(a);
+    const tb = tierScore(b);
+    if (tb !== ta) return tb - ta;
+    return a.localeCompare(b);
+  });
+
+  if (!candidates.length) {
+    const err = new Error('لم يتم العثور على أي موديل Gemini نصي نشط لهذا المفتاح');
+    err.code = 'NO_MODELS';
+    throw err;
+  }
+
+  const standardFlash = candidates.find(id => /flash/i.test(id) && !/lite/i.test(id) && !/thinking-exp/i.test(id));
+  const anyNonLiteFlash = candidates.find(id => /flash/i.test(id) && !/lite/i.test(id));
+  const recommendedHeavy = standardFlash || anyNonLiteFlash || candidates[0];
+
+  const flashLite = candidates.find(id => /flash.*lite|lite.*flash/i.test(id));
+  const recommendedLight = flashLite || recommendedHeavy;
+
+  const entry = {
+    models: candidates,
+    recommendedHeavy,
+    recommendedLight,
+    fetchedAt: Date.now()
+  };
+  aiModelsSessionCache.gemini.set(cacheKey, entry);
+  return {
+    models: [...candidates],
+    recommendedHeavy,
+    recommendedLight,
+    fromCache: false
+  };
+}
+
+async function fetchAvailableGroqModels(apiKey, { forceRefresh = false } = {}) {
+  const cleanKey = String(apiKey || '').trim();
+  if (!cleanKey) {
+    const err = new Error('مفتاح Groq API فارغ');
+    err.code = 400;
+    throw err;
+  }
+  const cacheKey = makeAiCacheKey(cleanKey);
+  const cached = !forceRefresh ? aiModelsSessionCache.groq.get(cacheKey) : null;
+  if (cached && (Date.now() - cached.fetchedAt) < AI_MODELS_CACHE_TTL_MS) {
+    return {
+      models: [...cached.models],
+      recommendedHeavy: cached.recommendedHeavy,
+      recommendedLight: cached.recommendedLight,
+      fromCache: true
+    };
+  }
+
+  const resp = await fetchWithTimeout(
+    'https://api.groq.com/openai/v1/models',
+    {
+      method: 'GET',
+      headers: { 'Authorization': `Bearer ${cleanKey}` }
+    },
+    15000
+  );
+  const { rawText, parsed } = await readApiResponse(resp);
+  const data = parsed || {};
+  if (!resp.ok) {
+    const apiMsg = extractApiErrorDetail(data, rawText, 240);
+    const err = new Error(apiMsg ? `HTTP ${resp.status} - ${apiMsg}` : `HTTP ${resp.status}`);
+    err.status = resp.status;
+    err.code = resp.status;
+    err.shortReason = err.message;
+    throw err;
+  }
+
+  const rawList = Array.isArray(data.data) ? data.data : [];
+  const seen = new Set();
+  const entries = [];
+  for (let i = 0; i < rawList.length; i++) {
+    const m = rawList[i];
+    if (!m || typeof m !== 'object') continue;
+    if (m.active === false) continue;
+    const id = String(m.id || '').trim();
+    if (!id) continue;
+    if (GROQ_NON_CHAT_MODEL_RE.test(id)) continue;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    entries.push({ id, created: Number(m.created) || 0 });
+  }
+
+  const groqHeavyScore = (id) => {
+    const low = id.toLowerCase();
+    if (/(instant|8b|mini|small|fast|scout)/i.test(low)) return 0;
+    if (low.includes('versatile')) return 6;
+    if (low.includes('llama-4') || low.includes('maverick')) return 5;
+    if (low.includes('70b')) return 5;
+    if (low.includes('120b')) return 4;
+    if (low.includes('qwen')) return 3;
+    if (low.includes('instruct')) return 2;
+    return 1;
+  };
+
+  const groqLightScore = (id) => {
+    const low = id.toLowerCase();
+    if (low.includes('instant')) return 6;
+    if (low.includes('8b')) return 5;
+    if (low.includes('scout')) return 4;
+    if (low.includes('mini')) return 3;
+    if (low.includes('small') || low.includes('fast')) return 2;
+    return 0;
+  };
+
+  entries.sort((a, b) => {
+    const hsDiff = groqHeavyScore(b.id) - groqHeavyScore(a.id);
+    if (hsDiff !== 0) return hsDiff;
+    if (b.created !== a.created) return b.created - a.created;
+    return a.id.localeCompare(b.id);
+  });
+
+  const models = entries.map(e => e.id);
+  if (!models.length) {
+    const err = new Error('لم يتم العثور على أي موديل دردشة Groq نشط لهذا المفتاح');
+    err.code = 'NO_MODELS';
+    throw err;
+  }
+
+  const heavyRanked = [...entries].sort((a, b) => {
+    const d = groqHeavyScore(b.id) - groqHeavyScore(a.id);
+    if (d !== 0) return d;
+    return b.created - a.created;
+  });
+  const recommendedHeavy = (heavyRanked.find(e => groqHeavyScore(e.id) > 0) || heavyRanked[0]).id;
+
+  const lightRanked = [...entries].sort((a, b) => {
+    const d = groqLightScore(b.id) - groqLightScore(a.id);
+    if (d !== 0) return d;
+    return b.created - a.created;
+  });
+  const recommendedLight = (lightRanked.find(e => groqLightScore(e.id) > 0)?.id) || recommendedHeavy;
+
+  const cacheEntry = {
+    models,
+    recommendedHeavy,
+    recommendedLight,
+    fetchedAt: Date.now()
+  };
+  aiModelsSessionCache.groq.set(cacheKey, cacheEntry);
+  return {
+    models: [...models],
+    recommendedHeavy,
+    recommendedLight,
+    fromCache: false
+  };
+}
+
+function populateModelSelectDropdown(selectId, models, selectedValue, recommendedHeavy = '', recommendedLight = '') {
+  const sel = document.getElementById(selectId);
+  if (!sel) return;
+  const list = Array.isArray(models) ? models.filter(Boolean) : [];
+  if (!list.length) {
+    sel.style.display = 'none';
+    return;
+  }
+  const unique = [];
+  const seen = new Set();
+  const addId = (id) => {
+    const clean = String(id || '').trim();
+    if (clean && !seen.has(clean)) {
+      seen.add(clean);
+      unique.push(clean);
+    }
+  };
+  if (selectedValue) addId(selectedValue);
+  list.forEach(addId);
+
+  sel.innerHTML = unique.map(id => {
+    let tag = '';
+    if (id === recommendedHeavy && id === recommendedLight) tag = ' ⭐ (موصى به)';
+    else if (id === recommendedHeavy) tag = ' ⭐ (الأقوى - موصى به)';
+    else if (id === recommendedLight) tag = ' ⚡ (سريع للتوفير)';
+    return `<option value="${esc(id)}"${id === selectedValue ? ' selected' : ''}>${esc(id)}${tag}</option>`;
+  }).join('');
+  sel.value = selectedValue || unique[0];
+  sel.style.display = 'block';
+}
+
+function persistDiscoveredGeminiModels(heavy, light, models = []) {
+  const cleanHeavy = normalizeAiModel(heavy);
+  const cleanLight = normalizeAiModel(light || cleanHeavy);
+  if (state && state.settings) {
+    state.settings.aiModel = cleanHeavy;
+    state.settings.geminiModel = cleanHeavy;
+    state.settings.geminiLightModel = cleanLight;
+    saveState();
+  }
+  ['setAiModel', 'kitchenAiModelInput'].forEach(id => {
+    const inp = document.getElementById(id);
+    if (inp) inp.value = cleanHeavy;
+  });
+  if (models && models.length) {
+    populateModelSelectDropdown('setAiModelSelect', models, cleanHeavy, cleanHeavy, cleanLight);
+    populateModelSelectDropdown('kitchenAiModelSelect', models, cleanHeavy, cleanHeavy, cleanLight);
+  }
+  return { heavy: cleanHeavy, light: cleanLight };
+}
+
+function persistDiscoveredGroqModels(heavy, light, models = []) {
+  const cleanHeavy = sanitizeGroqChatModel(heavy);
+  const cleanLight = sanitizeGroqChatModel(light || cleanHeavy, cleanHeavy);
+  if (state && state.settings) {
+    state.settings.aiFallbackModel = cleanHeavy;
+    state.settings.groqModel = cleanHeavy;
+    state.settings.groqLightModel = cleanLight;
+    saveState();
+  }
+  ['setAiFallbackModel', 'kitchenAiFallbackModelInput'].forEach(id => {
+    const inp = document.getElementById(id);
+    if (inp) inp.value = cleanHeavy;
+  });
+  if (models && models.length) {
+    populateModelSelectDropdown('setAiFallbackModelSelect', models, cleanHeavy, cleanHeavy, cleanLight);
+    populateModelSelectDropdown('kitchenAiFallbackModelSelect', models, cleanHeavy, cleanHeavy, cleanLight);
+  }
+  return { heavy: cleanHeavy, light: cleanLight };
 }
 
 function extractJsonFromAiText(rawText) {
@@ -7909,13 +8264,13 @@ function extractOpenAICompatibleContent(data) {
 
 function formatAiShortReason(err) {
   if (!err) return 'خطأ غير معروف';
-  if (err.shortReason) return err.shortReason;
+  if (err.shortReason) return String(err.shortReason).slice(0, 240);
   if (err.isTimeout || err.code === 'TIMEOUT') return 'انتهت المهلة (Timeout)';
   if (err.status) return `HTTP ${err.status}`;
   if (typeof err.code === 'number') return `HTTP ${err.code}`;
   if (err.isJsonError) return 'JSON غير صالح';
   if (err.name === 'TypeError') return 'خطأ شبكة/اتصال';
-  return String(err.message || 'خطأ').slice(0, 120);
+  return String(err.message || 'خطأ').slice(0, 240);
 }
 
 async function callGeminiText({ apiKey, model, systemPrompt = '', userPrompt, expectJson = true, temperature = 0.7, timeoutMs = 60000 }) {
@@ -7963,7 +8318,7 @@ async function callGeminiText({ apiKey, model, systemPrompt = '', userPrompt, ex
     : '';
 
   if (!resp.ok) {
-    const apiMsg = extractApiErrorDetail(rawJson, respText, 120);
+    const apiMsg = extractApiErrorDetail(rawJson, respText, 240);
     const rawApiMsg = String(rawJson?.error?.message || respText || '');
     const apiStatus = String(rawJson?.error?.status || '').toUpperCase();
     const statusCode = resp.status || 0;
@@ -7993,6 +8348,7 @@ async function callGeminiText({ apiKey, model, systemPrompt = '', userPrompt, ex
       const modelErr = new Error(apiMsg ? `HTTP ${notFoundStatus} - ${apiMsg}` : `HTTP ${notFoundStatus}`);
       modelErr.code = 404;
       modelErr.status = notFoundStatus;
+      modelErr.isModelUnavailable = true;
       modelErr.model = model;
       modelErr.shortReason = apiMsg ? `HTTP ${notFoundStatus} - ${apiMsg}` : `HTTP ${notFoundStatus} (موديل غير متاح)`;
       throw modelErr;
@@ -8015,11 +8371,12 @@ async function callGeminiText({ apiKey, model, systemPrompt = '', userPrompt, ex
   }
 
   const parsedData = expectJson ? extractJsonFromAiText(partText) : partText;
+  const isLiteLabel = /lite/i.test(String(model || ''));
   return {
     data: parsedData,
     rawText: partText,
     provider: 'gemini',
-    providerLabel: model === GEMINI_LITE_MODEL ? 'Gemini Lite' : 'Gemini',
+    providerLabel: isLiteLabel ? 'Gemini Lite' : 'Gemini',
     modelUsed: model,
     fallbackUsed: false
   };
@@ -8088,17 +8445,28 @@ async function callOpenAICompatibleFallback({
   // Unconditional compatibility retry: if endpoint returns any HTTP 400 when response_format is sent,
   // retry once identically without response_format (handles json_validate_failed, unsupported models, etc.)
   if (expectJson && resp.status === 400) {
-    ({ resp, data, rawText } = await sendRequest(false));
+    const rawMsg0 = String(data?.error?.message || rawText || '');
+    const errCode0 = String(data?.error?.code || '');
+    // Skip json_format retry if the model itself is decommissioned/not found so Auto-Heal triggers immediately
+    if (!isGroqModelNotFoundOrDecommissionedError(resp.status, rawMsg0, errCode0)) {
+      ({ resp, data, rawText } = await sendRequest(false));
+    }
   }
 
   if (!resp.ok) {
-    const apiMsg = extractApiErrorDetail(data, rawText, 120);
+    const apiMsg = extractApiErrorDetail(data, rawText, 240);
+    const rawApiMsg = String(data?.error?.message || rawText || '');
+    const apiErrCode = String(data?.error?.code || '');
     const httpDetail = apiMsg ? `HTTP ${resp.status} - ${apiMsg}` : `HTTP ${resp.status}`;
     const err = new Error(httpDetail);
     err.status = resp.status;
     err.code = resp.status;
+    err.apiCode = apiErrCode;
     err.model = cleanModel;
     if (resp.status === 429) err.isQuota429 = true;
+    if (isGroqModelNotFoundOrDecommissionedError(resp.status, rawApiMsg, apiErrCode)) {
+      err.isModelUnavailable = true;
+    }
     err.shortReason = httpDetail;
     throw err;
   }
@@ -8113,7 +8481,8 @@ async function callOpenAICompatibleFallback({
 
   const parsedData = expectJson ? extractJsonFromAiText(content) : content;
   const detectedName = detectFallbackProviderLabel(cleanUrl);
-  const shortTag = (detectedName === 'Groq' && cleanModel === GROQ_LITE_MODEL) ? 'Groq 8B' : detectedName;
+  const isLightGroq = detectedName === 'Groq' && /(instant|8b|scout|mini|small)/i.test(cleanModel);
+  const shortTag = isLightGroq ? 'Groq Fast' : detectedName;
   const providerLabel = shortTag ? `احتياطي (${shortTag})` : 'مزود احتياطي';
 
   return {
@@ -8129,11 +8498,14 @@ async function callOpenAICompatibleFallback({
 
 async function callTextAI({ systemPrompt = '', userPrompt, expectJson = true, temperature = 0.7, validate = null, tier = 'heavy' }) {
   const geminiKey = String(state.settings.aiApiKey || '').trim();
-  const geminiModel = normalizeAiModel(state.settings.aiModel || DEFAULT_AI_MODEL);
+  let geminiHeavy = getConfiguredAiModel();
+  let geminiLight = getConfiguredGeminiLightModel();
+
   const fallbackKey = String(state.settings.aiFallbackApiKey || '').trim();
   const fallbackUrl = String(state.settings.aiFallbackUrl || '').trim();
   const isGroqFallback = /groq\.com/i.test(fallbackUrl);
-  const fallbackModel = normalizeAiFallbackModel(state.settings.aiFallbackModel, fallbackUrl);
+  let primaryFbModel = normalizeAiFallbackModel(state.settings.aiFallbackModel || state.settings.groqModel, fallbackUrl);
+  let groqLight = getConfiguredGroqLightModel();
   const canUseFallback = !!(fallbackKey && fallbackUrl && /^https?:\/\/.+/i.test(fallbackUrl));
 
   const smartQuota = state.settings.aiSmartQuota !== false;
@@ -8147,15 +8519,39 @@ async function callTextAI({ systemPrompt = '', userPrompt, expectJson = true, te
     : (rawSys ? `${rawSys}\n\n${ALGERIAN_MARKET_LEXICON_PROMPT}` : ALGERIAN_MARKET_LEXICON_PROMPT);
 
   const triedModels = [];
+  const triedGeminiSet = new Set();
+  const triedFallbackSet = new Set();
   let geminiErr = null;
   let geminiHad429 = false;
   let fallbackHad429 = false;
+  let geminiHealed = false;
+  let groqHealed = false;
+
+  const isGeminiHealTrigger = (err) => !!(
+    err && (
+      err.isModelUnavailable ||
+      err.code === 404 ||
+      err.status === 404 ||
+      isGeminiModelNotFoundError(err.status, err.message || err.shortReason, '')
+    )
+  );
+
+  const isGroqHealTrigger = (err) => !!(
+    err && (
+      err.isModelUnavailable ||
+      err.code === 404 ||
+      err.status === 404 ||
+      isGroqModelNotFoundOrDecommissionedError(err.status, err.message || err.shortReason, err.apiCode || '')
+    )
+  );
 
   const tryGeminiModel = async (targetModel) => {
-    triedModels.push(targetModel);
+    const cleanTarget = normalizeAiModel(targetModel);
+    triedGeminiSet.add(cleanTarget);
+    triedModels.push(cleanTarget);
     const res = await callGeminiText({
       apiKey: geminiKey,
-      model: targetModel,
+      model: cleanTarget,
       systemPrompt: effectiveSystemPrompt,
       userPrompt,
       expectJson,
@@ -8168,38 +8564,88 @@ async function callTextAI({ systemPrompt = '', userPrompt, expectJson = true, te
     return res;
   };
 
-  // Step 1: Try Gemini with light/heavy model routing + 429 smart downgrade
+  const autoHealGeminiOnce = async () => {
+    if (geminiHealed || !geminiKey) return false;
+    geminiHealed = true;
+    try {
+      const disc = await fetchAvailableGeminiModels(geminiKey, { forceRefresh: true });
+      if (disc && disc.recommendedHeavy) {
+        const saved = persistDiscoveredGeminiModels(disc.recommendedHeavy, disc.recommendedLight, disc.models);
+        geminiHeavy = saved.heavy;
+        geminiLight = saved.light;
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  };
+
+  // Step 1: Try Gemini with light/heavy routing + transparent Auto-Heal on 404 + 429 downgrade
   if (geminiKey) {
     if (effectiveTier === 'light') {
       try {
-        return await tryGeminiModel(GEMINI_LITE_MODEL);
+        return await tryGeminiModel(geminiLight);
       } catch (err) {
         geminiErr = err;
         if (isQuota429Error(err)) geminiHad429 = true;
-        // Silent fallback to user's primary Gemini model if lite model returns 404/model_not_found
-        if (err && err.code === 404 && geminiModel !== GEMINI_LITE_MODEL) {
-          try {
-            return await tryGeminiModel(geminiModel);
-          } catch (err2) {
-            geminiErr = err2;
-            if (isQuota429Error(err2)) geminiHad429 = true;
+        if (isGeminiHealTrigger(err)) {
+          await autoHealGeminiOnce();
+          // Retry discovered light model first if distinct
+          if (!triedGeminiSet.has(geminiLight)) {
+            try {
+              return await tryGeminiModel(geminiLight);
+            } catch (errLight2) {
+              geminiErr = errLight2;
+              if (isQuota429Error(errLight2)) geminiHad429 = true;
+            }
+          }
+          // If light still failed (e.g. 404), try recommendedHeavy before switching to Groq
+          if (isGeminiHealTrigger(geminiErr) && !triedGeminiSet.has(geminiHeavy)) {
+            try {
+              return await tryGeminiModel(geminiHeavy);
+            } catch (errHeavy2) {
+              geminiErr = errHeavy2;
+              if (isQuota429Error(errHeavy2)) geminiHad429 = true;
+            }
           }
         }
       }
     } else {
       try {
-        return await tryGeminiModel(geminiModel);
+        return await tryGeminiModel(geminiHeavy);
       } catch (err) {
         geminiErr = err;
-        if (isQuota429Error(err)) {
-          geminiHad429 = true;
-          // Anti-429: automatically try gemini-2.5-flash-lite once before switching to fallback provider
-          if (geminiModel !== GEMINI_LITE_MODEL) {
+        if (isQuota429Error(err)) geminiHad429 = true;
+        if (isGeminiHealTrigger(err)) {
+          await autoHealGeminiOnce();
+          if (!triedGeminiSet.has(geminiHeavy)) {
             try {
-              return await tryGeminiModel(GEMINI_LITE_MODEL);
+              return await tryGeminiModel(geminiHeavy);
+            } catch (errHeavy2) {
+              geminiErr = errHeavy2;
+              if (isQuota429Error(errHeavy2)) geminiHad429 = true;
+            }
+          }
+        }
+        // Anti-429: automatically try light Gemini model once before switching to fallback provider
+        if (geminiErr && isQuota429Error(geminiErr)) {
+          geminiHad429 = true;
+          if (!triedGeminiSet.has(geminiLight)) {
+            try {
+              return await tryGeminiModel(geminiLight);
             } catch (errLite) {
               geminiErr = errLite;
               if (isQuota429Error(errLite)) geminiHad429 = true;
+              if (isGeminiHealTrigger(errLite)) {
+                await autoHealGeminiOnce();
+                if (!triedGeminiSet.has(geminiLight)) {
+                  try {
+                    return await tryGeminiModel(geminiLight);
+                  } catch (errLite2) {
+                    geminiErr = errLite2;
+                    if (isQuota429Error(errLite2)) geminiHad429 = true;
+                  }
+                }
+              }
             }
           }
         }
@@ -8209,6 +8655,7 @@ async function callTextAI({ systemPrompt = '', userPrompt, expectJson = true, te
 
   const tryFallbackModel = async (targetModel) => {
     const safeModel = isGroqFallback ? sanitizeGroqChatModel(targetModel) : targetModel;
+    triedFallbackSet.add(safeModel);
     triedModels.push(safeModel);
     const fbRes = await callOpenAICompatibleFallback({
       url: fallbackUrl,
@@ -8233,23 +8680,62 @@ async function callTextAI({ systemPrompt = '', userPrompt, expectJson = true, te
     };
   };
 
-  // Step 2: Automatic fallback to OpenAI-compatible provider (with Groq light/heavy routing + anti-429)
+  const autoHealGroqOnce = async () => {
+    if (groqHealed || !isGroqFallback || !fallbackKey) return false;
+    groqHealed = true;
+    try {
+      const disc = await fetchAvailableGroqModels(fallbackKey, { forceRefresh: true });
+      if (disc && disc.recommendedHeavy) {
+        const saved = persistDiscoveredGroqModels(disc.recommendedHeavy, disc.recommendedLight, disc.models);
+        primaryFbModel = saved.heavy;
+        groqLight = saved.light;
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  };
+
+  // Step 2: Automatic fallback to OpenAI-compatible provider (with Groq routing + Auto-Heal + anti-429)
   if (canUseFallback) {
     let fbErr = null;
-    const primaryFbModel = isGroqFallback ? sanitizeGroqChatModel(fallbackModel) : fallbackModel;
+    if (isGroqFallback) {
+      primaryFbModel = sanitizeGroqChatModel(primaryFbModel);
+    }
     if (isGroqFallback && effectiveTier === 'light') {
       try {
-        return await tryFallbackModel(GROQ_LITE_MODEL);
+        return await tryFallbackModel(groqLight);
       } catch (err) {
         fbErr = err;
         if (isQuota429Error(err)) fallbackHad429 = true;
-        const isAuthErr = err && (err.status === 401 || err.status === 403);
-        if (!isAuthErr && primaryFbModel !== GROQ_LITE_MODEL) {
+        if (isGroqHealTrigger(err)) {
+          await autoHealGroqOnce();
+          if (!triedFallbackSet.has(groqLight)) {
+            try {
+              return await tryFallbackModel(groqLight);
+            } catch (err2) {
+              fbErr = err2;
+              if (isQuota429Error(err2)) fallbackHad429 = true;
+            }
+          }
+        }
+        const isAuthErr = fbErr && (fbErr.status === 401 || fbErr.status === 403);
+        if (!isAuthErr && !triedFallbackSet.has(primaryFbModel)) {
           try {
             return await tryFallbackModel(primaryFbModel);
-          } catch (err2) {
-            fbErr = err2;
-            if (isQuota429Error(err2)) fallbackHad429 = true;
+          } catch (err3) {
+            fbErr = err3;
+            if (isQuota429Error(err3)) fallbackHad429 = true;
+            if (isGroqHealTrigger(err3)) {
+              await autoHealGroqOnce();
+              if (!triedFallbackSet.has(primaryFbModel)) {
+                try {
+                  return await tryFallbackModel(primaryFbModel);
+                } catch (err4) {
+                  fbErr = err4;
+                  if (isQuota429Error(err4)) fallbackHad429 = true;
+                }
+              }
+            }
           }
         }
       }
@@ -8258,15 +8744,37 @@ async function callTextAI({ systemPrompt = '', userPrompt, expectJson = true, te
         return await tryFallbackModel(primaryFbModel);
       } catch (err) {
         fbErr = err;
-        if (isQuota429Error(err)) {
-          fallbackHad429 = true;
-          // Anti-429 on Groq heavy: try llama-3.1-8b-instant once before failing
-          if (isGroqFallback && primaryFbModel !== GROQ_LITE_MODEL) {
+        if (isQuota429Error(err)) fallbackHad429 = true;
+        if (isGroqFallback && isGroqHealTrigger(err)) {
+          await autoHealGroqOnce();
+          if (!triedFallbackSet.has(primaryFbModel)) {
             try {
-              return await tryFallbackModel(GROQ_LITE_MODEL);
+              return await tryFallbackModel(primaryFbModel);
+            } catch (err2) {
+              fbErr = err2;
+              if (isQuota429Error(err2)) fallbackHad429 = true;
+            }
+          }
+        }
+        if (fbErr && isGroqFallback && isQuota429Error(fbErr)) {
+          fallbackHad429 = true;
+          if (!triedFallbackSet.has(groqLight)) {
+            try {
+              return await tryFallbackModel(groqLight);
             } catch (errLite) {
               fbErr = errLite;
               if (isQuota429Error(errLite)) fallbackHad429 = true;
+              if (isGroqHealTrigger(errLite)) {
+                await autoHealGroqOnce();
+                if (!triedFallbackSet.has(groqLight)) {
+                  try {
+                    return await tryFallbackModel(groqLight);
+                  } catch (errLite2) {
+                    fbErr = errLite2;
+                    if (isQuota429Error(errLite2)) fallbackHad429 = true;
+                  }
+                }
+              }
             }
           }
         }
@@ -8365,25 +8873,42 @@ Rules:
 - isLuxury is true for snacks/soda/chips/chocolate/sweets, false for essentials.`;
 
     const key = state.settings.aiApiKey.trim();
-    const model = normalizeAiModel(state.settings.aiModel || DEFAULT_AI_MODEL);
+    let model = getConfiguredAiModel();
 
-    const resp = await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{
-          parts: [
-            { text: prompt },
-            { inline_data: { mime_type: 'image/jpeg', data: base64 } }
-          ]
-        }]
-      })
-    }, 25000);
-    const data = await resp.json().catch(() => ({}));
-    const textOut = resp.ok ? data?.candidates?.[0]?.content?.parts?.[0]?.text : null;
+    const sendVisionReq = async (targetModel) => {
+      const resp = await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(targetModel)}:generateContent?key=${encodeURIComponent(key)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{
+            parts: [
+              { text: prompt },
+              { inline_data: { mime_type: 'image/jpeg', data: base64 } }
+            ]
+          }]
+        })
+      }, 25000);
+      const data = await resp.json().catch(() => ({}));
+      const textOut = resp.ok ? data?.candidates?.[0]?.content?.parts?.[0]?.text : null;
+      return { resp, data, textOut };
+    };
+
+    let { resp, data, textOut } = await sendVisionReq(model);
+
+    // Auto-Heal Gemini Vision model once on 404/deprecated model error
+    if (!textOut && isGeminiModelNotFoundError(resp.status, String(data?.error?.message || ''), String(data?.error?.status || '').toUpperCase())) {
+      try {
+        const disc = await fetchAvailableGeminiModels(key, { forceRefresh: true });
+        if (disc && disc.recommendedHeavy && disc.recommendedHeavy !== model) {
+          const saved = persistDiscoveredGeminiModels(disc.recommendedHeavy, disc.recommendedLight, disc.models);
+          model = saved.heavy;
+          ({ resp, data, textOut } = await sendVisionReq(model));
+        }
+      } catch (e) {}
+    }
 
     if (!textOut) {
-      const apiMsg = String(data?.error?.message || '');
+      const apiMsg = extractApiErrorDetail(data, '', 240);
       const apiStatus = String(data?.error?.status || '').toUpperCase();
       if (resp.status === 429 || data?.error?.code === 429 || apiStatus === 'RESOURCE_EXHAUSTED' || resp.status === 503) {
         const busyErr = new Error(apiMsg || ('HTTP ' + resp.status));
@@ -12671,6 +13196,7 @@ function saveKitchenAiKey() {
   const model = normalizeAiModel(modelInp ? modelInp.value : state.settings.aiModel);
   state.settings.aiApiKey = key;
   state.settings.aiModel = model;
+  state.settings.geminiModel = model;
   if (smartQuotaEl) {
     state.settings.aiSmartQuota = !!smartQuotaEl.checked;
   }
@@ -12708,6 +13234,7 @@ function saveKitchenFallbackAi() {
   state.settings.aiFallbackApiKey = key;
   state.settings.aiFallbackUrl = url;
   state.settings.aiFallbackModel = model;
+  state.settings.groqModel = model;
   if (ytKeyEl) {
     state.settings.youtubeApiKey = (ytKeyEl.value || '').trim();
     ytKeyEl.value = state.settings.youtubeApiKey;
@@ -12742,11 +13269,229 @@ function saveKitchenYoutubeKey() {
   showToast(ytKey ? '✅ تم حفظ مفتاح YouTube محلياً' : '🗑️ تم مسح مفتاح YouTube (الفتح التلقائي في يوتيوب)', ytKey ? 'ok' : '');
 }
 
+function getAiDiscoveryFieldIds(scope = 'admin') {
+  if (scope === 'kitchen') {
+    return {
+      geminiKeyId: 'kitchenAiKeyInput',
+      geminiModelId: 'kitchenAiModelInput',
+      geminiSelectId: 'kitchenAiModelSelect',
+      geminiTestBtnId: 'kitchenTestGeminiBtn',
+      geminiTestResultId: 'kitchenTestGeminiResult',
+      refreshBtnId: 'kitchenRefreshModelsBtn',
+      fbKeyId: 'kitchenAiFallbackKeyInput',
+      fbUrlId: 'kitchenAiFallbackUrlInput',
+      fbModelId: 'kitchenAiFallbackModelInput',
+      fbSelectId: 'kitchenAiFallbackModelSelect'
+    };
+  }
+  return {
+    geminiKeyId: 'setAiKey',
+    geminiModelId: 'setAiModel',
+    geminiSelectId: 'setAiModelSelect',
+    geminiTestBtnId: 'adminTestGeminiBtn',
+    geminiTestResultId: 'adminTestGeminiResult',
+    refreshBtnId: 'adminRefreshModelsBtn',
+    fbKeyId: 'setAiFallbackKey',
+    fbUrlId: 'setAiFallbackUrl',
+    fbModelId: 'setAiFallbackModel',
+    fbSelectId: 'setAiFallbackModelSelect'
+  };
+}
+
+function onAiModelSelectChange(scope = 'admin', provider = 'gemini') {
+  const ids = getAiDiscoveryFieldIds(scope);
+  if (provider === 'gemini') {
+    const sel = document.getElementById(ids.geminiSelectId);
+    const inp = document.getElementById(ids.geminiModelId);
+    if (sel && inp && sel.value) {
+      inp.value = sel.value;
+      state.settings.aiModel = normalizeAiModel(sel.value);
+      state.settings.geminiModel = state.settings.aiModel;
+      saveState();
+    }
+  } else {
+    const sel = document.getElementById(ids.fbSelectId);
+    const inp = document.getElementById(ids.fbModelId);
+    const url = String(document.getElementById(ids.fbUrlId)?.value || state.settings.aiFallbackUrl || '').trim();
+    if (sel && inp && sel.value) {
+      const clean = normalizeAiFallbackModel(sel.value, url);
+      inp.value = clean;
+      state.settings.aiFallbackModel = clean;
+      state.settings.groqModel = clean;
+      saveState();
+    }
+  }
+}
+
+async function discoverAndApplyAiModels(scope = 'admin') {
+  const ids = getAiDiscoveryFieldIds(scope);
+  const geminiKey = String(document.getElementById(ids.geminiKeyId)?.value || state.settings.aiApiKey || '').trim();
+  const fbKey = String(document.getElementById(ids.fbKeyId)?.value || state.settings.aiFallbackApiKey || '').trim();
+  const fbUrl = String(document.getElementById(ids.fbUrlId)?.value || state.settings.aiFallbackUrl || '').trim();
+  const isGroq = /groq\.com/i.test(fbUrl || DEFAULT_AI_FALLBACK_URL);
+  const canQueryGroq = !!(fbKey && isGroq);
+  const btn = document.getElementById(ids.refreshBtnId);
+  const resBox = document.getElementById(ids.geminiTestResultId);
+
+  if (!geminiKey && !canQueryGroq) {
+    const msg = '⚠️ أدخل مفتاح Gemini API أو مفتاح Groq أولاً باش نجلبو الموديلات الشغّالة.';
+    if (resBox) resBox.innerHTML = `<div class="alert alert-warn" style="margin:0;">${esc(msg)}</div>`;
+    showToast(msg, 'err');
+    return;
+  }
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    const msg = '📴 راك أوفلاين — جلب الموديلات الشغّالة يحتاج أنترنت.';
+    if (resBox) resBox.innerHTML = `<div class="alert alert-warn" style="margin:0;">${esc(msg)}</div>`;
+    showToast(msg, 'err');
+    return;
+  }
+
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = '⏳ جاري جلب الموديلات...';
+  }
+  if (resBox) {
+    resBox.innerHTML = `<div class="alert alert-info" style="margin:0;">⏳ جاري فحص أحدث الموديلات الشغّالة على حسابك...</div>`;
+  }
+
+  try {
+    const [gemSettled, groqSettled] = await Promise.allSettled([
+      geminiKey ? fetchAvailableGeminiModels(geminiKey, { forceRefresh: true }) : Promise.resolve(null),
+      canQueryGroq ? fetchAvailableGroqModels(fbKey, { forceRefresh: true }) : Promise.resolve(null)
+    ]);
+
+    const toastParts = [];
+    const detailLines = [];
+    const errors = [];
+
+    if (geminiKey) {
+      if (gemSettled.status === 'fulfilled' && gemSettled.value) {
+        const g = gemSettled.value;
+        persistDiscoveredGeminiModels(g.recommendedHeavy, g.recommendedLight, g.models);
+        toastParts.push(`Gemini (${g.recommendedHeavy})`);
+        detailLines.push(`✨ <b>Gemini:</b> <code>${esc(g.recommendedHeavy)}</code> | سريع: <code>${esc(g.recommendedLight)}</code> (${g.models.length} موديل نشط)`);
+      } else if (gemSettled.status === 'rejected') {
+        errors.push(`Gemini: ${formatAiShortReason(gemSettled.reason)}`);
+      }
+    }
+
+    if (canQueryGroq) {
+      if (groqSettled.status === 'fulfilled' && groqSettled.value) {
+        const q = groqSettled.value;
+        persistDiscoveredGroqModels(q.recommendedHeavy, q.recommendedLight, q.models);
+        toastParts.push(`Groq (${q.recommendedHeavy})`);
+        detailLines.push(`⚡ <b>Groq:</b> <code>${esc(q.recommendedHeavy)}</code> | سريع: <code>${esc(q.recommendedLight)}</code> (${q.models.length} موديل نشط)`);
+      } else if (groqSettled.status === 'rejected') {
+        errors.push(`Groq: ${formatAiShortReason(groqSettled.reason)}`);
+      }
+    }
+
+    if (toastParts.length) {
+      const toastMsg = `تم تحديث الموديلات: ${toastParts.join(' | ')} ✅`;
+      if (resBox) {
+        resBox.innerHTML = `<div class="alert alert-ok" style="margin:0;">✅ <b>تم جلب أحدث الموديلات الشغّالة!</b><div style="font-size:12px;margin-top:4px;line-height:1.55;">${detailLines.join('<br/>')}${errors.length ? `<br/><span style="color:#b91c1c;">⚠️ ${esc(errors.join(' | '))}</span>` : ''}</div></div>`;
+      }
+      showToast(toastMsg, 'ok');
+    } else {
+      const errTxt = errors.join(' | ') || 'تعذّر جلب قائمة الموديلات';
+      if (resBox) {
+        resBox.innerHTML = `<div class="alert alert-danger" style="margin:0;">❌ <b>فشل جلب الموديلات:</b><br/><span style="font-size:12px;word-break:break-word;">${esc(errTxt)}</span></div>`;
+      }
+      showToast(`❌ فشل جلب الموديلات: ${errTxt.slice(0, 120)}`, 'err');
+    }
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = '🔄 جلب أحدث الموديلات الشغّالة تلقائياً';
+    }
+  }
+}
+
+async function testGeminiAi(scope = 'admin') {
+  const ids = getAiDiscoveryFieldIds(scope);
+  const key = String(document.getElementById(ids.geminiKeyId)?.value || '').trim();
+  let model = normalizeAiModel(document.getElementById(ids.geminiModelId)?.value || state.settings.aiModel);
+  const btn = document.getElementById(ids.geminiTestBtnId);
+  const resBox = document.getElementById(ids.geminiTestResultId);
+
+  if (!key) {
+    const msg = '⚠️ أدخل مفتاح Gemini API أولاً قبل الاختبار.';
+    if (resBox) resBox.innerHTML = `<div class="alert alert-warn" style="margin:0;">${esc(msg)}</div>`;
+    showToast(msg, 'err');
+    return;
+  }
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    const msg = '📴 راك أوفلاين — الاتصال بالأنترنت مطلوب لاختبار Gemini.';
+    if (resBox) resBox.innerHTML = `<div class="alert alert-warn" style="margin:0;">${esc(msg)}</div>`;
+    showToast(msg, 'err');
+    return;
+  }
+
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = '⏳ جاري اختبار Gemini...';
+  }
+  if (resBox) {
+    resBox.innerHTML = `<div class="alert alert-info" style="margin:0;">⏳ جاري إرسال اختبار سريع إلى <b>Gemini</b> (<code>${esc(model)}</code>)...</div>`;
+  }
+
+  let healedInfo = '';
+  try {
+    let result;
+    try {
+      result = await callGeminiText({
+        apiKey: key,
+        model,
+        systemPrompt: '',
+        userPrompt: 'أجب بكلمة: جاهز',
+        expectJson: false,
+        temperature: 0.1,
+        timeoutMs: 20000
+      });
+    } catch (firstErr) {
+      if (firstErr && (firstErr.isModelUnavailable || firstErr.code === 404 || firstErr.status === 404)) {
+        const disc = await fetchAvailableGeminiModels(key, { forceRefresh: true });
+        const saved = persistDiscoveredGeminiModels(disc.recommendedHeavy, disc.recommendedLight, disc.models);
+        model = saved.heavy;
+        healedInfo = ` • تم التصحيح التلقائي (${disc.models.length} موديل نشط)`;
+        result = await callGeminiText({
+          apiKey: key,
+          model,
+          systemPrompt: '',
+          userPrompt: 'أجب بكلمة: جاهز',
+          expectJson: false,
+          temperature: 0.1,
+          timeoutMs: 20000
+        });
+      } else {
+        throw firstErr;
+      }
+    }
+    const reply = String(result.rawText || result.data || '').trim().slice(0, 60) || 'جاهز';
+    if (resBox) {
+      resBox.innerHTML = `<div class="alert alert-ok" style="margin:0;">✅ <b>نجح الاتصال بـ Gemini!</b><br/><span style="font-size:12px;">الموديل: <code>${esc(model)}</code> — الرد: «${esc(reply)}»${esc(healedInfo)}</span></div>`;
+    }
+    showToast(healedInfo ? `✅ تم تحديث موديل Gemini إلى ${model} وهو شغّال!` : `✅ Gemini شغّال (${reply})`, 'ok');
+  } catch (err) {
+    const errDetail = formatAiShortReason(err);
+    if (resBox) {
+      resBox.innerHTML = `<div class="alert alert-danger" style="margin:0;">❌ <b>فشل اختبار Gemini:</b><br/><span style="font-size:12px;word-break:break-word;">${esc(errDetail)}</span></div>`;
+    }
+    showToast(`❌ فشل اختبار Gemini: ${errDetail.slice(0, 120)}`, 'err');
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = '🧪 اختبار Gemini';
+    }
+  }
+}
+
 async function testFallbackAi(scope = 'admin') {
   const { keyId, urlId, modelId, testBtnId, testResultId } = getFallbackFieldIds(scope);
   const key = String(document.getElementById(keyId)?.value || '').trim();
   const rawUrl = String(document.getElementById(urlId)?.value || '').trim();
-  const model = normalizeAiFallbackModel(document.getElementById(modelId)?.value, rawUrl);
+  const isGroq = /groq\.com/i.test(rawUrl);
+  let model = normalizeAiFallbackModel(document.getElementById(modelId)?.value, rawUrl);
   const btn = document.getElementById(testBtnId);
   const resBox = document.getElementById(testResultId);
 
@@ -12775,32 +13520,55 @@ async function testFallbackAi(scope = 'admin') {
     btn.textContent = '⏳ جاري اختبار الاحتياطي...';
   }
   if (resBox) {
-    resBox.innerHTML = `<div class="alert alert-info" style="margin:0;">⏳ جاري إرسال اختبار سريع إلى <b>${esc(label)}</b>...</div>`;
+    resBox.innerHTML = `<div class="alert alert-info" style="margin:0;">⏳ جاري إرسال اختبار سريع إلى <b>${esc(label)}</b> (<code>${esc(model)}</code>)...</div>`;
   }
 
+  let healedInfo = '';
   try {
-    const result = await callOpenAICompatibleFallback({
-      url: rawUrl,
-      apiKey: key,
-      model,
-      systemPrompt: '',
-      userPrompt: 'أجب بكلمة: جاهز',
-      expectJson: false,
-      temperature: 0.1,
-      timeoutMs: 20000
-    });
+    let result;
+    try {
+      result = await callOpenAICompatibleFallback({
+        url: rawUrl,
+        apiKey: key,
+        model,
+        systemPrompt: '',
+        userPrompt: 'أجب بكلمة: جاهز',
+        expectJson: false,
+        temperature: 0.1,
+        timeoutMs: 20000
+      });
+    } catch (firstErr) {
+      if (isGroq && firstErr && (firstErr.isModelUnavailable || firstErr.status === 404 || isGroqModelNotFoundOrDecommissionedError(firstErr.status, firstErr.message || firstErr.shortReason, firstErr.apiCode || ''))) {
+        const disc = await fetchAvailableGroqModels(key, { forceRefresh: true });
+        const saved = persistDiscoveredGroqModels(disc.recommendedHeavy, disc.recommendedLight, disc.models);
+        model = saved.heavy;
+        healedInfo = ` • تم التصحيح التلقائي (${disc.models.length} موديل نشط)`;
+        result = await callOpenAICompatibleFallback({
+          url: rawUrl,
+          apiKey: key,
+          model,
+          systemPrompt: '',
+          userPrompt: 'أجب بكلمة: جاهز',
+          expectJson: false,
+          temperature: 0.1,
+          timeoutMs: 20000
+        });
+      } else {
+        throw firstErr;
+      }
+    }
     const reply = String(result.rawText || result.data || '').trim().slice(0, 60) || 'جاهز';
-    const okMsg = `✅ ${label} شغّال (${reply})`;
+    const okMsg = healedInfo ? `✅ تم تحديث موديل ${label} إلى ${model} وهو شغّال!` : `✅ ${label} شغّال (${reply})`;
     if (resBox) {
-      resBox.innerHTML = `<div class="alert alert-ok" style="margin:0;">✅ <b>نجح الاتصال بـ ${esc(label)}!</b><br/><span style="font-size:12px;">الموديل: <code>${esc(model)}</code> — الرد: «${esc(reply)}»</span></div>`;
+      resBox.innerHTML = `<div class="alert alert-ok" style="margin:0;">✅ <b>نجح الاتصال بـ ${esc(label)}!</b><br/><span style="font-size:12px;">الموديل: <code>${esc(model)}</code> — الرد: «${esc(reply)}»${esc(healedInfo)}</span></div>`;
     }
     showToast(okMsg, 'ok');
   } catch (err) {
-    const errDetail = (err && err.message) ? err.message : 'خطأ غير معروف';
+    const errDetail = formatAiShortReason(err);
     if (resBox) {
       resBox.innerHTML = `<div class="alert alert-danger" style="margin:0;">❌ <b>فشل اختبار ${esc(label)}:</b><br/><span style="font-size:12px;word-break:break-word;">${esc(errDetail)}</span></div>`;
     }
-    showToast(`❌ فشل اختبار الاحتياطي: ${errDetail.slice(0, 90)}`, 'err');
+    showToast(`❌ فشل اختبار الاحتياطي: ${errDetail.slice(0, 120)}`, 'err');
   } finally {
     if (btn) {
       btn.disabled = false;
@@ -13112,13 +13880,17 @@ function decodeBase64Utf8(b64) {
 }
 
 function buildKitchenPairingCode(cfg) {
+  const cleanGeminiModel = normalizeAiModel(cfg.geminiModel || cfg.aiModel);
+  const cleanGeminiLight = normalizeAiModel(cfg.geminiLightModel || GEMINI_LITE_MODEL);
   const payload = {
     supabaseUrl: cleanSupabaseUrl(cfg.supabaseUrl),
     supabaseKey: String(cfg.supabaseKey || '').trim(),
     familyKey: String(cfg.familyKey || '').trim(),
     hidePricesInKitchen: cfg.hidePricesInKitchen !== false,
     kitchenPin: String(cfg.kitchenPin || '').trim(),
-    aiModel: normalizeAiModel(cfg.aiModel),
+    aiModel: cleanGeminiModel,
+    geminiModel: cleanGeminiModel,
+    geminiLightModel: cleanGeminiLight,
     household: normalizeHousehold(cfg.household)
   };
   const aiApiKey = String(cfg.aiApiKey || '').trim();
@@ -13127,7 +13899,8 @@ function buildKitchenPairingCode(cfg) {
   }
   const aiFallbackUrl = String(cfg.aiFallbackUrl || '').trim();
   const aiFallbackApiKey = String(cfg.aiFallbackApiKey || '').trim();
-  const aiFallbackModel = String(cfg.aiFallbackModel || '').trim();
+  const aiFallbackModel = String(cfg.groqModel || cfg.aiFallbackModel || '').trim();
+  const groqLightModel = String(cfg.groqLightModel || '').trim();
   if (aiFallbackUrl) {
     payload.aiFallbackUrl = aiFallbackUrl;
   }
@@ -13136,6 +13909,10 @@ function buildKitchenPairingCode(cfg) {
   }
   if (aiFallbackModel) {
     payload.aiFallbackModel = aiFallbackModel;
+    payload.groqModel = aiFallbackModel;
+  }
+  if (groqLightModel) {
+    payload.groqLightModel = groqLightModel;
   }
   const youtubeApiKey = String(cfg.youtubeApiKey || '').trim();
   if (youtubeApiKey) {
@@ -13156,6 +13933,7 @@ async function copyKitchenPairingCode() {
   const effectiveAiKey = formAiKey || String(state.settings.aiApiKey || '').trim();
   const formAiModelEl = document.getElementById('setAiModel');
   const effectiveAiModel = normalizeAiModel(formAiModelEl ? formAiModelEl.value : state.settings.aiModel);
+  const effectiveGeminiLight = getConfiguredGeminiLightModel();
 
   const formFbKey = (document.getElementById('setAiFallbackKey')?.value || '').trim();
   const effectiveFbKey = formFbKey || String(state.settings.aiFallbackApiKey || '').trim();
@@ -13163,6 +13941,7 @@ async function copyKitchenPairingCode() {
   const effectiveFbUrl = normalizeAiFallbackUrl(formFbUrlRaw || state.settings.aiFallbackUrl);
   const formFbModelRaw = (document.getElementById('setAiFallbackModel')?.value || '').trim();
   const effectiveFbModel = normalizeAiFallbackModel(formFbModelRaw || state.settings.aiFallbackModel, effectiveFbUrl);
+  const effectiveGroqLight = getConfiguredGroqLightModel();
   const formYtKey = (document.getElementById('setYoutubeApiKey')?.value || '').trim();
   const effectiveYtKey = formYtKey || String(state.settings.youtubeApiKey || '').trim();
 
@@ -13197,6 +13976,8 @@ async function copyKitchenPairingCode() {
     state.settings.aiApiKey = formAiKey;
   }
   state.settings.aiModel = effectiveAiModel;
+  state.settings.geminiModel = effectiveAiModel;
+  state.settings.geminiLightModel = effectiveGeminiLight;
   if (formFbKey) {
     state.settings.aiFallbackApiKey = formFbKey;
   }
@@ -13204,6 +13985,8 @@ async function copyKitchenPairingCode() {
     state.settings.aiFallbackUrl = effectiveFbUrl;
   }
   state.settings.aiFallbackModel = effectiveFbModel;
+  state.settings.groqModel = effectiveFbModel;
+  state.settings.groqLightModel = effectiveGroqLight;
   if (formYtKey) {
     state.settings.youtubeApiKey = formYtKey;
   }
@@ -13218,9 +14001,13 @@ async function copyKitchenPairingCode() {
     household: readHouseholdForm('admin'),
     aiApiKey: includeAiKey ? effectiveAiKey : '',
     aiModel: effectiveAiModel,
+    geminiModel: effectiveAiModel,
+    geminiLightModel: effectiveGeminiLight,
     aiFallbackUrl: includeAiKey && effectiveFbKey ? state.settings.aiFallbackUrl : '',
     aiFallbackApiKey: includeAiKey ? effectiveFbKey : '',
     aiFallbackModel: includeAiKey && effectiveFbKey ? effectiveFbModel : '',
+    groqModel: includeAiKey && effectiveFbKey ? effectiveFbModel : '',
+    groqLightModel: includeAiKey && effectiveFbKey ? effectiveGroqLight : '',
     youtubeApiKey: includeAiKey ? effectiveYtKey : ''
   });
 
@@ -13277,10 +14064,16 @@ function activateKitchenWithPairingCode(inputId) {
   const hidePricesInKitchen = decoded && typeof decoded.hidePricesInKitchen === 'boolean' ? decoded.hidePricesInKitchen : true;
   const kitchenPin = decoded && typeof decoded.kitchenPin === 'string' ? decoded.kitchenPin.trim() : '';
   const pairedAiKey = decoded && typeof decoded.aiApiKey === 'string' ? decoded.aiApiKey.trim() : '';
-  const pairedAiModel = normalizeAiModel(decoded && typeof decoded.aiModel === 'string' ? decoded.aiModel : '');
+  const pairedAiModel = normalizeAiModel(decoded && typeof (decoded.geminiModel || decoded.aiModel) === 'string' ? (decoded.geminiModel || decoded.aiModel) : '');
+  const pairedGeminiLight = decoded && typeof decoded.geminiLightModel === 'string' && decoded.geminiLightModel.trim()
+    ? normalizeAiModel(decoded.geminiLightModel)
+    : '';
   const pairedFallbackUrl = decoded && typeof decoded.aiFallbackUrl === 'string' ? decoded.aiFallbackUrl.trim() : '';
   const pairedFallbackKey = decoded && typeof decoded.aiFallbackApiKey === 'string' ? decoded.aiFallbackApiKey.trim() : '';
-  const pairedFallbackModel = decoded && typeof decoded.aiFallbackModel === 'string' ? decoded.aiFallbackModel.trim() : '';
+  const pairedFallbackModel = decoded && typeof (decoded.groqModel || decoded.aiFallbackModel) === 'string' ? (decoded.groqModel || decoded.aiFallbackModel).trim() : '';
+  const pairedGroqLight = decoded && typeof decoded.groqLightModel === 'string' && decoded.groqLightModel.trim()
+    ? sanitizeGroqChatModel(decoded.groqLightModel, GROQ_LITE_MODEL)
+    : '';
   const pairedYoutubeKey = decoded && typeof decoded.youtubeApiKey === 'string' ? decoded.youtubeApiKey.trim() : '';
   const pairedHousehold = decoded && decoded.household && typeof decoded.household === 'object' ? normalizeHousehold(decoded.household) : null;
 
@@ -13309,6 +14102,10 @@ function activateKitchenWithPairingCode(inputId) {
     state.settings.aiApiKey = pairedAiKey;
   }
   state.settings.aiModel = pairedAiModel;
+  state.settings.geminiModel = pairedAiModel;
+  if (pairedGeminiLight) {
+    state.settings.geminiLightModel = pairedGeminiLight;
+  }
   if (pairedFallbackUrl && /^https?:\/\/.+/i.test(pairedFallbackUrl)) {
     state.settings.aiFallbackUrl = pairedFallbackUrl;
   }
@@ -13316,7 +14113,12 @@ function activateKitchenWithPairingCode(inputId) {
     state.settings.aiFallbackApiKey = pairedFallbackKey;
   }
   if (pairedFallbackModel) {
-    state.settings.aiFallbackModel = pairedFallbackModel;
+    const cleanFb = normalizeAiFallbackModel(pairedFallbackModel, state.settings.aiFallbackUrl);
+    state.settings.aiFallbackModel = cleanFb;
+    state.settings.groqModel = cleanFb;
+  }
+  if (pairedGroqLight) {
+    state.settings.groqLightModel = pairedGroqLight;
   }
   if (pairedYoutubeKey) {
     state.settings.youtubeApiKey = pairedYoutubeKey;
@@ -13404,12 +14206,16 @@ function saveAllSettings() {
 
   state.settings.aiEnabled = document.getElementById('setAiEnabled').checked;
   state.settings.aiApiKey = (document.getElementById('setAiKey').value || '').trim();
-  state.settings.aiModel = normalizeAiModel(document.getElementById('setAiModel')?.value);
+  const savedGeminiModel = normalizeAiModel(document.getElementById('setAiModel')?.value);
+  state.settings.aiModel = savedGeminiModel;
+  state.settings.geminiModel = savedGeminiModel;
   const setAiSmartQuotaEl = document.getElementById('setAiSmartQuota');
   if (setAiSmartQuotaEl) state.settings.aiSmartQuota = !!setAiSmartQuotaEl.checked;
   state.settings.aiFallbackUrl = normalizeAiFallbackUrl(rawFallbackUrl);
   state.settings.aiFallbackApiKey = rawFallbackKey;
-  state.settings.aiFallbackModel = normalizeAiFallbackModel(rawFallbackModel, state.settings.aiFallbackUrl);
+  const savedFbModel = normalizeAiFallbackModel(rawFallbackModel, state.settings.aiFallbackUrl);
+  state.settings.aiFallbackModel = savedFbModel;
+  state.settings.groqModel = savedFbModel;
   state.settings.youtubeApiKey = rawYoutubeKey;
 
   state.settings.hidePricesInKitchen = hidePricesInKitchen;

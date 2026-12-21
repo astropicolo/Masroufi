@@ -1025,6 +1025,50 @@
       background: #f0fdf4; border: 1px solid #bbf7d0; color: #065f46;
       font-size: 12px; font-weight: 800;
     }
+    .cuisine-section-box {
+      margin-top: 10px; padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+    .cuisine-chips-grid {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px;
+    }
+    .cuisine-chip {
+      border: 1.5px solid var(--border); background: #fff; color: #334155;
+      border-radius: 999px; padding: 6px 10px; font-family: inherit;
+      font-size: 11.8px; font-weight: 800; cursor: pointer;
+      transition: all 0.14s ease; line-height: 1.25;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .cuisine-chip.active {
+      background: #ecfdf5; border-color: var(--primary); color: #065f46;
+      box-shadow: 0 1px 4px rgba(5, 150, 105, 0.16);
+    }
+    .cuisine-chip:active { transform: scale(0.96); }
+    .cuisine-inline-strip {
+      display: flex; align-items: center; gap: 5px;
+      overflow-x: auto; padding: 2px 0 4px;
+      -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    }
+    .cuisine-inline-strip::-webkit-scrollbar { display: none; }
+    .cuisine-inline-strip .cuisine-chip {
+      flex: 0 0 auto; white-space: nowrap;
+      padding: 5px 9px; font-size: 11.5px;
+    }
+    .hh-friday-toggle {
+      display: flex; align-items: center; gap: 8px; cursor: pointer;
+      background: #f0fdf4; border: 1px solid #bbf7d0; color: #065f46;
+      border-radius: 10px; padding: 8px 10px; font-size: 12.5px; font-weight: 800;
+      margin-top: 8px;
+    }
+    .hh-friday-toggle input {
+      width: 18px; height: 18px; accent-color: var(--primary); flex-shrink: 0;
+    }
+    .planner-friday-badge {
+      display: inline-flex; align-items: center; gap: 3px;
+      background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0;
+      border-radius: 999px; padding: 2px 7px; font-size: 10.5px; font-weight: 800;
+      margin-right: 5px;
+    }
 
     /* Budget Guard Preview ("🎯 هدف الادخار وحارس الميزانية") */
     .guard-preview-box {
@@ -1640,6 +1684,15 @@
           <label for="adminHhNotes">📝 تفضيلات أو ملاحظات غذائية (اختياري)</label>
           <input id="adminHhNotes" class="input" type="text" maxlength="240" placeholder="مثلاً: بدون حار، قليل القلي..." autocomplete="off" />
         </div>
+        <div class="cuisine-section-box">
+          <div style="font-size:13px;font-weight:800;color:var(--text);">🍲 ذوق الدار والطبخ الجهوي</div>
+          <div class="muted" style="font-size:11.5px;margin-top:2px;">اختر ذوق واحد أو أكثر باش يطابقو اقتراحات الأطباق والمخطط ذوق داركم</div>
+          <div id="adminHhCuisineChips" class="cuisine-chips-grid"></div>
+          <label class="hh-friday-toggle">
+            <input id="adminHhFridayTraditional" type="checkbox" checked onchange="updateHouseholdSummaryPill('admin')" />
+            <span>🗓️ طبق تقليدي نهار الجمعة (كسكس، رشتة، شخشوخة، بركوكس...)</span>
+          </label>
+        </div>
         <div id="adminHhSummaryPill" class="hh-summary-pill"></div>
       </div>
 
@@ -1668,10 +1721,17 @@
           <input id="setAiKey" class="input" type="password" placeholder="AIza..." autocomplete="off" />
           <div class="muted" style="margin-top:4px;">🔒 المفتاح يتخزّن محلياً في تلفونك وحدك وما يروح لحتى سرفر آخر.</div>
         </div>
-        <div class="field" style="margin-bottom:0;">
+        <div class="field">
           <label for="setAiModel">🤖 موديل الذكاء الاصطناعي (Gemini Model)</label>
-          <input id="setAiModel" class="input mono-input" type="text" placeholder="gemini-3.8-flash" value="gemini-3.8-flash" autocomplete="off" autocapitalize="off" spellcheck="false" />
-          <div class="muted" style="margin-top:4px;">الافتراضي: <code>gemini-3.8-flash</code> — بدّلو هنا إذا تبدّل الموديل مستقبلاً بلا ما تعاود تثبّت التطبيق.</div>
+          <input id="setAiModel" class="input mono-input" type="text" placeholder="gemini-2.5-flash" value="gemini-2.5-flash" autocomplete="off" autocapitalize="off" spellcheck="false" />
+          <div class="muted" style="margin-top:4px;">الافتراضي: <code>gemini-2.5-flash</code> — بدّلو هنا إذا تبدّل الموديل مستقبلاً بلا ما تعاود تثبّت التطبيق.</div>
+        </div>
+        <div class="switch-row" style="margin-bottom:0;padding-top:8px;border-top:1px dashed var(--border);">
+          <div>
+            <div style="font-weight:700;font-size:13.5px;">⚡ وضع توفير الكوطة الذكي (توزيع تلقائي بين الموديل السريع والقوي)</div>
+            <div class="muted">يستعمل الموديل السريع للمهام الخفيفة والقوي للمخطط والتحليل لتفادي نفاد الكوطة</div>
+          </div>
+          <input id="setAiSmartQuota" type="checkbox" class="switch" checked />
         </div>
       </div>
 
@@ -1891,6 +1951,15 @@
           <label for="kitchenHhNotes">📝 تفضيلات أو ملاحظات غذائية (اختياري)</label>
           <input id="kitchenHhNotes" class="input" type="text" maxlength="240" placeholder="مثلاً: بدون حار، قليل القلي..." autocomplete="off" />
         </div>
+        <div class="cuisine-section-box">
+          <div style="font-size:13px;font-weight:800;color:var(--text);">🍲 ذوق الدار والطبخ الجهوي</div>
+          <div class="muted" style="font-size:11.5px;margin-top:2px;">اختر ذوق واحد أو أكثر باش يطابقو اقتراحات الأطباق والمخطط ذوق داركم</div>
+          <div id="kitchenHhCuisineChips" class="cuisine-chips-grid"></div>
+          <label class="hh-friday-toggle">
+            <input id="kitchenHhFridayTraditional" type="checkbox" checked onchange="updateHouseholdSummaryPill('kitchen')" />
+            <span>🗓️ طبق تقليدي نهار الجمعة (كسكس، رشتة، شخشوخة، بركوكس...)</span>
+          </label>
+        </div>
         <div id="kitchenHhSummaryPill" class="hh-summary-pill" style="margin-bottom:10px;"></div>
         <button type="button" class="btn btn-primary btn-sm btn-block" onclick="saveKitchenHousehold()">💾 حفظ بطاقة العائلة</button>
       </div>
@@ -1906,7 +1975,14 @@
         </div>
         <div class="field" style="margin-bottom:8px;">
           <label for="kitchenAiModelInput">🤖 موديل الذكاء الاصطناعي (Gemini Model)</label>
-          <input id="kitchenAiModelInput" class="input mono-input" type="text" placeholder="gemini-3.8-flash" value="gemini-3.8-flash" autocomplete="off" autocapitalize="off" spellcheck="false" />
+          <input id="kitchenAiModelInput" class="input mono-input" type="text" placeholder="gemini-2.5-flash" value="gemini-2.5-flash" autocomplete="off" autocapitalize="off" spellcheck="false" />
+        </div>
+        <div class="switch-row" style="margin-bottom:10px;">
+          <div>
+            <div style="font-weight:700;font-size:13px;">⚡ وضع توفير الكوطة الذكي</div>
+            <div class="muted" style="font-size:11.5px;">توزيع تلقائي بين الموديل السريع والقوي</div>
+          </div>
+          <input id="kitchenAiSmartQuota" type="checkbox" class="switch" checked />
         </div>
         <button type="button" class="btn btn-primary btn-sm btn-block" onclick="saveKitchenAiKey()">💾 حفظ</button>
 
@@ -2410,6 +2486,11 @@
         </div>
       </div>
 
+      <div class="meal-filter-group">
+        <div class="meal-filter-label">🍲 ذوق الدار (الطبخ الجهوي)</div>
+        <div id="mealQuickCuisineRow" class="cuisine-inline-strip"></div>
+      </div>
+
       <button type="button" id="mealSuggestBtn" class="btn btn-primary btn-block" onclick="fetchMealSuggestions(false)">✨ اقترحلي أطباق</button>
 
       <div id="mealSuggestResults" style="margin-top:12px;"></div>
@@ -2437,6 +2518,16 @@
             <button type="button" class="planner-pill" id="plannerStyle-generous" onclick="setPlannerBudgetStyle('generous')">🌟 واسع</button>
           </div>
         </div>
+
+        <div class="meal-filter-group">
+          <div class="meal-filter-label">🍲 ذوق الدار (الطبخ الجهوي)</div>
+          <div id="plannerCuisineRow" class="cuisine-inline-strip"></div>
+        </div>
+
+        <label id="plannerFridayToggleWrap" class="hh-friday-toggle" style="margin-top:0;margin-bottom:9px;padding:6px 10px;font-size:12px;">
+          <input id="plannerFridayTraditional" type="checkbox" checked onchange="toggleQuickFridayTraditional(this.checked)" />
+          <span>🗓️ الجمعة تقليدي</span>
+        </label>
 
         <div class="field" style="margin-bottom:9px;">
           <label for="plannerBudgetCapInput">السقف المالي للنواقص (دج)</label>
@@ -2560,9 +2651,12 @@
 const STORAGE_KEY = 'masroufi_state_v2';
 const MEAL_SUGGESTIONS_CACHE_KEY = 'masroufi_meal_suggestions_v1';
 const GLOBAL_ANALYSIS_CACHE_KEY = 'masroufi_global_analysis_v1';
-const DEFAULT_AI_MODEL = 'gemini-3.8-flash';
+const DEFAULT_AI_MODEL = 'gemini-2.5-flash';
+const GEMINI_LITE_MODEL = 'gemini-2.5-flash-lite';
 const DEFAULT_AI_FALLBACK_URL = 'https://api.groq.com/openai/v1/chat/completions';
 const DEFAULT_AI_FALLBACK_MODEL = 'llama-3.3-70b-versatile';
+const GROQ_LITE_MODEL = 'llama-3.1-8b-instant';
+const GROQ_NON_CHAT_MODEL_RE = /(guard|whisper|tts|safeguard)/i;
 const AI_FALLBACK_PRESETS = {
   groq: {
     label: 'Groq',
@@ -2596,9 +2690,21 @@ function normalizeAiFallbackUrl(raw) {
   return cleaned || DEFAULT_AI_FALLBACK_URL;
 }
 
-function normalizeAiFallbackModel(raw) {
+function sanitizeGroqChatModel(raw, fallback = DEFAULT_AI_FALLBACK_MODEL) {
   const cleaned = String(raw || '').trim();
-  return cleaned || DEFAULT_AI_FALLBACK_MODEL;
+  if (!cleaned || GROQ_NON_CHAT_MODEL_RE.test(cleaned)) {
+    return fallback;
+  }
+  return cleaned;
+}
+
+function normalizeAiFallbackModel(raw, url = '') {
+  const cleaned = String(raw || '').trim();
+  if (!cleaned) return DEFAULT_AI_FALLBACK_MODEL;
+  if ((!url || /groq\.com/i.test(String(url))) && GROQ_NON_CHAT_MODEL_RE.test(cleaned)) {
+    return DEFAULT_AI_FALLBACK_MODEL;
+  }
+  return cleaned;
 }
 
 function getConfiguredAiFallbackUrl() {
@@ -2606,7 +2712,10 @@ function getConfiguredAiFallbackUrl() {
 }
 
 function getConfiguredAiFallbackModel() {
-  return normalizeAiFallbackModel(state && state.settings ? state.settings.aiFallbackModel : '');
+  return normalizeAiFallbackModel(
+    state && state.settings ? state.settings.aiFallbackModel : '',
+    state && state.settings ? state.settings.aiFallbackUrl : ''
+  );
 }
 
 function hasFallbackAiConfigured() {
@@ -2875,6 +2984,93 @@ function getItemPriority(item) {
   return item.isLuxury ? 'optional' : 'essential';
 }
 
+const CUISINE_REGIONS = [
+  {
+    key: 'algiers',
+    label: '🏛️ عاصمية (الوسط)',
+    shortLabel: '🏛️ عاصمية',
+    promptName: 'عاصمية (الوسط)',
+    dishes: 'مثوم، شطيطحة دجاج/لحم/سردين، دولمة قرعة وبطاطا، كفتة، طاجين زيتون، رشتة، شربة فريك، تليتلي، بوراك'
+  },
+  {
+    key: 'west',
+    label: '🌅 الغرب (حريرة وأطباق وهرانية/تلمسانية)',
+    shortLabel: '🌅 الغرب (حريرة)',
+    promptName: 'الغرب (وهرانية/تلمسانية)',
+    dishes: 'حريرة الغرب (بالكروية والكمون والقصبر)، طاجين برقوق، بركوكس، طاجين جلبانة بالقرنون، كرنطيطة، معقودة، سفة'
+  },
+  {
+    key: 'east',
+    label: '🏰 الشرق',
+    shortLabel: '🏰 الشرق',
+    promptName: 'الشرق',
+    dishes: 'شخشوخة، جاري فريك، تريدة، طاجين شباح الصفرا، بربوشة'
+  },
+  {
+    key: 'kabyle',
+    label: '⛰️ قبائلية وتقليدية',
+    shortLabel: '⛰️ قبائلية',
+    promptName: 'قبائلية وتقليدية',
+    dishes: 'سكسو بالخضرة، تيكربابين، كسرة بالسلق'
+  },
+  {
+    key: 'quick',
+    label: '⚡ سريعة واقتصادية',
+    shortLabel: '⚡ سريعة',
+    promptName: 'سريعة واقتصادية',
+    dishes: 'عدس، لوبيا، غراتان، مقارون، عجة، شاكشوكة'
+  }
+];
+const CUISINE_REGION_MAP = Object.fromEntries(CUISINE_REGIONS.map(r => [r.key, r]));
+const DEFAULT_CUISINE_REGIONS = ['algiers', 'quick'];
+const AR_WEEKDAYS = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+
+function normalizeCuisineRegions(raw) {
+  if (!Array.isArray(raw)) return [...DEFAULT_CUISINE_REGIONS];
+  const validSet = new Set();
+  raw.forEach(k => {
+    const clean = String(k || '').trim().toLowerCase();
+    if (CUISINE_REGION_MAP[clean]) validSet.add(clean);
+  });
+  if (!validSet.size) return [...DEFAULT_CUISINE_REGIONS];
+  return CUISINE_REGIONS.map(r => r.key).filter(k => validSet.has(k));
+}
+
+function buildPlannerWeekdays(durationDays = 3, startDate = new Date()) {
+  const dur = durationDays === 1 ? 1 : (durationDays === 7 ? 7 : 3);
+  const base = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate());
+  const out = [];
+  for (let i = 0; i < dur; i++) {
+    const d = new Date(base);
+    d.setDate(base.getDate() + i);
+    const dow = d.getDay();
+    const weekdayName = AR_WEEKDAYS[dow] || `اليوم ${i + 1}`;
+    const isFriday = dow === 5;
+    out.push({
+      dayIndex: i + 1,
+      weekdayName,
+      isFriday,
+      dayLabel: i === 0 ? `${weekdayName} (اليوم)` : weekdayName
+    });
+  }
+  return out;
+}
+
+function buildCuisinePromptBlock(hh, { includeFridayRule = false, hasFriday = false, budgetStyle = 'balanced' } = {}) {
+  const h = normalizeHousehold(hh || state.settings.household);
+  const regions = h.cuisineRegions.map(k => CUISINE_REGION_MAP[k]).filter(Boolean);
+  const activeRegions = regions.length ? regions : [CUISINE_REGION_MAP.algiers, CUISINE_REGION_MAP.quick];
+  const regionLines = activeRegions.map(r => `${r.promptName}: ${r.dishes}`).join(' | ');
+  const multiNote = activeRegions.length > 1
+    ? 'نوّع بتناغم بين الأذواق المختارة (مثلاً التناوب بين العاصمي وحريرة الغرب وغيرها حسب الاختيار)'
+    : 'التزم بالذوق الجهوي المختار';
+  const ecoNote = budgetStyle === 'eco' ? ' مع إعطاء الأولوية للأطباق الاقتصادية' : ' مع الحفاظ على أطباق اقتصادية إذا كانت الميزانية محدودة';
+  const fridayLine = (includeFridayRule && h.fridayTraditional && hasFriday)
+    ? '\n- طبق الجمعة التقليدي (إلزامي نهار الجمعة في الفطور/الغداء): ضع طبقاً جزائرياً تقليدياً أصيلاً مثل كسكس/طعام، رشتة، تليتلي، شخشوخة، بركوكس، أو بربوشة بما يتماشى مع الأذواق المختارة.'
+    : '';
+  return `- ذوق الدار والطبخ الجهوي المختار: ${regionLines}. ${multiNote}${ecoNote}.${fridayLine}`;
+}
+
 function createDefaultHousehold() {
   return {
     adults: 2,
@@ -2883,6 +3079,8 @@ function createDefaultHousehold() {
     teens: 0,
     mealsPerDay: 'two', // 'one' | 'two'
     notes: '',
+    cuisineRegions: [...DEFAULT_CUISINE_REGIONS],
+    fridayTraditional: true,
     updatedAt: 0
   };
 }
@@ -2901,6 +3099,8 @@ function normalizeHousehold(raw) {
     teens: clampInt(raw.teens, 0, 10, 0),
     mealsPerDay: raw.mealsPerDay === 'one' ? 'one' : 'two',
     notes: String(raw.notes || '').trim().slice(0, 240),
+    cuisineRegions: normalizeCuisineRegions(raw.cuisineRegions),
+    fridayTraditional: typeof raw.fridayTraditional === 'boolean' ? raw.fridayTraditional : true,
     updatedAt: Number(raw.updatedAt) || 0
   };
 }
@@ -2926,6 +3126,7 @@ function createFreshState() {
       aiEnabled: false,
       aiApiKey: '',
       aiModel: DEFAULT_AI_MODEL,
+      aiSmartQuota: true,
       aiFallbackUrl: DEFAULT_AI_FALLBACK_URL,
       aiFallbackApiKey: '',
       aiFallbackModel: DEFAULT_AI_FALLBACK_MODEL,
@@ -3230,9 +3431,10 @@ function migrateStateObject(parsed) {
       cycleStartDay: normalizeCycleStartDay(parsedSettings.cycleStartDay),
       household: normalizeHousehold(parsedSettings.household),
       aiModel: normalizeAiModel(parsedSettings.aiModel),
+      aiSmartQuota: typeof parsedSettings.aiSmartQuota === 'boolean' ? parsedSettings.aiSmartQuota : true,
       aiFallbackUrl: normalizeAiFallbackUrl(parsedSettings.aiFallbackUrl),
       aiFallbackApiKey: typeof parsedSettings.aiFallbackApiKey === 'string' ? parsedSettings.aiFallbackApiKey.trim() : '',
-      aiFallbackModel: normalizeAiFallbackModel(parsedSettings.aiFallbackModel),
+      aiFallbackModel: normalizeAiFallbackModel(parsedSettings.aiFallbackModel, parsedSettings.aiFallbackUrl),
       youtubeApiKey: typeof parsedSettings.youtubeApiKey === 'string' ? parsedSettings.youtubeApiKey.trim() : '',
       appMode: parsedSettings.appMode === 'kitchen' ? 'kitchen' : 'admin',
       hidePricesInKitchen: typeof parsedSettings.hidePricesInKitchen === 'boolean' ? parsedSettings.hidePricesInKitchen : true,
@@ -6681,6 +6883,7 @@ async function fetchMarketExplorerItems(forceOffline = false) {
       userPrompt,
       expectJson: true,
       temperature: 0.6,
+      tier: 'heavy',
       validate: parseMarketExplorerJson
     });
     explorerLoading = false;
@@ -6688,7 +6891,9 @@ async function fetchMarketExplorerItems(forceOffline = false) {
       fetchBtn.disabled = false;
       fetchBtn.textContent = '✨ اقترح بالذكاء الاصطناعي';
     }
-    const provLabel = result.provider === 'fallback' ? '⚡ مزود احتياطي' : '✨ Gemini';
+    const provLabel = result.provider === 'fallback'
+      ? `⚡ ${result.providerLabel || 'مزود احتياطي'}`
+      : `✨ ${result.providerLabel || 'Gemini'}`;
     setExplorerItemsFromList(result.data, `${provLabel} — اختر السلع لي تناسبك (يمكنك تعديل الاسم والسعر قبل الإضافة)`);
   } catch (err) {
     explorerLoading = false;
@@ -6697,7 +6902,10 @@ async function fetchMarketExplorerItems(forceOffline = false) {
       fetchBtn.textContent = '✨ اقترح بالذكاء الاصطناعي';
     }
     const offlineList = OFFLINE_MARKET_CATALOG[explorerCategory] || OFFLINE_MARKET_CATALOG.supermarket;
-    setExplorerItemsFromList(offlineList, `⚠️ تعذر الاتصال بالذكاء الاصطناعي — عرضنا لك القائمة الجاهزة أوفلاين`);
+    const errNote = (err && (err.isAll429 || err.code === 'ALL_429'))
+      ? '⏳ وصلت للحد المؤقت للطلبات — عرضنا لك القائمة الجاهزة أوفلاين (استنى دقيقة وعاود جرّب)'
+      : '⚠️ تعذر الاتصال بالذكاء الاصطناعي — عرضنا لك القائمة الجاهزة أوفلاين';
+    setExplorerItemsFromList(offlineList, errNote);
   }
 }
 
@@ -7481,26 +7689,63 @@ function renderFoodStats() {
 /* =========================
    10. UNIFIED AI ENGINE (GEMINI + OPENAI-COMPATIBLE FALLBACK)
    ========================= */
-const ALGERIAN_MARKET_LEXICON_PROMPT = `قواعد اللغة والمصطلحات الإلزامية (الجزائر 100%):
-- استعمل دائماً العربية الجزائرية الطبيعية (الدارجة الجزائرية المفهومة والمحترمة) ومنتجات السوق الجزائري الحقيقية بوحداتها المعتادة: (كلغ، رطل، لتر، شكارة، بواطة، ربطة، حبة).
-- ممنوع منعاً باتاً استعمال مصطلحات المشرق أو الشام أو مصر! طبّق جدول الاستبدال الإجباري التالي في كل أسماء السلع، المكونات، الوصفات والنصائح:
-  * كوسة → قرعة (أو جريوات)
-  * بندورة → طوماطيش
-  * فلفل رومي → طرشي (أو فلفل حلو)
-  * دقيق → فرينة
-  * جزر → زرودية
-  * بازلاء / بسلة → جلبانة
-  * فاصوليا خضراء → لوبيا ماشطو
-  * فاصوليا بيضاء → لوبيا
-  * قرنبيط → شوفلور
-  * ملفوف / كرنب → كرمب
-  * معكرونة / مكرونة → مقرون
-  * زبادي → ياغورت
-  * جبن / جبنة → فرماج
-  * حمص → حميصة
-  * عيش / خبز شامي → خبز / مطلوع / كسرة
-  * سبانخ → سلق
-  * لحم مفروم → فيونداشي / لحم مرحي`;
+const ALGERIAN_MARKET_LEXICON_PROMPT = `اللغة: دارجة جزائرية طبيعية بوحدات الجزائر (كلغ/رطل/لتر/شكارة/بواطة/ربطة/حبة). ممنوع المشرق! استبدال إجباري: كوسة→قرعة، بندورة→طوماطيش، فلفل رومي→طرشي، دقيق→فرينة، جزر→زرودية، بازلاء→جلبانة، فاصوليا خضراء→لوبيا ماشطو، فاصوليا بيضاء→لوبيا، قرنبيط→شوفلور، ملفوف→كرمب، معكرونة→مقرون، زبادي→ياغورت، جبن→فرماج، حمص→حميصة، سبانخ→سلق، لحم مفروم→فيونداشي، عيش→خبز/مطلوع.`;
+
+function formatStockCompact(stockList, maxItems = 75) {
+  const arr = Array.isArray(stockList) ? stockList : [];
+  const parts = [];
+  for (let i = 0; i < arr.length && parts.length < maxItems; i++) {
+    const s = arr[i];
+    if (!s || s.deleted) continue;
+    const name = String(s.name || '').trim().replace(/\s+/g, ' ');
+    if (!name) continue;
+    const st = normalizeStockStatus(s.status);
+    if (st === 'out') continue;
+    if (typeof s.qty === 'number' && s.qty <= 0) continue;
+    let tag = 'متوفر';
+    if (st === 'low') {
+      tag = 'قريب يخلص';
+    } else {
+      const note = String(s.stockNote || '').trim();
+      const qtyNum = Number(s.qty);
+      const unit = String(s.unit || '').trim();
+      if (note && note !== 'حبة') {
+        tag = (Number.isFinite(qtyNum) && qtyNum > 0 && !/^\d/.test(note) && note !== unit)
+          ? `${qtyNum}${note}`
+          : (Number.isFinite(qtyNum) && qtyNum > 1 && note === unit ? `${qtyNum}${note}` : note);
+      } else if (Number.isFinite(qtyNum) && qtyNum > 0 && unit && !(qtyNum === 1 && unit === 'حبة')) {
+        tag = `${qtyNum}${unit}`;
+      }
+    }
+    parts.push(`${name}(${tag})`);
+  }
+  return parts.length ? parts.join(',') : 'فارغ';
+}
+
+function formatCatalogCompact(catalogList, maxItems = 60) {
+  const arr = Array.isArray(catalogList) ? catalogList : [];
+  const filtered = arr
+    .filter(c => c && !c.deleted && String(c.name || '').trim() && Number(c.price ?? c.lastPrice) > 0)
+    .sort((a, b) => (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0))
+    .slice(0, maxItems);
+  if (!filtered.length) return 'فارغ';
+  return filtered.map(c => {
+    const name = String(c.name || '').trim().replace(/\s+/g, ' ');
+    const price = Math.round(Number(c.price ?? c.lastPrice));
+    const unit = String(c.unit || '').trim();
+    if (unit && unit !== 'حبة' && !name.includes(unit)) {
+      return `${name}:${price}/${unit}`;
+    }
+    return `${name}:${price}`;
+  }).join('|');
+}
+
+function isQuota429Error(err) {
+  if (!err) return false;
+  if (err.code === 429 || err.status === 429 || err.isQuota429 || err.isAll429) return true;
+  const msg = String(err.message || err.shortReason || '');
+  return /\b429\b|RESOURCE_EXHAUSTED|rate[\s_-]*limit|too many requests/i.test(msg);
+}
 
 function normalizeAlgerianTerms(text, { isFoodContext = false } = {}) {
   if (typeof text !== 'string' || !text.trim()) return text;
@@ -7674,29 +7919,45 @@ function formatAiShortReason(err) {
 }
 
 async function callGeminiText({ apiKey, model, systemPrompt = '', userPrompt, expectJson = true, temperature = 0.7, timeoutMs = 60000 }) {
-  const body = {
-    contents: [{ parts: [{ text: String(userPrompt || '') }] }],
-    generationConfig: { temperature }
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+  const sendGeminiRequest = async (useThinkingConfig) => {
+    const body = {
+      contents: [{ parts: [{ text: String(userPrompt || '') }] }],
+      generationConfig: { temperature }
+    };
+    if (systemPrompt && String(systemPrompt).trim()) {
+      body.systemInstruction = { parts: [{ text: String(systemPrompt).trim() }] };
+    }
+    if (expectJson) {
+      body.generationConfig.responseMimeType = 'application/json';
+    }
+    if (useThinkingConfig) {
+      body.generationConfig.thinkingConfig = { thinkingBudget: 0 };
+    }
+    const resp = await fetchWithTimeout(
+      endpoint,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      },
+      timeoutMs
+    );
+    const { rawText: respText, parsed: parsedResp } = await readApiResponse(resp);
+    return { resp, respText, rawJson: parsedResp || {} };
   };
-  if (systemPrompt && String(systemPrompt).trim()) {
-    body.systemInstruction = { parts: [{ text: String(systemPrompt).trim() }] };
-  }
-  if (expectJson) {
-    body.generationConfig.responseMimeType = 'application/json';
+
+  let { resp, respText, rawJson } = await sendGeminiRequest(true);
+
+  // Automatic compatibility retry without thinkingConfig on HTTP 400 (excluding API key errors)
+  if (!resp.ok && resp.status === 400) {
+    const rawApiMsg0 = String(rawJson?.error?.message || respText || '');
+    if (!/api[\s_-]*key/i.test(rawApiMsg0)) {
+      ({ resp, respText, rawJson } = await sendGeminiRequest(false));
+    }
   }
 
-  const resp = await fetchWithTimeout(
-    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body)
-    },
-    timeoutMs
-  );
-
-  const { rawText: respText, parsed: parsedResp } = await readApiResponse(resp);
-  const rawJson = parsedResp || {};
   const partText = resp.ok
     ? (rawJson?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim() || '')
     : '';
@@ -7713,6 +7974,8 @@ async function callGeminiText({ apiKey, model, systemPrompt = '', userPrompt, ex
       const quotaErr = new Error(apiMsg ? `HTTP 429 - ${apiMsg}` : 'تجاوز الحد المجاني لـ Gemini (429)');
       quotaErr.code = 429;
       quotaErr.status = 429;
+      quotaErr.isQuota429 = true;
+      quotaErr.model = model;
       quotaErr.shortReason = apiMsg ? `HTTP 429 - ${apiMsg}` : 'HTTP 429 (كوطا)';
       throw quotaErr;
     }
@@ -7721,6 +7984,7 @@ async function callGeminiText({ apiKey, model, systemPrompt = '', userPrompt, ex
       const authErr = new Error(apiMsg ? `HTTP ${authStatus} - ${apiMsg}` : 'مفتاح Gemini API غير صالح');
       authErr.code = 403;
       authErr.status = authStatus;
+      authErr.model = model;
       authErr.shortReason = apiMsg ? `HTTP ${authStatus} - ${apiMsg}` : `HTTP ${authStatus} (مفتاح غير صالح)`;
       throw authErr;
     }
@@ -7736,6 +8000,7 @@ async function callGeminiText({ apiKey, model, systemPrompt = '', userPrompt, ex
     const genErr = new Error(detailedReason);
     genErr.status = statusCode;
     genErr.code = statusCode || 'GEMINI_ERR';
+    genErr.model = model;
     genErr.shortReason = detailedReason;
     throw genErr;
   }
@@ -7744,6 +8009,7 @@ async function callGeminiText({ apiKey, model, systemPrompt = '', userPrompt, ex
     const emptyErr = new Error('رد فارغ من Gemini');
     emptyErr.status = resp.status || 200;
     emptyErr.code = 'EMPTY_RESPONSE';
+    emptyErr.model = model;
     emptyErr.shortReason = 'رد فارغ';
     throw emptyErr;
   }
@@ -7753,7 +8019,8 @@ async function callGeminiText({ apiKey, model, systemPrompt = '', userPrompt, ex
     data: parsedData,
     rawText: partText,
     provider: 'gemini',
-    providerLabel: 'Gemini',
+    providerLabel: model === GEMINI_LITE_MODEL ? 'Gemini Lite' : 'Gemini',
+    modelUsed: model,
     fallbackUsed: false
   };
 }
@@ -7770,7 +8037,7 @@ async function callOpenAICompatibleFallback({
 }) {
   const cleanUrl = String(url || '').trim();
   const cleanKey = String(apiKey || '').trim();
-  const cleanModel = normalizeAiFallbackModel(model);
+  const cleanModel = normalizeAiFallbackModel(model, cleanUrl);
 
   const headers = {
     'Authorization': `Bearer ${cleanKey}`,
@@ -7830,6 +8097,8 @@ async function callOpenAICompatibleFallback({
     const err = new Error(httpDetail);
     err.status = resp.status;
     err.code = resp.status;
+    err.model = cleanModel;
+    if (resp.status === 429) err.isQuota429 = true;
     err.shortReason = httpDetail;
     throw err;
   }
@@ -7837,13 +8106,15 @@ async function callOpenAICompatibleFallback({
   const content = extractOpenAICompatibleContent(data);
   if (!content) {
     const emptyErr = new Error('رد فارغ من المزود الاحتياطي');
+    emptyErr.model = cleanModel;
     emptyErr.shortReason = 'رد فارغ';
     throw emptyErr;
   }
 
   const parsedData = expectJson ? extractJsonFromAiText(content) : content;
   const detectedName = detectFallbackProviderLabel(cleanUrl);
-  const providerLabel = detectedName ? `احتياطي (${detectedName})` : 'مزود احتياطي';
+  const shortTag = (detectedName === 'Groq' && cleanModel === GROQ_LITE_MODEL) ? 'Groq 8B' : detectedName;
+  const providerLabel = shortTag ? `احتياطي (${shortTag})` : 'مزود احتياطي';
 
   return {
     data: parsedData,
@@ -7851,87 +8122,197 @@ async function callOpenAICompatibleFallback({
     provider: 'fallback',
     providerName: detectedName || 'مزود احتياطي',
     providerLabel,
+    modelUsed: cleanModel,
     fallbackUsed: true
   };
 }
 
-async function callTextAI({ systemPrompt = '', userPrompt, expectJson = true, temperature = 0.7, validate = null }) {
+async function callTextAI({ systemPrompt = '', userPrompt, expectJson = true, temperature = 0.7, validate = null, tier = 'heavy' }) {
   const geminiKey = String(state.settings.aiApiKey || '').trim();
   const geminiModel = normalizeAiModel(state.settings.aiModel || DEFAULT_AI_MODEL);
   const fallbackKey = String(state.settings.aiFallbackApiKey || '').trim();
   const fallbackUrl = String(state.settings.aiFallbackUrl || '').trim();
-  const fallbackModel = normalizeAiFallbackModel(state.settings.aiFallbackModel);
+  const isGroqFallback = /groq\.com/i.test(fallbackUrl);
+  const fallbackModel = normalizeAiFallbackModel(state.settings.aiFallbackModel, fallbackUrl);
   const canUseFallback = !!(fallbackKey && fallbackUrl && /^https?:\/\/.+/i.test(fallbackUrl));
 
-  // Enforce 100% Algerian Darija market lexicon across ALL text AI calls
+  const smartQuota = state.settings.aiSmartQuota !== false;
+  const effectiveTier = (tier === 'light' && smartQuota) ? 'light' : 'heavy';
+
+  // Enforce 100% Algerian Darija market lexicon across ALL text AI calls (no duplication)
   const rawSys = String(systemPrompt || '').trim();
-  const effectiveSystemPrompt = rawSys.includes('قواعد اللغة والمصطلحات الإلزامية')
+  const hasLexicon = rawSys.includes('استبدال إجباري') || rawSys.includes('كوسة→قرعة') || rawSys.includes('قواعد اللغة والمصطلحات الإلزامية');
+  const effectiveSystemPrompt = hasLexicon
     ? rawSys
     : (rawSys ? `${rawSys}\n\n${ALGERIAN_MARKET_LEXICON_PROMPT}` : ALGERIAN_MARKET_LEXICON_PROMPT);
 
+  const triedModels = [];
   let geminiErr = null;
+  let geminiHad429 = false;
+  let fallbackHad429 = false;
 
-  // Step 1: Try Gemini first if key is configured (60s timeout)
+  const tryGeminiModel = async (targetModel) => {
+    triedModels.push(targetModel);
+    const res = await callGeminiText({
+      apiKey: geminiKey,
+      model: targetModel,
+      systemPrompt: effectiveSystemPrompt,
+      userPrompt,
+      expectJson,
+      temperature,
+      timeoutMs: 60000
+    });
+    if (typeof validate === 'function') {
+      res.data = validate(res.data);
+    }
+    return res;
+  };
+
+  // Step 1: Try Gemini with light/heavy model routing + 429 smart downgrade
   if (geminiKey) {
-    try {
-      const res = await callGeminiText({
-        apiKey: geminiKey,
-        model: geminiModel,
-        systemPrompt: effectiveSystemPrompt,
-        userPrompt,
-        expectJson,
-        temperature,
-        timeoutMs: 60000
-      });
-      if (typeof validate === 'function') {
-        res.data = validate(res.data);
+    if (effectiveTier === 'light') {
+      try {
+        return await tryGeminiModel(GEMINI_LITE_MODEL);
+      } catch (err) {
+        geminiErr = err;
+        if (isQuota429Error(err)) geminiHad429 = true;
+        // Silent fallback to user's primary Gemini model if lite model returns 404/model_not_found
+        if (err && err.code === 404 && geminiModel !== GEMINI_LITE_MODEL) {
+          try {
+            return await tryGeminiModel(geminiModel);
+          } catch (err2) {
+            geminiErr = err2;
+            if (isQuota429Error(err2)) geminiHad429 = true;
+          }
+        }
       }
-      return res;
-    } catch (err) {
-      geminiErr = err;
+    } else {
+      try {
+        return await tryGeminiModel(geminiModel);
+      } catch (err) {
+        geminiErr = err;
+        if (isQuota429Error(err)) {
+          geminiHad429 = true;
+          // Anti-429: automatically try gemini-2.5-flash-lite once before switching to fallback provider
+          if (geminiModel !== GEMINI_LITE_MODEL) {
+            try {
+              return await tryGeminiModel(GEMINI_LITE_MODEL);
+            } catch (errLite) {
+              geminiErr = errLite;
+              if (isQuota429Error(errLite)) geminiHad429 = true;
+            }
+          }
+        }
+      }
     }
   }
 
-  // Step 2: Automatic fallback to OpenAI-compatible provider (45s timeout)
+  const tryFallbackModel = async (targetModel) => {
+    const safeModel = isGroqFallback ? sanitizeGroqChatModel(targetModel) : targetModel;
+    triedModels.push(safeModel);
+    const fbRes = await callOpenAICompatibleFallback({
+      url: fallbackUrl,
+      apiKey: fallbackKey,
+      model: safeModel,
+      systemPrompt: effectiveSystemPrompt,
+      userPrompt,
+      expectJson,
+      temperature,
+      timeoutMs: 45000
+    });
+    if (typeof validate === 'function') {
+      fbRes.data = validate(fbRes.data);
+    }
+    return {
+      data: fbRes.data,
+      rawText: fbRes.rawText,
+      provider: 'fallback',
+      providerLabel: fbRes.providerLabel,
+      modelUsed: fbRes.modelUsed,
+      fallbackUsed: true
+    };
+  };
+
+  // Step 2: Automatic fallback to OpenAI-compatible provider (with Groq light/heavy routing + anti-429)
   if (canUseFallback) {
-    try {
-      const fbRes = await callOpenAICompatibleFallback({
-        url: fallbackUrl,
-        apiKey: fallbackKey,
-        model: fallbackModel,
-        systemPrompt: effectiveSystemPrompt,
-        userPrompt,
-        expectJson,
-        temperature,
-        timeoutMs: 45000
-      });
-      if (typeof validate === 'function') {
-        fbRes.data = validate(fbRes.data);
+    let fbErr = null;
+    const primaryFbModel = isGroqFallback ? sanitizeGroqChatModel(fallbackModel) : fallbackModel;
+    if (isGroqFallback && effectiveTier === 'light') {
+      try {
+        return await tryFallbackModel(GROQ_LITE_MODEL);
+      } catch (err) {
+        fbErr = err;
+        if (isQuota429Error(err)) fallbackHad429 = true;
+        const isAuthErr = err && (err.status === 401 || err.status === 403);
+        if (!isAuthErr && primaryFbModel !== GROQ_LITE_MODEL) {
+          try {
+            return await tryFallbackModel(primaryFbModel);
+          } catch (err2) {
+            fbErr = err2;
+            if (isQuota429Error(err2)) fallbackHad429 = true;
+          }
+        }
       }
-      return {
-        data: fbRes.data,
-        rawText: fbRes.rawText,
-        provider: 'fallback',
-        providerLabel: fbRes.providerLabel,
-        fallbackUsed: true
-      };
-    } catch (fbErr) {
+    } else {
+      try {
+        return await tryFallbackModel(primaryFbModel);
+      } catch (err) {
+        fbErr = err;
+        if (isQuota429Error(err)) {
+          fallbackHad429 = true;
+          // Anti-429 on Groq heavy: try llama-3.1-8b-instant once before failing
+          if (isGroqFallback && primaryFbModel !== GROQ_LITE_MODEL) {
+            try {
+              return await tryFallbackModel(GROQ_LITE_MODEL);
+            } catch (errLite) {
+              fbErr = errLite;
+              if (isQuota429Error(errLite)) fallbackHad429 = true;
+            }
+          }
+        }
+      }
+    }
+
+    if (fbErr) {
       const fbName = detectFallbackProviderLabel(fallbackUrl) || 'المزود الاحتياطي';
+      const all429 = (!geminiKey || geminiHad429) && fallbackHad429;
+      if (all429) {
+        const allQuotaErr = new Error('⏳ وصلت للحد المؤقت للطلبات، استنى دقيقة وعاود جرّب');
+        allQuotaErr.code = 'ALL_429';
+        allQuotaErr.status = 429;
+        allQuotaErr.isAll429 = true;
+        allQuotaErr.isQuota429 = true;
+        allQuotaErr.triedModels = triedModels;
+        allQuotaErr.detail = `الموديلات المجربة: ${triedModels.join(' ← ')}`;
+        throw allQuotaErr;
+      }
       if (geminiErr) {
         const bothErr = new Error('تعذر الاتصال بـ Gemini والمزود الاحتياطي معاً');
         bothErr.code = 'BOTH_FAILED';
+        bothErr.triedModels = triedModels;
         bothErr.detail = `Gemini: ${formatAiShortReason(geminiErr)} | ${fbName}: ${formatAiShortReason(fbErr)}`;
         throw bothErr;
       }
       const onlyFbErr = new Error(`تعذر الاتصال بالمزود الاحتياطي (${fbName})`);
       onlyFbErr.code = 'FALLBACK_FAILED';
+      onlyFbErr.triedModels = triedModels;
       onlyFbErr.detail = `${fbName}: ${formatAiShortReason(fbErr)}`;
       throw onlyFbErr;
     }
   }
 
-  // No fallback configured: rethrow Gemini error or report missing key
+  // No fallback configured: if Gemini hit 429 across all tried models, return friendly darja quota message
   if (geminiErr) {
+    if (geminiHad429 && isQuota429Error(geminiErr)) {
+      const quotaFriendlyErr = new Error('⏳ وصلت للحد المؤقت للطلبات، استنى دقيقة وعاود جرّب');
+      quotaFriendlyErr.code = 'ALL_429';
+      quotaFriendlyErr.status = 429;
+      quotaFriendlyErr.isAll429 = true;
+      quotaFriendlyErr.isQuota429 = true;
+      quotaFriendlyErr.triedModels = triedModels;
+      quotaFriendlyErr.detail = `الموديلات المجربة: ${triedModels.join(' ← ')}`;
+      throw quotaFriendlyErr;
+    }
     throw geminiErr;
   }
   const noKeyErr = new Error('ما كاينش مفتاح ذكاء اصطناعي محفوظ.');
@@ -8183,9 +8564,31 @@ function decodeHtmlEntities(str) {
 
 function getDishYoutubeQuery(dish) {
   const q = String((dish && dish.youtubeQuery) || '').trim();
-  if (q && !/^https?:\/\//i.test(q)) return q;
+  if (q && !/^https?:\/\//i.test(q)) {
+    return /جزائر|عاصم|وهران|تلمسان|قسنطين|قبائل/i.test(q) ? q : `${q} جزائرية`;
+  }
   const name = String((dish && dish.name) || '').trim();
-  return name ? `طريقة تحضير ${name} جزائري` : 'وصفة طبخ جزائرية سهلة';
+  if (!name) return 'وصفة طبخ جزائرية سهلة';
+  const norm = _normalizeDetectText(name);
+  if (/حريره/.test(norm)) {
+    return /الغرب|وهران|تلمسان/.test(norm) ? `وصفة ${name} جزائرية` : 'وصفة حريرة الغرب جزائرية';
+  }
+  if (/مثوم/.test(norm)) {
+    return /عاصم/.test(norm) ? `وصفة ${name}` : `وصفة ${name} عاصمي`;
+  }
+  if (/شطيطحه|رشته|دولمه|كفته|تليتلي/.test(norm)) {
+    return /عاصم|جزائر/.test(norm) ? `وصفة ${name}` : `وصفة ${name} عاصمية جزائرية`;
+  }
+  if (/بركوكس|كرنطيطة|كرنطيطه|برقوق|قرنون|معقوده|سفه/.test(norm)) {
+    return /وهران|تلمسان|الغرب|جزائر/.test(norm) ? `وصفة ${name}` : `وصفة ${name} وهرانية جزائرية`;
+  }
+  if (/شخشوخه|تريده|شباح|بربوشه|جاري/.test(norm)) {
+    return /قسنطين|الشرق|جزائر/.test(norm) ? `وصفة ${name}` : `وصفة ${name} جزائرية تقليدية`;
+  }
+  if (/تيكربابين|سكسو|كسره بالسلق/.test(norm)) {
+    return /قبائل|جزائر/.test(norm) ? `وصفة ${name}` : `وصفة ${name} قبائلية جزائرية`;
+  }
+  return /جزائر|عاصم|وهران|قسنطين|قبائل/.test(norm) ? `وصفة ${name}` : `وصفة ${name} جزائرية`;
 }
 
 function openExternalUrl(url) {
@@ -8419,6 +8822,7 @@ function openMealSuggestModal(initialMode = 'quick') {
   }
 
   updateMealFilterChipsUI();
+  renderMealCuisineControls();
   setMealLoadingState(mealIsLoading);
 
   if (mealIsLoading) {
@@ -8443,77 +8847,62 @@ function openMealSuggestModal(initialMode = 'quick') {
 function buildMealSuggestionPrompt({ stockItems, extraItems, mealType, timeFilter, excludedNames }) {
   const mealLabels = {
     all: 'أي وجبة (فطور أو عشاء أو خفيف)',
-    lunch: 'فطور / غداء (وجبة رئيسية)',
+    lunch: 'فطور / غداء',
     dinner: 'عشاء',
     light: 'وجبة خفيفة وسهلة',
-    dessert: 'تحلية / حلوى منزلية بسيطة'
+    dessert: 'تحلية منزلية بسيطة'
   };
   const timeLabel = timeFilter === 'fast'
-    ? 'سريع جداً (مدة التحضير والطهي أقل من 30 دقيقة)'
-    : 'أي وقت مناسب';
+    ? 'سريع (أقل من 30 د)'
+    : 'أي وقت';
 
   const hh = normalizeHousehold(state.settings.household);
   const hhSummary = formatHouseholdSummary(hh);
   const hasToddlers = hh.toddlers > 0;
-  const householdBlock = [
-    `- تركيبة العائلة: ${hh.adults} كبار` +
-      (hh.toddlers > 0 ? `، ${hh.toddlers} رضّع وصغار (6 أشهر – 3 سنوات)` : '') +
-      (hh.kids > 0 ? `، ${hh.kids} أطفال (4 – 12 سنة)` : '') +
-      (hh.teens > 0 ? `، ${hh.teens} مراهقين (13 – 17 سنة)` : '') +
-      ` (المجموع: ${hhSummary.total} أفراد)`,
-    `- نظام الوجبات اليومي: ${hh.mealsPerDay === 'one' ? 'وجبة رئيسية واحدة في اليوم' : 'فطور + عشاء'}`,
-    hh.notes ? `- تفضيلات وملاحظات غذائية مهمة للعائلة: ${hh.notes}` : null
-  ].filter(Boolean).join('\n');
+  const todayDow = new Date().getDay();
+  const todayName = AR_WEEKDAYS[todayDow] || '';
+  const isFridayToday = todayDow === 5;
 
-  const stockLines = stockItems.map(it =>
-    `- ${it.name}${it.status === 'low' ? ' (كمية قليلة / قريب يخلص)' : ' (متوفر)'}`
-  );
-  const extraLines = extraItems.map(name => `- ${name} (مضاف يدوياً - متوفر)`);
-  const allIngredientsText = [...stockLines, ...extraLines].join('\n');
+  const cuisineBlock = buildCuisinePromptBlock(hh, {
+    includeFridayRule: mealType !== 'dessert' && mealType !== 'light',
+    hasFriday: isFridayToday,
+    budgetStyle: 'balanced'
+  });
+
+  const hhLine = `العائلة(${hhSummary.total}): ${hh.adults} كبار` +
+    (hh.toddlers > 0 ? `+${hh.toddlers} رضيع/صغير` : '') +
+    (hh.kids > 0 ? `+${hh.kids} أطفال` : '') +
+    (hh.teens > 0 ? `+${hh.teens} مراهقين` : '') +
+    ` | ${hh.mealsPerDay === 'one' ? 'وجبة واحدة' : 'فطور+عشاء'}` +
+    (hh.notes ? ` | ملاحظات: ${hh.notes}` : '');
+
+  const compactStock = formatStockCompact(stockItems);
+  const extraText = extraItems && extraItems.length ? `\nمضاف يدوياً: ${extraItems.join(',')}` : '';
 
   const excludeBlock = excludedNames && excludedNames.length
-    ? `\n- ممنوع منعاً باتاً اقتراح أي من هذه الأطباق لأنها عُرضت مسبقاً: ${excludedNames.join('، ')}. اقترح 3 أطباق مختلفة تماماً.`
+    ? `\n- ممنوع تكرار: ${excludedNames.join('، ')}.`
     : '';
 
   const toddlerRule = hasToddlers
-    ? `\n- مهم جداً (يوجد ${hh.toddlers} طفل صغير/رضيع بين 6 أشهر و3 سنوات في العائلة): أضف لكل طبق حقل "toddlerNote" عبارة عن ملاحظة قصيرة وعملية بالدارجة تشرح كيفاش نكيّفو نفس الطبق للطفل الصغير بلا ما نطيبو وجبة ثانية كاملة (مثلاً: نحيولو حصة قبل الحار والملح، نرحيو الخضر الطرية، إلخ).`
+    ? `\n- للصغير (${hh.toddlers} طفل 6أشهر-3سنوات): أضف حقل "toddlerNote" يشرح تكييف نفس الطبق (مثلاً في الحريرة/الشطيطحة/الدولمة: نحيولو حصة قبل الحار والتوابل القوية).`
     : '';
   const toddlerSchemaField = hasToddlers
-    ? `,\n      "toddlerNote": "ملاحظة قصيرة لتكييف الطبق للطفل الصغير بلا تحضير وجبة منفصلة"`
+    ? `,"toddlerNote":"تكييف قصير للصغير قبل الحار والتوابل"`
     : '';
 
-  const systemPrompt = 'أنت طباخ عائلي جزائري عملي واقتصادي وخبير في الطبخ المنزلي اليومي. أرجع دائماً JSON صالحاً فقط بدون أي نص إضافي أو علامات Markdown.';
+  const systemPrompt = 'طباخ عائلي جزائري عملي واقتصادي. أرجع JSON صالحاً فقط بدون Markdown.';
 
-  const userPrompt = `المكونات المتوفرة حالياً في المطبخ:
-${allIngredientsText}
+  const userPrompt = `اليوم: ${todayName} | الوجبة: ${mealLabels[mealType] || mealLabels.all} | الوقت: ${timeLabel}
+${hhLine}
+الستوك: ${compactStock}${extraText}
 
-بطاقة العائلة وتفضيلات المستخدم:
-${householdBlock}
-- نوع الوجبة: ${mealLabels[mealType] || mealLabels.all}
-- الوقت المطلوب: ${timeLabel}
-
-التعليمات الصارمة:
-1. اقترح بالضبط 3 أطباق مناسبة للمكونات المتوفرة ولحجم وتفضيلات العائلة أعلاه (افترض توفر أساسيات المطبخ العادية مثل: الملح، الزيت، الماء، والتوابل الأساسية).
-2. أولوية قصوى للأطباق الجزائرية الأصيلة والمعروفة في البيوت الجزائرية (origin: "dz") مثل: جواز، طاجين زيتون، مثوم، دولمة، شخشوخة، عدس، لوبيا، شربة، محاجب، شكشوكة، معقودة، قراتان جزايري، كسكس، طاجين بطاطا، إلخ. لا تقترح طبقاً أجنبياً بسيطاً (origin: "foreign") إلا إذا لم تسمح المكونات بطبق جزائري مناسب.
-3. قلّل المكونات الناقصة إلى أدنى حد ممكن (من 0 إلى 3 مكونات كحد أقصى لكل طبق).
-4. اكتب كل المحتوى بالعربية الجزائرية الطبيعية (الدارجة الجزائرية المفهومة) وبأسماء الخضر والسلع الجزائرية 100% فقط.
-5. قدّم لكل طبق من 4 إلى 6 خطوات تحضير قصيرة وواضحة ومرتبة.
-6. أضف لكل طبق حقل "youtubeQuery" يحتوي فقط على عبارة بحث دقيقة باللغة العربية/الجزائرية للبحث عن وصفة الطبق على يوتيوب (مثال: "طريقة تحضير طاجين زيتون جزائري سهل"). ممنوع تماماً اختراع أو كتابة روابط URL.${toddlerRule}${excludeBlock}
-7. أرجع JSON صالحاً فقط مطابقاً تماماً لهذا المخطط بدون أي نص إضافي أو علامات Markdown:
-{
-  "dishes": [
-    {
-      "name": "اسم الطبق",
-      "origin": "dz",
-      "prepTime": "35 دقيقة",
-      "summary": "جملة قصيرة تشرح لماذا يناسب المكونات المتوفرة والعائلة",
-      "availableIngredients": ["بطاطا", "دجاج"],
-      "missingIngredients": ["معدنوس"],
-      "steps": ["الخطوة 1", "الخطوة 2", "الخطوة 3", "الخطوة 4"],
-      "youtubeQuery": "طريقة تحضير طاجين زيتون جزائري سهل"${toddlerSchemaField}
-    }
-  ]
-}`;
+تعليمات:
+${cuisineBlock}
+- اقترح 3 أطباق جزائرية أصيلة (origin:"dz") من الستوك (افترض توفر الملح/الزيت/الماء/التوابل) مع 0 إلى 3 نواقص كحد أقصى.
+- 4 إلى 6 خطوات تحضير قصيرة وواضحة بالدارجة الجزائرية.
+- أضف "youtubeQuery" بعبارة بحث جزائرية طبيعية للوصفة (مثل: "وصفة حريرة الغرب جزائرية" أو "وصفة مثوم عاصمي") بدون روابط URL.${toddlerRule}${excludeBlock}
+JSON المطلوب:
+{"dishes":[{"name":"اسم الطبق","origin":"dz","prepTime":"35 دقيقة","summary":"سبب ملاءمته","availableIngredients":["بطاطا"],"missingIngredients":["معدنوس"],"steps":["خطوة 1","خطوة 2","خطوة 3","خطوة 4"],"youtubeQuery":"وصفة مثوم عاصمي"${toddlerSchemaField}}]}`;
 
   return { systemPrompt, userPrompt };
 }
@@ -8532,7 +8921,7 @@ function parseMealSuggestionsJson(parsedOrText) {
       const rawYtQuery = String(d.youtubeQuery || '').trim();
       const youtubeQuery = (rawYtQuery && !/^https?:\/\//i.test(rawYtQuery))
         ? normalizeAlgerianTerms(rawYtQuery, { isFoodContext: true })
-        : `طريقة تحضير ${name} جزائري`;
+        : getDishYoutubeQuery({ name });
       return {
         name,
         origin: String(d.origin || '').trim().toLowerCase() === 'foreign' ? 'foreign' : 'dz',
@@ -8623,6 +9012,7 @@ async function fetchMealSuggestions(excludeCurrent = false) {
       userPrompt,
       expectJson: true,
       temperature: 0.7,
+      tier: 'light',
       validate: parseMealSuggestionsJson
     });
 
@@ -8653,7 +9043,13 @@ async function fetchMealSuggestions(excludeCurrent = false) {
       showToast('⚡ تم التحويل تلقائياً للمزود الاحتياطي');
     }
   } catch (err) {
-    if (err && err.code === 'BOTH_FAILED') {
+    if (err && (err.isAll429 || err.code === 'ALL_429')) {
+      renderMealError('⏳ وصلت للحد المؤقت للطلبات، استنى دقيقة وعاود جرّب', {
+        detail: err.detail || 'تجاوز مؤقت للطلبات على المزودات المفعلة.',
+        showSettingsShortcut: !hasFallbackAiConfigured(),
+        settingsTarget: 'fallback'
+      });
+    } else if (err && err.code === 'BOTH_FAILED') {
       renderMealError('❌ تعذر الاتصال بـ Gemini والمزود الاحتياطي معاً.', {
         detail: err.detail || 'راجع مفاتيح الذكاء الاصطناعي والأنترنت ثم عاود جرّب.',
         showSettingsShortcut: true,
@@ -8666,8 +9062,8 @@ async function fetchMealSuggestions(excludeCurrent = false) {
         settingsTarget: 'fallback'
       });
     } else if (err && err.code === 429) {
-      renderMealError('⏳ تجاوزت الحد المجاني لـ Gemini API (خطأ 429).', {
-        detail: 'استنى دقيقة وعاود جرّب، ولا أضف مزود احتياطي (Groq / OpenRouter / Mistral) في الإعدادات للتحويل التلقائي.',
+      renderMealError('⏳ وصلت للحد المؤقت للطلبات، استنى دقيقة وعاود جرّب', {
+        detail: err.detail || 'استنى دقيقة وعاود جرّب، ولا أضف مزود احتياطي (Groq / OpenRouter / Mistral) في الإعدادات.',
         showSettingsShortcut: true,
         settingsTarget: 'fallback'
       });
@@ -9166,6 +9562,7 @@ function refreshPlannerConfigUI(fromModalOpen = false) {
   if (toddlerCb) toddlerCb.checked = !!plannerIncludeToddler;
 
   updatePlannerConfigPillsUI();
+  renderMealCuisineControls();
   refreshPlannerBudgetCapUI(fromModalOpen && !plannerBudgetCapManual);
 
   const genBtn = document.getElementById('plannerGenerateBtn');
@@ -9179,6 +9576,7 @@ function setPlannerDuration(days) {
   plannerDurationDays = (days === 1 || days === 7) ? days : 3;
   plannerBudgetCapManual = false;
   updatePlannerConfigPillsUI();
+  renderMealCuisineControls();
   refreshPlannerBudgetCapUI(true);
 }
 
@@ -9217,6 +9615,8 @@ function switchMealModalMode(mode, fromOpen = false) {
   if (activeMealModalMode === 'planner') {
     refreshPlannerConfigUI(fromOpen);
     renderMealPlanner();
+  } else {
+    renderMealCuisineControls();
   }
 }
 
@@ -9345,100 +9745,85 @@ function getMealPlanTotalNeedsDZD(plan) {
   }, 0);
 }
 
-function buildCompactPlannerPayload({ durationDays, budgetStyle, budgetCapDZD, includeToddlerMenu }) {
+function buildCompactPlannerPayload({ durationDays, budgetStyle, budgetCapDZD, includeToddlerMenu, weekdays = null, maxCatalogItems = 60 }) {
   const hh = normalizeHousehold(state.settings.household);
-  const availableStock = getAvailableKitchenIngredients()
-    .slice(0, 75)
-    .map(s => ({
-      name: s.name,
-      qty: s.qty,
-      unit: s.unit || 'حبة',
-      status: s.status
-    }));
-
-  const catalogPrices = getActiveCatalog()
-    .filter(c => Number(c.price ?? c.lastPrice) > 0)
-    .sort((a, b) => (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0))
-    .slice(0, 75)
-    .map(c => ({
-      name: c.name,
-      price: Math.round(Number(c.price ?? c.lastPrice)),
-      unit: c.unit || 'حبة'
-    }));
+  const resolvedWeekdays = Array.isArray(weekdays) && weekdays.length
+    ? weekdays
+    : buildPlannerWeekdays(durationDays);
 
   return {
     durationDays,
     budgetStyle,
     budgetCapDZD,
     includeToddlerMenu,
+    weekdays: resolvedWeekdays,
     household: {
       adults: hh.adults,
       toddlers: hh.toddlers,
       kids: hh.kids,
       teens: hh.teens,
       mealsPerDay: hh.mealsPerDay,
-      notes: hh.notes || ''
+      notes: hh.notes || '',
+      cuisineRegions: hh.cuisineRegions,
+      fridayTraditional: !!hh.fridayTraditional
     },
-    availableStock,
-    catalogPrices
+    stockCompact: formatStockCompact(getAvailableKitchenIngredients(), 75),
+    catalogCompact: formatCatalogCompact(getActiveCatalog(), maxCatalogItems)
   };
 }
 
 function buildSmartMealPlanPrompt(payload) {
   const styleLabels = {
-    eco: 'اقتصادي (أطباق جزائرية موفّرة، بقوليات، خضر موسمية، تقليل اللحوم الغالية)',
-    balanced: 'متوازن (تنويع معقول بين الخضر والبقوليات والدجاج/اللحم حسب الميزانية)',
-    generous: 'واسع (تنويع غني بالأطباق الجزائرية واللحوم والدجاج مع احترام السقف)'
+    eco: 'اقتصادي (بقوليات، خضر موسمية، تقليل اللحوم الغالية)',
+    balanced: 'متوازن (خضر+بقوليات+دجاج/لحم حسب الميزانية)',
+    generous: 'واسع (تنويع غني بالأطباق واللحوم مع احترام السقف)'
   };
+  const weekdays = Array.isArray(payload.weekdays) && payload.weekdays.length
+    ? payload.weekdays
+    : buildPlannerWeekdays(payload.durationDays);
+  const hasFriday = weekdays.some(w => w.isFriday);
+  const daysScheduleStr = weekdays.map(w => `${w.dayIndex}:${w.dayLabel}`).join(' | ');
+  const cuisineBlock = buildCuisinePromptBlock(payload.household, {
+    includeFridayRule: true,
+    hasFriday,
+    budgetStyle: payload.budgetStyle
+  });
+
   const capRule = payload.budgetCapDZD > 0
-    ? `- السقف المالي الصارم للنواقص: ${payload.budgetCapDZD} دج. ممنوع تماماً تجاوز هذا السقف في مجموع estimatedPrice لـ shoppingNeeds! استعمل الستوك لأقصى حد واختار أطباق اقتصادية باش تبقى تحت ${payload.budgetCapDZD} دج.`
-    : '- السقف المالي غير محدد: اقترح نواقص معقولة واقتصادية بدون تبذير أو تعمار زائد لليستة.';
+    ? `السقف الصارم للنواقص: ${payload.budgetCapDZD} دج (ممنوع تجاوزه في مجموع estimatedPrice).`
+    : 'السقف غير محدد: نواقص معقولة بدون تبذير.';
   const mealsRule = payload.household.mealsPerDay === 'one'
-    ? '- نظام العائلة: وجبة رئيسية واحدة في اليوم -> املأ حقل "lunch" فقط واترك "dinner": null في كل يوم.'
-    : '- نظام العائلة: وجبتان في اليوم -> املأ "lunch" (فطور) و "dinner" (عشاء) في كل يوم مع تنويع خفيف ومنطقي للعشاء.';
+    ? 'وجبة رئيسية واحدة: املأ "lunch" واترك "dinner":null.'
+    : 'وجبتان/يوم: املأ "lunch" و"dinner" (عشاء خفيف ومنطقي).';
   const toddlerRule = payload.includeToddlerMenu
-    ? `- القاعدة الذهبية لـ "👶 منيو الصغار" (مفعّل): في كل يوم اكتب حقل "toddlerMeal" بالدارجة الجزائرية يشرح تكييف ذكي من نفس الطبق العائلي (مثلاً: نحيو حصة للصغير قبل الحار/التوابل القوية، نرحيو الخضر الطرية، أو نزيدولو مكمل سريع مثل سوب/ياغورت/فاكهة) باش ما نضطروش نطيبو كوزينتين كل يوم.`
-    : `- منيو الصغار غير مفعّل: اترك "toddlerMeal": "" (نص فارغ) في كل يوم.`;
+    ? '👶 منيو الصغار مفعّل: اكتب "toddlerMeal" بتكييف عملي من نفس الطبق العائلي (مثلاً في الحريرة/الشطيطحة/الدولمة: نحيو حصة للصغير قبل الحار والتوابل القوية، أو رحى الخضر+ياغورت).'
+    : 'منيو الصغار معطّل: "toddlerMeal":"".';
 
-  const systemPrompt = `أنت مخطط وجبات عائلي جزائري خبير في الاقتصاد المنزلي والمطبخ الجزائري اليومي. أرجع دائماً JSON صالحاً فقط بدون أي نص إضافي أو Markdown.\n\n${ALGERIAN_MARKET_LEXICON_PROMPT}`;
+  const hh = payload.household;
+  const hhCompact = `${hh.adults} كبار` +
+    (hh.toddlers > 0 ? `+${hh.toddlers} صغير(6أشهر-3س)` : '') +
+    (hh.kids > 0 ? `+${hh.kids} أطفال` : '') +
+    (hh.teens > 0 ? `+${hh.teens} مراهقين` : '') +
+    (hh.notes ? ` | ملاحظات:${hh.notes}` : '');
 
-  const userPrompt = `بيانات العائلة والمطبخ والميزانية (JSON مضغوط):
-${JSON.stringify(payload)}
+  const systemPrompt = 'مخطط وجبات عائلي جزائري خبير بالاقتصاد المنزلي. أرجع JSON صالحاً فقط بدون Markdown.';
 
-التعليمات الصارمة:
-1. ابنِ مخطط وجبات جزائري 100% لمدة بالضبط ${payload.durationDays} ${payload.durationDays === 1 ? 'يوم (اليوم 1 فقط)' : `أيام (اليوم 1 إلى اليوم ${payload.durationDays})`} بنمط ميزانية: ${styleLabels[payload.budgetStyle] || styleLabels.balanced}.
-2. استعمل المكونات الموجودة في availableStock إلى أقصى حد ممكن لتفادي التبذير وتقليل الشراء.
-3. ${capRule}
-4. اضبط كميات shoppingNeeds (qtyText, qty, unit) بدقة حسب عدد وأعمار أفراد household (مثلاً: عائلة من 2 كبار وطفل صغير ما تشريش نفس كمية عائلة من 8 أشخاص). استعمل أسعار catalogPrices كمرجع واقعي بالدينار الجزائري.
-5. ${mealsRule}
-6. ${toddlerRule}
-7. اجعل JSON خفيفاً وسريعاً: عناوين أطباق واضحة بالدارجة الجزائرية فقط (بدون كتابة وصفات طويلة أو خطوات تحضير) لتفادي البطء في مخطط 7 أيام.
-8. في shoppingNeeds أدرج فقط المواد الناقصة فعلاً (غير المتوفرة أو القريبة تخلص في availableStock)، مصنفة ضمن: "supermarket" أو "produce" أو "meat" أو "other"، وأولوية "essential" أو "optional".
-9. أرجع JSON صالحاً فقط مطابقاً تماماً لهذا المخطط:
-{
-  "coveragePercent": 65,
-  "budgetNote": "ملاحظة قصيرة بالدارجة حول التوازن مع السقف",
-  "days": [
-    {
-      "dayIndex": 1,
-      "dayLabel": "اليوم 1",
-      "lunch": { "title": "جواز بطاطا وزرودية", "usesStock": ["بطاطا", "بصل"] },
-      "dinner": { "title": "شربة فريك خفيفة", "usesStock": ["فريك"] },
-      "toddlerMeal": "نفس جواز البطاطا والزرودية مسلوقين ومطحونين شوية قبل ما تزيدي الحار + ياغورت"
-    }
-  ],
-  "shoppingNeeds": [
-    {
-      "name": "زرودية",
-      "qtyText": "1 كلغ",
-      "qty": 1,
-      "unit": "كلغ",
-      "category": "produce",
-      "estimatedPrice": 120,
-      "priority": "essential"
-    }
-  ]
-}`;
+  const userPrompt = `الأيام المطلوبة (${payload.durationDays}): ${daysScheduleStr}
+النمط: ${styleLabels[payload.budgetStyle] || styleLabels.balanced}
+العائلة: ${hhCompact}
+الستوك: ${payload.stockCompact}
+أسعار القاموس(دج): ${payload.catalogCompact}
+
+التعليمات:
+1. ابنِ بالضبط ${payload.durationDays} ${payload.durationDays === 1 ? 'يوم' : 'أيام'} بنفس ترتيب وأسماء الأيام أعلاه في dayLabel.
+${cuisineBlock}
+2. استعمل الستوك لأقصى حد لتقليل الشراء. ${capRule}
+3. اضبط كميات shoppingNeeds (qtyText,qty,unit) حسب عدد وأعمار العائلة وأسعار القاموس المرفقة.
+4. ${mealsRule}
+5. ${toddlerRule}
+6. عناوين أطباق واضحة بالدارجة فقط (بدون وصفات طويلة). في shoppingNeeds اذكر النواقص فقط (category: "supermarket"|"produce"|"meat"|"other", priority: "essential"|"optional").
+JSON المطلوب:
+{"coveragePercent":65,"budgetNote":"ملاحظة قصيرة","days":[{"dayIndex":1,"dayLabel":"${weekdays[0].dayLabel}","lunch":{"title":"دولمة قرعة وبطاطا","usesStock":["بطاطا","بصل"]},"dinner":{"title":"حريرة الغرب","usesStock":["طوماطيش"]},"toddlerMeal":""}],"shoppingNeeds":[{"name":"قرعة","qtyText":"1 كلغ","qty":1,"unit":"كلغ","category":"produce","estimatedPrice":120,"priority":"essential"}]}`;
 
   return { systemPrompt, userPrompt };
 }
@@ -9456,6 +9841,9 @@ function parseAndPostProcessMealPlan(parsedOrText, config) {
 
   const hh = normalizeHousehold(state.settings.household);
   const oneMealOnly = hh.mealsPerDay === 'one';
+  const weekdays = Array.isArray(config.weekdays) && config.weekdays.length
+    ? config.weekdays
+    : buildPlannerWeekdays(config.durationDays);
   const normSlot = (slot) => {
     if (!slot || typeof slot !== 'object') return null;
     const title = normalizeAlgerianTerms(String(slot.title || '').trim(), { isFoodContext: true });
@@ -9470,6 +9858,7 @@ function parseAndPostProcessMealPlan(parsedOrText, config) {
     .filter(d => d && typeof d === 'object')
     .slice(0, config.durationDays)
     .map((d, idx) => {
+      const wd = weekdays[idx];
       const lunch = normSlot(d.lunch);
       const dinner = oneMealOnly ? null : normSlot(d.dinner);
       const toddlerMeal = config.includeToddlerMenu
@@ -9477,7 +9866,7 @@ function parseAndPostProcessMealPlan(parsedOrText, config) {
         : '';
       return {
         dayIndex: idx + 1,
-        dayLabel: `اليوم ${idx + 1}`,
+        dayLabel: wd ? wd.dayLabel : (String(d.dayLabel || `اليوم ${idx + 1}`).trim() || `اليوم ${idx + 1}`),
         lunch,
         dinner,
         toddlerMeal
@@ -9560,12 +9949,14 @@ async function generateSmartMealPlan() {
   const rawCap = capInput ? Number(capInput.value) : 0;
   const budgetCapDZD = (Number.isFinite(rawCap) && rawCap > 0) ? Math.round(rawCap) : 0;
   const includeToddlerMenu = !!(document.getElementById('plannerIncludeToddler')?.checked);
+  const weekdays = buildPlannerWeekdays(plannerDurationDays);
 
   const config = {
     durationDays: plannerDurationDays,
     budgetStyle: plannerBudgetStyle,
     budgetCapDZD,
-    includeToddlerMenu
+    includeToddlerMenu,
+    weekdays
   };
 
   const payload = buildCompactPlannerPayload(config);
@@ -9593,6 +9984,7 @@ async function generateSmartMealPlan() {
       userPrompt,
       expectJson: true,
       temperature: 0.65,
+      tier: config.durationDays === 1 ? 'light' : 'heavy',
       validate: (raw) => parseAndPostProcessMealPlan(raw, config)
     });
 
@@ -9613,7 +10005,13 @@ async function generateSmartMealPlan() {
       showToast(`🗓️ تم بناء مخطط ${plan.days.length === 1 ? 'اليوم' : (plan.days.length + ' أيام')} بنجاح!`, 'ok');
     }
   } catch (err) {
-    if (err && err.code === 'BOTH_FAILED') {
+    if (err && (err.isAll429 || err.code === 'ALL_429')) {
+      renderPlannerError('⏳ وصلت للحد المؤقت للطلبات، استنى دقيقة وعاود جرّب', {
+        detail: err.detail || 'تجاوز مؤقت للطلبات على المزودات المفعلة.',
+        showSettingsShortcut: !hasFallbackAiConfigured(),
+        settingsTarget: 'fallback'
+      });
+    } else if (err && err.code === 'BOTH_FAILED') {
       renderPlannerError('❌ تعذر الاتصال بـ Gemini والمزود الاحتياطي معاً.', {
         detail: err.detail || 'راجع مفاتيح الذكاء الاصطناعي والأنترنت ثم عاود جرّب.',
         showSettingsShortcut: true,
@@ -9626,8 +10024,8 @@ async function generateSmartMealPlan() {
         settingsTarget: 'fallback'
       });
     } else if (err && err.code === 429) {
-      renderPlannerError('⏳ تجاوزت الحد المجاني لـ Gemini API (خطأ 429).', {
-        detail: 'استنى دقيقة وعاود جرّب، ولا أضف مزود احتياطي في الإعدادات.',
+      renderPlannerError('⏳ وصلت للحد المؤقت للطلبات، استنى دقيقة وعاود جرّب', {
+        detail: err.detail || 'استنى دقيقة وعاود جرّب، ولا أضف مزود احتياطي في الإعدادات.',
         showSettingsShortcut: true,
         settingsTarget: 'fallback'
       });
@@ -9821,40 +10219,38 @@ async function swapMealPlanDay(dayIdx) {
     durationDays: 1,
     budgetStyle: plan.budgetStyle || plannerBudgetStyle,
     budgetCapDZD: plan.budgetCapDZD || 0,
-    includeToddlerMenu: !!plan.includeToddlerMenu
+    includeToddlerMenu: !!plan.includeToddlerMenu,
+    maxCatalogItems: 45
   });
   const hh = payload.household;
   const oneMealOnly = hh.mealsPerDay === 'one';
+  const isTargetFriday = String(targetDay.dayLabel || '').includes('الجمعة');
+  const cuisineBlock = buildCuisinePromptBlock(hh, {
+    includeFridayRule: true,
+    hasFriday: isTargetFriday,
+    budgetStyle: payload.budgetStyle
+  });
+  const hhCompact = `${hh.adults} كبار` +
+    (hh.toddlers > 0 ? `+${hh.toddlers} صغير` : '') +
+    (hh.kids > 0 ? `+${hh.kids} أطفال` : '') +
+    (hh.teens > 0 ? `+${hh.teens} مراهقين` : '') +
+    (hh.notes ? ` | ملاحظات:${hh.notes}` : '');
 
-  const systemPrompt = `أنت مخطط وجبات عائلي جزائري عملي واقتصادي. أرجع JSON صالحاً فقط بدون أي نص إضافي أو Markdown.\n\n${ALGERIAN_MARKET_LEXICON_PROMPT}`;
-  const userPrompt = `نريد تبديل وجبات يوم واحد فقط (${targetDay.dayLabel}) داخل مخطط عائلي قائم.
-بيانات العائلة والستوك:
-${JSON.stringify({
-    budgetStyle: payload.budgetStyle,
-    budgetCapDZD: payload.budgetCapDZD,
-    includeToddlerMenu: payload.includeToddlerMenu,
-    household: payload.household,
-    availableStock: payload.availableStock,
-    catalogPrices: payload.catalogPrices
-  })}
-
-الأطباق الموجودة بالفعل في المخطط (ممنوع تكرار أي واحد منها):
-${excludedTitles.join('، ')}
+  const systemPrompt = 'مخطط وجبات عائلي جزائري عملي واقتصادي. أرجع JSON صالحاً فقط بدون Markdown.';
+  const userPrompt = `تبديل يوم واحد فقط (${targetDay.dayLabel}) داخل مخطط قائم.
+النمط:${payload.budgetStyle} | السقف:${payload.budgetCapDZD}دج | العائلة:${hhCompact}
+الستوك: ${payload.stockCompact}
+أسعار القاموس(دج): ${payload.catalogCompact}
+ممنوع تكرار: ${excludedTitles.join('، ')}
 
 التعليمات:
-1. اقترح بديلاً جزائرياً مختلفاً تماماً لـ ${targetDay.dayLabel} يستعمل availableStock لأقصى حد ويحترم نمط الميزانية وحجم العائلة.
-2. ${oneMealOnly ? 'وجبة رئيسية واحدة فقط: املأ "lunch" واترك "dinner": null.' : 'املأ "lunch" (فطور) و "dinner" (عشاء) بأطباق جزائرية عملية.'}
-3. ${payload.includeToddlerMenu ? 'اكتب "toddlerMeal" كنسخة مكيّفة من نفس الطبق العائلي (بدون طبخ وجبة منفصلة كاملة).' : 'اترك "toddlerMeal": "".'}
-4. في "addedShoppingNeeds" اذكر فقط المكونات الناقصة الجديدة لهذا اليوم غير الموجودة في availableStock (يمكن أن تكون فارغة []).
-5. أرجع JSON صالحاً فقط بهذا الشكل:
-{
-  "lunch": { "title": "اسم الطبق", "usesStock": ["مكون1"] },
-  "dinner": { "title": "اسم العشاء", "usesStock": ["مكون2"] },
-  "toddlerMeal": "",
-  "addedShoppingNeeds": [
-    { "name": "سلعة", "qtyText": "1 كلغ", "qty": 1, "unit": "كلغ", "category": "produce", "estimatedPrice": 120, "priority": "essential" }
-  ]
-}`;
+${cuisineBlock}
+1. بديل جزائري مختلف تماماً لـ ${targetDay.dayLabel} يستعمل الستوك لأقصى حد.
+2. ${oneMealOnly ? 'وجبة واحدة: املأ "lunch" واترك "dinner":null.' : 'املأ "lunch" و"dinner".'}
+3. ${payload.includeToddlerMenu ? 'اكتب "toddlerMeal" بتكييف من نفس الطبق (مثلاً في الحريرة/الشطيطحة/الدولمة: نحيو حصة للصغير قبل الحار والتوابل).' : 'اترك "toddlerMeal":"".'}
+4. في "addedShoppingNeeds" اذكر النواقص الجديدة غير الموجودة في الستوك فقط (أو []).
+JSON المطلوب:
+{"lunch":{"title":"اسم الطبق","usesStock":["مكون1"]},"dinner":{"title":"اسم العشاء","usesStock":["مكون2"]},"toddlerMeal":"","addedShoppingNeeds":[{"name":"سلعة","qtyText":"1 كلغ","qty":1,"unit":"كلغ","category":"produce","estimatedPrice":120,"priority":"essential"}]}`;
 
   plannerSwappingDayIdx = dayIdx;
   renderMealPlanner();
@@ -9865,6 +10261,7 @@ ${excludedTitles.join('، ')}
       userPrompt,
       expectJson: true,
       temperature: 0.8,
+      tier: 'light',
       validate: (raw) => {
         const parsed = typeof raw === 'string' ? extractJsonFromAiText(raw) : raw;
         if (!parsed || typeof parsed !== 'object' || (!parsed.lunch && !parsed.dinner)) {
@@ -9930,7 +10327,11 @@ ${excludedTitles.join('، ')}
     scheduleKitchenSync('mealPlanSwapDay');
     showToast(`🔄 تم تبديل ${plan.days[dayIdx].dayLabel} بنجاح!`, 'ok');
   } catch (err) {
-    showToast(`⚠️ تعذّر تبديل اليوم: ${(err && err.message) ? err.message : 'عاود جرّب'}`);
+    if (err && (err.isAll429 || err.code === 'ALL_429')) {
+      showToast('⏳ وصلت للحد المؤقت للطلبات، استنى دقيقة وعاود جرّب');
+    } else {
+      showToast(`⚠️ تعذّر تبديل اليوم: ${(err && err.message) ? err.message : 'عاود جرّب'}`);
+    }
   } finally {
     plannerSwappingDayIdx = -1;
     renderMealPlanner();
@@ -9955,37 +10356,28 @@ async function recalculateMealPlanNeeds() {
     durationDays: plan.durationDays,
     budgetStyle: plan.budgetStyle,
     budgetCapDZD: plan.budgetCapDZD,
-    includeToddlerMenu: plan.includeToddlerMenu
+    includeToddlerMenu: plan.includeToddlerMenu,
+    maxCatalogItems: 60
   });
 
-  const menuSummary = plan.days.map(d => ({
-    dayLabel: d.dayLabel,
-    lunch: d.lunch ? d.lunch.title : null,
-    dinner: d.dinner ? d.dinner.title : null,
-    toddlerMeal: d.toddlerMeal || ''
-  }));
+  const menuCompact = plan.days.map(d =>
+    `${d.dayLabel}:${d.lunch ? d.lunch.title : '-'}${d.dinner ? '+' + d.dinner.title : ''}`
+  ).join(' | ');
+  const hh = payload.household;
+  const hhCompact = `${hh.adults} كبار` +
+    (hh.toddlers > 0 ? `+${hh.toddlers} صغير` : '') +
+    (hh.kids > 0 ? `+${hh.kids} أطفال` : '') +
+    (hh.teens > 0 ? `+${hh.teens} مراهقين` : '');
 
-  const systemPrompt = `أنت خبير اقتصاد منزلي جزائري. احسب فقط المكونات الناقصة بدقة لمخطط الوجبات المرفق مقارنة بالستوك المتوفر. أرجع JSON صالحاً فقط.\n\n${ALGERIAN_MARKET_LEXICON_PROMPT}`;
-  const userPrompt = `المخطط الحالي:
-${JSON.stringify(menuSummary)}
+  const systemPrompt = 'خبير اقتصاد منزلي جزائري. احسب فقط المكونات الناقصة بدقة لمخطط الوجبات مقارنة بالستوك. أرجع JSON صالحاً فقط.';
+  const userPrompt = `المخطط: ${menuCompact}
+العائلة:${hhCompact} | السقف:${payload.budgetCapDZD}دج
+الستوك: ${payload.stockCompact}
+أسعار القاموس(دج): ${payload.catalogCompact}
 
-العائلة والستوك والأسعار المرجعية:
-${JSON.stringify({
-    budgetCapDZD: payload.budgetCapDZD,
-    household: payload.household,
-    availableStock: payload.availableStock,
-    catalogPrices: payload.catalogPrices
-  })}
-
-احسب قائمة النواقص الفعلية (shoppingNeeds) غير المتوفرة في availableStock بكميات مضبوطة لحجم العائلة وأسعار جزائرية واقعية، ونسبة تغطية الستوك (coveragePercent).
-أرجع JSON صالحاً فقط:
-{
-  "coveragePercent": 65,
-  "budgetNote": "ملاحظة قصيرة بالدارجة",
-  "shoppingNeeds": [
-    { "name": "زرودية", "qtyText": "1 كلغ", "qty": 1, "unit": "كلغ", "category": "produce", "estimatedPrice": 120, "priority": "essential" }
-  ]
-}`;
+احسب النواقص الفعلية (shoppingNeeds) غير المتوفرة في الستوك بكميات مضبوطة للعائلة وأسعار جزائرية واقعية ونسبة تغطية الستوك (coveragePercent).
+JSON المطلوب:
+{"coveragePercent":65,"budgetNote":"ملاحظة قصيرة","shoppingNeeds":[{"name":"زرودية","qtyText":"1 كلغ","qty":1,"unit":"كلغ","category":"produce","estimatedPrice":120,"priority":"essential"}]}`;
 
   plannerRecalcLoading = true;
   renderMealPlanner();
@@ -9996,6 +10388,7 @@ ${JSON.stringify({
       userPrompt,
       expectJson: true,
       temperature: 0.35,
+      tier: 'light',
       validate: (raw) => {
         const parsed = typeof raw === 'string' ? extractJsonFromAiText(raw) : raw;
         if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.shoppingNeeds)) {
@@ -10021,7 +10414,11 @@ ${JSON.stringify({
     scheduleKitchenSync('mealPlanRecalcNeeds');
     showToast('♻️ تم تحديث حساب النواقص والأسعار بنجاح!', 'ok');
   } catch (err) {
-    showToast(`⚠️ تعذّر إعادة الحساب: ${(err && err.message) ? err.message : 'عاود جرّب'}`);
+    if (err && (err.isAll429 || err.code === 'ALL_429')) {
+      showToast('⏳ وصلت للحد المؤقت للطلبات، استنى دقيقة وعاود جرّب');
+    } else {
+      showToast(`⚠️ تعذّر إعادة الحساب: ${(err && err.message) ? err.message : 'عاود جرّب'}`);
+    }
   } finally {
     plannerRecalcLoading = false;
     renderMealPlanner();
@@ -10132,6 +10529,7 @@ function renderMealPlanner() {
     `;
   };
 
+  const fridayEnabled = plan.householdSnapshot ? plan.householdSnapshot.fridayTraditional !== false : true;
   const daysHtml = plan.days.map((day, idx) => {
     const isSwapping = plannerSwappingDayIdx === idx;
     const lunchHtml = renderSlotHtml(idx, 'lunch', '☀️ الفطور', day.lunch);
@@ -10141,11 +10539,16 @@ function renderMealPlanner() {
     const toddlerHtml = day.toddlerMeal
       ? `<div class="meal-toddler-note"><b>👶 للصغير:</b> ${esc(day.toddlerMeal)}</div>`
       : '';
+    const dayLbl = day.dayLabel || ('اليوم ' + (idx + 1));
+    const isFridayCard = dayLbl.includes('الجمعة');
+    const fridayBadgeHtml = (isFridayCard && fridayEnabled)
+      ? `<span class="planner-friday-badge">🕌 تقليدي</span>`
+      : '';
 
     return `
       <div class="planner-day-card">
         <div class="planner-day-head">
-          <div class="planner-day-title">📅 ${esc(day.dayLabel || ('اليوم ' + (idx + 1)))}</div>
+          <div class="planner-day-title">📅 ${esc(dayLbl)}${fridayBadgeHtml}</div>
           <button type="button" class="btn btn-xs btn-soft" ${isSwapping || plannerSwappingDayIdx >= 0 ? 'disabled' : ''} onclick="swapMealPlanDay(${idx})">${isSwapping ? '⏳ جاري التبديل...' : '🔄 بدّل'}</button>
         </div>
         ${lunchHtml}
@@ -11136,26 +11539,19 @@ function buildGlobalAnalysisAiPayload(snap) {
 
   const systemPrompt = `أنت مستشار مالي عائلي جزائري عملي، مشجع وواقعي، خبير في تسيير ميزانية الأسرة الجزائرية بالدينار الجزائري (دج). الشهر المالي لهذا المستخدم يبدأ يوم ${snap.cycleStartDay} من كل شهر (وليس بالضرورة يوم 1)، ويتبقى حالياً ${snap.remainingDays} يوماً قبل الشهرية القادمة، لذا اضبط نصائحك وخطة عملك على إيقاع الراتب الحقيقي هذا. أرجع دائماً JSON صالحاً فقط بدون أي نص إضافي أو علامات Markdown.`;
 
-  const userPrompt = `إليك ملخصاً رقمياً إجمالياً بصيغة JSON لميزانية عائلة جزائرية على آخر 3 أشهر مالية (بدون أي بيانات شخصية):
-${JSON.stringify(aggregatedPayload, null, 2)}
+  const userPrompt = `ملخص رقمي إجمالي (JSON) لميزانية عائلة جزائرية على آخر 3 أشهر مالية:
+${JSON.stringify(aggregatedPayload)}
 
-ملاحظة زمنية ومالية مهمة:
-- الشهر المالي للمستخدم يبدأ يوم ${snap.cycleStartDay} من كل شهر.
-- الشهر الحالي هو «${snap.currCycle.label}» (${snap.currCycle.startStr} إلى ${snap.currCycle.endStr}): مرّ ${snap.elapsedDays} يوم من أصل ${snap.totalDays} يوم، ومتبقي ${snap.remainingDays} يوم قبل الشهرية الجاية.${guardNote}
-${dictIncreases.length ? `- يوجد ارتفاع مسجّل في أسعار ${dictIncreases.length} سلعة في قاموس العائلة (مؤشر غلاء القفّة الشخصي — dictionaryInflation): أشر إلى أبرز الزيادات عند اللزوم.` : ''}
+السياق:
+- الشهر المالي يبدأ يوم ${snap.cycleStartDay}؛ الشهر الحالي «${snap.currCycle.label}» (${snap.currCycle.startStr} إلى ${snap.currCycle.endStr}): مرّ ${snap.elapsedDays}/${snap.totalDays} يوم، متبقي ${snap.remainingDays} يوم.${guardNote}
+${dictIncreases.length ? `- ارتفاع أسعار ${dictIncreases.length} سلعة في قاموس العائلة (dictionaryInflation): أشر لأبرز الزيادات.` : ''}
 
-التعليمات الصارمة:
-1. اكتب بالعربية الجزائرية الطبيعية المفهومة، بأرقام تقريبية بالدج مبنية فقط على المعطيات أعلاه.
-2. أعطِ تقييماً موضوعياً من 1 إلى 10 في "healthScore".
-3. اذكر 3 نقاط تسرب مالي ملموسة في "leaks" (مع الإشارة لغلاء القفّة من dictionaryInflation إن وُجد) و3 خطوات توفير عملية قابلة للتطبيق خلال الأيام المتبقية (${snap.remainingDays} يوم) والشهر القادم في "actionPlan" (مع احترام هدف الادخار الشهري واحتياطي الفواتير والسقف الأسبوعي) ونصيحة عملية واحدة للكوزينة والقضيان في "kitchenTip".
-4. أرجع JSON صالحاً فقط مطابقاً تماماً لهذا المخطط بدون أي نص إضافي أو علامات Markdown:
-{
-  "healthScore": 7,
-  "verdict": "تقييم عام قصير ومشجع",
-  "leaks": ["نقطة تسرب 1 مع رقم تقريبي بالدج", "نقطة 2", "نقطة 3"],
-  "actionPlan": ["خطة توفير عملية 1 متوافقة مع إيقاع الشهرية وهدف الادخار", "خطة 2", "خطة 3"],
-  "kitchenTip": "نصيحة عملية لترشيد مصاريف القضيان والكوزينة"
-}`;
+التعليمات:
+1. دارجة جزائرية طبيعية وأرقام تقريبية بالدج مبنية على المعطيات فقط.
+2. "healthScore" من 1 إلى 10.
+3. 3 نقاط تسرب في "leaks"، و3 خطوات توفير عملية لباقي ${snap.remainingDays} يوم والشهر القادم في "actionPlan" (مع حماية هدف الادخار واحتياطي الفواتير والسقف الأسبوعي)، ونصيحة كوزينة في "kitchenTip".
+JSON المطلوب:
+{"healthScore":7,"verdict":"تقييم عام قصير ومشجع","leaks":["نقطة 1 مع رقم بالدج","نقطة 2","نقطة 3"],"actionPlan":["خطوة 1","خطوة 2","خطوة 3"],"kitchenTip":"نصيحة عملية للقضيان والكوزينة"}`;
 
   return { systemPrompt, userPrompt };
 }
@@ -11236,6 +11632,7 @@ async function runGlobalAiAnalysis() {
       userPrompt,
       expectJson: true,
       temperature: 0.5,
+      tier: 'heavy',
       validate: parseGlobalAnalysisJson
     });
 
@@ -11260,7 +11657,13 @@ async function runGlobalAiAnalysis() {
     }
   } catch (err) {
     setGlobalAnalysisAiLoading(false);
-    if (err && err.code === 'BOTH_FAILED') {
+    if (err && (err.isAll429 || err.code === 'ALL_429')) {
+      renderGlobalAnalysisAiError('⏳ وصلت للحد المؤقت للطلبات، استنى دقيقة وعاود جرّب', {
+        detail: err.detail || 'تجاوز مؤقت للطلبات على المزودات المفعلة.',
+        showSettingsShortcut: !hasFallbackAiConfigured(),
+        settingsTarget: 'fallback'
+      });
+    } else if (err && err.code === 'BOTH_FAILED') {
       renderGlobalAnalysisAiError('❌ تعذر الاتصال بـ Gemini والمزود الاحتياطي معاً.', {
         detail: err.detail || 'راجع مفاتيح الذكاء الاصطناعي والأنترنت ثم عاود جرّب.',
         showSettingsShortcut: true,
@@ -11273,8 +11676,8 @@ async function runGlobalAiAnalysis() {
         settingsTarget: 'fallback'
       });
     } else if (err && err.code === 429) {
-      renderGlobalAnalysisAiError('⏳ تجاوزت الحد المجاني لـ Gemini API (خطأ 429).', {
-        detail: 'استنى دقيقة وعاود جرّب، ولا أضف مزود احتياطي (Groq / OpenRouter / Mistral) في الإعدادات للتحويل التلقائي.',
+      renderGlobalAnalysisAiError('⏳ وصلت للحد المؤقت للطلبات، استنى دقيقة وعاود جرّب', {
+        detail: err.detail || 'استنى دقيقة وعاود جرّب، ولا أضف مزود احتياطي (Groq / OpenRouter / Mistral) في الإعدادات.',
         showSettingsShortcut: true,
         settingsTarget: 'fallback'
       });
@@ -11522,45 +11925,35 @@ async function runBasketCheckAiAdvice() {
   </div>`;
 
   const guard = data.guard || getBudgetGuardStats();
+  const basketItemsCompact = data.itemsDetail
+    .map(x => `${x.name}(${x.qty}${x.unit}:${Math.round(x.estTotal)}دج,${x.priority === 'optional' ? 'كمالي' : 'أساسي'})`)
+    .join('|');
   const payload = {
-    remainingBudgetDzd: Math.round(data.budget.remaining),
-    monthlySavingsGoalDzd: guard.monthlySavingsGoal,
-    fixedBillsReserveDzd: guard.fixedBillsReserve,
-    availableForSpendingDzd: Math.round(guard.availableForSpending),
-    weeklyGroceryCapDzd: guard.weeklyGroceryCap,
-    estimatedBasketDzd: Math.round(data.estimatedTotal),
-    afterBasketDzd: Math.round(data.afterBasket),
-    remainingDaysBeforePayday: data.budget.currentCycle.remainingDays,
-    unpricedItemsCount: data.unpricedItems.length,
-    items: data.itemsDetail.map(x => ({
-      name: x.name,
-      qty: x.qty,
-      unit: x.unit,
-      estTotalDzd: Math.round(x.estTotal),
-      priority: x.priority
-    }))
+    remDzd: Math.round(data.budget.remaining),
+    saveGoalDzd: guard.monthlySavingsGoal,
+    billsResDzd: guard.fixedBillsReserve,
+    availDzd: Math.round(guard.availableForSpending),
+    weekCapDzd: guard.weeklyGroceryCap,
+    basketDzd: Math.round(data.estimatedTotal),
+    afterDzd: Math.round(data.afterBasket),
+    remDays: data.budget.currentCycle.remainingDays,
+    unpriced: data.unpricedItems.length
   };
 
   const guardInstruction = (guard.monthlySavingsGoal > 0 || guard.fixedBillsReserve > 0)
-    ? `\n- مهم: العائلة محددة هدف ادخار شهري = ${guard.monthlySavingsGoal} دج واحتياطي فواتير ثابتة = ${guard.fixedBillsReserve} دج، مما يجعل السقف الآمن للقضيان هذا الأسبوع = ${guard.weeklyGroceryCap} دج. اضبط نصائحك باش تحمي هدف الادخار وما تفوتش السقف الأسبوعي.`
+    ? ` احمِ هدف الادخار (${guard.monthlySavingsGoal}دج) واحتياطي الفواتير (${guard.fixedBillsReserve}دج) والسقف الأسبوعي (${guard.weeklyGroceryCap}دج).`
     : '';
 
-  const systemPrompt = `أنت مستشار قضيان وميزانية عائلي جزائري عملي ومشجع، تحكي بالدارجة الجزائرية المفهومة والمحترمة. أرجع دائماً JSON صالحاً فقط بدون أي نص إضافي أو Markdown.`;
-  const userPrompt = `فحص قفّة القضيان قبل الخروج للسوق:
-${JSON.stringify(payload, null, 2)}
+  const systemPrompt = 'مستشار قضيان وميزانية عائلي جزائري بالدارجة المفهومة. أرجع JSON صالحاً فقط بدون Markdown.';
+  const userPrompt = `فحص قفّة قبل السوق: ${JSON.stringify(payload)}
+السلع: ${basketItemsCompact}
 
 المطلوب:
-1. أعطِ خلاصة قصيرة وعملية في "summary" بالدارجة الجزائرية.${guardInstruction}
-2. اقترح السلع الكمالية (priority="optional") أو الكميات لي يقدر يأجلها ولا ينقص منها في "postponeItems" باش يبقى في حدود الميزانية والسقف الأسبوعي حتى الشهرية الجاية.
-3. أعطِ 2 إلى 3 نصائح عملية وسريعة قبل الشراء في "tips".
-4. أرجع JSON صالحاً فقط بهذا الشكل:
-{
-  "summary": "خلاصة قصيرة بالدارجة",
-  "postponeItems": [
-    { "name": "اسم السلعة", "reason": "علاش يقدر يأجلها ولا ينقصها", "saveDzd": 200 }
-  ],
-  "tips": ["نصيحة 1", "نصيحة 2"]
-}`;
+1. خلاصة قصيرة في "summary".${guardInstruction}
+2. اقترح السلع الكمالية أو الكميات الممكن تأجيلها/تنقيصها في "postponeItems".
+3. 2 إلى 3 نصائح عملية قبل الشراء في "tips".
+JSON المطلوب:
+{"summary":"خلاصة قصيرة","postponeItems":[{"name":"اسم السلعة","reason":"السبب","saveDzd":200}],"tips":["نصيحة 1","نصيحة 2"]}`;
 
   try {
     const result = await callTextAI({
@@ -11568,6 +11961,7 @@ ${JSON.stringify(payload, null, 2)}
       userPrompt,
       expectJson: true,
       temperature: 0.5,
+      tier: 'light',
       validate: parseBasketAdviceJson
     });
     basketCheckAiLoading = false;
@@ -11577,8 +11971,8 @@ ${JSON.stringify(payload, null, 2)}
     }
     const a = result.data;
     const provBadge = result.provider === 'fallback'
-      ? `<span class="ai-provider-badge fallback">⚡ احتياطي</span>`
-      : `<span class="ai-provider-badge gemini">✨ Gemini</span>`;
+      ? `<span class="ai-provider-badge fallback">⚡ ${esc(result.providerLabel || 'احتياطي')}</span>`
+      : `<span class="ai-provider-badge gemini">✨ ${esc(result.providerLabel || 'Gemini')}</span>`;
 
     const postponeHtml = a.postponeItems.length
       ? `<div class="ai-diag-box leaks" style="margin-top:8px;">
@@ -11605,7 +11999,11 @@ ${JSON.stringify(payload, null, 2)}
       btn.disabled = false;
       btn.textContent = '🧠 نصيحة الذكاء الاصطناعي';
     }
-    aiBoxEl.innerHTML = `<div class="alert alert-danger" style="margin:0;">❌ تعذر الحصول على النصيحة الذكية حالياً (${esc(err && err.message ? err.message : 'عاود جرّب')}).</div>`;
+    if (err && (err.isAll429 || err.code === 'ALL_429')) {
+      aiBoxEl.innerHTML = `<div class="alert alert-danger" style="margin:0;"><b>⏳ وصلت للحد المؤقت للطلبات، استنى دقيقة وعاود جرّب</b>${err.detail ? `<div class="muted" style="margin-top:4px;">${esc(err.detail)}</div>` : ''}</div>`;
+    } else {
+      aiBoxEl.innerHTML = `<div class="alert alert-danger" style="margin:0;">❌ تعذر الحصول على النصيحة الذكية حالياً (${esc(err && err.message ? err.message : 'عاود جرّب')}).</div>`;
+    }
   }
 }
 
@@ -11708,25 +12106,15 @@ async function parseDarjaQuickExpenses() {
     </div>`;
   }
 
-  const catsRef = (state.categories || []).map(c => ({ id: c.id, name: c.name }));
-  const systemPrompt = `أنت مساعد ذكي لتسجيل المصاريف بالدارجة الجزائرية في تطبيق «مصروفي». أرجع دائماً JSON صالحاً فقط بدون أي نص إضافي أو Markdown.`;
-  const userPrompt = `حلّل هذه الجملة بالدارجة الجزائرية واستخرج كل المصاريف والسلع المذكورة:
-«${text}»
-
-قائمة أنواع المصاريف المتاحة (categoryId):
-${JSON.stringify(catsRef)}
-
-تعليمات صارمة:
-1. "amount" هو المبلغ الإجمالي المدفوع لتلك السلعة/المصروف بالدينار الجزائري (دج) كرقم صحيح (إذا قال «2 كلغ بطاطا ب 240» فـ qty=2 و amount=240، وإذا قال «الواحد ب 120» فاحسب الإجمالي).
-2. "groceryType" يجب أن يكون أحد القيم الأربع: "supermarket" أو "produce" أو "meat" أو "other".
-3. "priority" يكون "essential" (أساسي) أو "optional" (كمالي).
-4. "addToStock" يكون true للسلع والمشتريات الغذائية والمنزلية التي تدخل الستوك، و false للمصاريف الخدمية (بنزين، فاتورة، قهوة في المقهى...).
-5. أرجع JSON صالحاً فقط بهذا الشكل بالضبط:
-{
-  "items": [
-    { "name": "بطاطا", "amount": 240, "qty": 2, "unit": "كغ", "categoryId": "produce", "groceryType": "produce", "priority": "essential", "addToStock": true }
-  ]
-}`;
+  const catsCompact = (state.categories || []).map(c => `${c.id}:${c.name}`).join('|');
+  const systemPrompt = 'مساعد لتسجيل المصاريف بالدارجة الجزائرية في «مصروفي». أرجع JSON صالحاً فقط بدون Markdown.';
+  const userPrompt = `استخرج كل المصاريف والسلع من: «${text}»
+الفئات(categoryId): ${catsCompact}
+قواعد:
+- amount=الإجمالي بالدج (رقم صحيح: «2 كلغ بطاطا ب 240» -> qty=2,amount=240؛ «الواحد ب 120» -> احسب الإجمالي).
+- groceryType: "supermarket"|"produce"|"meat"|"other"؛ priority: "essential"|"optional"؛ addToStock: true للسلع الغذائية/المنزلية وfalse للخدمات.
+JSON المطلوب:
+{"items":[{"name":"بطاطا","amount":240,"qty":2,"unit":"كغ","categoryId":"produce","groceryType":"produce","priority":"essential","addToStock":true}]}`;
 
   try {
     const result = await callTextAI({
@@ -11734,6 +12122,7 @@ ${JSON.stringify(catsRef)}
       userPrompt,
       expectJson: true,
       temperature: 0.2,
+      tier: 'light',
       validate: parseDarjaQuickJson
     });
     darjaQuickLoading = false;
@@ -11752,7 +12141,11 @@ ${JSON.stringify(catsRef)}
       btn.textContent = '✨ حلّل بالذكاء الاصطناعي';
     }
     if (prevEl) {
-      prevEl.innerHTML = `<div class="alert alert-danger" style="margin:8px 0 0;">❌ تعذر تحليل الجملة: ${esc(err && err.message ? err.message : 'عاود جرّب بصياغة أوضح')}</div>`;
+      if (err && (err.isAll429 || err.code === 'ALL_429')) {
+        prevEl.innerHTML = `<div class="alert alert-danger" style="margin:8px 0 0;"><b>⏳ وصلت للحد المؤقت للطلبات، استنى دقيقة وعاود جرّب</b>${err.detail ? `<div class="muted" style="margin-top:4px;">${esc(err.detail)}</div>` : ''}</div>`;
+      } else {
+        prevEl.innerHTML = `<div class="alert alert-danger" style="margin:8px 0 0;">❌ تعذر تحليل الجملة: ${esc(err && err.message ? err.message : 'عاود جرّب بصياغة أوضح')}</div>`;
+      }
     }
   }
 }
@@ -12093,6 +12486,8 @@ function renderSettings() {
     document.getElementById('setAiKey').value = state.settings.aiApiKey || '';
     const setAiModelEl = document.getElementById('setAiModel');
     if (setAiModelEl) setAiModelEl.value = getConfiguredAiModel();
+    const setAiSmartQuotaEl = document.getElementById('setAiSmartQuota');
+    if (setAiSmartQuotaEl) setAiSmartQuotaEl.checked = state.settings.aiSmartQuota !== false;
 
     const setFbKeyEl = document.getElementById('setAiFallbackKey');
     const setFbKeyToggleEl = document.getElementById('setAiFallbackKeyToggleBtn');
@@ -12150,12 +12545,16 @@ function renderSettings() {
     const kKeyInput = document.getElementById('kitchenAiKeyInput');
     const kModelInput = document.getElementById('kitchenAiModelInput');
     const kToggleBtn = document.getElementById('kitchenAiKeyToggleBtn');
+    const kSmartQuotaEl = document.getElementById('kitchenAiSmartQuota');
     if (kKeyInput) {
       kKeyInput.value = state.settings.aiApiKey || '';
       kKeyInput.type = 'password';
     }
     if (kModelInput) {
       kModelInput.value = getConfiguredAiModel();
+    }
+    if (kSmartQuotaEl) {
+      kSmartQuotaEl.checked = state.settings.aiSmartQuota !== false;
     }
     if (kToggleBtn) kToggleBtn.textContent = '👁️';
 
@@ -12266,11 +12665,15 @@ function applyFallbackPreset(presetKey, scope = 'admin') {
 function saveKitchenAiKey() {
   const inp = document.getElementById('kitchenAiKeyInput');
   const modelInp = document.getElementById('kitchenAiModelInput');
-  if (!inp && !modelInp) return;
+  const smartQuotaEl = document.getElementById('kitchenAiSmartQuota');
+  if (!inp && !modelInp && !smartQuotaEl) return;
   const key = inp ? (inp.value || '').trim() : String(state.settings.aiApiKey || '').trim();
   const model = normalizeAiModel(modelInp ? modelInp.value : state.settings.aiModel);
   state.settings.aiApiKey = key;
   state.settings.aiModel = model;
+  if (smartQuotaEl) {
+    state.settings.aiSmartQuota = !!smartQuotaEl.checked;
+  }
   saveState();
   if (inp) {
     inp.value = key;
@@ -12300,7 +12703,7 @@ function saveKitchenFallbackAi() {
     return;
   }
   const url = normalizeAiFallbackUrl(rawUrl);
-  const model = normalizeAiFallbackModel(modelEl ? modelEl.value : '');
+  const model = normalizeAiFallbackModel(modelEl ? modelEl.value : '', url);
 
   state.settings.aiFallbackApiKey = key;
   state.settings.aiFallbackUrl = url;
@@ -12343,7 +12746,7 @@ async function testFallbackAi(scope = 'admin') {
   const { keyId, urlId, modelId, testBtnId, testResultId } = getFallbackFieldIds(scope);
   const key = String(document.getElementById(keyId)?.value || '').trim();
   const rawUrl = String(document.getElementById(urlId)?.value || '').trim();
-  const model = normalizeAiFallbackModel(document.getElementById(modelId)?.value);
+  const model = normalizeAiFallbackModel(document.getElementById(modelId)?.value, rawUrl);
   const btn = document.getElementById(testBtnId);
   const resBox = document.getElementById(testResultId);
 
@@ -12470,9 +12873,94 @@ function getHouseholdFieldDomId(scope, field) {
     teens: prefix + 'TeensVal',
     mealsPerDay: prefix + 'MealsPerDay',
     notes: prefix + 'Notes',
+    cuisineChips: prefix + 'CuisineChips',
+    fridayTraditional: prefix + 'FridayTraditional',
     summary: prefix + 'SummaryPill'
   };
   return map[field];
+}
+
+function renderHouseholdCuisineChipsHtml(scope, selectedKeys, compact = false) {
+  const activeSet = new Set(normalizeCuisineRegions(selectedKeys));
+  return CUISINE_REGIONS.map(r => {
+    const isActive = activeSet.has(r.key);
+    const label = compact ? r.shortLabel : r.label;
+    const handler = (scope === 'quick' || scope === 'planner')
+      ? `toggleQuickCuisineRegion('${r.key}')`
+      : `toggleHouseholdCuisineForm('${scope}', '${r.key}')`;
+    return `<button type="button" class="cuisine-chip${isActive ? ' active' : ''}" data-cuisine-scope="${scope}" data-region="${r.key}" onclick="${handler}">${esc(label)}</button>`;
+  }).join('');
+}
+
+function renderMealCuisineControls() {
+  const hh = normalizeHousehold(state.settings.household);
+  const quickRow = document.getElementById('mealQuickCuisineRow');
+  if (quickRow) {
+    quickRow.innerHTML = renderHouseholdCuisineChipsHtml('quick', hh.cuisineRegions, true);
+  }
+  const plannerRow = document.getElementById('plannerCuisineRow');
+  if (plannerRow) {
+    plannerRow.innerHTML = renderHouseholdCuisineChipsHtml('planner', hh.cuisineRegions, true);
+  }
+  const fridayWrap = document.getElementById('plannerFridayToggleWrap');
+  const fridayCb = document.getElementById('plannerFridayTraditional');
+  if (fridayWrap) {
+    fridayWrap.style.display = (plannerDurationDays === 3 || plannerDurationDays === 7) ? 'flex' : 'none';
+  }
+  if (fridayCb) {
+    fridayCb.checked = !!hh.fridayTraditional;
+  }
+}
+
+function toggleQuickCuisineRegion(regionKey) {
+  if (!CUISINE_REGION_MAP[regionKey]) return;
+  const hh = normalizeHousehold(state.settings.household);
+  const set = new Set(hh.cuisineRegions);
+  if (set.has(regionKey)) {
+    if (set.size <= 1) {
+      showToast('⚠️ لازم تخلي ذوق جهوي واحد على الأقل');
+      return;
+    }
+    set.delete(regionKey);
+  } else {
+    set.add(regionKey);
+  }
+  hh.cuisineRegions = normalizeCuisineRegions(Array.from(set));
+  hh.updatedAt = Date.now();
+  state.settings.household = hh;
+  saveState();
+  renderMealCuisineControls();
+  renderHouseholdForm(isKitchenMode() ? 'kitchen' : 'admin');
+  scheduleKitchenSync('household_cuisine');
+}
+
+function toggleQuickFridayTraditional(checked) {
+  const hh = normalizeHousehold(state.settings.household);
+  hh.fridayTraditional = !!checked;
+  hh.updatedAt = Date.now();
+  state.settings.household = hh;
+  saveState();
+  renderMealCuisineControls();
+  renderHouseholdForm(isKitchenMode() ? 'kitchen' : 'admin');
+  scheduleKitchenSync('household_friday');
+}
+
+function toggleHouseholdCuisineForm(scope, regionKey) {
+  const box = document.getElementById(getHouseholdFieldDomId(scope, 'cuisineChips'));
+  if (!box) return;
+  const activeBtns = Array.from(box.querySelectorAll('.cuisine-chip.active'));
+  const targetBtn = box.querySelector(`.cuisine-chip[data-region="${regionKey}"]`);
+  if (!targetBtn) return;
+  if (targetBtn.classList.contains('active')) {
+    if (activeBtns.length <= 1) {
+      showToast('⚠️ لازم تخلي ذوق جهوي واحد على الأقل');
+      return;
+    }
+    targetBtn.classList.remove('active');
+  } else {
+    targetBtn.classList.add('active');
+  }
+  updateHouseholdSummaryPill(scope);
 }
 
 function renderHouseholdForm(scope = 'admin') {
@@ -12485,6 +12973,10 @@ function renderHouseholdForm(scope = 'admin') {
   if (mealsEl) mealsEl.value = hh.mealsPerDay === 'one' ? 'one' : 'two';
   const notesEl = document.getElementById(getHouseholdFieldDomId(scope, 'notes'));
   if (notesEl) notesEl.value = hh.notes || '';
+  const chipsEl = document.getElementById(getHouseholdFieldDomId(scope, 'cuisineChips'));
+  if (chipsEl) chipsEl.innerHTML = renderHouseholdCuisineChipsHtml(scope, hh.cuisineRegions, false);
+  const fridayEl = document.getElementById(getHouseholdFieldDomId(scope, 'fridayTraditional'));
+  if (fridayEl) fridayEl.checked = !!hh.fridayTraditional;
   updateHouseholdSummaryPill(scope);
 }
 
@@ -12496,6 +12988,11 @@ function readHouseholdForm(scope = 'admin') {
   };
   const mealsEl = document.getElementById(getHouseholdFieldDomId(scope, 'mealsPerDay'));
   const notesEl = document.getElementById(getHouseholdFieldDomId(scope, 'notes'));
+  const chipsEl = document.getElementById(getHouseholdFieldDomId(scope, 'cuisineChips'));
+  const fridayEl = document.getElementById(getHouseholdFieldDomId(scope, 'fridayTraditional'));
+  const selectedRegions = chipsEl
+    ? Array.from(chipsEl.querySelectorAll('.cuisine-chip.active')).map(b => b.getAttribute('data-region')).filter(Boolean)
+    : (state.settings.household && state.settings.household.cuisineRegions);
   return normalizeHousehold({
     adults: readNum('adults', 2),
     toddlers: readNum('toddlers', 0),
@@ -12503,6 +13000,8 @@ function readHouseholdForm(scope = 'admin') {
     teens: readNum('teens', 0),
     mealsPerDay: mealsEl ? mealsEl.value : 'two',
     notes: notesEl ? notesEl.value : '',
+    cuisineRegions: selectedRegions,
+    fridayTraditional: fridayEl ? !!fridayEl.checked : (state.settings.household ? state.settings.household.fridayTraditional !== false : true),
     updatedAt: (state.settings.household && state.settings.household.updatedAt) || 0
   });
 }
@@ -12531,6 +13030,7 @@ function saveKitchenHousehold() {
   state.settings.household = nextHh;
   saveState();
   renderHouseholdForm('kitchen');
+  renderMealCuisineControls();
   scheduleKitchenSync('household_update');
   showToast('✅ تم حفظ بطاقة العائلة ومزامنتها', 'ok');
 }
@@ -12662,7 +13162,7 @@ async function copyKitchenPairingCode() {
   const formFbUrlRaw = (document.getElementById('setAiFallbackUrl')?.value || '').trim();
   const effectiveFbUrl = normalizeAiFallbackUrl(formFbUrlRaw || state.settings.aiFallbackUrl);
   const formFbModelRaw = (document.getElementById('setAiFallbackModel')?.value || '').trim();
-  const effectiveFbModel = normalizeAiFallbackModel(formFbModelRaw || state.settings.aiFallbackModel);
+  const effectiveFbModel = normalizeAiFallbackModel(formFbModelRaw || state.settings.aiFallbackModel, effectiveFbUrl);
   const formYtKey = (document.getElementById('setYoutubeApiKey')?.value || '').trim();
   const effectiveYtKey = formYtKey || String(state.settings.youtubeApiKey || '').trim();
 
@@ -12896,16 +13396,20 @@ function saveAllSettings() {
     prevHh.kids !== nextHh.kids ||
     prevHh.teens !== nextHh.teens ||
     prevHh.mealsPerDay !== nextHh.mealsPerDay ||
-    prevHh.notes !== nextHh.notes;
+    prevHh.notes !== nextHh.notes ||
+    prevHh.fridayTraditional !== nextHh.fridayTraditional ||
+    JSON.stringify(prevHh.cuisineRegions) !== JSON.stringify(nextHh.cuisineRegions);
   nextHh.updatedAt = hhChanged ? Date.now() : (prevHh.updatedAt || Date.now());
   state.settings.household = nextHh;
 
   state.settings.aiEnabled = document.getElementById('setAiEnabled').checked;
   state.settings.aiApiKey = (document.getElementById('setAiKey').value || '').trim();
   state.settings.aiModel = normalizeAiModel(document.getElementById('setAiModel')?.value);
+  const setAiSmartQuotaEl = document.getElementById('setAiSmartQuota');
+  if (setAiSmartQuotaEl) state.settings.aiSmartQuota = !!setAiSmartQuotaEl.checked;
   state.settings.aiFallbackUrl = normalizeAiFallbackUrl(rawFallbackUrl);
   state.settings.aiFallbackApiKey = rawFallbackKey;
-  state.settings.aiFallbackModel = normalizeAiFallbackModel(rawFallbackModel);
+  state.settings.aiFallbackModel = normalizeAiFallbackModel(rawFallbackModel, state.settings.aiFallbackUrl);
   state.settings.youtubeApiKey = rawYoutubeKey;
 
   state.settings.hidePricesInKitchen = hidePricesInKitchen;
@@ -13610,13 +14114,20 @@ async function syncKitchenData(reason = 'auto') {
       renderAll();
     }
 
-    // Refresh open planner modal if synced mealPlan or weeklyGroceryCap updated
+    // Refresh open planner/quick meal modal if synced mealPlan, household, or weeklyGroceryCap updated
     const mealModalEl = document.getElementById('mealSuggestModal');
+    const hhChangedSync = (Number(merged.household && merged.household.updatedAt) || 0) > prevHhUpdatedAt;
     const planChanged = (Number(merged.mealPlan && merged.mealPlan.updatedAt) || 0) > prevPlanUpdatedAt;
     const capChanged = (Number(state.settings.syncedWeeklyGroceryCap) || 0) !== prevCapVal;
-    if (mealModalEl && mealModalEl.classList.contains('open') && activeMealModalMode === 'planner' && (planChanged || capChanged)) {
-      refreshPlannerConfigUI(false);
-      renderMealPlanner();
+    if (mealModalEl && mealModalEl.classList.contains('open')) {
+      if (hhChangedSync) {
+        updateMealStockSummary();
+        renderMealCuisineControls();
+      }
+      if (activeMealModalMode === 'planner' && (planChanged || capChanged || hhChangedSync)) {
+        refreshPlannerConfigUI(false);
+        renderMealPlanner();
+      }
     }
 
     // 3. Conditional Push (only if merged wire payload differs from remote or remote row did not exist)

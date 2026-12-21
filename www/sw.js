@@ -1,10 +1,12 @@
-const CACHE_NAME = 'masroufi-v2.4.0';
+const CACHE_NAME = 'masroufi-v2.5.0';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  './assets/splash-pocket.png',
+  './assets/splash-jingle.mp3'
 ];
 
 self.addEventListener('install', (event) => {

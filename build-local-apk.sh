@@ -24,6 +24,7 @@ with open(path, "w", encoding="utf-8") as f:
 EOF
 python3 -c 'import shutil; shutil.copytree("assets/android-res", "android/app/src/main/res", dirs_exist_ok=True)'
 npx cap sync android
+node scripts/patch-android-mainactivity.js
 cd android
 chmod +x gradlew
 ./gradlew assembleDebug

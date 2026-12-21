@@ -4,7 +4,8 @@
   "description": "مصروفي - تطبيق تسيير المصاريف والقضيان والستوك",
   "private": true,
   "scripts": {
-    "sync": "npx cap sync android"
+    "sync": "npx cap sync android",
+    "capacitor:sync:after": "node scripts/patch-android-mainactivity.js"
   },
   "dependencies": {
     "@capacitor/android": "^6.1.2",

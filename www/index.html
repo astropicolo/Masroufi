@@ -8088,8 +8088,10 @@ async function syncKitchenData(reason = 'auto') {
 const DEVICE_ID_STORAGE_KEY = 'masroufi_device_id_v1';
 const BUDGET_ALERTS_STORAGE_KEY = 'masroufi_budget_alerts_v1';
 const BACKUP_REMINDER_AT_KEY = 'masroufi_backup_reminder_at_v1';
-const NOTIF_CHANNEL_FAMILY = 'masroufi_family';
-const NOTIF_CHANNEL_LOCAL = 'masroufi_local';
+const NOTIF_CHANNEL_FAMILY = 'masroufi_family_v2';
+const NOTIF_CHANNEL_LOCAL = 'masroufi_local_v2';
+const NOTIF_SOUND_RES = 'masroufi_bip';
+const NOTIF_LOCAL_SOUND_FILE = 'masroufi_bip.wav';
 const LOCAL_NOTIF_ID_EVENING = 9001;
 const LOCAL_NOTIF_ID_BACKUP = 9002;
 const LOCAL_NOTIF_ID_TEST = 9099;
@@ -8101,11 +8103,50 @@ let appStateListenerAttached = false;
 let notifChannelsCreated = false;
 let currentFcmToken = '';
 let pushToastTimer = null;
+let masroufiBeepAudioCtx = null;
 
 let pendingAddedItems = [];
 let addedPushTimer = null;
 let pendingBoughtItems = [];
 let boughtPushTimer = null;
+
+function playMasroufiBeep() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!masroufiBeepAudioCtx || masroufiBeepAudioCtx.state === 'closed') {
+      masroufiBeepAudioCtx = new AudioCtx();
+    }
+    const ctx = masroufiBeepAudioCtx;
+    if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
+      ctx.resume().catch(() => {});
+    }
+
+    const now = ctx.currentTime + 0.01;
+    const scheduleTone = (freq, startTime, durationSec) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, startTime);
+
+      gain.gain.setValueAtTime(0.0001, startTime);
+      gain.gain.linearRampToValueAtTime(0.24, startTime + 0.008);
+      gain.gain.setValueAtTime(0.24, Math.max(startTime + 0.01, startTime + durationSec - 0.012));
+      gain.gain.exponentialRampToValueAtTime(0.0001, startTime + durationSec);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(startTime);
+      osc.stop(startTime + durationSec + 0.01);
+    };
+
+    // Double crystalline beep: 880 Hz (90 ms) -> pause (30 ms) -> 1320 Hz (130 ms)
+    scheduleTone(880, now, 0.09);
+    scheduleTone(1320, now + 0.12, 0.13);
+  } catch (e) {
+    // Silent fallback if AudioContext is blocked by browser autoplay policy
+  }
+}
 
 function pullKitchenSync(reason = 'push') {
   return syncKitchenData(reason);
@@ -8187,6 +8228,19 @@ async function ensureNotificationChannels() {
   const LocalNotifications = getLocalNotificationsPlugin();
   if (!PushNotifications && !LocalNotifications) return;
 
+  // Clean up legacy v1 channels so Android 8+ does not keep silent cached channel settings
+  try {
+    if (PushNotifications && typeof PushNotifications.deleteChannel === 'function') {
+      await PushNotifications.deleteChannel({ id: 'masroufi_family' });
+    }
+  } catch (e) {}
+
+  try {
+    if (LocalNotifications && typeof LocalNotifications.deleteChannel === 'function') {
+      await LocalNotifications.deleteChannel({ id: 'masroufi_local' });
+    }
+  } catch (e) {}
+
   try {
     if (PushNotifications && typeof PushNotifications.createChannel === 'function') {
       await PushNotifications.createChannel({
@@ -8195,7 +8249,7 @@ async function ensureNotificationChannels() {
         description: 'تنبيهات قائمة القضيان وأطباق اليوم بين أفراد العائلة',
         importance: 5,
         visibility: 1,
-        sound: 'default',
+        sound: NOTIF_SOUND_RES,
         vibration: true,
         lights: true
       });
@@ -8208,9 +8262,9 @@ async function ensureNotificationChannels() {
         id: NOTIF_CHANNEL_LOCAL,
         name: 'تذكيرات مصروفي المحلية',
         description: 'تنبيهات السقف الشهري والتذكير المسائي والنسخة الاحتياطية',
-        importance: 4,
+        importance: 5,
         visibility: 1,
-        sound: 'default',
+        sound: NOTIF_SOUND_RES,
         vibration: true
       });
     }
@@ -8269,6 +8323,7 @@ async function initPushNotifications() {
       PushNotifications.addListener('pushNotificationReceived', (notification) => {
         const title = (notification && notification.title) || (notification && notification.data && notification.data.title) || '🔔 تنبيه من مصروفي';
         const body = (notification && notification.body) || (notification && notification.data && notification.data.body) || '';
+        playMasroufiBeep();
         showPushForegroundToast(title, body);
         pullKitchenSync('push');
       });
@@ -8570,6 +8625,7 @@ async function checkBudgetCapAlerts() {
             title: a.title,
             body: a.body,
             channelId: NOTIF_CHANNEL_LOCAL,
+            sound: NOTIF_LOCAL_SOUND_FILE,
             schedule: { at: new Date(nowMs + 800 + idx * 400), allowWhileIdle: true }
           }))
         });
@@ -8578,6 +8634,7 @@ async function checkBudgetCapAlerts() {
   } else {
     // Graceful web fallback
     const first = alertsToFire[0];
+    playMasroufiBeep();
     showPushForegroundToast(first.title, first.body);
   }
 }
@@ -8622,6 +8679,7 @@ async function scheduleBackupReminder(forceReset = false) {
         title: '💾 تذكير بالنسخة الاحتياطية - مصروفي',
         body: 'مرّ 15 يوماً! احفظ نسخة احتياطية من مصاريفك وبياناتك في مكان آمن.',
         channelId: NOTIF_CHANNEL_LOCAL,
+        sound: NOTIF_LOCAL_SOUND_FILE,
         schedule: { at: new Date(targetMs), allowWhileIdle: true }
       }]
     });
@@ -8661,6 +8719,7 @@ async function syncLocalNotificationSchedules(requestPermission = false) {
               title: '🌙 تذكير مسائي - مصروفي',
               body: 'لا تنسَ تسجيل مصاريف اليوم قبل النوم لتحافظ على ميزانيتك!',
               channelId: NOTIF_CHANNEL_LOCAL,
+              sound: NOTIF_LOCAL_SOUND_FILE,
               schedule: {
                 on: { hour: 21, minute: 0 },
                 repeats: true,
@@ -8706,6 +8765,7 @@ async function testLocalNotification() {
           title,
           body,
           channelId: NOTIF_CHANNEL_LOCAL,
+          sound: NOTIF_LOCAL_SOUND_FILE,
           schedule: { at: new Date(Date.now() + 1200), allowWhileIdle: true }
         }]
       });
@@ -8718,6 +8778,7 @@ async function testLocalNotification() {
   }
 
   // Web browser graceful fallback
+  playMasroufiBeep();
   if (typeof Notification !== 'undefined') {
     try {
       let perm = Notification.permission;

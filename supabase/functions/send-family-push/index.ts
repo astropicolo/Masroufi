@@ -293,8 +293,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
             android: {
               priority: "high",
               notification: {
-                channel_id: "masroufi_family",
-                sound: "default",
+                channel_id: "masroufi_family_v2",
+                sound: "masroufi_bip",
               },
             },
             data: fcmData,

@@ -51,6 +51,7 @@
       color: #fff;
       padding: 14px 16px 12px;
       display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 6px 8px;
       box-shadow: 0 2px 12px rgba(5, 150, 105, 0.22);
     }
     .topbar h1 { margin: 0; font-size: 19px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
@@ -60,15 +61,26 @@
       background: rgba(255,255,255,0.18);
       border: 1px solid rgba(255,255,255,0.28);
       color: #fff; border-radius: 999px;
-      padding: 5px 11px; font-size: 12px; font-weight: 700;
-      display: flex; align-items: center; gap: 5px;
+      padding: 3px 5px; font-size: 11.5px; font-weight: 700;
+      display: flex; align-items: center; gap: 3px;
+      max-width: 100%;
     }
-    .month-badge select {
-      background: transparent; color: #fff; border: none; outline: none;
-      font-weight: 700; font-size: 12px; font-family: inherit;
+    .cycle-nav-btn {
+      background: rgba(255,255,255,0.16);
+      border: none; color: #fff;
+      width: 24px; height: 24px; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 10px; line-height: 1; cursor: pointer; flex-shrink: 0; padding: 0;
+      font-family: inherit;
     }
-    .month-badge select option { color: #0f172a; }
-    .topbar-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .cycle-nav-btn:active { transform: scale(0.92); }
+    .cycle-nav-btn:disabled { opacity: 0.35; cursor: default; transform: none; }
+    .cycle-nav-label {
+      padding: 0 5px; font-size: 11.5px; font-weight: 800;
+      white-space: nowrap; cursor: pointer;
+      overflow: hidden; text-overflow: ellipsis; max-width: 195px;
+    }
+    .topbar-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; max-width: 100%; }
     .sync-badge {
       background: rgba(255,255,255,0.18);
       border: 1px solid rgba(255,255,255,0.32);
@@ -106,7 +118,19 @@
       background: linear-gradient(135deg, #064e3b 0%, #059669 100%);
       color: #fff; border: none;
     }
+    .hero-top-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap;
+    }
     .hero-label { font-size: 12.5px; opacity: 0.88; }
+    .hero-cycle-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.28);
+      color: #fff; border-radius: 999px;
+      padding: 3px 9px; font-size: 11px; font-weight: 800;
+      white-space: nowrap;
+    }
     .hero-amount { font-size: 30px; font-weight: 900; margin: 4px 0 12px; letter-spacing: -0.5px; }
     .hero-grid {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
@@ -116,6 +140,19 @@
     .hero-stat { text-align: center; }
     .hero-stat .lbl { font-size: 11px; opacity: 0.85; }
     .hero-stat .val { font-size: 13.5px; font-weight: 800; margin-top: 2px; }
+    .cycle-preview-pill {
+      margin-top: 6px; padding: 7px 10px; border-radius: 10px;
+      background: var(--primary-soft); border: 1px solid #a7f3d0;
+      color: #065f46; font-size: 12.5px; font-weight: 800;
+    }
+    .analysis-cycle-banner {
+      background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 100%);
+      border: 1px solid #a7f3d0; border-radius: 14px;
+      padding: 10px 12px; margin-bottom: 12px;
+      color: #065f46;
+    }
+    .analysis-cycle-banner-title { font-size: 13.5px; font-weight: 900; }
+    .analysis-cycle-banner-sub { font-size: 12px; color: #047857; margin-top: 3px; font-weight: 700; }
 
     /* Progress Bars */
     .progress-track {
@@ -808,8 +845,9 @@
     <div class="topbar-actions">
       <button id="syncHeaderBadge" type="button" class="sync-badge" style="display:none;" onclick="handleSyncBadgeClick()"></button>
       <div id="monthBadge" class="month-badge">
-        <span>📅</span>
-        <select id="monthSelect" onchange="changeMonth(this.value)"></select>
+        <button id="cyclePrevBtn" type="button" class="cycle-nav-btn" onclick="stepCycle(-1)" aria-label="الدورة السابقة" title="الدورة السابقة">▶</button>
+        <span id="cycleNavLabel" class="cycle-nav-label" onclick="resetCycleToCurrent()" title="الرجوع للدورة الحالية">📅 ...</span>
+        <button id="cycleNextBtn" type="button" class="cycle-nav-btn" onclick="stepCycle(1)" aria-label="الدورة التالية" title="الدورة التالية">◀</button>
       </div>
     </div>
   </header>
@@ -825,7 +863,10 @@
   <!-- PAGE 1: HOME -->
   <section id="page-home" class="page active">
     <div class="card hero-card">
-      <div class="hero-label">شحال بقى لك فالجيب هاد الشهر</div>
+      <div class="hero-top-row">
+        <div class="hero-label" id="homeHeroLabel">شحال بقى لك فالجيب هاد الشهر</div>
+        <div id="homeCycleBadge" class="hero-cycle-badge" style="display:none;"></div>
+      </div>
       <div class="hero-amount" id="homeRemaining">0 دج</div>
       <div class="hero-grid">
         <div class="hero-stat">
@@ -848,7 +889,7 @@
     <div id="homeGlobalAnalysisCta" class="card analysis-cta-card">
       <div style="flex:1;min-width:0;">
         <div style="font-weight:900;font-size:15px;">📊 التحليل الشامل</div>
-        <div style="font-size:12px;opacity:0.9;margin-top:2px;">مقارنة الأشهر، توقّع نهاية الشهر، وتشخيص ذكي لميزانيتك</div>
+        <div style="font-size:12px;opacity:0.9;margin-top:2px;">مقارنة الدورات، توقّع نهاية الدورة، وتشخيص ذكي لميزانيتك</div>
       </div>
       <button type="button" class="btn btn-sm analysis-cta-btn" onclick="openGlobalAnalysis()">📊 فتح التحليل</button>
     </div>
@@ -1055,6 +1096,11 @@
             <label>هدف صندوق الطوارئ (دج)</label>
             <input id="setEmergencyGoal" class="input" type="number" inputmode="decimal" placeholder="0" oninput="updateSettingsCalc()" />
           </div>
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label for="setCycleStartDay">📅 يوم بداية الشهرية (1 – 31)</label>
+          <select id="setCycleStartDay" class="input" onchange="updateCycleStartPreview()"></select>
+          <div id="setCycleStartPreview" class="cycle-preview-pill"></div>
         </div>
       </div>
 
@@ -1345,7 +1391,7 @@
         <span>🧠 تشخيص المستشار المالي الذكي</span>
         <span id="globalAnalysisAiMonthTag" class="muted"></span>
       </div>
-      <div class="muted" style="margin-bottom:10px;">يحلّل ملخص مصاريفك لآخر 3 أشهر (أرقام إجمالية فقط — بلا ملفات PDF ولا بيانات شخصية) ويعطيك خطة توفير عملية.</div>
+      <div class="muted" style="margin-bottom:10px;">يحلّل ملخص مصاريفك لآخر 3 دورات مالية (أرقام إجمالية فقط — بلا ملفات PDF ولا بيانات شخصية) ويعطيك خطة توفير عملية.</div>
       <button type="button" id="globalAnalysisAiBtn" class="btn btn-primary btn-block" onclick="runGlobalAiAnalysis()">🧠 تحليل ذكي للمعطيات</button>
       <div id="globalAnalysisAiResults" style="margin-top:12px;"></div>
     </div>
@@ -1977,6 +2023,7 @@ function createFreshState() {
       monthlyIncome: 0,
       savingsTargetPct: 30,
       emergencyGoal: 0,
+      cycleStartDay: 1,
       aiEnabled: false,
       aiApiKey: '',
       aiModel: DEFAULT_AI_MODEL,
@@ -2047,6 +2094,7 @@ function migrateStateObject(parsed) {
     settings: {
       ...fresh.settings,
       ...parsedSettings,
+      cycleStartDay: normalizeCycleStartDay(parsedSettings.cycleStartDay),
       aiModel: normalizeAiModel(parsedSettings.aiModel),
       aiFallbackUrl: normalizeAiFallbackUrl(parsedSettings.aiFallbackUrl),
       aiFallbackApiKey: typeof parsedSettings.aiFallbackApiKey === 'string' ? parsedSettings.aiFallbackApiKey.trim() : '',
@@ -2080,7 +2128,7 @@ function migrateStateObject(parsed) {
 }
 
 let state = loadState();
-let selectedMonth = getCurrentMonthStr();
+let cycleOffset = 0;
 let activeTab = 'home';
 let activeShopTab = 'list';
 let expFilter = 'all';
@@ -2421,13 +2469,174 @@ function fmt(n) {
 function esc(s) {
   return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
 }
-function getTodayStr() {
-  const d = new Date();
-  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+const AR_MONTHS = [
+  'جانفي', 'فيفري', 'مارس', 'أفريل', 'ماي', 'جوان',
+  'جويلية', 'أوت', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'
+];
+
+function normalizeCycleStartDay(val) {
+  const n = parseInt(val, 10);
+  if (!Number.isFinite(n) || n < 1) return 1;
+  if (n > 31) return 31;
+  return n;
 }
+
+function getCycleStartDay() {
+  return normalizeCycleStartDay(state && state.settings ? state.settings.cycleStartDay : 1);
+}
+
+function clampDayInMonth(year, monthIndex, targetDay) {
+  const day = normalizeCycleStartDay(targetDay);
+  const lastDay = new Date(year, monthIndex + 1, 0).getDate();
+  return Math.min(day, lastDay);
+}
+
+function toLocalYMD(date) {
+  const d = date instanceof Date ? date : new Date(date);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+function normalizeYMD(dateStr) {
+  const raw = String(dateStr || '').trim().slice(0, 10);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+  const m = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+  return raw;
+}
+
+function diffDaysInclusive(d1, d2) {
+  const u1 = Date.UTC(d1.getFullYear(), d1.getMonth(), d1.getDate());
+  const u2 = Date.UTC(d2.getFullYear(), d2.getMonth(), d2.getDate());
+  return Math.round((u2 - u1) / 86400000) + 1;
+}
+
+function getTodayStr() {
+  return toLocalYMD(new Date());
+}
+
 function getCurrentMonthStr() {
   return getTodayStr().slice(0, 7);
 }
+
+function getFinancialCycle(referenceDate = new Date(), offset = 0, startDay = getCycleStartDay()) {
+  const day = normalizeCycleStartDay(startDay);
+  const refRaw = referenceDate instanceof Date ? referenceDate : new Date(referenceDate || Date.now());
+  const ref = new Date(refRaw.getFullYear(), refRaw.getMonth(), refRaw.getDate());
+  const refY = ref.getFullYear();
+  const refM = ref.getMonth();
+  const refD = ref.getDate();
+
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const todayStr = toLocalYMD(today);
+
+  let startDate, endDate, key, label;
+
+  if (day === 1) {
+    const startAnchor = new Date(refY, refM + offset, 1);
+    const sY = startAnchor.getFullYear();
+    const sM = startAnchor.getMonth();
+    startDate = new Date(sY, sM, 1);
+    endDate = new Date(sY, sM + 1, 0);
+    key = `${sY}-${String(sM + 1).padStart(2, '0')}`;
+    label = `${AR_MONTHS[sM]} ${sY}`;
+  } else {
+    const clampedThisMonth = clampDayInMonth(refY, refM, day);
+    const baseAnchor = refD >= clampedThisMonth
+      ? new Date(refY, refM, 1)
+      : new Date(refY, refM - 1, 1);
+
+    const startAnchor = new Date(baseAnchor.getFullYear(), baseAnchor.getMonth() + offset, 1);
+    const sY = startAnchor.getFullYear();
+    const sM = startAnchor.getMonth();
+    const sD = clampDayInMonth(sY, sM, day);
+    startDate = new Date(sY, sM, sD);
+
+    const nextAnchor = new Date(sY, sM + 1, 1);
+    const nY = nextAnchor.getFullYear();
+    const nM = nextAnchor.getMonth();
+    const nD = clampDayInMonth(nY, nM, day);
+    const nextStartDate = new Date(nY, nM, nD);
+    endDate = new Date(nextStartDate.getFullYear(), nextStartDate.getMonth(), nextStartDate.getDate() - 1);
+
+    key = toLocalYMD(startDate);
+    const nowYear = today.getFullYear();
+    const sYear = startDate.getFullYear();
+    const eYear = endDate.getFullYear();
+    const sLabel = `${startDate.getDate()} ${AR_MONTHS[startDate.getMonth()]}`;
+    const eLabel = `${endDate.getDate()} ${AR_MONTHS[endDate.getMonth()]}`;
+    const tmpStartStr = toLocalYMD(startDate);
+    const tmpEndStr = toLocalYMD(endDate);
+    const tmpIsCurrent = todayStr >= tmpStartStr && todayStr <= tmpEndStr;
+
+    if (sYear === eYear) {
+      label = `${sLabel} ← ${eLabel}${sYear !== nowYear ? ' ' + sYear : ''}`;
+    } else {
+      const showBothYears = (sYear !== nowYear && eYear !== nowYear) || (!tmpIsCurrent && offset < -1);
+      label = showBothYears
+        ? `${sLabel} ${sYear} ← ${eLabel} ${eYear}`
+        : `${sLabel} ← ${eLabel}`;
+    }
+  }
+
+  const startStr = toLocalYMD(startDate);
+  const endStr = toLocalYMD(endDate);
+  const isCurrent = todayStr >= startStr && todayStr <= endStr;
+  const totalDays = Math.max(1, diffDaysInclusive(startDate, endDate));
+  let elapsedDays;
+  if (isCurrent) {
+    elapsedDays = Math.max(1, Math.min(totalDays, diffDaysInclusive(startDate, today)));
+  } else if (endStr < todayStr) {
+    elapsedDays = totalDays;
+  } else {
+    elapsedDays = 0;
+  }
+  const remainingDays = Math.max(0, totalDays - elapsedDays);
+
+  return {
+    key,
+    startDate,
+    endDate,
+    startStr,
+    endStr,
+    totalDays,
+    elapsedDays,
+    remainingDays,
+    isCurrent,
+    label
+  };
+}
+
+function isDateInCycle(dateStr, cycle) {
+  if (!cycle) return false;
+  const ymd = normalizeYMD(dateStr);
+  if (!ymd || ymd.length < 10) return false;
+  return ymd >= cycle.startStr && ymd <= cycle.endStr;
+}
+
+function getActiveCycle() {
+  return getFinancialCycle(new Date(), cycleOffset, getCycleStartDay());
+}
+
+function getMaxCycleOffset() {
+  const startDay = getCycleStartDay();
+  const current = getFinancialCycle(new Date(), 0, startDay);
+  let maxOffset = 0;
+  (state.transactions || []).forEach(t => {
+    const ymd = normalizeYMD(t && t.date);
+    if (ymd && ymd > current.endStr) {
+      for (let off = 1; off <= 12; off++) {
+        const c = getFinancialCycle(new Date(), off, startDay);
+        if (isDateInCycle(ymd, c)) {
+          if (off > maxOffset) maxOffset = off;
+          break;
+        }
+      }
+    }
+  });
+  return maxOffset;
+}
+
 function getCat(id) {
   return state.categories.find(c => c.id === id) || { id, name: 'أخرى', icon: '📌', color: '#64748b', cap: 0 };
 }
@@ -2463,16 +2672,42 @@ function closeModal(id) {
   }
 }
 
-function populateMonths() {
-  const sel = document.getElementById('monthSelect');
-  const months = new Set([getCurrentMonthStr()]);
-  state.transactions.forEach(t => { if (t.date) months.add(t.date.slice(0, 7)); });
-  const sorted = Array.from(months).sort().reverse();
-  sel.innerHTML = sorted.map(m => `<option value="${m}" ${m === selectedMonth ? 'selected' : ''}>${m}</option>`).join('');
+function updateCycleNavUI() {
+  const labelEl = document.getElementById('cycleNavLabel');
+  const nextBtn = document.getElementById('cycleNextBtn');
+  const maxOffset = getMaxCycleOffset();
+  if (cycleOffset > maxOffset) cycleOffset = maxOffset;
+  const activeCycle = getActiveCycle();
+  if (labelEl) {
+    labelEl.textContent = `📅 ${activeCycle.label}`;
+    labelEl.title = cycleOffset === 0
+      ? `الدورة الحالية (${activeCycle.startStr} ← ${activeCycle.endStr})`
+      : 'اضغط للرجوع إلى الدورة الحالية';
+  }
+  if (nextBtn) {
+    nextBtn.disabled = cycleOffset >= maxOffset;
+  }
 }
-function changeMonth(m) {
-  selectedMonth = m;
+
+function populateMonths() {
+  updateCycleNavUI();
+}
+
+function stepCycle(delta) {
+  const maxOffset = getMaxCycleOffset();
+  const next = cycleOffset + Number(delta || 0);
+  if (next > maxOffset) return;
+  cycleOffset = next;
+  updateCycleNavUI();
   renderAll();
+}
+
+function resetCycleToCurrent() {
+  if (cycleOffset === 0) return;
+  cycleOffset = 0;
+  updateCycleNavUI();
+  renderAll();
+  showToast('📅 تم الرجوع إلى الدورة الحالية');
 }
 
 /* =========================
@@ -2639,18 +2874,42 @@ function exitKitchenMode() {
 /* =========================
    5. RENDER HOME
    ========================= */
+function getCycleTx(cycle = getActiveCycle()) {
+  return (state.transactions || []).filter(t => isDateInCycle(t && t.date, cycle));
+}
+
 function getMonthTx() {
-  return state.transactions.filter(t => (t.date || '').startsWith(selectedMonth));
+  return getCycleTx(getActiveCycle());
 }
 
 function renderHome() {
-  const txs = getMonthTx();
+  const activeCycle = getActiveCycle();
+  const txs = getCycleTx(activeCycle);
   const extraIncome = txs.filter(t => t.type === 'income').reduce((a, b) => a + Number(b.amount || 0), 0);
   const totalIncome = Number(state.settings.monthlyIncome || 0) + extraIncome;
   const totalSpent = txs.filter(t => t.type === 'expense').reduce((a, b) => a + Number(b.amount || 0), 0);
   const totalSaved = txs.filter(t => t.type === 'save').reduce((a, b) => a + Number(b.amount || 0), 0);
   const remaining = totalIncome - totalSpent - totalSaved;
   const saveRate = totalIncome > 0 ? Math.round((totalSaved / totalIncome) * 100) : 0;
+
+  const heroLabelEl = document.getElementById('homeHeroLabel');
+  if (heroLabelEl) {
+    heroLabelEl.textContent = activeCycle.isCurrent
+      ? (getCycleStartDay() === 1 ? 'شحال بقى لك فالجيب هاد الشهر' : 'شحال بقى لك فالجيب هاد الدورة')
+      : `شحال بقى لك فالجيب (${activeCycle.label})`;
+  }
+  const cycleBadgeEl = document.getElementById('homeCycleBadge');
+  if (cycleBadgeEl) {
+    if (activeCycle.isCurrent) {
+      cycleBadgeEl.style.display = 'inline-flex';
+      cycleBadgeEl.textContent = activeCycle.remainingDays > 0
+        ? `⏳ باقي ${activeCycle.remainingDays} يوم للشهرية الجاية`
+        : '🎉 اليوم يوم الشهرية!';
+    } else {
+      cycleBadgeEl.style.display = 'none';
+      cycleBadgeEl.textContent = '';
+    }
+  }
 
   document.getElementById('homeRemaining').textContent = fmt(remaining);
   document.getElementById('homeIncome').textContent = fmt(totalIncome);
@@ -2685,7 +2944,7 @@ function renderHome() {
   const entries = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
   const donutEl = document.getElementById('homeDonutContainer');
   if (!entries.length) {
-    donutEl.innerHTML = `<div class="empty-state"><div class="big">📊</div>مازال ما سجلت حتى مصروف هاد الشهر.<br/>اضغط على زر <b>(+)</b> لتحت باش تبدا!</div>`;
+    donutEl.innerHTML = `<div class="empty-state"><div class="big">📊</div>مازال ما سجلت حتى مصروف في <b>${esc(activeCycle.label)}</b>.<br/>اضغط على زر <b>(+)</b> لتحت باش تبدا!</div>`;
   } else {
     const r = 56, circ = 2 * Math.PI * r;
     let offset = 0;
@@ -6124,39 +6383,14 @@ function renderMealSuggestions() {
 const SMALL_EXPENSE_THRESHOLD_DZD = 1000;
 let globalAnalysisAiLoading = false;
 
-function getPrevMonthStr(ym, monthsBack = 1) {
-  const parts = String(ym || getCurrentMonthStr()).split('-');
-  const y = Number(parts[0]) || new Date().getFullYear();
-  const m = (Number(parts[1]) || (new Date().getMonth() + 1)) - 1;
-  const d = new Date(y, m - monthsBack, 1);
-  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
-}
-
-function getDaysInMonthStr(ym) {
-  const parts = String(ym || getCurrentMonthStr()).split('-');
-  const y = Number(parts[0]) || new Date().getFullYear();
-  const m = Number(parts[1]) || (new Date().getMonth() + 1);
-  return new Date(y, m, 0).getDate();
-}
-
-function getElapsedDaysInMonth(ym) {
-  const totalDays = getDaysInMonthStr(ym);
-  const currentYm = getCurrentMonthStr();
-  if (ym === currentYm) {
-    return Math.max(1, Math.min(totalDays, new Date().getDate()));
-  }
-  if (ym < currentYm) return totalDays;
-  return 1;
-}
-
 function isFoodExpenseCategory(catId) {
   if (catId === 'supermarket' || catId === 'produce' || catId === 'meat') return true;
   const c = state.categories.find(x => x.id === catId);
   return !!(c && c.isFood);
 }
 
-function computeMonthAnalytics(ym) {
-  const txs = (state.transactions || []).filter(t => (t.date || '').startsWith(ym));
+function computeCycleAnalytics(cycle) {
+  const txs = (state.transactions || []).filter(t => isDateInCycle(t && t.date, cycle));
   const expenses = txs.filter(t => t.type === 'expense');
   const extraIncome = txs.filter(t => t.type === 'income').reduce((a, t) => a + Number(t.amount || 0), 0);
   const baseIncome = Number(state.settings.monthlyIncome || 0);
@@ -6183,7 +6417,9 @@ function computeMonthAnalytics(ym) {
 
   const saveRate = totalIncome > 0 ? Math.round((totalSaved / totalIncome) * 100) : 0;
   return {
-    ym,
+    cycle,
+    key: cycle.key,
+    label: cycle.label,
     txCount: expenses.length,
     baseIncome,
     extraIncome,
@@ -6199,14 +6435,18 @@ function computeMonthAnalytics(ym) {
   };
 }
 
-function computeGlobalAnalysisSnapshot(ym = selectedMonth) {
-  const curr = computeMonthAnalytics(ym);
-  const prevYm = getPrevMonthStr(ym, 1);
-  const prev2Ym = getPrevMonthStr(ym, 2);
-  const prev = computeMonthAnalytics(prevYm);
-  const prev2 = computeMonthAnalytics(prev2Ym);
+function computeGlobalAnalysisSnapshot(baseOffset = cycleOffset) {
+  const startDay = getCycleStartDay();
+  const refDate = new Date();
+  const currCycle = getFinancialCycle(refDate, baseOffset, startDay);
+  const prevCycle = getFinancialCycle(refDate, baseOffset - 1, startDay);
+  const prev2Cycle = getFinancialCycle(refDate, baseOffset - 2, startDay);
 
-  // Month-over-Month diff
+  const curr = computeCycleAnalytics(currCycle);
+  const prev = computeCycleAnalytics(prevCycle);
+  const prev2 = computeCycleAnalytics(prev2Cycle);
+
+  // Cycle-over-Cycle diff
   const momDiff = curr.totalSpent - prev.totalSpent;
   const momPct = prev.totalSpent > 0 ? Math.round((momDiff / prev.totalSpent) * 100) : null;
 
@@ -6223,13 +6463,14 @@ function computeGlobalAnalysisSnapshot(ym = selectedMonth) {
   const topIncreased = catDeltas.filter(x => x.delta > 0).sort((a, b) => b.delta - a.delta).slice(0, 3);
   const topDecreased = catDeltas.filter(x => x.delta < 0).sort((a, b) => a.delta - b.delta).slice(0, 3);
 
-  // End-of-Month Projection
-  const daysInMonth = getDaysInMonthStr(ym);
-  const elapsedDays = getElapsedDaysInMonth(ym);
-  const remainingDays = Math.max(0, daysInMonth - elapsedDays);
-  const isCurrentMonth = ym === getCurrentMonthStr();
-  const avgDailySpent = elapsedDays > 0 ? (curr.totalSpent / elapsedDays) : 0;
-  const projectedSpent = Math.round(avgDailySpent * daysInMonth);
+  // End-of-Cycle Projection
+  const totalDays = currCycle.totalDays;
+  const elapsedDays = currCycle.elapsedDays;
+  const remainingDays = currCycle.remainingDays;
+  const isCurrentCycle = currCycle.isCurrent;
+  const effectiveElapsed = Math.max(1, elapsedDays);
+  const avgDailySpent = curr.totalSpent / effectiveElapsed;
+  const projectedSpent = Math.round((curr.totalSpent / effectiveElapsed) * totalDays);
   const projectedNet = curr.totalIncome - projectedSpent;
   const targetPct = Number(state.settings.savingsTargetPct || 0);
   const targetSavingsAmt = Math.round((curr.totalIncome * targetPct) / 100);
@@ -6267,14 +6508,15 @@ function computeGlobalAnalysisSnapshot(ym = selectedMonth) {
   const shopListUnchecked = activeShopList.filter(s => !s.checked).length;
   const foodShareOfSpent = curr.totalSpent > 0 ? Math.round((curr.foodSpent / curr.totalSpent) * 100) : 0;
   const foodShareOfIncome = curr.totalIncome > 0 ? Math.round((curr.foodSpent / curr.totalIncome) * 100) : 0;
-  const monthWasteTotal = getActiveWasteLog()
-    .filter(w => (w.date || '').startsWith(ym))
+  const cycleWasteTotal = getActiveWasteLog()
+    .filter(w => isDateInCycle(w && w.date, currCycle))
     .reduce((a, w) => a + Number(w.amount || 0), 0);
 
   return {
-    ym,
-    prevYm,
-    prev2Ym,
+    cycleStartDay: startDay,
+    currCycle,
+    prevCycle,
+    prev2Cycle,
     curr,
     prev,
     prev2,
@@ -6282,10 +6524,10 @@ function computeGlobalAnalysisSnapshot(ym = selectedMonth) {
     momPct,
     topIncreased,
     topDecreased,
-    daysInMonth,
+    totalDays,
     elapsedDays,
     remainingDays,
-    isCurrentMonth,
+    isCurrentCycle,
     avgDailySpent,
     projectedSpent,
     projectedNet,
@@ -6304,7 +6546,7 @@ function computeGlobalAnalysisSnapshot(ym = selectedMonth) {
       stockOutCount,
       shopListCount: activeShopList.length,
       shopListUnchecked,
-      monthWasteTotal
+      cycleWasteTotal
     }
   };
 }
@@ -6344,17 +6586,33 @@ function renderGlobalAnalysis() {
   const monthTagEl = document.getElementById('globalAnalysisAiMonthTag');
   if (!localEl) return;
 
-  const snap = computeGlobalAnalysisSnapshot(selectedMonth);
-  if (monthTagEl) monthTagEl.textContent = `📅 ${snap.ym}`;
+  const snap = computeGlobalAnalysisSnapshot(cycleOffset);
+  if (monthTagEl) monthTagEl.textContent = `📅 ${snap.currCycle.label}`;
 
-  // 1. Month-over-Month Card
+  // 0. Active Cycle Banner
+  const cycleBannerTitle = snap.isCurrentCycle
+    ? `📅 الدورة الحالية: ${esc(snap.currCycle.label)}`
+    : `📅 الدورة المختارة: ${esc(snap.currCycle.label)}`;
+  const cycleBannerSub = snap.isCurrentCycle
+    ? `مرّ ${snap.elapsedDays} يوم من أصل ${snap.totalDays} (متبقي ${snap.remainingDays} يوم)`
+    : (snap.elapsedDays >= snap.totalDays
+        ? `دورة مكتملة (${snap.totalDays} يوم) • بداية الشهرية: يوم ${snap.cycleStartDay}`
+        : `دورة قادمة (${snap.totalDays} يوم) • بداية الشهرية: يوم ${snap.cycleStartDay}`);
+  const cycleBannerHtml = `
+    <div class="analysis-cycle-banner">
+      <div class="analysis-cycle-banner-title">${cycleBannerTitle}</div>
+      <div class="analysis-cycle-banner-sub">${cycleBannerSub}</div>
+    </div>
+  `;
+
+  // 1. Cycle-over-Cycle Card
   const maxMom = Math.max(snap.curr.totalSpent, snap.prev.totalSpent, 1);
   const currBarW = Math.round((snap.curr.totalSpent / maxMom) * 100);
   const prevBarW = Math.round((snap.prev.totalSpent / maxMom) * 100);
   const momPillCls = snap.momDiff > 0 ? 'up' : (snap.momDiff < 0 ? 'down' : 'flat');
   const momArrow = snap.momDiff > 0 ? '▲' : (snap.momDiff < 0 ? '▼' : '●');
   const momSign = snap.momDiff > 0 ? '+' : '';
-  const momPctText = snap.momPct !== null ? ` (${snap.momPct > 0 ? '+' : ''}${snap.momPct}%)` : (snap.curr.totalSpent > 0 ? ' (شهر جديد)' : '');
+  const momPctText = snap.momPct !== null ? ` (${snap.momPct > 0 ? '+' : ''}${snap.momPct}%)` : (snap.curr.totalSpent > 0 ? ' (دورة جديدة)' : '');
 
   const incRowsHtml = snap.topIncreased.length
     ? snap.topIncreased.map(x => `
@@ -6363,7 +6621,7 @@ function renderGlobalAnalysis() {
           <b style="color:#b91c1c;white-space:nowrap;">+${fmt(x.delta)}</b>
         </div>
       `).join('')
-    : `<div class="muted" style="font-size:11.5px;">لا توجد زيادة مقارنة بالشهر الماضي.</div>`;
+    : `<div class="muted" style="font-size:11.5px;">لا توجد زيادة مقارنة بالدورة السابقة.</div>`;
 
   const decRowsHtml = snap.topDecreased.length
     ? snap.topDecreased.map(x => `
@@ -6372,24 +6630,24 @@ function renderGlobalAnalysis() {
           <b style="color:#166534;white-space:nowrap;">${fmt(x.delta)}</b>
         </div>
       `).join('')
-    : `<div class="muted" style="font-size:11.5px;">لا يوجد انخفاض مقارنة بالشهر الماضي.</div>`;
+    : `<div class="muted" style="font-size:11.5px;">لا يوجد انخفاض مقارنة بالدورة السابقة.</div>`;
 
   const momCardHtml = `
     <div class="card">
       <div class="card-title">
-        <span>📅 مقارنة شهر بشهر</span>
+        <span>📅 مقارنة دورة بدورة</span>
         <span class="delta-pill ${momPillCls}">${momArrow} ${momSign}${fmt(snap.momDiff)}${esc(momPctText)}</span>
       </div>
       <div class="analysis-kpi-grid">
         <div class="analysis-kpi">
-          <div class="analysis-kpi-lbl">هاد الشهر (${esc(snap.ym)})</div>
+          <div class="analysis-kpi-lbl">${snap.isCurrentCycle ? 'الدورة الحالية' : 'الدورة المختارة'} (${esc(snap.currCycle.label)})</div>
           <div class="analysis-kpi-val">${fmt(snap.curr.totalSpent)}</div>
           <div class="hbar-track" style="margin-top:6px;height:7px;">
             <div class="hbar-fill" style="width:${currBarW}%;background:#059669;"></div>
           </div>
         </div>
         <div class="analysis-kpi">
-          <div class="analysis-kpi-lbl">الشهر السابق (${esc(snap.prevYm)})</div>
+          <div class="analysis-kpi-lbl">الدورة السابقة (${esc(snap.prevCycle.label)})</div>
           <div class="analysis-kpi-val">${fmt(snap.prev.totalSpent)}</div>
           <div class="hbar-track" style="margin-top:6px;height:7px;">
             <div class="hbar-fill" style="width:${prevBarW}%;background:#64748b;"></div>
@@ -6409,7 +6667,7 @@ function renderGlobalAnalysis() {
     </div>
   `;
 
-  // 2. End-of-Month Projection Card
+  // 2. End-of-Cycle Projection Card
   let projBodyHtml = '';
   if (snap.curr.totalIncome <= 0) {
     projBodyHtml = `
@@ -6417,16 +6675,16 @@ function renderGlobalAnalysis() {
         <div class="analysis-kpi">
           <div class="analysis-kpi-lbl">معدل الصرف اليومي</div>
           <div class="analysis-kpi-val">${fmt(snap.avgDailySpent)}</div>
-          <div class="analysis-kpi-sub">على مدار ${snap.elapsedDays} يوم</div>
+          <div class="analysis-kpi-sub">على مدار ${Math.max(1, snap.elapsedDays)} يوم</div>
         </div>
         <div class="analysis-kpi">
-          <div class="analysis-kpi-lbl">المتوقّع لنهاية الشهر</div>
+          <div class="analysis-kpi-lbl">المتوقّع لنهاية الدورة</div>
           <div class="analysis-kpi-val">${fmt(snap.projectedSpent)}</div>
-          <div class="analysis-kpi-sub">(${snap.daysInMonth} يوم)</div>
+          <div class="analysis-kpi-sub">(${snap.totalDays} يوم)</div>
         </div>
       </div>
       <div class="alert alert-info" style="margin:0;">
-        💡 اضبط <b>المدخول الشهري</b> في الإعدادات باش يحسبلك التطبيق الفائض أو العجز المتوقّع في نهاية الشهر تلقائياً.
+        💡 اضبط <b>المدخول الشهري</b> في الإعدادات باش يحسبلك التطبيق الفائض أو العجز المتوقّع في نهاية الدورة تلقائياً.
       </div>
     `;
   } else {
@@ -6434,7 +6692,7 @@ function renderGlobalAnalysis() {
     const projBarColor = snap.projLevel === 'danger' ? '#dc2626' : (snap.projLevel === 'warn' ? '#d97706' : '#059669');
     const projAlertCls = snap.projLevel === 'danger' ? 'alert-danger' : (snap.projLevel === 'warn' ? 'alert-warn' : 'alert-ok');
     const projVerdict = snap.projectedNet < 0
-      ? `🚨 <b>عجز متوقّع: ${fmt(Math.abs(snap.projectedNet))}</b> — بهذا الإيقاع (${fmt(snap.avgDailySpent)}/يوم) رح تفوت مدخولك الشهري.`
+      ? `🚨 <b>عجز متوقّع: ${fmt(Math.abs(snap.projectedNet))}</b> — بهذا الإيقاع (${fmt(snap.avgDailySpent)}/يوم) رح تفوت مدخولك الشهري قبل نهاية الدورة.`
       : (snap.projLevel === 'warn'
           ? `⚠️ <b>فائض ضيّق متوقّع: +${fmt(snap.projectedNet)}</b> — أقل من هدف التخبية (${snap.targetPct}% ≈ ${fmt(snap.targetSavingsAmt)}).`
           : `✅ <b>فائض متوقّع ممتاز: +${fmt(snap.projectedNet)}</b> — راك ماشي في المسار الصحيح نحو هدف التخبية!`);
@@ -6444,17 +6702,17 @@ function renderGlobalAnalysis() {
         <div class="analysis-kpi">
           <div class="analysis-kpi-lbl">الصرف اليومي</div>
           <div class="analysis-kpi-val" style="font-size:13px;">${fmt(snap.avgDailySpent)}</div>
-          <div class="analysis-kpi-sub">${snap.elapsedDays}/${snap.daysInMonth} يوم</div>
+          <div class="analysis-kpi-sub">${snap.elapsedDays}/${snap.totalDays} يوم</div>
         </div>
         <div class="analysis-kpi">
-          <div class="analysis-kpi-lbl">${snap.isCurrentMonth ? 'المتوقّع للصرف' : 'إجمالي الصرف'}</div>
+          <div class="analysis-kpi-lbl">${snap.isCurrentCycle ? 'المتوقّع للصرف' : 'إجمالي الصرف'}</div>
           <div class="analysis-kpi-val" style="font-size:13px;color:${projBarColor};">${fmt(snap.projectedSpent)}</div>
           <div class="analysis-kpi-sub">${projRatio}% من المدخول</div>
         </div>
         <div class="analysis-kpi">
           <div class="analysis-kpi-lbl">${snap.projectedNet >= 0 ? 'الفائض المتوقّع' : 'العجز المتوقّع'}</div>
           <div class="analysis-kpi-val" style="font-size:13px;color:${projBarColor};">${snap.projectedNet >= 0 ? '+' : '-'}${fmt(Math.abs(snap.projectedNet))}</div>
-          <div class="analysis-kpi-sub">${snap.isCurrentMonth ? `باقي ${snap.remainingDays} يوم` : 'شهر مكتمل'}</div>
+          <div class="analysis-kpi-sub">${snap.isCurrentCycle ? `متبقي ${snap.remainingDays} يوم` : 'دورة مكتملة'}</div>
         </div>
       </div>
       <div class="hbar-track" style="height:10px;margin-bottom:8px;">
@@ -6467,7 +6725,7 @@ function renderGlobalAnalysis() {
   const projectionCardHtml = `
     <div class="card">
       <div class="card-title">
-        <span>🔮 توقّع نهاية الشهر</span>
+        <span>🔮 توقّع نهاية الدورة</span>
         <span class="muted">المدخول: ${fmt(snap.curr.totalIncome)}</span>
       </div>
       ${projBodyHtml}
@@ -6491,7 +6749,7 @@ function renderGlobalAnalysis() {
           </div>
         `;
       }).join('')
-    : `<div class="muted" style="text-align:center;padding:8px;">مازال ما تسجّلت حتى مصاريف في شهر ${esc(snap.ym)}.</div>`;
+    : `<div class="muted" style="text-align:center;padding:8px;">مازال ما تسجّلت حتى مصاريف في دورة ${esc(snap.currCycle.label)}.</div>`;
 
   const smallSharePct = snap.curr.totalSpent > 0 ? Math.round((snap.curr.smallTotal / snap.curr.totalSpent) * 100) : 0;
   const smallCatsInline = snap.smallTopCats.length
@@ -6503,10 +6761,10 @@ function renderGlobalAnalysis() {
     <div style="font-weight:800;font-size:13.5px;margin-bottom:6px;">💧 تسربات المصاريف الصغيرة (≤ ${fmt(SMALL_EXPENSE_THRESHOLD_DZD)})</div>
     ${snap.curr.smallCount > 0 ? `
       <div class="alert ${smallAlertCls}" style="margin:0;">
-        <div><b>${snap.curr.smallCount}</b> ${snap.curr.smallCount === 1 ? 'عملية صغيرة' : 'عمليات صغيرة'} مجموعها <b>${fmt(snap.curr.smallTotal)}</b> (${smallSharePct}% من مصاريف الشهر).</div>
+        <div><b>${snap.curr.smallCount}</b> ${snap.curr.smallCount === 1 ? 'عملية صغيرة' : 'عمليات صغيرة'} مجموعها <b>${fmt(snap.curr.smallTotal)}</b> (${smallSharePct}% من مصاريف الدورة).</div>
         ${smallCatsInline}
       </div>
-    ` : `<div class="muted">لا توجد مصاريف صغيرة متكررة تحت ${fmt(SMALL_EXPENSE_THRESHOLD_DZD)} هاد الشهر.</div>`}
+    ` : `<div class="muted">لا توجد مصاريف صغيرة متكررة تحت ${fmt(SMALL_EXPENSE_THRESHOLD_DZD)} في هاد الدورة.</div>`}
   `;
 
   const top5CardHtml = `
@@ -6534,7 +6792,7 @@ function renderGlobalAnalysis() {
           <div class="hbar-fill" style="width:${Math.min(100, k.foodShareOfSpent)}%;background:#10b981;"></div>
         </div>
       </div>
-      <div class="analysis-kpi-grid cols-3" style="margin-bottom:${k.monthWasteTotal > 0 ? '8px' : '0'};">
+      <div class="analysis-kpi-grid cols-3" style="margin-bottom:${k.cycleWasteTotal > 0 ? '8px' : '0'};">
         <div class="analysis-kpi">
           <div class="analysis-kpi-lbl">🏠 متوفر في الستوك</div>
           <div class="analysis-kpi-val" style="color:#059669;">${k.stockAvailableCount}</div>
@@ -6551,11 +6809,11 @@ function renderGlobalAnalysis() {
           <div class="analysis-kpi-sub">سلعة منتهية</div>
         </div>
       </div>
-      ${k.monthWasteTotal > 0 ? `<div class="alert alert-danger" style="margin:0;">🗑️ تبذير مسجّل هاد الشهر: <b>${fmt(k.monthWasteTotal)}</b></div>` : ''}
+      ${k.cycleWasteTotal > 0 ? `<div class="alert alert-danger" style="margin:0;">🗑️ تبذير مسجّل في هاد الدورة: <b>${fmt(k.cycleWasteTotal)}</b></div>` : ''}
     </div>
   `;
 
-  localEl.innerHTML = momCardHtml + projectionCardHtml + top5CardHtml + kitchenCardHtml;
+  localEl.innerHTML = cycleBannerHtml + momCardHtml + projectionCardHtml + top5CardHtml + kitchenCardHtml;
 
   // Render Level 2 cached/loading AI diagnosis
   renderGlobalAnalysisAiCard();
@@ -6656,9 +6914,33 @@ function renderGlobalAnalysisAiCard() {
     : `<span class="ai-provider-badge gemini">✨ ${esc(cached.providerLabel || 'Gemini')}</span>`;
 
   const genDate = formatAnalysisDateTime(cached.timestamp);
-  const monthNote = cached.month && cached.month !== selectedMonth
-    ? ` • شهر ${cached.month}`
-    : (cached.month ? ` • شهر ${cached.month}` : '');
+  const activeStartDay = getCycleStartDay();
+  const activeCycle = getActiveCycle();
+  const cachedStartDay = cached.cycleStartDay != null ? normalizeCycleStartDay(cached.cycleStartDay) : 1;
+  const cachedCycleKey = cached.cycleKey || cached.month || '';
+  const cachedCycleLabel = cached.cycleLabel || cachedCycleKey;
+  const isStartDayChanged = cached.cycleStartDay == null
+    ? (activeStartDay !== 1)
+    : (cachedStartDay !== activeStartDay);
+  const isDifferentCycle = !!(cachedCycleKey && cachedCycleKey !== activeCycle.key);
+
+  const cycleNote = cachedCycleLabel ? ` • ${cachedCycleLabel}` : '';
+  let staleBannerHtml = '';
+  if (isStartDayChanged) {
+    staleBannerHtml = `
+      <div class="alert alert-warn" style="margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <span>⚠️ تم تغيير <b>يوم بداية الشهرية</b> (حالياً يوم ${activeStartDay}) — هذا التحليل قديم ومبني على دورة سابقة.</span>
+        <button type="button" class="btn btn-xs btn-primary" onclick="runGlobalAiAnalysis()">🔄 تحديث التحليل للدورة الجديدة</button>
+      </div>
+    `;
+  } else if (isDifferentCycle) {
+    staleBannerHtml = `
+      <div class="alert alert-info" style="margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <span>📅 هذا التحليل يعود لدورة <b>${esc(cachedCycleLabel)}</b> وليس للدورة المعروضة حالياً.</span>
+        <button type="button" class="btn btn-xs btn-primary" onclick="runGlobalAiAnalysis()">🔄 تحديث التحليل للدورة الجديدة</button>
+      </div>
+    `;
+  }
 
   const leaksHtml = Array.isArray(a.leaks) && a.leaks.length
     ? `<div class="ai-diag-box leaks">
@@ -6669,7 +6951,7 @@ function renderGlobalAnalysisAiCard() {
 
   const planHtml = Array.isArray(a.actionPlan) && a.actionPlan.length
     ? `<div class="ai-diag-box plan">
-         <div class="ai-diag-title">✅ خطة التوفير للشهر القادم</div>
+         <div class="ai-diag-title">✅ خطة التوفير للدورة القادمة</div>
          <ul class="ai-diag-list">${a.actionPlan.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
        </div>`
     : '';
@@ -6682,9 +6964,10 @@ function renderGlobalAnalysisAiCard() {
     : '';
 
   container.innerHTML = `
+    ${staleBannerHtml}
     <div class="ai-provider-bar">
       ${providerBadge}
-      <span class="muted">🕒 ${esc(genDate)}${esc(monthNote)}</span>
+      <span class="muted">🕒 ${esc(genDate)}${esc(cycleNote)}</span>
     </div>
     <div class="ai-score-wrap">
       <svg class="ai-score-ring" width="76" height="76" viewBox="0 0 76 76" aria-label="التقييم ${score} من 10">
@@ -6705,41 +6988,104 @@ function renderGlobalAnalysisAiCard() {
 }
 
 function buildGlobalAnalysisAiPayload(snap) {
-  const formatMonthCats = (mData) => {
-    const entries = Object.entries(mData.byCat)
+  const formatCycleCatsObj = (cData) => {
+    const obj = {};
+    Object.entries(cData.byCat)
       .filter(([, v]) => v > 0)
-      .sort((a, b) => b[1] - a[1]);
-    if (!entries.length) return 'لا توجد مصاريف مسجلة';
-    return entries.map(([cid, val]) => `${getCat(cid).name}: ${Math.round(val)} دج`).join('، ');
+      .sort((a, b) => b[1] - a[1])
+      .forEach(([cid, val]) => {
+        obj[getCat(cid).name] = Math.round(val);
+      });
+    return obj;
   };
 
-  const systemPrompt = 'أنت مستشار مالي عائلي جزائري عملي، مشجع وواقعي، خبير في تسيير ميزانية الأسرة الجزائرية بالدينار الجزائري (دج). أرجع دائماً JSON صالحاً فقط بدون أي نص إضافي أو علامات Markdown.';
+  const aggregatedPayload = {
+    cycleStartDay: snap.cycleStartDay,
+    currentCycle: {
+      label: snap.currCycle.label,
+      startStr: snap.currCycle.startStr,
+      endStr: snap.currCycle.endStr,
+      elapsedDays: snap.currCycle.elapsedDays,
+      totalDays: snap.currCycle.totalDays,
+      remainingDays: snap.currCycle.remainingDays
+    },
+    income: {
+      baseMonthlyDzd: Math.round(snap.curr.baseIncome),
+      extraThisCycleDzd: Math.round(snap.curr.extraIncome),
+      totalDzd: Math.round(snap.curr.totalIncome)
+    },
+    savings: {
+      targetPct: snap.targetPct,
+      savedThisCycleDzd: Math.round(snap.curr.totalSaved),
+      saveRatePct: snap.curr.saveRate,
+      piggyBalanceDzd: Math.round(getPiggyBalance())
+    },
+    projection: {
+      spentSoFarDzd: Math.round(snap.curr.totalSpent),
+      projectedEndOfCycleDzd: Math.round(snap.projectedSpent),
+      projectedNetDzd: Math.round(snap.projectedNet)
+    },
+    smallExpenses: {
+      thresholdDzd: SMALL_EXPENSE_THRESHOLD_DZD,
+      count: snap.curr.smallCount,
+      totalDzd: Math.round(snap.curr.smallTotal)
+    },
+    last3Cycles: [
+      {
+        offset: 0,
+        label: snap.currCycle.label,
+        startStr: snap.currCycle.startStr,
+        endStr: snap.currCycle.endStr,
+        totalSpentDzd: Math.round(snap.curr.totalSpent),
+        byCategoryDzd: formatCycleCatsObj(snap.curr)
+      },
+      {
+        offset: -1,
+        label: snap.prevCycle.label,
+        startStr: snap.prevCycle.startStr,
+        endStr: snap.prevCycle.endStr,
+        totalSpentDzd: Math.round(snap.prev.totalSpent),
+        byCategoryDzd: formatCycleCatsObj(snap.prev)
+      },
+      {
+        offset: -2,
+        label: snap.prev2Cycle.label,
+        startStr: snap.prev2Cycle.startStr,
+        endStr: snap.prev2Cycle.endStr,
+        totalSpentDzd: Math.round(snap.prev2.totalSpent),
+        byCategoryDzd: formatCycleCatsObj(snap.prev2)
+      }
+    ],
+    kitchen: {
+      foodSpentDzd: Math.round(snap.kitchen.foodSpent),
+      foodShareOfSpentPct: snap.kitchen.foodShareOfSpent,
+      stockAvailableCount: snap.kitchen.stockAvailableCount,
+      stockLowCount: snap.kitchen.stockLowCount,
+      stockOutCount: snap.kitchen.stockOutCount,
+      shopListCount: snap.kitchen.shopListCount,
+      cycleWasteTotalDzd: Math.round(snap.kitchen.cycleWasteTotal)
+    }
+  };
 
-  const userPrompt = `إليك ملخصاً رقمياً إجمالياً لميزانية عائلة جزائرية (بدون أي بيانات شخصية):
-- الشهر المختار: ${snap.ym} (انقضى ${snap.elapsedDays} من أصل ${snap.daysInMonth} يوم)
-- المدخول الشهري الأساسي: ${Math.round(snap.curr.baseIncome)} دج (مدخول إضافي هذا الشهر: ${Math.round(snap.curr.extraIncome)} دج، الإجمالي: ${Math.round(snap.curr.totalIncome)} دج)
-- هدف التخبية: ${snap.targetPct}% | التخبية الفعلية هذا الشهر: ${Math.round(snap.curr.totalSaved)} دج (نسبة التخبية: ${snap.curr.saveRate}%) | رصيد الحصّالة الإجمالي: ${Math.round(getPiggyBalance())} دج
-- إجمالي مصاريف ${snap.ym}: ${Math.round(snap.curr.totalSpent)} دج | التوقّع لنهاية الشهر: ${Math.round(snap.projectedSpent)} دج (${snap.projectedNet >= 0 ? 'فائض متوقّع +' : 'عجز متوقّع -'}${Math.round(Math.abs(snap.projectedNet))} دج)
-- المصاريف الصغيرة المتكررة (≤ ${SMALL_EXPENSE_THRESHOLD_DZD} دج): ${snap.curr.smallCount} عملية بمجموع ${Math.round(snap.curr.smallTotal)} دج
-- ملخص آخر 3 أشهر حسب الفئة:
-  * ${snap.ym} (الإجمالي ${Math.round(snap.curr.totalSpent)} دج): ${formatMonthCats(snap.curr)}
-  * ${snap.prevYm} (الإجمالي ${Math.round(snap.prev.totalSpent)} دج): ${formatMonthCats(snap.prev)}
-  * ${snap.prev2Ym} (الإجمالي ${Math.round(snap.prev2.totalSpent)} دج): ${formatMonthCats(snap.prev2)}
-- ملخص الكوزينة والقضيان:
-  * مصاريف الأكل والقضيان هذا الشهر: ${Math.round(snap.kitchen.foodSpent)} دج (${snap.kitchen.foodShareOfSpent}% من المصاريف)
-  * حالة الستوك: ${snap.kitchen.stockAvailableCount} متوفر، ${snap.kitchen.stockLowCount} قريب يخلص، ${snap.kitchen.stockOutCount} خلاص، ${snap.kitchen.shopListCount} في الليستة
-  * تبذير مسجّل هذا الشهر: ${Math.round(snap.kitchen.monthWasteTotal)} دج
+  const systemPrompt = `أنت مستشار مالي عائلي جزائري عملي، مشجع وواقعي، خبير في تسيير ميزانية الأسرة الجزائرية بالدينار الجزائري (دج). الشهر المالي لهذا المستخدم يبدأ يوم ${snap.cycleStartDay} من كل شهر (وليس بالضرورة يوم 1)، ويتبقى حالياً ${snap.remainingDays} يوماً قبل الشهرية القادمة، لذا اضبط نصائحك وخطة عملك على إيقاع الراتب الحقيقي هذا. أرجع دائماً JSON صالحاً فقط بدون أي نص إضافي أو علامات Markdown.`;
+
+  const userPrompt = `إليك ملخصاً رقمياً إجمالياً بصيغة JSON لميزانية عائلة جزائرية على آخر 3 دورات مالية (بدون أي بيانات شخصية):
+${JSON.stringify(aggregatedPayload, null, 2)}
+
+ملاحظة زمنية مهمة:
+- الشهر المالي للمستخدم يبدأ يوم ${snap.cycleStartDay} من كل شهر.
+- الدورة الحالية هي «${snap.currCycle.label}» (${snap.currCycle.startStr} إلى ${snap.currCycle.endStr}): مرّ ${snap.elapsedDays} يوم من أصل ${snap.totalDays} يوم، ومتبقي ${snap.remainingDays} يوم قبل الشهرية الجاية.
 
 التعليمات الصارمة:
 1. اكتب بالعربية البسيطة الواضحة والمفهومة في الجزائر، بأرقام تقريبية بالدج مبنية فقط على المعطيات أعلاه.
 2. أعطِ تقييماً موضوعياً من 1 إلى 10 في "healthScore".
-3. اذكر 3 نقاط تسرب مالي ملموسة في "leaks" و3 خطوات توفير عملية قابلة للتطبيق الشهر القادم في "actionPlan" ونصيحة عملية واحدة للكوزينة والقضيان في "kitchenTip".
+3. اذكر 3 نقاط تسرب مالي ملموسة في "leaks" و3 خطوات توفير عملية قابلة للتطبيق خلال الأيام المتبقية (${snap.remainingDays} يوم) والدورة القادمة في "actionPlan" ونصيحة عملية واحدة للكوزينة والقضيان في "kitchenTip".
 4. أرجع JSON صالحاً فقط مطابقاً تماماً لهذا المخطط بدون أي نص إضافي أو علامات Markdown:
 {
   "healthScore": 7,
   "verdict": "تقييم عام قصير ومشجع",
   "leaks": ["نقطة تسرب 1 مع رقم تقريبي بالدج", "نقطة 2", "نقطة 3"],
-  "actionPlan": ["خطة توفير عملية 1 للشهر القادم", "خطة 2", "خطة 3"],
+  "actionPlan": ["خطة توفير عملية 1 متوافقة مع إيقاع الشهرية", "خطة 2", "خطة 3"],
   "kitchenTip": "نصيحة عملية لترشيد مصاريف القضيان والكوزينة"
 }`;
 
@@ -6803,7 +7149,7 @@ async function runGlobalAiAnalysis() {
     return;
   }
 
-  const snap = computeGlobalAnalysisSnapshot(selectedMonth);
+  const snap = computeGlobalAnalysisSnapshot(cycleOffset);
   const hasAnyData = snap.curr.totalSpent > 0 || snap.prev.totalSpent > 0 || snap.prev2.totalSpent > 0 || snap.curr.totalIncome > 0 || snap.kitchen.totalActiveProducts > 0;
   if (!hasAnyData) {
     renderGlobalAnalysisAiError('📭 ما كاينش معطيات كافية للتحليل حالياً.', {
@@ -6827,7 +7173,10 @@ async function runGlobalAiAnalysis() {
 
     const payload = {
       analysis: result.data,
-      month: snap.ym,
+      cycleStartDay: snap.cycleStartDay,
+      cycleKey: snap.currCycle.key,
+      cycleLabel: snap.currCycle.label,
+      month: snap.currCycle.key,
       timestamp: Date.now(),
       provider: result.provider,
       providerLabel: result.providerLabel
@@ -6994,11 +7343,37 @@ function renderPiggy() {
 /* =========================
    12. SETTINGS (BATCH SAVE + LIVE RATIO CALC + PAIRING)
    ========================= */
+function populateCycleStartDaySelect(selectedDay = getCycleStartDay()) {
+  const sel = document.getElementById('setCycleStartDay');
+  if (!sel) return;
+  const target = normalizeCycleStartDay(selectedDay);
+  if (sel.options.length !== 31) {
+    let html = '';
+    for (let d = 1; d <= 31; d++) {
+      const suffix = d === 1 ? ' (بداية الشهر الميلادي)' : '';
+      html += `<option value="${d}">${d}${suffix}</option>`;
+    }
+    sel.innerHTML = html;
+  }
+  sel.value = String(target);
+}
+
+function updateCycleStartPreview() {
+  const sel = document.getElementById('setCycleStartDay');
+  const prevEl = document.getElementById('setCycleStartPreview');
+  if (!prevEl) return;
+  const day = normalizeCycleStartDay(sel ? sel.value : getCycleStartDay());
+  const previewCycle = getFinancialCycle(new Date(), 0, day);
+  prevEl.textContent = `الدورة الحالية: ${previewCycle.label}`;
+}
+
 function renderSettings() {
   if (!isKitchenMode()) {
     document.getElementById('setIncome').value = state.settings.monthlyIncome || 0;
     document.getElementById('setSavePct').value = state.settings.savingsTargetPct ?? 30;
     document.getElementById('setEmergencyGoal').value = state.settings.emergencyGoal || 0;
+    populateCycleStartDaySelect(getCycleStartDay());
+    updateCycleStartPreview();
     document.getElementById('setAiEnabled').checked = !!state.settings.aiEnabled;
     document.getElementById('setAiKey').value = state.settings.aiApiKey || '';
     const setAiModelEl = document.getElementById('setAiModel');
@@ -7651,9 +8026,13 @@ function saveAllSettings() {
     return false;
   }
 
+  const prevCycleStartDay = getCycleStartDay();
+  const nextCycleStartDay = normalizeCycleStartDay(document.getElementById('setCycleStartDay')?.value);
+
   state.settings.monthlyIncome = Number(document.getElementById('setIncome').value) || 0;
   state.settings.savingsTargetPct = Number(document.getElementById('setSavePct').value) || 0;
   state.settings.emergencyGoal = Number(document.getElementById('setEmergencyGoal').value) || 0;
+  state.settings.cycleStartDay = nextCycleStartDay;
   state.settings.aiEnabled = document.getElementById('setAiEnabled').checked;
   state.settings.aiApiKey = (document.getElementById('setAiKey').value || '').trim();
   state.settings.aiModel = normalizeAiModel(document.getElementById('setAiModel')?.value);
@@ -7683,8 +8062,13 @@ function saveAllSettings() {
     if (cat) cat.cap = Number(inp.value) || 0;
   });
 
+  if (nextCycleStartDay !== prevCycleStartDay) {
+    cycleOffset = 0;
+  }
+
   saveState();
   applyAppMode();
+  updateCycleNavUI();
   renderAll();
   syncLocalNotificationSchedules();
   showToast('✅ تم حفظ كل الإعدادات والأسقف بنجاح!');
@@ -8561,11 +8945,12 @@ async function checkBudgetCapAlerts() {
   const notifCfg = (state && state.settings && state.settings.notifications) ? state.settings.notifications : {};
   if (notifCfg.budgetAlerts === false) return;
 
-  const monthKey = getCurrentMonthStr();
+  const currentCycle = getFinancialCycle(new Date(), 0, getCycleStartDay());
+  const cycleKey = currentCycle.key;
   const spentByCat = {};
   (state.transactions || []).forEach(t => {
     if (!t || t.type !== 'expense') return;
-    if (!String(t.date || '').startsWith(monthKey)) return;
+    if (!isDateInCycle(t.date, currentCycle)) return;
     const cid = t.category || 'other';
     spentByCat[cid] = (spentByCat[cid] || 0) + (Number(t.amount) || 0);
   });
@@ -8586,8 +8971,8 @@ async function checkBudgetCapAlerts() {
     const spent = spentByCat[cat.id] || 0;
     if (spent <= 0) return;
     const pct = Math.round((spent / cap) * 100);
-    const key80 = `${monthKey}_${cat.id}_80`;
-    const key100 = `${monthKey}_${cat.id}_100`;
+    const key80 = `${cycleKey}_${cat.id}_80`;
+    const key100 = `${cycleKey}_${cat.id}_100`;
 
     if (pct >= 100 && !sentMap[key100]) {
       sentMap[key100] = Date.now();
@@ -8595,7 +8980,7 @@ async function checkBudgetCapAlerts() {
       alertsToFire.push({
         key: key100,
         title: `🚨 تجاوزت سقف ${cat.name} (100%)`,
-        body: `صرفت ${fmt(spent)} من أصل ${fmt(cap)} (${pct}%) خلال هذا الشهر.`
+        body: `صرفت ${fmt(spent)} من أصل ${fmt(cap)} (${pct}%) خلال هذه الدورة.`
       });
     } else if (pct >= 80 && pct < 100 && !sentMap[key80]) {
       sentMap[key80] = Date.now();
@@ -8933,6 +9318,7 @@ function applyBackupJsonString(rawText, source = 'file') {
       throw new Error('ملف غير صالح');
     }
     state = migrateStateObject(parsed);
+    cycleOffset = 0;
     saveState();
     if (isKitchenMode()) {
       activeTab = 'shop';
@@ -8990,6 +9376,7 @@ function importBackupFromText() {
 async function resetAllData() {
   if (!confirm('متأكد تحب تمسح كلش وترجع التطبيق للزيرو؟')) return;
   state = createFreshState();
+  cycleOffset = 0;
   syncRuntime.status = 'idle';
   syncRuntime.lastError = '';
   mealCurrentDishes = [];

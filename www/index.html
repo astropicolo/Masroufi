@@ -132,6 +132,63 @@
       white-space: nowrap;
     }
     .hero-amount { font-size: 30px; font-weight: 900; margin: 4px 0 12px; letter-spacing: -0.5px; }
+    .hero-accounts-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+      margin: 10px 0 8px;
+    }
+    .hero-account-box {
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 13px; padding: 10px 10px 9px;
+      display: flex; flex-direction: column; gap: 2px;
+      min-width: 0;
+    }
+    .hero-account-box.pocket {
+      background: rgba(255,255,255,0.2);
+      border-color: rgba(255,255,255,0.34);
+    }
+    .hero-account-lbl {
+      font-size: 11.5px; font-weight: 800; opacity: 0.92;
+      display: flex; align-items: center; gap: 4px;
+    }
+    .hero-account-val {
+      font-size: 20px; font-weight: 900; letter-spacing: -0.3px;
+      line-height: 1.25; margin-top: 2px;
+      word-break: break-word;
+    }
+    .hero-account-val.neg { color: #fecaca; }
+    .hero-account-sub {
+      font-size: 10.5px; opacity: 0.82; font-weight: 600;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .hero-total-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: rgba(6, 78, 59, 0.34);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 10px; padding: 6px 10px; margin-bottom: 9px;
+      font-size: 12px;
+    }
+    .hero-total-bar .lbl { opacity: 0.88; font-weight: 700; }
+    .hero-total-bar .val { font-size: 14px; font-weight: 900; white-space: nowrap; }
+    .hero-actions-row {
+      display: flex; gap: 7px; margin-bottom: 10px;
+    }
+    .hero-withdraw-btn {
+      flex: 1.45; background: #fff; color: #065f46;
+      border: none; border-radius: 11px; padding: 9px 10px;
+      font-family: inherit; font-size: 13px; font-weight: 900;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    .hero-withdraw-btn:active { transform: scale(0.98); }
+    .hero-history-btn {
+      flex: 0.85; background: rgba(255,255,255,0.16); color: #fff;
+      border: 1px solid rgba(255,255,255,0.28); border-radius: 11px; padding: 9px 8px;
+      font-family: inherit; font-size: 12px; font-weight: 800;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      white-space: nowrap;
+    }
+    .hero-history-btn:active { transform: scale(0.98); }
     .hero-grid {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
       background: rgba(255,255,255,0.12);
@@ -140,6 +197,43 @@
     .hero-stat { text-align: center; }
     .hero-stat .lbl { font-size: 11px; opacity: 0.85; }
     .hero-stat .val { font-size: 13.5px; font-weight: 800; margin-top: 2px; }
+    .source-badge {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 1px 7px; border-radius: 999px;
+      font-size: 10.5px; font-weight: 800; vertical-align: middle;
+      white-space: nowrap;
+    }
+    .source-badge.cash { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+    .source-badge.ccp { background: #e0e7ff; color: #3730a3; border: 1px solid #c7d2fe; }
+    .source-badge.transfer { background: #f0f9ff; color: #0369a1; border: 1px solid #bae6fd; }
+    .withdraw-preview-box {
+      background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 13px;
+      padding: 10px 12px; margin-bottom: 12px;
+    }
+    .withdraw-preview-grid {
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px;
+      text-align: center;
+    }
+    .withdraw-preview-col .lbl { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .withdraw-preview-col .val { font-size: 14.5px; font-weight: 900; color: var(--text); margin-top: 2px; }
+    .withdraw-preview-col .after { font-size: 11.5px; font-weight: 800; margin-top: 2px; }
+    .withdraw-quick-chips {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px;
+    }
+    .withdraw-quick-chip {
+      border: 1.5px solid var(--border); background: #f8fafc; color: #0f172a;
+      border-radius: 10px; padding: 7px 4px; font-family: inherit;
+      font-size: 12px; font-weight: 800; cursor: pointer; text-align: center;
+    }
+    .withdraw-quick-chip:active { transform: scale(0.96); background: var(--primary-soft); border-color: var(--primary); }
+    .withdraw-item {
+      border: 1px solid #e0f2fe; background: #f8fafc; border-radius: 12px;
+      padding: 9px 11px; margin-bottom: 7px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .tx-source-hint {
+      font-size: 11px; color: var(--muted); margin-top: 4px; font-weight: 700;
+    }
     .cycle-preview-pill {
       margin-top: 6px; padding: 7px 10px; border-radius: 10px;
       background: var(--primary-soft); border: 1px solid #a7f3d0;
@@ -1708,10 +1802,29 @@
   <section id="page-home" class="page active">
     <div class="card hero-card">
       <div class="hero-top-row">
-        <div class="hero-label" id="homeHeroLabel">شحال بقالك فالجيب هاد الشهر</div>
+        <div class="hero-label" id="homeHeroLabel">شحال بقالك هاد الشهر</div>
         <div id="homeCycleBadge" class="hero-cycle-badge" style="display:none;"></div>
       </div>
-      <div class="hero-amount" id="homeRemaining">0 دج</div>
+      <div class="hero-accounts-grid">
+        <div class="hero-account-box pocket">
+          <div class="hero-account-lbl">💵 في الجيب (كاش)</div>
+          <div class="hero-account-val" id="homeCashBalance">0 دج</div>
+          <div class="hero-account-sub" id="homeCashSub">متاح للصرف اليومي</div>
+        </div>
+        <div class="hero-account-box ccp">
+          <div class="hero-account-lbl">📮 في الحساب (CCP)</div>
+          <div class="hero-account-val" id="homeCcpBalance">0 دج</div>
+          <div class="hero-account-sub" id="homeCcpSub">رصيد البريد / الفواتير</div>
+        </div>
+      </div>
+      <div class="hero-total-bar">
+        <span class="lbl">المجموع المتبقي (الجيب + CCP)</span>
+        <span class="val" id="homeRemaining">0 دج</span>
+      </div>
+      <div class="hero-actions-row">
+        <button type="button" class="hero-withdraw-btn" onclick="openWithdrawModal(false)">🏧 سحب من CCP</button>
+        <button type="button" class="hero-history-btn" onclick="openWithdrawModal(true)">📜 السحوبات <span id="homeWithdrawCount">(0)</span></button>
+      </div>
       <div class="hero-grid">
         <div class="hero-stat">
           <div class="lbl">المدخول</div>
@@ -1973,8 +2086,13 @@
       <div class="card">
         <div class="card-title"><span>💼 المدخول وهدف التخبية</span></div>
         <div class="field">
-          <label>المدخول الشهري الصافي (دج)</label>
+          <label for="setIncome">المدخول الشهري الصافي — يُضاف لحساب CCP (دج)</label>
           <input id="setIncome" class="input" type="number" inputmode="decimal" placeholder="0" oninput="updateSettingsCalc()" />
+        </div>
+        <div class="field">
+          <label for="setInitialCash">💵 رصيد الكاش الأولي فالجيب (اختياري — دج)</label>
+          <input id="setInitialCash" class="input" type="number" inputmode="decimal" min="0" placeholder="0" oninput="updateSettingsCalc()" />
+          <div class="muted" style="margin-top:3px;font-size:11.5px;">المدخول الشهري يدخل أوتوماتيكياً في حساب CCP، والجيب يبدا من 0 دج إلا إذا سحبت كاش أو دخلت مبلغ كاش أولي هنا.</div>
         </div>
         <div class="row">
           <div class="field">
@@ -2630,6 +2748,15 @@
       <div class="cat-grid" id="txCatGrid"></div>
     </div>
 
+    <div id="txSourceSection" class="field">
+      <label id="txSourceLabel">مصدر الدفع</label>
+      <div class="sec-picker-2">
+        <button type="button" class="sec-btn active" id="txSource-cash" onclick="setTxSource('cash', true)">💵 الجيب (كاش)</button>
+        <button type="button" class="sec-btn" id="txSource-ccp" onclick="setTxSource('ccp', true)">📮 حساب CCP</button>
+      </div>
+      <div id="txSourceHint" class="tx-source-hint">المصاريف اليومية تُخصم من الجيب تلقائياً، والفواتير من CCP</div>
+    </div>
+
     <div class="row">
       <div class="field">
         <label>التاريخ</label>
@@ -2882,11 +3009,71 @@
       <label>المبلغ (دج)</label>
       <input id="piggyAmt" class="input" type="number" inputmode="decimal" placeholder="0" />
     </div>
+    <div id="piggySourceSection" class="field">
+      <label>التخبية من حساب</label>
+      <div class="sec-picker-2">
+        <button type="button" class="sec-btn active" id="piggySource-cash" onclick="setPiggySource('cash')">💵 الجيب (كاش)</button>
+        <button type="button" class="sec-btn" id="piggySource-ccp" onclick="setPiggySource('ccp')">📮 حساب CCP</button>
+      </div>
+    </div>
     <div class="field">
       <label>السبب / الملاحظة</label>
       <input id="piggyNote" class="input" placeholder="مثلاً: تخبية الشهرية / مصروف طارئ" />
     </div>
     <button class="btn btn-primary btn-block" onclick="confirmPiggyAction()">✅ تأكيد</button>
+  </div>
+</div>
+
+<!-- MODAL: WITHDRAW CASH (CCP -> POCKET) + HISTORY -->
+<div id="withdrawModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('withdrawModal')">
+  <div class="modal-sheet" id="withdrawModalSheet">
+    <div class="modal-header">
+      <h3 id="withdrawModalTitle">🏧 سحب كاش من CCP → الجيب</h3>
+      <button type="button" class="close-btn" onclick="closeModal('withdrawModal')">✕</button>
+    </div>
+
+    <div id="withdrawPreviewBox" class="withdraw-preview-box"></div>
+
+    <div class="field">
+      <label for="withdrawAmount">المبلغ المسحوب (دج)</label>
+      <input id="withdrawAmount" class="input" type="number" inputmode="decimal" min="1" placeholder="مثلاً: 50000" style="font-size:18px;font-weight:800;" oninput="updateWithdrawPreview()" />
+    </div>
+
+    <div class="withdraw-quick-chips" aria-label="مبالغ سريعة">
+      <button type="button" class="withdraw-quick-chip" onclick="setWithdrawQuickAmount(5000)">5,000</button>
+      <button type="button" class="withdraw-quick-chip" onclick="setWithdrawQuickAmount(10000)">10,000</button>
+      <button type="button" class="withdraw-quick-chip" onclick="setWithdrawQuickAmount(20000)">20,000</button>
+      <button type="button" class="withdraw-quick-chip" onclick="setWithdrawQuickAmount(50000)">50,000</button>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label for="withdrawDate">التاريخ</label>
+        <input id="withdrawDate" class="input" type="date" onchange="updateWithdrawPreview()" />
+      </div>
+      <div class="field">
+        <label for="withdrawNote">ملاحظة (اختياري)</label>
+        <input id="withdrawNote" class="input" type="text" placeholder="مثلاً: لاپوسط، صراف ATM..." />
+      </div>
+    </div>
+
+    <div class="alert alert-info" style="font-size:12px;padding:8px 10px;margin-bottom:10px;">
+      🔄 السحب هو <b>تحويل داخلي</b> من حساب CCP إلى الجيب — ما يتحسبش كمصروف وما يأثرش على إحصائيات الصرف.
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+      <button type="button" id="withdrawSubmitBtn" class="btn btn-primary btn-block" onclick="saveWithdrawal()">✅ تأكيد السحب وتحويل للجيب</button>
+      <button type="button" id="withdrawCancelEditBtn" class="btn btn-soft btn-sm btn-block" style="display:none;" onclick="cancelWithdrawalEdit()">إلغاء التعديل</button>
+    </div>
+
+    <div class="divider"></div>
+    <div id="withdrawHistorySection">
+      <div class="card-title" style="margin-bottom:8px;">
+        <span>📜 سجل السحوبات هذا الشهر</span>
+        <span id="withdrawHistoryTotal" class="muted" style="font-weight:800;"></span>
+      </div>
+      <div id="withdrawHistoryList"></div>
+    </div>
   </div>
 </div>
 
@@ -3700,6 +3887,7 @@ function createFreshState() {
   return {
     settings: {
       monthlyIncome: 0,
+      initialCashOnHand: 0,       // Optional starting Pocket (الجيب) cash for the cycle (defaults to 0)
       savingsTargetPct: 30,
       emergencyGoal: 0,
       monthlySavingsGoal: 0,      // Admin-only (DZD) — NEVER sent in kitchen_sync
@@ -3743,6 +3931,9 @@ function createFreshState() {
     },
     categories: DEFAULT_CATEGORIES.map(c => ({ ...c })),
     transactions: [],
+    withdrawals: [],    // Internal transfers CCP -> Pocket (الجيب): { id, amount, date, note, createdAt, updatedAt }
+    ccpBalance: 0,      // Persisted derived current-cycle CCP balance
+    cashBalance: 0,     // Persisted derived current-cycle Pocket (الجيب) cash balance
     piggyLog: [],
     catalog: [],        // Permanent product & price reference: { id, name, category:'supermarket'|'produce'|'meat'|'other', dictCategory, stockCategory, unit, price, lastPrice, previousPrice, priceUpdatedAt, priceHistory, purchaseDates, priority:'essential'|'optional', isLuxury, updatedAt, deleted? }
     stock: [],          // Physical kitchen/fridge inventory today: { id, name, category:'supermarket'|'produce'|'meat'|'other', dictCategory, stockCategory, qty, unit, stockNote, status:'available'|'low', wasteCount, wasteTotal, updatedAt, deleted? }
@@ -3994,6 +4185,155 @@ function splitLegacyProductsToCatalogAndStock(legacyProducts, now = Date.now()) 
   };
 }
 
+/* =========================
+   1B. CCP & POCKET (CASH) ACCOUNT HELPERS
+   ========================= */
+const CCP_KEYWORD_RE = /(?:ccp|baridi\s*mob|baridimob|edahabia|cib|poste|alg[eé]rie\s*poste|sonelgaz|seaal|ade|alg[eé]rie\s*t[eé]l[eé]com|idoom|djezzy|ooredoo|mobilis\s*facture|virement|en\s*ligne|online|بريدي\s*موب|بريدي|سي\s*سي\s*بي|الذهبية|ذهبية|البريد|لابوسط|لاپوسط|أونلاين|اونلاين|تحويل\s*بنكي|بنك|بطاقة|سونلغاز|سيال|اتصالات\s*الجزائر|ايدوم|فاتورة|فواتير|انترنت|أنترنت|فيبر|كراء)/i;
+
+function detectCcpKeywords(text) {
+  if (!text) return false;
+  return CCP_KEYWORD_RE.test(String(text));
+}
+
+function isBillExpenseCategory(catId, categoriesList = null) {
+  if (!catId) return false;
+  const cid = String(catId).trim().toLowerCase();
+  if (cid === 'bills' || cid === 'bill' || cid === 'utilities' || cid === 'internet' || cid === 'rent') return true;
+  const cats = Array.isArray(categoriesList)
+    ? categoriesList
+    : (typeof state !== 'undefined' && state && Array.isArray(state.categories) ? state.categories : DEFAULT_CATEGORIES);
+  const cat = cats.find(c => c && c.id === catId);
+  if (cat && cat.name && /(?:فاتور|فواتير|انترنت|أنترنت|كهرباء|غاز|ماء|كراء|بريدي|ccp|baridi)/i.test(String(cat.name))) {
+    return true;
+  }
+  return false;
+}
+
+function getDefaultSourceForTx(type, categoryId = '', categoriesList = null) {
+  if (type === 'income') return 'ccp';
+  if (type === 'save') return 'cash';
+  return isBillExpenseCategory(categoryId, categoriesList) ? 'ccp' : 'cash';
+}
+
+function normalizeTxSource(source, type = 'expense', categoryId = '', categoriesList = null) {
+  const s = String(source || '').trim().toLowerCase();
+  if (s === 'ccp' || s === 'cash') return s;
+  return getDefaultSourceForTx(type, categoryId, categoriesList);
+}
+
+function getTxSource(tx, categoriesList = null) {
+  if (!tx || typeof tx !== 'object') return 'cash';
+  return normalizeTxSource(tx.source, tx.type || 'expense', tx.category || '', categoriesList);
+}
+
+function getSourceLabelHTML(source) {
+  return source === 'ccp'
+    ? '<span class="source-badge ccp">📮 CCP</span>'
+    : '<span class="source-badge cash">💵 الجيب</span>';
+}
+
+function normalizeWithdrawalEntry(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const amt = Math.round(Number(raw.amount) || 0);
+  if (amt <= 0) return null;
+  const createdAt = Number(raw.createdAt) || Date.now();
+  return {
+    id: String(raw.id || uid('wd')),
+    amount: amt,
+    date: normalizeYMD(raw.date) || getTodayStr(),
+    note: String(raw.note || '').trim(),
+    createdAt,
+    updatedAt: Number(raw.updatedAt) || createdAt
+  };
+}
+
+function getCycleWithdrawals(cycle = null, targetState = null) {
+  const st = targetState || (typeof state !== 'undefined' ? state : null);
+  if (!st) return [];
+  const activeCyc = cycle || getActiveCycle();
+  return (st.withdrawals || []).filter(w => w && isDateInCycle(w.date, activeCyc));
+}
+
+function computeCycleBalances(cycle = null, overrides = null, targetState = null) {
+  const st = targetState || (typeof state !== 'undefined' ? state : null);
+  const startDay = normalizeCycleStartDay(st && st.settings ? st.settings.cycleStartDay : 1);
+  const activeCyc = cycle || (targetState ? getFinancialCycle(new Date(), 0, startDay) : getActiveCycle());
+  const cats = st && Array.isArray(st.categories) ? st.categories : DEFAULT_CATEGORIES;
+  const txs = (st && Array.isArray(st.transactions) ? st.transactions : []).filter(t => t && isDateInCycle(t.date, activeCyc));
+  const wds = (st && Array.isArray(st.withdrawals) ? st.withdrawals : []).filter(w => w && isDateInCycle(w.date, activeCyc));
+
+  const baseIncome = overrides && overrides.monthlyIncome !== undefined
+    ? Math.max(0, Number(overrides.monthlyIncome) || 0)
+    : Math.max(0, Number(st && st.settings ? st.settings.monthlyIncome : 0) || 0);
+  const initialCash = overrides && overrides.initialCashOnHand !== undefined
+    ? Math.max(0, Number(overrides.initialCashOnHand) || 0)
+    : Math.max(0, Number(st && st.settings ? st.settings.initialCashOnHand : 0) || 0);
+
+  let extraIncomeCcp = 0;
+  let extraIncomeCash = 0;
+  let spentCcp = 0;
+  let spentCash = 0;
+  let savedCcp = 0;
+  let savedCash = 0;
+
+  txs.forEach(t => {
+    const amt = Number(t.amount || 0);
+    const src = getTxSource(t, cats);
+    if (t.type === 'income') {
+      if (src === 'cash') extraIncomeCash += amt;
+      else extraIncomeCcp += amt;
+    } else if (t.type === 'expense') {
+      if (src === 'ccp') spentCcp += amt;
+      else spentCash += amt;
+    } else if (t.type === 'save') {
+      if (src === 'ccp') savedCcp += amt;
+      else savedCash += amt;
+    }
+  });
+
+  const withdrawalsTotal = wds.reduce((acc, w) => acc + Math.max(0, Number(w.amount || 0)), 0);
+  const extraIncome = extraIncomeCcp + extraIncomeCash;
+  const totalIncome = baseIncome + extraIncome + initialCash;
+  const totalSpent = spentCcp + spentCash;
+  const totalSaved = savedCcp + savedCash;
+
+  const ccpBalance = baseIncome + extraIncomeCcp - withdrawalsTotal - spentCcp - savedCcp;
+  const cashBalance = initialCash + extraIncomeCash + withdrawalsTotal - spentCash - savedCash;
+  const totalRemaining = ccpBalance + cashBalance;
+
+  return {
+    cycle: activeCyc,
+    baseIncome,
+    initialCash,
+    extraIncome,
+    extraIncomeCcp,
+    extraIncomeCash,
+    totalIncome,
+    totalSpent,
+    spentCcp,
+    spentCash,
+    totalSaved,
+    savedCcp,
+    savedCash,
+    withdrawalsTotal,
+    withdrawalsCount: wds.length,
+    withdrawals: wds,
+    ccpBalance,
+    cashBalance,
+    totalRemaining
+  };
+}
+
+function syncCurrentCycleBalancesToState(targetState = null) {
+  const st = targetState || (typeof state !== 'undefined' ? state : null);
+  if (!st) return;
+  const startDay = normalizeCycleStartDay(st.settings ? st.settings.cycleStartDay : 1);
+  const currentCycle = getFinancialCycle(new Date(), 0, startDay);
+  const bal = computeCycleBalances(currentCycle, null, st);
+  st.ccpBalance = bal.ccpBalance;
+  st.cashBalance = bal.cashBalance;
+}
+
 function migrateStateObject(parsed) {
   const fresh = createFreshState();
   if (!parsed || typeof parsed !== 'object') return fresh;
@@ -4014,10 +4354,24 @@ function migrateStateObject(parsed) {
     stock = split.stock;
   }
 
-  return {
+  const migratedCategories = Array.isArray(parsed.categories) && parsed.categories.length ? parsed.categories : fresh.categories;
+  const migratedTransactions = Array.isArray(parsed.transactions)
+    ? parsed.transactions
+        .filter(t => t && typeof t === 'object')
+        .map(t => ({
+          ...t,
+          source: normalizeTxSource(t.source, t.type || 'expense', t.category || '', migratedCategories)
+        }))
+    : [];
+  const migratedWithdrawals = Array.isArray(parsed.withdrawals)
+    ? parsed.withdrawals.map(normalizeWithdrawalEntry).filter(Boolean)
+    : [];
+
+  const migrated = {
     settings: {
       ...fresh.settings,
       ...parsedSettings,
+      initialCashOnHand: Math.max(0, Math.round(Number(parsedSettings.initialCashOnHand) || 0)),
       monthlySavingsGoal: Math.max(0, Math.round(Number(parsedSettings.monthlySavingsGoal) || 0)),
       fixedBillsReserve: Math.max(0, Math.round(Number(parsedSettings.fixedBillsReserve) || 0)),
       syncedWeeklyGroceryCap: Math.max(0, Math.round(Number(parsedSettings.syncedWeeklyGroceryCap) || 0)),
@@ -4057,8 +4411,11 @@ function migrateStateObject(parsed) {
       splashIntroEnabled: typeof parsedSettings.splashIntroEnabled === 'boolean' ? parsedSettings.splashIntroEnabled : true,
       splashSoundEnabled: typeof parsedSettings.splashSoundEnabled === 'boolean' ? parsedSettings.splashSoundEnabled : true
     },
-    categories: Array.isArray(parsed.categories) && parsed.categories.length ? parsed.categories : fresh.categories,
-    transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
+    categories: migratedCategories,
+    transactions: migratedTransactions,
+    withdrawals: migratedWithdrawals,
+    ccpBalance: Number(parsed.ccpBalance) || 0,
+    cashBalance: Number(parsed.cashBalance) || 0,
     piggyLog: Array.isArray(parsed.piggyLog) ? parsed.piggyLog : [],
     catalog,
     stock,
@@ -4066,6 +4423,8 @@ function migrateStateObject(parsed) {
     wasteLog: migrateKitchenArray(parsed.wasteLog, now, false, false),
     mealPlan: normalizeMealPlan(parsed.mealPlan)
   };
+  syncCurrentCycleBalancesToState(migrated);
+  return migrated;
 }
 
 let state = loadState();
@@ -4099,6 +4458,8 @@ let dictSelectMode = false;
 let dictSelectedIds = new Set();
 let txType = 'expense';
 let selectedTxCat = 'supermarket';
+let selectedTxSource = 'cash';   // 'cash' (Pocket / الجيب) | 'ccp'
+let txSourceManual = false;
 let expenseCart = [];
 let pendingPhotoData = null;
 let pendingAudioData = null;
@@ -4111,8 +4472,11 @@ let catModalSource = 'settings';
 let catModalEditId = null;
 let catDeletePendingId = null;   // Category ID currently shown in #catDeleteModal
 let piggyActionType = 'in';
+let piggySource = 'cash';        // 'cash' | 'ccp' for saving into piggy bank
+let editingWithdrawalId = null;  // Withdrawal ID currently being edited in #withdrawModal
 let aiScannedItems = [];
 let aiReceiptPhotoData = null;
+let aiScanSource = 'cash';
 
 // Voice recording variables
 let mediaRecorder = null;
@@ -4141,6 +4505,7 @@ function loadState() {
 }
 
 function saveState() {
+  syncCurrentCycleBalancesToState(state);
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 }
 
@@ -4170,15 +4535,11 @@ function getActiveWasteLog() {
 
 function getBudgetGuardStats(overrides = null) {
   const currentCycle = getFinancialCycle(new Date(), 0, getCycleStartDay());
-  const txs = getCycleTx(currentCycle);
-  const baseIncome = overrides && overrides.monthlyIncome !== undefined
-    ? Math.max(0, Number(overrides.monthlyIncome) || 0)
-    : Math.max(0, Number(state.settings.monthlyIncome) || 0);
-  const extraIncome = txs.filter(t => t.type === 'income').reduce((a, b) => a + Number(b.amount || 0), 0);
-  const totalIncome = baseIncome + extraIncome;
-  const totalSpent = txs.filter(t => t.type === 'expense').reduce((a, b) => a + Number(b.amount || 0), 0);
-  const totalSaved = txs.filter(t => t.type === 'save').reduce((a, b) => a + Number(b.amount || 0), 0);
-  const remainingInMonth = totalIncome - totalSpent - totalSaved;
+  const bal = computeCycleBalances(currentCycle, overrides, state);
+  const totalIncome = bal.totalIncome;
+  const totalSpent = bal.totalSpent;
+  const totalSaved = bal.totalSaved;
+  const remainingInMonth = bal.totalRemaining;
 
   const monthlySavingsGoal = overrides && overrides.monthlySavingsGoal !== undefined
     ? Math.max(0, Math.round(Number(overrides.monthlySavingsGoal) || 0))
@@ -4201,6 +4562,8 @@ function getBudgetGuardStats(overrides = null) {
     totalSpent,
     totalSaved,
     remainingInMonth,
+    ccpBalance: bal.ccpBalance,
+    cashBalance: bal.cashBalance,
     monthlySavingsGoal,
     fixedBillsReserve,
     availableForSpending,
@@ -4630,7 +4993,8 @@ function getMaxCycleOffset() {
   const startDay = getCycleStartDay();
   const current = getFinancialCycle(new Date(), 0, startDay);
   let maxOffset = 0;
-  (state.transactions || []).forEach(t => {
+  const datedItems = [...(state.transactions || []), ...(state.withdrawals || [])];
+  datedItems.forEach(t => {
     const ymd = normalizeYMD(t && t.date);
     if (ymd && ymd > current.endStr) {
       for (let off = 1; off <= 12; off++) {
@@ -4668,6 +5032,8 @@ function closeModal(id) {
     editingTxId = null;
     editingTxExistingPdf = null;
     editingTxRemovePdf = false;
+  } else if (id === 'withdrawModal') {
+    editingWithdrawalId = null;
   } else if (id === 'catModal') {
     catModalEditId = null;
   } else if (id === 'catDeleteModal') {
@@ -4907,18 +5273,18 @@ function getMonthTx() {
 function renderHome() {
   const activeCycle = getActiveCycle();
   const txs = getCycleTx(activeCycle);
-  const extraIncome = txs.filter(t => t.type === 'income').reduce((a, b) => a + Number(b.amount || 0), 0);
-  const totalIncome = Number(state.settings.monthlyIncome || 0) + extraIncome;
-  const totalSpent = txs.filter(t => t.type === 'expense').reduce((a, b) => a + Number(b.amount || 0), 0);
-  const totalSaved = txs.filter(t => t.type === 'save').reduce((a, b) => a + Number(b.amount || 0), 0);
-  const remaining = totalIncome - totalSpent - totalSaved;
+  const bal = computeCycleBalances(activeCycle, null, state);
+  const totalIncome = bal.totalIncome;
+  const totalSpent = bal.totalSpent;
+  const totalSaved = bal.totalSaved;
+  const remaining = bal.totalRemaining;
   const saveRate = totalIncome > 0 ? Math.round((totalSaved / totalIncome) * 100) : 0;
 
   const heroLabelEl = document.getElementById('homeHeroLabel');
   if (heroLabelEl) {
     heroLabelEl.textContent = activeCycle.isCurrent
-      ? 'شحال بقالك فالجيب هاد الشهر'
-      : `شحال بقالك فالجيب (${activeCycle.label})`;
+      ? 'شحال بقالك هاد الشهر'
+      : `شحال بقالك (${activeCycle.label})`;
   }
   const cycleBadgeEl = document.getElementById('homeCycleBadge');
   if (cycleBadgeEl) {
@@ -4933,6 +5299,43 @@ function renderHome() {
     }
   }
 
+  const cashBalEl = document.getElementById('homeCashBalance');
+  if (cashBalEl) {
+    cashBalEl.textContent = fmt(bal.cashBalance);
+    cashBalEl.classList.toggle('neg', bal.cashBalance < 0);
+  }
+  const cashSubEl = document.getElementById('homeCashSub');
+  if (cashSubEl) {
+    if (bal.spentCash > 0) {
+      cashSubEl.textContent = `صرف الجيب: ${fmt(bal.spentCash)}`;
+    } else if (bal.withdrawalsTotal > 0) {
+      cashSubEl.textContent = `مسحوب: ${fmt(bal.withdrawalsTotal)}`;
+    } else {
+      cashSubEl.textContent = 'متاح للصرف اليومي';
+    }
+  }
+
+  const ccpBalEl = document.getElementById('homeCcpBalance');
+  if (ccpBalEl) {
+    ccpBalEl.textContent = fmt(bal.ccpBalance);
+    ccpBalEl.classList.toggle('neg', bal.ccpBalance < 0);
+  }
+  const ccpSubEl = document.getElementById('homeCcpSub');
+  if (ccpSubEl) {
+    if (bal.spentCcp > 0) {
+      ccpSubEl.textContent = `فواتير/CCP: ${fmt(bal.spentCcp)}`;
+    } else if (bal.withdrawalsTotal > 0) {
+      ccpSubEl.textContent = `تم سحب: ${fmt(bal.withdrawalsTotal)}`;
+    } else {
+      ccpSubEl.textContent = 'رصيد البريد / الفواتير';
+    }
+  }
+
+  const wdCountEl = document.getElementById('homeWithdrawCount');
+  if (wdCountEl) {
+    wdCountEl.textContent = `(${bal.withdrawalsCount})`;
+  }
+
   document.getElementById('homeRemaining').textContent = fmt(remaining);
   document.getElementById('homeIncome').textContent = fmt(totalIncome);
   document.getElementById('homeSpent').textContent = fmt(totalSpent);
@@ -4945,7 +5348,7 @@ function renderHome() {
   const totalCaps = state.categories.reduce((a, c) => a + Number(c.cap || 0), 0);
   const targetPct = Number(state.settings.savingsTargetPct || 0);
   if (baseIncome === 0) {
-    capAlertEl.innerHTML = `<div class="alert alert-info">👋 مرحبا بك! ابدأ بضبط <b>شهريتك والأسقف تاعك</b> في صفحة <b>الإعدادات</b> باش التطبيق يحسبلك نسبة التسقيف والتخبية أوتوماتيكياً.</div>`;
+    capAlertEl.innerHTML = `<div class="alert alert-info">👋 مرحبا بك! ابدأ بضبط <b>شهريتك والأسقف تاعك</b> في صفحة <b>الإعدادات</b> باش التطبيق يحسبلك رصيد CCP ونسبة التسقيف والتخبية أوتوماتيكياً.</div>`;
   } else {
     const capPct = Math.round((totalCaps / baseIncome) * 100);
     const maxAllowedPct = 100 - targetPct;
@@ -5032,12 +5435,236 @@ function renderHome() {
 }
 
 /* =========================
+   5B. CCP -> POCKET CASH WITHDRAWALS (INTERNAL TRANSFERS)
+   ========================= */
+function openWithdrawModal(scrollToHistory = false) {
+  if (isKitchenMode()) return;
+  editingWithdrawalId = null;
+  const activeCycle = getActiveCycle();
+  const titleEl = document.getElementById('withdrawModalTitle');
+  const submitBtn = document.getElementById('withdrawSubmitBtn');
+  const cancelEditBtn = document.getElementById('withdrawCancelEditBtn');
+  if (titleEl) titleEl.textContent = '🏧 سحب كاش من CCP → الجيب';
+  if (submitBtn) submitBtn.textContent = '✅ تأكيد السحب وتحويل للجيب';
+  if (cancelEditBtn) cancelEditBtn.style.display = 'none';
+
+  const amtEl = document.getElementById('withdrawAmount');
+  const dateEl = document.getElementById('withdrawDate');
+  const noteEl = document.getElementById('withdrawNote');
+  if (amtEl) amtEl.value = '';
+  if (dateEl) dateEl.value = activeCycle.isCurrent ? getTodayStr() : activeCycle.startStr;
+  if (noteEl) noteEl.value = '';
+
+  updateWithdrawPreview();
+  renderWithdrawHistory();
+  const modal = document.getElementById('withdrawModal');
+  if (modal) modal.classList.add('open');
+
+  if (scrollToHistory) {
+    setTimeout(() => {
+      const hist = document.getElementById('withdrawHistorySection');
+      if (hist) hist.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 80);
+  } else if (amtEl) {
+    setTimeout(() => amtEl.focus(), 80);
+  }
+}
+
+function setWithdrawQuickAmount(amt) {
+  const amtEl = document.getElementById('withdrawAmount');
+  if (amtEl) {
+    amtEl.value = String(amt);
+    updateWithdrawPreview();
+  }
+}
+
+function updateWithdrawPreview() {
+  const box = document.getElementById('withdrawPreviewBox');
+  if (!box) return;
+  const dateStr = (document.getElementById('withdrawDate')?.value || '').trim() || getTodayStr();
+  const activeCycle = getActiveCycle();
+  const targetCycle = isDateInCycle(dateStr, activeCycle)
+    ? activeCycle
+    : getFinancialCycle(new Date(dateStr + 'T12:00:00'), 0, getCycleStartDay());
+  const bal = computeCycleBalances(targetCycle, null, state);
+
+  let baseCcp = bal.ccpBalance;
+  let baseCash = bal.cashBalance;
+  if (editingWithdrawalId) {
+    const existing = (state.withdrawals || []).find(w => w.id === editingWithdrawalId);
+    if (existing && isDateInCycle(existing.date, targetCycle)) {
+      baseCcp += Number(existing.amount || 0);
+      baseCash -= Number(existing.amount || 0);
+    }
+  }
+
+  const entered = Math.max(0, Math.round(Number(document.getElementById('withdrawAmount')?.value) || 0));
+  const afterCcp = baseCcp - entered;
+  const afterCash = baseCash + entered;
+  const overCcp = entered > 0 && afterCcp < 0;
+
+  box.innerHTML = `
+    <div class="withdraw-preview-grid">
+      <div class="withdraw-preview-col">
+        <div class="lbl">📮 في الحساب (CCP)</div>
+        <div class="val">${fmt(baseCcp)}</div>
+        ${entered > 0 ? `<div class="after" style="color:${overCcp ? '#dc2626' : '#4338ca'};">← ${fmt(afterCcp)}</div>` : ''}
+      </div>
+      <div style="font-size:18px;font-weight:900;color:var(--primary);">⬅️</div>
+      <div class="withdraw-preview-col">
+        <div class="lbl">💵 في الجيب (كاش)</div>
+        <div class="val">${fmt(baseCash)}</div>
+        ${entered > 0 ? `<div class="after" style="color:#059669;">← ${fmt(afterCash)}</div>` : ''}
+      </div>
+    </div>
+    ${overCcp ? `<div style="margin-top:8px;font-size:11.5px;font-weight:700;color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:6px 8px;">⚠️ تنبيه: المبلغ المسحوب أكبر من الرصيد الحالي في CCP (${fmt(baseCcp)})، لكن تقدر تكمّل إذا عندك رصيد سابق.</div>` : ''}
+  `;
+}
+
+function renderWithdrawItemHTML(w) {
+  return `<div class="withdraw-item">
+    <div style="min-width:0;flex:1;">
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        <b style="font-size:14.5px;color:#0369a1;">🔄 ${fmt(w.amount)}</b>
+        <span class="source-badge transfer">CCP ← الجيب</span>
+      </div>
+      <div class="tx-meta" style="margin-top:2px;">${esc(w.date || '')}${w.note ? ' • ' + esc(w.note) : ''}</div>
+    </div>
+    <div style="display:flex;gap:5px;flex-shrink:0;">
+      <button type="button" class="btn btn-xs btn-soft" onclick="editWithdrawal('${w.id}')" title="تعديل السحب">✏️</button>
+      <button type="button" class="btn btn-xs btn-soft" style="color:#dc2626;" onclick="deleteWithdrawal('${w.id}')" title="حذف السحب">🗑️</button>
+    </div>
+  </div>`;
+}
+
+function renderWithdrawHistory() {
+  const listEl = document.getElementById('withdrawHistoryList');
+  const totalEl = document.getElementById('withdrawHistoryTotal');
+  if (!listEl) return;
+  const activeCycle = getActiveCycle();
+  const wds = getCycleWithdrawals(activeCycle, state)
+    .slice()
+    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  const sum = wds.reduce((acc, w) => acc + Number(w.amount || 0), 0);
+  if (totalEl) totalEl.textContent = wds.length ? `المجموع: ${fmt(sum)}` : '';
+  if (!wds.length) {
+    listEl.innerHTML = `<div class="muted" style="text-align:center;padding:10px;">ما سجلتش حتى سحب من CCP في <b>${esc(activeCycle.label)}</b>.</div>`;
+    return;
+  }
+  listEl.innerHTML = wds.map(w => renderWithdrawItemHTML(w)).join('');
+}
+
+function editWithdrawal(id) {
+  const w = (state.withdrawals || []).find(x => x && x.id === id);
+  if (!w) return;
+  editingWithdrawalId = w.id;
+  const titleEl = document.getElementById('withdrawModalTitle');
+  const submitBtn = document.getElementById('withdrawSubmitBtn');
+  const cancelEditBtn = document.getElementById('withdrawCancelEditBtn');
+  if (titleEl) titleEl.textContent = '✏️ تعديل عملية السحب';
+  if (submitBtn) submitBtn.textContent = '💾 حفظ تعديل السحب';
+  if (cancelEditBtn) cancelEditBtn.style.display = 'block';
+
+  const amtEl = document.getElementById('withdrawAmount');
+  const dateEl = document.getElementById('withdrawDate');
+  const noteEl = document.getElementById('withdrawNote');
+  if (amtEl) amtEl.value = String(Number(w.amount || 0));
+  if (dateEl) dateEl.value = w.date || getTodayStr();
+  if (noteEl) noteEl.value = w.note || '';
+
+  updateWithdrawPreview();
+  renderWithdrawHistory();
+  const modal = document.getElementById('withdrawModal');
+  if (modal && !modal.classList.contains('open')) modal.classList.add('open');
+  const sheet = document.getElementById('withdrawModalSheet');
+  if (sheet) sheet.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function cancelWithdrawalEdit() {
+  editingWithdrawalId = null;
+  const activeCycle = getActiveCycle();
+  const titleEl = document.getElementById('withdrawModalTitle');
+  const submitBtn = document.getElementById('withdrawSubmitBtn');
+  const cancelEditBtn = document.getElementById('withdrawCancelEditBtn');
+  if (titleEl) titleEl.textContent = '🏧 سحب كاش من CCP → الجيب';
+  if (submitBtn) submitBtn.textContent = '✅ تأكيد السحب وتحويل للجيب';
+  if (cancelEditBtn) cancelEditBtn.style.display = 'none';
+  const amtEl = document.getElementById('withdrawAmount');
+  const dateEl = document.getElementById('withdrawDate');
+  const noteEl = document.getElementById('withdrawNote');
+  if (amtEl) amtEl.value = '';
+  if (dateEl) dateEl.value = activeCycle.isCurrent ? getTodayStr() : activeCycle.startStr;
+  if (noteEl) noteEl.value = '';
+  updateWithdrawPreview();
+}
+
+function saveWithdrawal() {
+  const amt = Math.round(Number(document.getElementById('withdrawAmount')?.value) || 0);
+  if (!amt || amt <= 0) return showToast('دخل مبلغ سحب صحيح أولاً', 'err');
+  const date = normalizeYMD(document.getElementById('withdrawDate')?.value) || getTodayStr();
+  const note = (document.getElementById('withdrawNote')?.value || '').trim();
+  const now = Date.now();
+
+  if (!Array.isArray(state.withdrawals)) state.withdrawals = [];
+
+  if (editingWithdrawalId) {
+    const existing = state.withdrawals.find(w => w && w.id === editingWithdrawalId);
+    if (!existing) return;
+    existing.amount = amt;
+    existing.date = date;
+    existing.note = note;
+    existing.updatedAt = now;
+    saveState();
+    cancelWithdrawalEdit();
+    populateMonths();
+    renderWithdrawHistory();
+    renderAll();
+    showToast(`✅ تم تحديث السحب إلى ${fmt(amt)}`, 'ok');
+    return;
+  }
+
+  state.withdrawals.push({
+    id: uid('wd'),
+    amount: amt,
+    date,
+    note,
+    createdAt: now,
+    updatedAt: now
+  });
+  saveState();
+  closeModal('withdrawModal');
+  populateMonths();
+  renderAll();
+  showToast(`🏧 تم سحب ${fmt(amt)} من CCP وإضافتها للجيب!`, 'ok');
+}
+
+function deleteWithdrawal(id) {
+  const w = (state.withdrawals || []).find(x => x && x.id === id);
+  if (!w) return;
+  if (!confirm(`تحذف عملية السحب (${fmt(w.amount)})؟ سيتم إرجاع المبلغ لحساب CCP وإنقاصه من الجيب.`)) return;
+  state.withdrawals = (state.withdrawals || []).filter(x => x && x.id !== id);
+  if (editingWithdrawalId === id) {
+    cancelWithdrawalEdit();
+  }
+  saveState();
+  populateMonths();
+  renderWithdrawHistory();
+  updateWithdrawPreview();
+  renderAll();
+  showToast('🗑️ تم حذف السحب وعكس الرصيد بنجاح');
+}
+
+/* =========================
    6. RENDER EXPENSES
    ========================= */
 function renderExpenses() {
   const chipsEl = document.getElementById('expFilterChips');
+  const cycleWds = getCycleWithdrawals(getActiveCycle(), state);
   const filterItems = [
     { id: 'all', label: 'الكل' },
+    { id: 'src_cash', label: '💵 الجيب' },
+    { id: 'src_ccp', label: '📮 CCP' },
+    { id: 'withdrawals', label: `🏧 السحوبات (${cycleWds.length})` },
     { id: 'hasPhoto', label: '📷 بـ تيكي' },
     { id: 'hasAudio', label: '🎤 بـ فوكال' },
     { id: 'hasPdf', label: '📎 بـ PDF' },
@@ -5048,8 +5675,40 @@ function renderExpenses() {
   ).join('');
 
   const q = (document.getElementById('expSearch').value || '').trim().toLowerCase();
+  const container = document.getElementById('expensesList');
+
+  if (expFilter === 'withdrawals') {
+    let wList = cycleWds.slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    if (q) {
+      wList = wList.filter(w =>
+        (w.note || '').toLowerCase().includes(q) ||
+        (w.date || '').toLowerCase().includes(q) ||
+        String(w.amount || '').includes(q)
+      );
+    }
+    const totalWd = wList.reduce((acc, w) => acc + Number(w.amount || 0), 0);
+    const headerHtml = `<div class="card" style="padding:10px 12px;margin-bottom:10px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <div>
+          <div style="font-weight:900;font-size:13.5px;color:#0369a1;">🏧 سحوبات الكاش (CCP ← الجيب)</div>
+          <div class="muted" style="font-size:11.5px;">تحويلات داخلية فقط — لا تُحسب ضمن المصاريف</div>
+        </div>
+        <button type="button" class="btn btn-primary btn-xs" onclick="openWithdrawModal(false)">➕ سحب جديد</button>
+      </div>
+      ${wList.length ? `<div style="margin-top:6px;font-size:12.5px;font-weight:800;color:#0f172a;">المجموع المسحوب: ${fmt(totalWd)}</div>` : ''}
+    </div>`;
+    if (!wList.length) {
+      container.innerHTML = headerHtml + `<div class="card empty-state"><div class="big">🏧</div>ما كاين حتى سحب من CCP مسجل في هذا الشهر.</div>`;
+      return;
+    }
+    container.innerHTML = headerHtml + `<div class="card" style="padding:10px;">${wList.map(w => renderWithdrawItemHTML(w)).join('')}</div>`;
+    return;
+  }
+
   let list = getMonthTx().slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-  if (expFilter === 'hasPhoto') list = list.filter(t => !!t.photoId);
+  if (expFilter === 'src_cash') list = list.filter(t => getTxSource(t) === 'cash');
+  else if (expFilter === 'src_ccp') list = list.filter(t => getTxSource(t) === 'ccp');
+  else if (expFilter === 'hasPhoto') list = list.filter(t => !!t.photoId);
   else if (expFilter === 'hasAudio') list = list.filter(t => !!t.audioId);
   else if (expFilter === 'hasPdf') list = list.filter(t => !!(t.pdfAttachment && t.pdfAttachment.id));
   else if (expFilter !== 'all') list = list.filter(t => t.category === expFilter);
@@ -5060,11 +5719,11 @@ function renderExpenses() {
       const note = (t.note || '').toLowerCase();
       const pdfName = (t.pdfAttachment && t.pdfAttachment.name ? t.pdfAttachment.name : '').toLowerCase();
       const itemsText = (t.items || []).map(i => i.name).join(' ').toLowerCase();
-      return catName.includes(q) || note.includes(q) || pdfName.includes(q) || itemsText.includes(q);
+      const srcText = getTxSource(t) === 'ccp' ? 'ccp بريدي موب' : 'كاش الجيب cash';
+      return catName.includes(q) || note.includes(q) || pdfName.includes(q) || itemsText.includes(q) || srcText.includes(q);
     });
   }
 
-  const container = document.getElementById('expensesList');
   if (!list.length) {
     container.innerHTML = `<div class="card empty-state"><div class="big">🧾</div>ما كاين حتى عملية تطابق هاد الفلتر.</div>`;
     return;
@@ -5076,6 +5735,7 @@ function renderTxCardHTML(t, compact) {
   const isExp = t.type === 'expense';
   const cat = isExp ? getCat(t.category) : (t.type === 'income' ? { name: 'مدخول إضافي', icon: '💵', color: '#059669' } : { name: 'تخبية فالحصّالة', icon: '🏦', color: '#2563eb' });
   const sign = isExp ? '-' : '+';
+  const txSource = getTxSource(t);
   const hasPdf = !!(t.pdfAttachment && t.pdfAttachment.id);
   const hasActions = t.photoId || t.audioId || hasPdf || (t.items && t.items.length) || !compact;
   return `<div class="tx-item">
@@ -5083,7 +5743,10 @@ function renderTxCardHTML(t, compact) {
       <div class="tx-left">
         <div class="tx-ico" style="background:${cat.color}18;">${cat.icon}</div>
         <div style="min-width:0;">
-          <div class="tx-name">${esc(cat.name)}</div>
+          <div class="tx-name" style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+            <span>${esc(cat.name)}</span>
+            ${getSourceLabelHTML(txSource)}
+          </div>
           <div class="tx-meta">${esc(t.date || '')}${t.note ? ' • ' + esc(t.note) : ''}</div>
         </div>
       </div>
@@ -5325,11 +5988,56 @@ async function deleteTx(id) {
 /* =========================
    7. ADD / EDIT TRANSACTION MODAL + CART + MEDIA + PDF
    ========================= */
+function updateTxSourceUI() {
+  const cashBtn = document.getElementById('txSource-cash');
+  const ccpBtn = document.getElementById('txSource-ccp');
+  if (cashBtn) cashBtn.classList.toggle('active', selectedTxSource === 'cash');
+  if (ccpBtn) ccpBtn.classList.toggle('active', selectedTxSource === 'ccp');
+  const lblEl = document.getElementById('txSourceLabel');
+  const hintEl = document.getElementById('txSourceHint');
+  if (lblEl) {
+    if (txType === 'income') lblEl.textContent = 'الحساب المستلم للمدخول';
+    else if (txType === 'save') lblEl.textContent = 'التخبية من حساب';
+    else lblEl.textContent = 'مصدر الدفع';
+  }
+  if (hintEl) {
+    if (txType === 'income') {
+      hintEl.textContent = 'المدخول الإضافي يُضاف إلى حساب CCP افتراضياً، ويمكنك تغييره للجيب';
+    } else if (txType === 'save') {
+      hintEl.textContent = 'اختر إذا كانت التخبية من الكاش (الجيب) أو من حساب CCP';
+    } else if (isBillExpenseCategory(selectedTxCat)) {
+      hintEl.textContent = selectedTxSource === 'ccp'
+        ? '💡 فواتير: تم اختيار حساب CCP تلقائياً (يمكنك تغييره للجيب)'
+        : '💵 تم التبديل يدوياً إلى الجيب (كاش)';
+    } else {
+      hintEl.textContent = selectedTxSource === 'cash'
+        ? 'المصاريف اليومية تُخصم من الجيب تلقائياً، والفواتير من CCP'
+        : '📮 سيتم خصم هذا المصروف من حساب CCP';
+    }
+  }
+}
+
+function setTxSource(src, isManual = false) {
+  selectedTxSource = src === 'ccp' ? 'ccp' : 'cash';
+  if (isManual) txSourceManual = true;
+  updateTxSourceUI();
+}
+
+function selectTxCategory(catId) {
+  selectedTxCat = catId;
+  if (!editingTxId && !txSourceManual && txType === 'expense') {
+    selectedTxSource = getDefaultSourceForTx('expense', selectedTxCat);
+  }
+  renderTxCatGrid();
+  updateTxSourceUI();
+}
+
 function openTxModal() {
   editingTxId = null;
   editingTxExistingPdf = null;
   editingTxRemovePdf = false;
   txType = 'expense';
+  txSourceManual = false;
   expenseCart = [];
   clearPendingMedia();
   const titleEl = document.getElementById('txModalTitle');
@@ -5341,8 +6049,8 @@ function openTxModal() {
   document.getElementById('txAmount').value = '';
   document.getElementById('txNote').value = '';
   document.getElementById('txDate').value = getTodayStr();
-  setTxType('expense');
   renderTxCatGrid();
+  setTxType('expense');
   renderExpenseCart();
   renderTxPdfPreview();
   document.getElementById('txModal').classList.add('open');
@@ -5355,6 +6063,7 @@ function openEditTxModal(txId) {
   editingTxExistingPdf = tx.pdfAttachment && tx.pdfAttachment.id ? { ...tx.pdfAttachment } : null;
   editingTxRemovePdf = false;
   txType = 'expense';
+  txSourceManual = true;
   expenseCart = [];
   clearPendingMedia(true);
 
@@ -5374,7 +6083,9 @@ function openEditTxModal(txId) {
   document.getElementById('txDate').value = tx.date || getTodayStr();
   document.getElementById('txNote').value = tx.note || '';
   selectedTxCat = tx.category || (state.categories[0] ? state.categories[0].id : 'supermarket');
+  selectedTxSource = getTxSource(tx);
   renderTxCatGrid();
+  updateTxSourceUI();
   renderTxPdfPreview();
   document.getElementById('txModal').classList.add('open');
 }
@@ -5389,6 +6100,11 @@ function setTxType(type) {
   document.getElementById('txExpenseActions').style.display = (type === 'expense' && !editingTxId) ? 'flex' : 'none';
   document.getElementById('txSimpleActions').style.display = (type !== 'expense' && !editingTxId) ? 'block' : 'none';
   document.getElementById('expenseCartBox').style.display = (type === 'expense' && !editingTxId && expenseCart.length) ? 'block' : 'none';
+  if (!editingTxId) {
+    txSourceManual = false;
+    selectedTxSource = getDefaultSourceForTx(type, selectedTxCat);
+  }
+  updateTxSourceUI();
 }
 
 function renderTxCatGrid() {
@@ -5397,7 +6113,7 @@ function renderTxCatGrid() {
     selectedTxCat = state.categories[0].id;
   }
   grid.innerHTML = state.categories.map(c => `
-    <button type="button" class="cat-pill ${selectedTxCat === c.id ? 'selected' : ''}" onclick="selectedTxCat='${c.id}';renderTxCatGrid()">
+    <button type="button" class="cat-pill ${selectedTxCat === c.id ? 'selected' : ''}" onclick="selectTxCategory('${c.id}')">
       <span class="ico">${c.icon}</span>
       <span>${esc(c.name)}</span>
     </button>
@@ -5584,6 +6300,7 @@ function buildCurrentExpenseDraft() {
     tempId: uid('cart'),
     amount: amt,
     category: selectedTxCat,
+    source: normalizeTxSource(selectedTxSource, 'expense', selectedTxCat),
     date: document.getElementById('txDate').value || getTodayStr(),
     note: (document.getElementById('txNote').value || '').trim(),
     photoData: pendingPhotoData,
@@ -5598,6 +6315,9 @@ function addCurrentToCart() {
   expenseCart.push(item);
   document.getElementById('txAmount').value = '';
   document.getElementById('txNote').value = '';
+  txSourceManual = false;
+  selectedTxSource = getDefaultSourceForTx('expense', selectedTxCat);
+  updateTxSourceUI();
   clearPendingMedia();
   renderExpenseCart();
   showToast('تزاد للسلة! كمّل مصروف آخر ولا أكّد الكل');
@@ -5623,8 +6343,9 @@ function renderExpenseCart() {
     </div>
     ${expenseCart.map(it => {
       const c = getCat(it.category);
+      const src = normalizeTxSource(it.source, 'expense', it.category);
       return `<div class="cart-row">
-        <span>${c.icon} ${esc(c.name)} ${it.note ? '(' + esc(it.note) + ')' : ''} ${it.photoData ? '📷' : ''}${it.audioData ? '🎤' : ''}${it.pdfFile ? '📄' : ''}</span>
+        <span style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;">${c.icon} ${esc(c.name)} ${getSourceLabelHTML(src)} ${it.note ? '(' + esc(it.note) + ')' : ''} ${it.photoData ? '📷' : ''}${it.audioData ? '🎤' : ''}${it.pdfFile ? '📄' : ''}</span>
         <div style="display:flex;align-items:center;gap:6px;">
           <b>${fmt(it.amount)}</b>
           <button type="button" class="btn btn-xs btn-soft" onclick="removeFromCart('${it.tempId}')">✕</button>
@@ -5664,6 +6385,7 @@ async function commitAllTransactions() {
       type: 'expense',
       amount: item.amount,
       category: item.category,
+      source: normalizeTxSource(item.source, 'expense', item.category),
       date: item.date,
       note: item.note,
       photoId,
@@ -5697,6 +6419,7 @@ async function saveEditedTx() {
 
   tx.amount = amt;
   tx.category = selectedTxCat;
+  tx.source = normalizeTxSource(selectedTxSource, tx.type || 'expense', selectedTxCat);
   tx.date = document.getElementById('txDate').value || tx.date || getTodayStr();
   tx.note = (document.getElementById('txNote').value || '').trim();
 
@@ -5754,16 +6477,18 @@ function commitSingleNonExpense() {
   if (!amt || amt <= 0) return showToast('دخل مبلغ صحيح');
   const date = document.getElementById('txDate').value || getTodayStr();
   const note = (document.getElementById('txNote').value || '').trim();
+  const src = normalizeTxSource(selectedTxSource, txType, txType);
   let piggyRefId = null;
   if (txType === 'save') {
     piggyRefId = uid('pg');
-    state.piggyLog.push({ id: piggyRefId, type: 'in', amount: amt, date, note: note || 'تخبية فالحصّالة', createdAt: Date.now() });
+    state.piggyLog.push({ id: piggyRefId, type: 'in', amount: amt, source: src, date, note: note || 'تخبية فالحصّالة', createdAt: Date.now() });
   }
   state.transactions.push({
     id: uid('tx'),
     type: txType,
     amount: amt,
     category: txType,
+    source: src,
     date,
     note,
     piggyRefId,
@@ -6759,6 +7484,7 @@ function checkoutShoppingList() {
       type: 'expense',
       amount: total,
       category: expCat,
+      source: 'cash',
       date: today,
       note: 'قضيان من الليستة (' + items.length + ' سلع)',
       items,
@@ -9705,6 +10431,11 @@ Rules:
   }
 }
 
+function setAiScanSource(src) {
+  aiScanSource = src === 'ccp' ? 'ccp' : 'cash';
+  renderAiScanReview();
+}
+
 function renderAiScanReview() {
   const body = document.getElementById('aiScanBody');
   const total = aiScannedItems.reduce((a, it) => a + (Number(it.qty)||1) * (Number(it.price)||0), 0);
@@ -9727,6 +10458,13 @@ function renderAiScanReview() {
         </div>
       </div>
     `).join('')}
+    <div class="field" style="margin-top:8px;">
+      <label>مصدر الدفع</label>
+      <div class="sec-picker-2">
+        <button type="button" class="sec-btn ${aiScanSource !== 'ccp' ? 'active' : ''}" onclick="setAiScanSource('cash')">💵 الجيب (كاش)</button>
+        <button type="button" class="sec-btn ${aiScanSource === 'ccp' ? 'active' : ''}" onclick="setAiScanSource('ccp')">📮 حساب CCP</button>
+      </div>
+    </div>
     <button class="btn btn-primary btn-block" style="margin-top:8px;" onclick="saveAiScannedItems()">✅ حفظ السلع في المصاريف والستوك</button>
   `;
 }
@@ -9786,6 +10524,7 @@ async function saveAiScannedItems() {
     }
   });
   let first = true;
+  const chosenSource = aiScanSource === 'ccp' ? 'ccp' : 'cash';
   Object.entries(groups).forEach(([expCat, items]) => {
     const total = items.reduce((a, it) => a + Number(it.total || 0), 0);
     state.transactions.push({
@@ -9793,6 +10532,7 @@ async function saveAiScannedItems() {
       type: 'expense',
       amount: total,
       category: expCat,
+      source: chosenSource,
       date: today,
       note: 'سكان تيكي AI (' + items.length + ' سلع)',
       photoId: first ? photoId : null,
@@ -9801,6 +10541,7 @@ async function saveAiScannedItems() {
     });
     first = false;
   });
+  aiScanSource = 'cash';
   saveState();
   closeModal('aiScanModal');
   populateMonths();
@@ -12256,11 +12997,12 @@ function isFoodExpenseCategory(catId) {
 function computeCycleAnalytics(cycle) {
   const txs = (state.transactions || []).filter(t => isDateInCycle(t && t.date, cycle));
   const expenses = txs.filter(t => t.type === 'expense');
-  const extraIncome = txs.filter(t => t.type === 'income').reduce((a, t) => a + Number(t.amount || 0), 0);
-  const baseIncome = Number(state.settings.monthlyIncome || 0);
-  const totalIncome = baseIncome + extraIncome;
-  const totalSpent = expenses.reduce((a, t) => a + Number(t.amount || 0), 0);
-  const totalSaved = txs.filter(t => t.type === 'save').reduce((a, t) => a + Number(t.amount || 0), 0);
+  const bal = computeCycleBalances(cycle, null, state);
+  const baseIncome = bal.baseIncome;
+  const extraIncome = bal.extraIncome;
+  const totalIncome = bal.totalIncome;
+  const totalSpent = bal.totalSpent;
+  const totalSaved = bal.totalSaved;
   const byCat = {};
   let foodSpent = 0;
   let smallCount = 0;
@@ -12287,8 +13029,14 @@ function computeCycleAnalytics(cycle) {
     txCount: expenses.length,
     baseIncome,
     extraIncome,
+    initialCash: bal.initialCash,
     totalIncome,
     totalSpent,
+    spentCash: bal.spentCash,
+    spentCcp: bal.spentCcp,
+    withdrawalsTotal: bal.withdrawalsTotal,
+    ccpBalance: bal.ccpBalance,
+    cashBalance: bal.cashBalance,
     totalSaved,
     saveRate,
     byCat,
@@ -13149,13 +13897,16 @@ let basketCheckLastData = null;
 
 function computeCurrentMonthRemainingBudget() {
   const currentCycle = getFinancialCycle(new Date(), 0, getCycleStartDay());
-  const txs = getCycleTx(currentCycle);
-  const extraIncome = txs.filter(t => t.type === 'income').reduce((a, b) => a + Number(b.amount || 0), 0);
-  const totalIncome = Number(state.settings.monthlyIncome || 0) + extraIncome;
-  const totalSpent = txs.filter(t => t.type === 'expense').reduce((a, b) => a + Number(b.amount || 0), 0);
-  const totalSaved = txs.filter(t => t.type === 'save').reduce((a, b) => a + Number(b.amount || 0), 0);
-  const remaining = totalIncome - totalSpent - totalSaved;
-  return { currentCycle, totalIncome, totalSpent, totalSaved, remaining };
+  const bal = computeCycleBalances(currentCycle, null, state);
+  return {
+    currentCycle,
+    totalIncome: bal.totalIncome,
+    totalSpent: bal.totalSpent,
+    totalSaved: bal.totalSaved,
+    remaining: bal.totalRemaining,
+    ccpBalance: bal.ccpBalance,
+    cashBalance: bal.cashBalance
+  };
 }
 
 function computeBasketPreCheck() {
@@ -13227,11 +13978,14 @@ function openBasketCheckModal() {
   if (b.totalIncome <= 0) {
     verdictHtml = `<div class="alert alert-info" style="margin:0 0 10px;">💡 اضبط <b>المدخول الشهري</b> في الإعدادات باش يقارنلك التطبيق القفّة مع باقي ميزانية الشهر.</div>`;
   } else if (data.isOverBudget) {
-    verdictHtml = `<div class="alert alert-danger" style="margin:0 0 10px;">🚨 <b>رد بالك! القفّة تفوت واش بقالك فالجيب بـ ${fmt(Math.abs(data.afterBasket))}!</b> (وباقي ${b.currentCycle.remainingDays} يوم باش تدخل الشهرية الجاية)</div>`;
+    verdictHtml = `<div class="alert alert-danger" style="margin:0 0 10px;">🚨 <b>رد بالك! القفّة تفوت واش بقالك هاد الشهر بـ ${fmt(Math.abs(data.afterBasket))}!</b> (وباقي ${b.currentCycle.remainingDays} يوم باش تدخل الشهرية الجاية)</div>`;
   } else if (data.isOverWeeklyCap) {
     verdictHtml = `<div class="alert alert-warn" style="margin:0 0 10px;">🛡️ <b>حارس الميزانية:</b> القفّة (${fmt(data.estimatedTotal)}) تفوت السقف الأسبوعي الآمن (<b>${fmt(g.weeklyGroceryCap)}</b>) المحسوب باش تحافظ على هدف الادخار (${fmt(g.monthlySavingsGoal)})${g.fixedBillsReserve > 0 ? ` واحتياطي الفواتير (${fmt(g.fixedBillsReserve)})` : ''}.</div>`;
   } else {
-    verdictHtml = `<div class="alert alert-ok" style="margin:0 0 10px;">✅ <b>راك في الأمان:</b> بعد هاد القفّة يبقالك <b>${fmt(data.afterBasket)}</b> فالجيب لباقي ${b.currentCycle.remainingDays} يوم من الشهر.</div>`;
+    verdictHtml = `<div class="alert alert-ok" style="margin:0 0 10px;">✅ <b>راك في الأمان:</b> بعد هاد القفّة يبقالك <b>${fmt(data.afterBasket)}</b> لباقي ${b.currentCycle.remainingDays} يوم من الشهر.</div>`;
+  }
+  if (b.totalIncome > 0 && !data.isOverBudget && data.estimatedTotal > b.cashBalance && b.ccpBalance > 0) {
+    verdictHtml += `<div class="alert alert-info" style="margin:0 0 10px;">🏧 <b>ملاحظة الكاش:</b> في الجيب حالياً <b>${fmt(b.cashBalance)}</b> فقط بينما في حساب CCP <b>${fmt(b.ccpBalance)}</b> — تقدر تسحب كاش قبل ما تخرج.</div>`;
   }
 
   const guardBoxHtml = (b.totalIncome > 0 && (g.monthlySavingsGoal > 0 || g.fixedBillsReserve > 0))
@@ -13495,7 +14249,7 @@ function clearDarjaQuickAdd() {
   if (prev) prev.innerHTML = '';
 }
 
-function parseDarjaQuickJson(parsedOrText) {
+function parseDarjaQuickJson(parsedOrText, contextText = '') {
   const parsed = typeof parsedOrText === 'string' ? extractJsonFromAiText(parsedOrText) : parsedOrText;
   const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.items) ? parsed.items : null);
   if (!arr || !arr.length) {
@@ -13504,6 +14258,7 @@ function parseDarjaQuickJson(parsedOrText) {
     throw err;
   }
   const validCatIds = new Set((state.categories || []).map(c => c.id));
+  const contextHasCcp = detectCcpKeywords(contextText);
   const items = arr.map(x => {
     const rawName = String(x?.name || '').trim().replace(/\s+/g, ' ');
     const amount = Math.max(0, Math.round(Number(x?.amount) || 0));
@@ -13519,7 +14274,16 @@ function parseDarjaQuickJson(parsedOrText) {
     const name = normalizeAlgerianTerms(rawName, { isFoodContext: isFood });
     const priority = (x?.priority === 'optional' || x?.priority === 'luxury' || x?.isLuxury) ? 'optional' : 'essential';
     const addToStock = typeof x?.addToStock === 'boolean' ? x.addToStock : isFood;
-    return { name, amount, qty, unit, categoryId, groceryType, priority, addToStock, selected: true };
+    const rawSrc = String(x?.source || '').trim().toLowerCase();
+    let source = 'cash';
+    if (rawSrc === 'ccp') {
+      source = 'ccp';
+    } else if (rawSrc === 'cash') {
+      source = detectCcpKeywords(rawName) ? 'ccp' : 'cash';
+    } else if (isBillExpenseCategory(categoryId) || detectCcpKeywords(rawName) || (arr.length === 1 && contextHasCcp)) {
+      source = 'ccp';
+    }
+    return { name, amount, qty, unit, categoryId, groceryType, priority, addToStock, source, selected: true };
   }).filter(it => it.name);
 
   if (!items.length) {
@@ -13534,7 +14298,7 @@ function parseDarjaVoiceJson(parsedOrText) {
   const parsed = typeof parsedOrText === 'string' ? extractJsonFromAiText(parsedOrText) : parsedOrText;
   const rawTranscript = String(parsed?.transcript || parsed?.text || '').trim();
   const transcript = rawTranscript ? normalizeAlgerianTerms(rawTranscript, { isFoodContext: true }) : '';
-  const items = parseDarjaQuickJson(parsed);
+  const items = parseDarjaQuickJson(parsed, rawTranscript);
   return { transcript, items };
 }
 
@@ -13651,8 +14415,9 @@ async function callGeminiAudioExpenses({ apiKey, audioBase64, mimeType, catsComp
 قواعد:
 - amount=الإجمالي بالدينار الجزائري DZD (رقم صحيح؛ مثال: «كيلو بطاطا بعشرالاف» -> qty=1,amount=100؛ «2 كلغ بطاطا بأربعة وعشرين ألف» -> qty=2,amount=240).
 - groceryType: "supermarket"|"produce"|"meat"|"other"؛ priority: "essential"|"optional"؛ addToStock: true للسلع الغذائية/المنزلية وfalse للخدمات.
+- source: "cash" افتراضياً للمصاريف اليومية، أو "ccp" فقط إذا ذكر المستخدم CCP / بريدي موب / BaridiMob / الذهبية / دفع أونلاين أو كانت فاتورة (categoryId="bills").
 JSON المطلوب:
-{"transcript":"النص المفهوم بالدارجة","items":[{"name":"بطاطا","amount":240,"qty":2,"unit":"كغ","categoryId":"produce","groceryType":"produce","priority":"essential","addToStock":true}]}`;
+{"transcript":"النص المفهوم بالدارجة","items":[{"name":"بطاطا","amount":240,"qty":2,"unit":"كغ","categoryId":"produce","groceryType":"produce","priority":"essential","addToStock":true,"source":"cash"}]}`;
 
   const invokeModel = async (targetModel) => {
     const cleanModel = normalizeAiModel(targetModel);
@@ -14100,8 +14865,9 @@ async function parseDarjaQuickExpenses() {
 قواعد:
 - amount=الإجمالي بالدينار الجزائري DZD (رقم صحيح؛ حوّل السنتيم إلى الدج: «2 كلغ بطاطا بـ 24 ألف» -> qty=2,amount=240؛ «كيلو بطاطا بعشرالاف» -> qty=1,amount=100؛ «الواحد بـ 120 دج» -> احسب الإجمالي).
 - groceryType: "supermarket"|"produce"|"meat"|"other"؛ priority: "essential"|"optional"؛ addToStock: true للسلع الغذائية/المنزلية وfalse للخدمات.
+- source: "cash" افتراضياً للمصاريف اليومية، أو "ccp" فقط إذا ذكر المستخدم CCP / بريدي موب / BaridiMob / الذهبية / دفع أونلاين أو كانت فاتورة (categoryId="bills").
 JSON المطلوب:
-{"items":[{"name":"بطاطا","amount":240,"qty":2,"unit":"كغ","categoryId":"produce","groceryType":"produce","priority":"essential","addToStock":true}]}`;
+{"items":[{"name":"بطاطا","amount":240,"qty":2,"unit":"كغ","categoryId":"produce","groceryType":"produce","priority":"essential","addToStock":true,"source":"cash"}]}`;
 
   try {
     const result = await callTextAI({
@@ -14110,7 +14876,7 @@ JSON المطلوب:
       expectJson: true,
       temperature: 0.2,
       tier: 'light',
-      validate: parseDarjaQuickJson
+      validate: (raw) => parseDarjaQuickJson(raw, text)
     });
     darjaQuickLoading = false;
     if (btn) {
@@ -14152,6 +14918,21 @@ function toggleDarjaItemPriority(idx) {
   renderDarjaQuickPreview();
 }
 
+function toggleDarjaItemSource(idx) {
+  if (!darjaQuickItems[idx]) return;
+  darjaQuickItems[idx].source = darjaQuickItems[idx].source === 'ccp' ? 'cash' : 'ccp';
+  renderDarjaQuickPreview();
+}
+
+function onDarjaItemCategoryChange(idx, catId) {
+  if (!darjaQuickItems[idx]) return;
+  darjaQuickItems[idx].categoryId = catId;
+  if (isBillExpenseCategory(catId)) {
+    darjaQuickItems[idx].source = 'ccp';
+    renderDarjaQuickPreview();
+  }
+}
+
 function removeDarjaQuickItem(idx) {
   darjaQuickItems.splice(idx, 1);
   renderDarjaQuickPreview();
@@ -14189,11 +14970,14 @@ function renderDarjaQuickPreview(provider = '') {
         <b style="font-size:13px;color:#065f46;">📋 راجع وعدّل قبل الحفظ (${selectedCount})</b>
         <b id="darjaQuickTotalVal" style="color:var(--primary);font-size:14px;">${fmt(selectedTotal)}</b>
       </div>
-      ${darjaQuickItems.map((it, idx) => `
+      ${darjaQuickItems.map((it, idx) => {
+        const src = normalizeTxSource(it.source, 'expense', it.categoryId);
+        return `
         <div class="quick-darja-item ${it.selected ? '' : 'unchecked'}">
-          <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;">
+          <div style="display:flex;align-items:center;gap:5px;margin-bottom:6px;flex-wrap:wrap;">
             <input type="checkbox" ${it.selected ? 'checked' : ''} style="width:18px;height:18px;accent-color:#059669;flex-shrink:0;" onchange="toggleDarjaItemSelected(${idx}, this.checked)" />
-            <input class="input" style="padding:5px 8px;font-size:13px;font-weight:700;flex:1;" value="${esc(it.name)}" oninput="darjaQuickItems[${idx}].name=this.value" />
+            <input class="input" style="padding:5px 8px;font-size:13px;font-weight:700;flex:1;min-width:110px;" value="${esc(it.name)}" oninput="darjaQuickItems[${idx}].name=this.value" />
+            <button type="button" class="btn btn-xs ${src === 'ccp' ? 'btn-dark' : 'btn-soft'}" onclick="toggleDarjaItemSource(${idx})" title="تبديل مصدر الدفع">${src === 'ccp' ? '📮 CCP' : '💵 الجيب'}</button>
             <button type="button" class="btn btn-xs ${it.priority === 'optional' ? 'btn-accent' : 'btn-soft'}" onclick="toggleDarjaItemPriority(${idx})">${it.priority === 'optional' ? '🍿 كمالي' : '✅ أساسي'}</button>
             <button type="button" class="btn btn-xs btn-soft" style="color:#dc2626;" onclick="removeDarjaQuickItem(${idx})">✕</button>
           </div>
@@ -14208,13 +14992,14 @@ function renderDarjaQuickPreview(provider = '') {
             </div>
             <div style="flex:1.45;">
               <span class="muted">نوع المصروف</span>
-              <select class="input" style="padding:5px 6px;font-size:12px;" onchange="darjaQuickItems[${idx}].categoryId=this.value">
+              <select class="input" style="padding:5px 6px;font-size:12px;" onchange="onDarjaItemCategoryChange(${idx}, this.value)">
                 ${catOptionsHtml(it.categoryId)}
               </select>
             </div>
           </div>
         </div>
-      `).join('')}
+      `;
+      }).join('')}
 
       <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:#334155;margin:8px 0 6px;cursor:pointer;">
         <input type="checkbox" ${darjaQuickSyncStock ? 'checked' : ''} style="width:18px;height:18px;accent-color:#059669;" onchange="darjaQuickSyncStock=this.checked;renderDarjaQuickPreview()" />
@@ -14249,12 +15034,14 @@ function commitDarjaQuickExpenses() {
     const total = Math.round(Number(it.amount) || 0);
     const unitPrice = Math.round(total / qty);
     const catId = it.categoryId || 'supermarket';
+    const src = normalizeTxSource(it.source, 'expense', catId);
     const dc = normalizeDictCategory(it.groceryType || catId, cleanName);
     const sc = dictCategoryToStockCategory(dc);
     const prio = it.priority === 'optional' ? 'optional' : 'essential';
 
-    if (!groups[catId]) groups[catId] = [];
-    groups[catId].push({
+    const groupKey = `${catId}::${src}`;
+    if (!groups[groupKey]) groups[groupKey] = { catId, source: src, items: [] };
+    groups[groupKey].items.push({
       name: cleanName,
       qty,
       unit: it.unit || 'حبة',
@@ -14300,7 +15087,7 @@ function commitDarjaQuickExpenses() {
     }
   });
 
-  Object.entries(groups).forEach(([catId, items]) => {
+  Object.values(groups).forEach(({ catId, source, items }) => {
     const sum = items.reduce((acc, x) => acc + Number(x.total || 0), 0);
     const noteNames = items.map(x => x.name).slice(0, 3).join('، ');
     state.transactions.push({
@@ -14308,6 +15095,7 @@ function commitDarjaQuickExpenses() {
       type: 'expense',
       amount: sum,
       category: catId,
+      source,
       date: today,
       note: items.length > 3 ? `${noteNames}... (${items.length} سلع)` : noteNames,
       items,
@@ -14334,11 +15122,22 @@ function getPiggyBalance() {
   return state.piggyLog.reduce((a, p) => a + (p.type === 'in' ? Number(p.amount||0) : -Number(p.amount||0)), 0);
 }
 
+function setPiggySource(src) {
+  piggySource = src === 'ccp' ? 'ccp' : 'cash';
+  const cashBtn = document.getElementById('piggySource-cash');
+  const ccpBtn = document.getElementById('piggySource-ccp');
+  if (cashBtn) cashBtn.classList.toggle('active', piggySource === 'cash');
+  if (ccpBtn) ccpBtn.classList.toggle('active', piggySource === 'ccp');
+}
+
 function openPiggyModal(type) {
   piggyActionType = type;
   document.getElementById('piggyModalTitle').textContent = type === 'in' ? '➕ خبي فالحصّالة' : '➖ جبد للضرورة';
   document.getElementById('piggyAmt').value = '';
   document.getElementById('piggyNote').value = '';
+  const srcSec = document.getElementById('piggySourceSection');
+  if (srcSec) srcSec.style.display = type === 'in' ? 'block' : 'none';
+  setPiggySource('cash');
   document.getElementById('piggyModal').classList.add('open');
 }
 
@@ -14348,10 +15147,12 @@ function confirmPiggyAction() {
   const note = (document.getElementById('piggyNote').value || '').trim();
   const date = getTodayStr();
   const pgId = uid('pg');
+  const src = piggySource === 'ccp' ? 'ccp' : 'cash';
   state.piggyLog.push({
     id: pgId,
     type: piggyActionType,
     amount: amt,
+    source: piggyActionType === 'in' ? src : undefined,
     date,
     note: note || (piggyActionType === 'in' ? 'تخبية فالحصّالة' : 'سحب للضرورة'),
     createdAt: Date.now()
@@ -14362,6 +15163,7 @@ function confirmPiggyAction() {
       type: 'save',
       amount: amt,
       category: 'save',
+      source: src,
       date,
       note: note || 'تخبية فالحصّالة',
       piggyRefId: pgId,
@@ -14463,6 +15265,8 @@ function updateCycleStartPreview() {
 function renderSettings() {
   if (!isKitchenMode()) {
     document.getElementById('setIncome').value = state.settings.monthlyIncome || 0;
+    const setInitCashEl = document.getElementById('setInitialCash');
+    if (setInitCashEl) setInitCashEl.value = state.settings.initialCashOnHand || 0;
     document.getElementById('setSavePct').value = state.settings.savingsTargetPct ?? 30;
     document.getElementById('setEmergencyGoal').value = state.settings.emergencyGoal || 0;
     const setMsgEl = document.getElementById('setMonthlySavingsGoal');
@@ -15403,11 +16207,13 @@ function updateBudgetGuardPreview() {
   const box = document.getElementById('budgetGuardPreviewBox');
   if (!box) return;
   const incEl = document.getElementById('setIncome');
+  const initCashEl = document.getElementById('setInitialCash');
   const msgEl = document.getElementById('setMonthlySavingsGoal');
   const fbrEl = document.getElementById('setFixedBillsReserve');
 
   const stats = getBudgetGuardStats({
     monthlyIncome: incEl ? Number(incEl.value) || 0 : state.settings.monthlyIncome,
+    initialCashOnHand: initCashEl ? Math.max(0, Number(initCashEl.value) || 0) : state.settings.initialCashOnHand,
     monthlySavingsGoal: msgEl ? Number(msgEl.value) || 0 : state.settings.monthlySavingsGoal,
     fixedBillsReserve: fbrEl ? Number(fbrEl.value) || 0 : state.settings.fixedBillsReserve
   });
@@ -15817,6 +16623,8 @@ function saveAllSettings() {
   const nextCycleStartDay = normalizeCycleStartDay(document.getElementById('setCycleStartDay')?.value);
 
   state.settings.monthlyIncome = Number(document.getElementById('setIncome').value) || 0;
+  const setInitCashEl = document.getElementById('setInitialCash');
+  state.settings.initialCashOnHand = setInitCashEl ? Math.max(0, Math.round(Number(setInitCashEl.value) || 0)) : (state.settings.initialCashOnHand || 0);
   state.settings.savingsTargetPct = Number(document.getElementById('setSavePct').value) || 0;
   state.settings.emergencyGoal = Number(document.getElementById('setEmergencyGoal').value) || 0;
   state.settings.monthlySavingsGoal = Math.max(0, Math.round(Number(document.getElementById('setMonthlySavingsGoal')?.value) || 0));
@@ -17419,6 +18227,7 @@ async function copyBackupExportText() {
 }
 
 async function exportBackup() {
+  syncCurrentCycleBalancesToState(state);
   const filename = `masroufi-backup-${getTodayStr()}.json`;
   const jsonStr = JSON.stringify(state, null, 2);
   const isNative = !!window.Capacitor?.isNativePlatform?.();

@@ -1132,6 +1132,41 @@
       justify-content: space-between;
       margin-bottom: 10px;
     }
+    .unit-manage-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .unit-manage-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 11px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+    }
+    .unit-manage-name {
+      font-weight: 800;
+      font-size: 13.5px;
+      color: #0f172a;
+      word-break: break-word;
+      flex: 1;
+      min-width: 0;
+    }
+    .shop-row-qty-unit-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .shop-row-unit-select {
+      padding: 6px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      min-width: 68px;
+      max-width: 96px;
+    }
 
     /* Non-intrusive Horizontal Autocomplete Chips Bar */
     .shop-chips-bar {
@@ -2163,14 +2198,7 @@
           </div>
           <div>
             <label style="font-size:11.5px;font-weight:700;color:#475569;">الوحدة</label>
-            <select id="shopAddUnit" class="input">
-              <option value="حبة">حبة</option>
-              <option value="كغ">كغ</option>
-              <option value="لتر">لتر</option>
-              <option value="علبة">علبة</option>
-              <option value="ربطة">ربطة</option>
-              <option value="شكارة">شكارة</option>
-            </select>
+            <select id="shopAddUnit" class="input"></select>
           </div>
           <div id="shopAddPriceWrap">
             <label style="font-size:11.5px;font-weight:700;color:#475569;">السعر التقديري (دج)</label>
@@ -2420,6 +2448,19 @@
         </div>
         <div class="muted" style="margin-bottom:10px;">عمّر الأسقف تاعك براحتك حتى تكملهم كاع، ومن بعد اضغط على زر الحفظ لتحت.</div>
         <div id="settingsCatsList"></div>
+      </div>
+
+      <!-- Measurement Units Management -->
+      <div class="card">
+        <div class="card-title" style="flex-wrap:wrap;gap:6px;">
+          <span>⚖️ وحدات القياس</span>
+          <div class="card-title-actions">
+            <button type="button" class="btn btn-xs btn-soft" onclick="resetDefaultUnits()" title="استرجاع الوحدات الافتراضية">↺ الافتراضية</button>
+            <button type="button" class="btn btn-xs btn-outline" onclick="openAddUnitModal()">➕ زيد وحدة</button>
+          </div>
+        </div>
+        <div class="muted" style="margin-bottom:10px;">وحدات موحدة تُعرض وتُحدَّث تلقائياً في الليستة، الستوك، وتعديل السلع.</div>
+        <div id="settingsUnitsList" class="unit-manage-list"></div>
       </div>
 
       <!-- AI Receipt Scanner & Gemini Settings -->
@@ -2846,6 +2887,19 @@
         </details>
       </div>
 
+      <!-- Measurement Units Management (Kitchen Mode) -->
+      <div class="card">
+        <div class="card-title" style="flex-wrap:wrap;gap:6px;">
+          <span>⚖️ وحدات القياس</span>
+          <div class="card-title-actions">
+            <button type="button" class="btn btn-xs btn-soft" onclick="resetDefaultUnits()" title="استرجاع الوحدات الافتراضية">↺ الافتراضية</button>
+            <button type="button" class="btn btn-xs btn-outline" onclick="openAddUnitModal()">➕ زيد وحدة</button>
+          </div>
+        </div>
+        <div class="muted" style="margin-bottom:10px;">وحدات موحدة ومتزامنة بين الليستة والستوك.</div>
+        <div id="kitchenUnitsList" class="unit-manage-list"></div>
+      </div>
+
       <div class="card">
         <div class="card-title"><span>📲 تفعيل وضع الكوزينة بكود الربط</span></div>
         <div class="muted" style="margin-bottom:8px;">لصّق كود ربط جديد إذا تبدّل المفتاح أو إعدادات المزامنة.</div>
@@ -3131,16 +3185,7 @@
       </div>
       <div>
         <label for="stockAddUnit" style="font-size:11.5px;font-weight:700;color:#475569;">الوحدة</label>
-        <select id="stockAddUnit" class="input">
-          <option value="حبة">حبة</option>
-          <option value="كغ">كغ</option>
-          <option value="رطل">رطل</option>
-          <option value="لتر">لتر</option>
-          <option value="بواطة">بواطة</option>
-          <option value="علبة">علبة</option>
-          <option value="ربطة">ربطة</option>
-          <option value="شكارة">شكارة</option>
-        </select>
+        <select id="stockAddUnit" class="input"></select>
       </div>
     </div>
     <div class="field" style="margin-bottom:14px;">
@@ -3176,16 +3221,7 @@
       </div>
       <div>
         <label for="stockEditUnit" style="font-size:11.5px;font-weight:700;color:#475569;">الوحدة</label>
-        <select id="stockEditUnit" class="input">
-          <option value="حبة">حبة</option>
-          <option value="كغ">كغ</option>
-          <option value="رطل">رطل</option>
-          <option value="لتر">لتر</option>
-          <option value="بواطة">بواطة</option>
-          <option value="علبة">علبة</option>
-          <option value="ربطة">ربطة</option>
-          <option value="شكارة">شكارة</option>
-        </select>
+        <select id="stockEditUnit" class="input"></select>
       </div>
     </div>
     <div class="field" style="margin-bottom:14px;">
@@ -3245,16 +3281,7 @@
       </div>
       <div>
         <label for="txItemEditUnit" style="font-size:11.5px;font-weight:700;color:#475569;">الوحدة</label>
-        <select id="txItemEditUnit" class="input">
-          <option value="حبة">حبة</option>
-          <option value="كغ">كغ</option>
-          <option value="رطل">رطل</option>
-          <option value="لتر">لتر</option>
-          <option value="بواطة">بواطة</option>
-          <option value="علبة">علبة</option>
-          <option value="ربطة">ربطة</option>
-          <option value="شكارة">شكارة</option>
-        </select>
+        <select id="txItemEditUnit" class="input"></select>
       </div>
       <div>
         <label for="txItemEditPrice" style="font-size:11.5px;font-weight:700;color:#475569;">سعر الوحدة (دج)</label>
@@ -3278,6 +3305,25 @@
     </label>
     <button type="button" class="btn btn-primary btn-block" style="margin-bottom:8px;" onclick="saveEditedTxItem()">💾 حفظ التعديلات</button>
     <button type="button" class="btn btn-soft btn-sm btn-block" style="color:#dc2626;" onclick="deleteTxItemFromModal()">🗑️ حذف السلعة من المصروف</button>
+  </div>
+</div>
+
+<!-- MODAL: ADD / EDIT MEASUREMENT UNIT -->
+<div id="unitModal" class="modal-backdrop">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h3 id="unitModalTitle">➕ زيد وحدة قياس جديدة</h3>
+      <button type="button" class="close-btn" onclick="closeModal('unitModal')">✕</button>
+    </div>
+    <div class="field">
+      <label for="unitNameInput">اسم الوحدة *</label>
+      <input id="unitNameInput" class="input" autocomplete="off" placeholder="مثلاً: كيلوغرام، غرام، قرعة، باكي، كرتونة..." />
+    </div>
+    <label id="unitRenamePropagateWrap" style="display:none;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:#334155;margin:0 0 12px;cursor:pointer;">
+      <input id="unitRenamePropagate" type="checkbox" style="width:18px;height:18px;accent-color:#059669;" checked />
+      <span>تحديث السلع الموجودة التي تستعمل هذه الوحدة تلقائياً</span>
+    </label>
+    <button id="unitModalSaveBtn" type="button" class="btn btn-primary btn-block" onclick="saveMeasurementUnit()">✅ حفظ الوحدة</button>
   </div>
 </div>
 
@@ -4214,6 +4260,99 @@ function isStockCategoryVisible(catId) {
   return getStockVisibleCategoryIds().includes(norm);
 }
 
+const DEFAULT_UNITS = [
+  'حبة',
+  'كغ',
+  'رطل',
+  'لتر',
+  'علبة',
+  'بواطة',
+  'ربطة',
+  'شكارة'
+];
+
+function normalizeUnitsList(rawArr) {
+  if (!Array.isArray(rawArr)) return DEFAULT_UNITS.slice();
+  const out = [];
+  const seen = new Set();
+  rawArr.forEach(raw => {
+    const clean = String(raw || '').trim().replace(/\s+/g, ' ');
+    if (!clean) return;
+    const key = _normalizeDetectText(clean) || clean.toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    out.push(clean);
+  });
+  return out.length ? out : DEFAULT_UNITS.slice();
+}
+
+function getRegisteredUnits(unitsList = null) {
+  if (Array.isArray(unitsList) && unitsList.length) return normalizeUnitsList(unitsList);
+  if (typeof state !== 'undefined' && state && state.settings && Array.isArray(state.settings.units) && state.settings.units.length) {
+    return normalizeUnitsList(state.settings.units);
+  }
+  return DEFAULT_UNITS.slice();
+}
+
+function getDefaultUnit(unitsList = null) {
+  const units = getRegisteredUnits(unitsList);
+  return units[0] || 'حبة';
+}
+
+function resolveUnitValue(rawUnit, unitsList = null) {
+  const units = getRegisteredUnits(unitsList);
+  const clean = String(rawUnit || '').trim().replace(/\s+/g, ' ');
+  if (!clean) return getDefaultUnit(units);
+  // 1. Direct or normalized match against registered units
+  const cleanNorm = _normalizeDetectText(clean);
+  const exact = units.find(u => u === clean || _normalizeDetectText(u) === cleanNorm);
+  if (exact) return exact;
+  // 2. Common Algerian/metric aliases mapped onto registered units if present
+  const lower = clean.toLowerCase();
+  if (clean === 'كلغ' || clean === 'كيلو' || clean === 'كيلوغرام' || lower === 'kg') {
+    const kgMatch = units.find(u => u === 'كغ' || u === 'كيلوغرام' || u === 'كلغ' || u === 'كيلو');
+    if (kgMatch) return kgMatch;
+  }
+  if (clean === 'ل' || lower === 'l' || lower === 'litre' || lower === 'liter') {
+    const lMatch = units.find(u => u === 'لتر' || u === 'ل');
+    if (lMatch) return lMatch;
+  }
+  return clean;
+}
+
+function populateUnitSelect(selectEl, selectedUnit = null, unitsList = null) {
+  if (!selectEl) return;
+  const units = getRegisteredUnits(unitsList);
+  const desired = selectedUnit !== null && selectedUnit !== undefined && String(selectedUnit).trim() !== ''
+    ? resolveUnitValue(selectedUnit, units)
+    : (selectEl.value ? resolveUnitValue(selectEl.value, units) : getDefaultUnit(units));
+
+  const options = units.slice();
+  if (desired && !options.includes(desired)) {
+    options.push(desired);
+  }
+  selectEl.innerHTML = options.map(u => `<option value="${esc(u)}">${esc(u)}</option>`).join('');
+  selectEl.value = desired || getDefaultUnit(units);
+}
+
+function setUnitSelectValue(selectEl, rawUnit, unitsList = null) {
+  if (!selectEl) return;
+  const units = getRegisteredUnits(unitsList);
+  const resolved = resolveUnitValue(rawUnit, units);
+  populateUnitSelect(selectEl, resolved, units);
+}
+
+function refreshAllUnitSelects() {
+  const units = getRegisteredUnits();
+  ['shopAddUnit', 'stockAddUnit', 'stockEditUnit', 'txItemEditUnit'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const prev = el.value;
+    const next = (prev && units.includes(prev)) ? prev : getDefaultUnit(units);
+    populateUnitSelect(el, next, units);
+  });
+}
+
 function getItemPriority(item) {
   if (!item) return 'essential';
   if (item.priority === 'optional' || item.priority === 'luxury') return 'optional';
@@ -4395,7 +4534,9 @@ function createFreshState() {
       splashSoundEnabled: true,   // Local only — NEVER sent in kitchen_sync
       stockVisibleCategories: ['supermarket', 'produce', 'meat'],
       stockVisibleCategoriesUpdatedAt: 0,
-      categoriesUpdatedAt: 0
+      categoriesUpdatedAt: 0,
+      units: DEFAULT_UNITS.slice(),
+      unitsUpdatedAt: 0
     },
     categories: DEFAULT_CATEGORIES.map(c => ({ ...c })),
     transactions: [],
@@ -5012,7 +5153,9 @@ function migrateStateObject(parsed) {
       splashSoundEnabled: typeof parsedSettings.splashSoundEnabled === 'boolean' ? parsedSettings.splashSoundEnabled : true,
       stockVisibleCategories: migratedStockVisibleCategories,
       stockVisibleCategoriesUpdatedAt: Number(parsedSettings.stockVisibleCategoriesUpdatedAt) || 0,
-      categoriesUpdatedAt: Number(parsedSettings.categoriesUpdatedAt) || 0
+      categoriesUpdatedAt: Number(parsedSettings.categoriesUpdatedAt) || 0,
+      units: normalizeUnitsList(parsedSettings.units),
+      unitsUpdatedAt: Number(parsedSettings.unitsUpdatedAt) || 0
     },
     categories: migratedCategories,
     transactions: migratedTransactions,
@@ -5031,6 +5174,7 @@ function migrateStateObject(parsed) {
 }
 
 let state = loadState();
+let editingUnitIndex = null;
 let cycleOffset = 0;
 let activeTab = 'home';
 let activeShopTab = 'list';
@@ -6850,16 +6994,9 @@ function openEditTxItemModal(txId, itemIdx) {
   if (nameEl) nameEl.value = it.name || '';
   const qtyVal = Number(it.qty) > 0 ? Number(it.qty) : 1;
   if (qtyEl) qtyEl.value = String(qtyVal);
-  const unitVal = String(it.unit || 'حبة').trim() || 'حبة';
+  const unitVal = String(it.unit || getDefaultUnit()).trim() || getDefaultUnit();
   if (unitEl) {
-    const hasOpt = Array.from(unitEl.options).some(o => o.value === unitVal);
-    if (!hasOpt) {
-      const opt = document.createElement('option');
-      opt.value = unitVal;
-      opt.textContent = unitVal;
-      unitEl.appendChild(opt);
-    }
-    unitEl.value = unitVal;
+    populateUnitSelect(unitEl, unitVal);
   }
   const unitPrice = getTxItemUnitPrice(it);
   if (priceEl) priceEl.value = unitPrice > 0 ? String(unitPrice) : '';
@@ -8403,7 +8540,7 @@ function hideShopNameChips() {
 function autoFillShopFromDict(catalogItem = null, forceCat = false) {
   const p = catalogItem || findCatalogItemByName(document.getElementById('shopAddName').value);
   if (!p) return;
-  document.getElementById('shopAddUnit').value = p.unit || 'حبة';
+  setUnitSelectValue(document.getElementById('shopAddUnit'), p.unit || getDefaultUnit());
   const cPrice = Number(p.price ?? p.lastPrice) || 0;
   if (!isKitchenPricesHidden() && !shopAddPriceManual && cPrice > 0) {
     document.getElementById('shopAddPrice').value = cPrice;
@@ -8759,6 +8896,20 @@ function updateShopRow(id, field, val) {
     } else {
       unqueueBoughtShoppingPush(item.name);
     }
+  } else if (field === 'unit') {
+    const cleanUnit = String(val || '').trim() || getDefaultUnit();
+    item.unit = cleanUnit;
+    item.updatedAt = now;
+    if (item.checked) {
+      syncEditedTxItemToStock({
+        oldName: item.name,
+        newName: item.name,
+        qty: Number(item.qty) || 1,
+        unit: cleanUnit,
+        catId: getItemExpenseCategoryId(item),
+        createIfMissing: false
+      });
+    }
   } else {
     item[field] = Number(val) || 0;
     if (field === 'price') item.unitPrice = Number(val) || 0;
@@ -8977,13 +9128,7 @@ function hideStockNameChips() {
 }
 
 function setStockUnitSelectValue(selectEl, rawUnit) {
-  if (!selectEl || !rawUnit) return;
-  const clean = String(rawUnit).trim();
-  const mapped = (clean === 'كلغ' || clean === 'كيلو' || clean.toLowerCase() === 'kg')
-    ? 'كغ'
-    : ((clean === 'ل' || clean.toLowerCase() === 'l') ? 'لتر' : clean);
-  const hasOpt = Array.from(selectEl.options).some(o => o.value === mapped);
-  if (hasOpt) selectEl.value = mapped;
+  setUnitSelectValue(selectEl, rawUnit);
 }
 
 function applyStockChipSuggestion(catalogId) {
@@ -9099,7 +9244,7 @@ function openAddStockModal() {
   const qtyEl = document.getElementById('stockAddQty');
   const unitEl = document.getElementById('stockAddUnit');
   if (qtyEl) qtyEl.value = '1';
-  if (unitEl) unitEl.value = 'حبة';
+  if (unitEl) populateUnitSelect(unitEl, getDefaultUnit());
   document.getElementById('stockAddNote').value = '';
   const opts = getStockPickerCategories();
   const initialCat = (stockFilter !== 'all' && opts.some(c => c.id === stockFilter))
@@ -9198,8 +9343,7 @@ function openEditStockModal(stockId) {
   const unitEl = document.getElementById('stockEditUnit');
   if (qtyEl) qtyEl.value = s.qty || 1;
   if (unitEl) {
-    const hasOpt = Array.from(unitEl.options).some(o => o.value === s.unit);
-    unitEl.value = hasOpt ? s.unit : 'حبة';
+    populateUnitSelect(unitEl, s.unit || getDefaultUnit());
   }
   document.getElementById('stockEditNote').value = s.stockNote || '';
   const curCat = getItemExpenseCategoryId(s);
@@ -10048,8 +10192,9 @@ function renderShopList() {
   const configuredStock = getConfiguredStockItems();
   const activeCatalog = getActiveCatalog();
 
-  // Always keep dynamic category picker synchronized with all registered expense categories
+  // Always keep dynamic category picker & unified units selector synchronized with Settings
   renderShopAddCatPicker();
+  populateUnitSelect(document.getElementById('shopAddUnit'));
 
   const priceWrap = document.getElementById('shopAddPriceWrap');
   if (priceWrap) priceWrap.style.display = hidePrices ? 'none' : 'block';
@@ -10129,12 +10274,18 @@ function renderShopList() {
   }
 
   const allRegCats = getRegisteredCategories();
+  const allRegUnits = getRegisteredUnits();
   const renderRow = (item) => {
     const itemCatId = getItemExpenseCategoryId(item, allRegCats);
     const isLux = getItemPriority(item) === 'optional';
     const safeItemId = esc(item.id).replace(/'/g, '&#39;');
     const catOpts = allRegCats.map(c =>
       `<option value="${esc(c.id)}" ${c.id === itemCatId ? 'selected' : ''}>${c.icon || '📌'} ${esc(c.name)}</option>`
+    ).join('');
+    const itemUnit = resolveUnitValue(item.unit || getDefaultUnit(allRegUnits), allRegUnits);
+    const rowUnits = allRegUnits.includes(itemUnit) ? allRegUnits : [...allRegUnits, itemUnit];
+    const unitOpts = rowUnits.map(u =>
+      `<option value="${esc(u)}" ${u === itemUnit ? 'selected' : ''}>${esc(u)}</option>`
     ).join('');
     return `
     <div class="shop-row ${item.checked ? 'checked' : (item.urgent ? 'urgent' : '')}">
@@ -10153,9 +10304,12 @@ function renderShopList() {
         </div>
       </div>
       <div class="row">
-        <div>
-          <span class="muted">الكمية (${esc(item.unit || 'حبة')})</span>
-          <input class="input" style="padding:6px 8px;font-size:13px;" type="number" inputmode="decimal" step="0.1" value="${item.qty}" onchange="updateShopRow('${safeItemId}','qty',this.value)" />
+        <div style="flex:1.25;">
+          <span class="muted">الكمية والوحدة</span>
+          <div class="shop-row-qty-unit-wrap">
+            <input class="input" style="padding:6px 8px;font-size:13px;" type="number" inputmode="decimal" step="0.1" value="${item.qty}" onchange="updateShopRow('${safeItemId}','qty',this.value)" />
+            <select class="input shop-row-unit-select" onchange="updateShopRow('${safeItemId}','unit',this.value)" aria-label="وحدة القياس">${unitOpts}</select>
+          </div>
         </div>
         ${hidePrices ? '' : `
         <div>
@@ -17047,11 +17201,13 @@ function renderSettings() {
       </div>
     `).join('');
 
+    renderUnitsSettingsList('admin');
     updateSettingsCalc();
     updateBudgetGuardPreview();
     renderPdfAttachmentsStats();
   } else {
     renderHouseholdForm('kitchen');
+    renderUnitsSettingsList('kitchen');
     const kPrimaryAiEl = document.getElementById('kitchenPrimaryAiProvider');
     if (kPrimaryAiEl) kPrimaryAiEl.value = getConfiguredPrimaryAiProvider();
     const kKeyInput = document.getElementById('kitchenAiKeyInput');
@@ -17107,6 +17263,175 @@ function renderSettings() {
     if (kSpSoundEl) kSpSoundEl.checked = state.settings.splashSoundEnabled !== false;
   }
   updateSyncUI();
+}
+
+function renderUnitsSettingsList(scope = null) {
+  const units = getRegisteredUnits();
+  const canDelete = units.length > 1;
+  const html = units.map((u, idx) => `
+    <div class="unit-manage-row">
+      <div class="unit-manage-name">⚖️ ${esc(u)}</div>
+      <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+        <button type="button" class="btn btn-xs btn-soft" onclick="openEditUnitModal(${idx})" title="تعديل الوحدة">✏️</button>
+        <button type="button" class="btn btn-xs btn-soft" style="color:#dc2626;${canDelete ? '' : 'opacity:0.4;'}" onclick="deleteMeasurementUnit(${idx})" title="حذف الوحدة">🗑️</button>
+      </div>
+    </div>
+  `).join('');
+
+  if (!scope || scope === 'admin') {
+    const adminEl = document.getElementById('settingsUnitsList');
+    if (adminEl) adminEl.innerHTML = html;
+  }
+  if (!scope || scope === 'kitchen') {
+    const kitchenEl = document.getElementById('kitchenUnitsList');
+    if (kitchenEl) kitchenEl.innerHTML = html;
+  }
+}
+
+function openAddUnitModal() {
+  editingUnitIndex = null;
+  const titleEl = document.getElementById('unitModalTitle');
+  const saveBtn = document.getElementById('unitModalSaveBtn');
+  const inputEl = document.getElementById('unitNameInput');
+  const propWrap = document.getElementById('unitRenamePropagateWrap');
+  if (titleEl) titleEl.textContent = '➕ زيد وحدة قياس جديدة';
+  if (saveBtn) saveBtn.textContent = '✅ حفظ الوحدة';
+  if (inputEl) inputEl.value = '';
+  if (propWrap) propWrap.style.display = 'none';
+  document.getElementById('unitModal').classList.add('open');
+  setTimeout(() => { if (inputEl) inputEl.focus(); }, 80);
+}
+
+function openEditUnitModal(idx) {
+  const units = getRegisteredUnits();
+  if (idx < 0 || idx >= units.length) return;
+  editingUnitIndex = idx;
+  const titleEl = document.getElementById('unitModalTitle');
+  const saveBtn = document.getElementById('unitModalSaveBtn');
+  const inputEl = document.getElementById('unitNameInput');
+  const propWrap = document.getElementById('unitRenamePropagateWrap');
+  const propCb = document.getElementById('unitRenamePropagate');
+  if (titleEl) titleEl.textContent = '✏️ تعديل وحدة القياس';
+  if (saveBtn) saveBtn.textContent = '💾 حفظ التعديل';
+  if (inputEl) inputEl.value = units[idx];
+  if (propWrap) propWrap.style.display = 'flex';
+  if (propCb) propCb.checked = true;
+  document.getElementById('unitModal').classList.add('open');
+  setTimeout(() => { if (inputEl) inputEl.focus(); }, 80);
+}
+
+function propagateUnitRename(oldUnit, newUnit) {
+  if (!oldUnit || !newUnit || oldUnit === newUnit) return;
+  const oldNorm = _normalizeDetectText(oldUnit);
+  const now = Date.now();
+  const matchesOld = (u) => {
+    const clean = String(u || '').trim();
+    return clean === oldUnit || (oldNorm && _normalizeDetectText(clean) === oldNorm);
+  };
+  (state.shoppingList || []).forEach(s => {
+    if (s && !s.deleted && matchesOld(s.unit)) {
+      s.unit = newUnit;
+      s.updatedAt = now;
+    }
+  });
+  (state.stock || []).forEach(s => {
+    if (s && !s.deleted && matchesOld(s.unit)) {
+      s.unit = newUnit;
+      s.updatedAt = now;
+    }
+  });
+  (state.catalog || []).forEach(c => {
+    if (c && !c.deleted && matchesOld(c.unit)) {
+      c.unit = newUnit;
+      c.updatedAt = now;
+    }
+  });
+  (state.transactions || []).forEach(t => {
+    if (!t || !Array.isArray(t.items)) return;
+    t.items.forEach(it => {
+      if (it && matchesOld(it.unit)) it.unit = newUnit;
+    });
+  });
+}
+
+function saveMeasurementUnit() {
+  const inputEl = document.getElementById('unitNameInput');
+  const cleanName = String(inputEl ? inputEl.value : '').trim().replace(/\s+/g, ' ');
+  if (!cleanName) return showToast('اكتب اسم الوحدة أولاً', 'err');
+
+  const units = getRegisteredUnits();
+  const cleanNorm = _normalizeDetectText(cleanName) || cleanName.toLowerCase();
+
+  if (editingUnitIndex !== null && editingUnitIndex >= 0 && editingUnitIndex < units.length) {
+    const oldUnit = units[editingUnitIndex];
+    const dupIdx = units.findIndex((u, i) => i !== editingUnitIndex && (_normalizeDetectText(u) || u.toLowerCase()) === cleanNorm);
+    if (dupIdx !== -1) {
+      return showToast('⚠️ هذه الوحدة موجودة مسبقاً', 'err');
+    }
+    units[editingUnitIndex] = cleanName;
+    const propagate = !!(document.getElementById('unitRenamePropagate')?.checked);
+    if (propagate && oldUnit !== cleanName) {
+      propagateUnitRename(oldUnit, cleanName);
+    }
+    state.settings.units = units;
+    state.settings.unitsUpdatedAt = Date.now();
+    editingUnitIndex = null;
+    saveState();
+    closeModal('unitModal');
+    refreshAllUnitSelects();
+    renderUnitsSettingsList();
+    renderAll();
+    scheduleKitchenSync('editUnit');
+    showToast(`✅ تم تحديث الوحدة إلى "${cleanName}"`, 'ok');
+    return;
+  }
+
+  const exists = units.some(u => (_normalizeDetectText(u) || u.toLowerCase()) === cleanNorm);
+  if (exists) {
+    return showToast('⚠️ هذه الوحدة موجودة مسبقاً', 'err');
+  }
+
+  units.push(cleanName);
+  state.settings.units = units;
+  state.settings.unitsUpdatedAt = Date.now();
+  saveState();
+  closeModal('unitModal');
+  refreshAllUnitSelects();
+  renderUnitsSettingsList();
+  renderAll();
+  scheduleKitchenSync('addUnit');
+  showToast(`✅ تمت إضافة وحدة "${cleanName}"`, 'ok');
+}
+
+function deleteMeasurementUnit(idx) {
+  const units = getRegisteredUnits();
+  if (idx < 0 || idx >= units.length) return;
+  if (units.length <= 1) {
+    return showToast('⚠️ لا يمكن حذف آخر وحدة قياس — لازم تبقى وحدة واحدة على الأقل', 'err');
+  }
+  const target = units[idx];
+  if (!confirm(`تحذف وحدة "${target}" من قائمة الوحدات؟`)) return;
+  units.splice(idx, 1);
+  state.settings.units = units;
+  state.settings.unitsUpdatedAt = Date.now();
+  saveState();
+  refreshAllUnitSelects();
+  renderUnitsSettingsList();
+  renderAll();
+  scheduleKitchenSync('deleteUnit');
+  showToast(`🗑️ تم حذف وحدة "${target}"`);
+}
+
+function resetDefaultUnits() {
+  if (!confirm('تسترجع قائمة الوحدات الافتراضية؟')) return;
+  state.settings.units = DEFAULT_UNITS.slice();
+  state.settings.unitsUpdatedAt = Date.now();
+  saveState();
+  refreshAllUnitSelects();
+  renderUnitsSettingsList();
+  renderAll();
+  scheduleKitchenSync('resetUnits');
+  showToast('↺ تم استرجاع الوحدات الافتراضية', 'ok');
 }
 
 async function renderPdfAttachmentsStats() {
@@ -18693,6 +19018,18 @@ function mergeStockVisibleCatsLWW(localMeta, remoteMeta) {
   return rem.updatedAt > loc.updatedAt ? rem : loc;
 }
 
+function mergeUnitsMetaLWW(localMeta, remoteMeta) {
+  const norm = (m) => (m && typeof m === 'object' && Array.isArray(m.units) && m.units.length)
+    ? { units: normalizeUnitsList(m.units), updatedAt: Number(m.updatedAt) || 0 }
+    : null;
+  const loc = norm(localMeta);
+  const rem = norm(remoteMeta);
+  if (!loc && !rem) return null;
+  if (!loc) return rem;
+  if (!rem) return loc;
+  return rem.updatedAt > loc.updatedAt ? rem : loc;
+}
+
 function mergeKitchenData(localData, remoteData, now = Date.now()) {
   const isAdmin = !isKitchenMode();
   const mergedCategoriesMeta = mergeCategoriesMetaLWW(localData.categoriesMeta, remoteData.categoriesMeta, isAdmin);
@@ -18731,6 +19068,7 @@ function mergeKitchenData(localData, remoteData, now = Date.now()) {
   const mergedMealPlan = mergeMealPlanLWW(localData.mealPlan, remoteData.mealPlan);
   const mergedWeeklyCapMeta = mergeWeeklyCapLWW(localData.weeklyCapMeta, remoteData.weeklyCapMeta, isAdmin, now);
   const mergedStockVisibleCatsMeta = mergeStockVisibleCatsLWW(localData.stockVisibleCatsMeta, remoteData.stockVisibleCatsMeta);
+  const mergedUnitsMeta = mergeUnitsMetaLWW(localData.unitsMeta, remoteData.unitsMeta);
 
   return {
     stock: purgeOldDeleted(dedupedStock, now),
@@ -18741,7 +19079,8 @@ function mergeKitchenData(localData, remoteData, now = Date.now()) {
     mealPlan: mergedMealPlan,
     weeklyCapMeta: mergedWeeklyCapMeta,
     categoriesMeta: mergedCategoriesMeta,
-    stockVisibleCatsMeta: mergedStockVisibleCatsMeta
+    stockVisibleCatsMeta: mergedStockVisibleCatsMeta,
+    unitsMeta: mergedUnitsMeta
   };
 }
 
@@ -18768,6 +19107,7 @@ function unpackKitchenRemoteRow(remoteRow, now = Date.now()) {
         : null,
       categoriesMeta: null,
       stockVisibleCatsMeta: null,
+      unitsMeta: null,
       rawProducts: remoteProducts
     };
   }
@@ -18780,6 +19120,7 @@ function unpackKitchenRemoteRow(remoteRow, now = Date.now()) {
   let remoteWeeklyCapMeta = null;
   let remoteCategoriesMeta = null;
   let remoteStockVisibleCatsMeta = null;
+  let remoteUnitsMeta = null;
   let hasV2Tags = false;
 
   remoteProducts.forEach(entry => {
@@ -18816,6 +19157,14 @@ function unpackKitchenRemoteRow(remoteRow, now = Date.now()) {
           updatedAt: Number(entry.payload.updatedAt) || Number(entry.updatedAt) || 0
         };
       }
+    } else if (entry._syncKind === 'unitsMeta' && entry.payload && typeof entry.payload === 'object') {
+      hasV2Tags = true;
+      if (Array.isArray(entry.payload.units) && entry.payload.units.length) {
+        remoteUnitsMeta = {
+          units: normalizeUnitsList(entry.payload.units),
+          updatedAt: Number(entry.payload.updatedAt) || Number(entry.updatedAt) || 0
+        };
+      }
     } else if (entry._syncKind === 'stock') {
       hasV2Tags = true;
       taggedStockRaw.push(entry);
@@ -18849,6 +19198,7 @@ function unpackKitchenRemoteRow(remoteRow, now = Date.now()) {
       weeklyCapMeta: remoteWeeklyCapMeta,
       categoriesMeta: remoteCategoriesMeta,
       stockVisibleCatsMeta: remoteStockVisibleCatsMeta,
+      unitsMeta: remoteUnitsMeta,
       rawProducts: remoteProducts
     };
   }
@@ -18865,11 +19215,12 @@ function unpackKitchenRemoteRow(remoteRow, now = Date.now()) {
     weeklyCapMeta: null,
     categoriesMeta: null,
     stockVisibleCatsMeta: null,
+    unitsMeta: null,
     rawProducts: remoteProducts
   };
 }
 
-function packKitchenProductsWire(stock, catalog, household, mealPlan, weeklyCapMeta, now = Date.now(), categoriesMeta = null, stockVisibleCatsMeta = null) {
+function packKitchenProductsWire(stock, catalog, household, mealPlan, weeklyCapMeta, now = Date.now(), categoriesMeta = null, stockVisibleCatsMeta = null, unitsMeta = null) {
   const weekMs = 7 * 86400000;
   const weekBucketTs = Math.floor(now / weekMs) * weekMs;
   const keepAliveTs = (realTs, isDeleted) => {
@@ -18986,6 +19337,21 @@ function packKitchenProductsWire(stock, catalog, household, mealPlan, weeklyCapM
       payload: {
         ids: stockVisibleCatsMeta.ids.map(normalizeExpenseCatId).filter(Boolean),
         updatedAt: svTs
+      }
+    });
+  }
+
+  // 8. Unified Measurement Units (bidirectional LWW)
+  if (unitsMeta && Array.isArray(unitsMeta.units) && unitsMeta.units.length) {
+    const uTs = Number(unitsMeta.updatedAt) || 1;
+    wire.push({
+      id: '__meta__:unitsMeta',
+      _syncKind: 'unitsMeta',
+      deleted: true,
+      updatedAt: keepAliveTs(uTs, false),
+      payload: {
+        units: normalizeUnitsList(unitsMeta.units),
+        updatedAt: uTs
       }
     });
   }
@@ -19164,6 +19530,10 @@ async function syncKitchenData(reason = 'auto') {
         stockVisibleCatsMeta: {
           ids: getStockVisibleCategoryIds(),
           updatedAt: Number(state.settings.stockVisibleCategoriesUpdatedAt) || 0
+        },
+        unitsMeta: {
+          units: getRegisteredUnits(),
+          updatedAt: Number(state.settings.unitsUpdatedAt) || 0
         }
       },
       {
@@ -19175,7 +19545,8 @@ async function syncKitchenData(reason = 'auto') {
         mealPlan: unpacked.mealPlan,
         weeklyCapMeta: unpacked.weeklyCapMeta,
         categoriesMeta: unpacked.categoriesMeta,
-        stockVisibleCatsMeta: unpacked.stockVisibleCatsMeta
+        stockVisibleCatsMeta: unpacked.stockVisibleCatsMeta,
+        unitsMeta: unpacked.unitsMeta
       },
       now
     );
@@ -19206,11 +19577,17 @@ async function syncKitchenData(reason = 'auto') {
       );
       state.settings.stockVisibleCategoriesUpdatedAt = Number(merged.stockVisibleCatsMeta.updatedAt) || 0;
     }
+    if (merged.unitsMeta && Array.isArray(merged.unitsMeta.units) && merged.unitsMeta.units.length) {
+      state.settings.units = normalizeUnitsList(merged.unitsMeta.units);
+      state.settings.unitsUpdatedAt = Number(merged.unitsMeta.updatedAt) || 0;
+      refreshAllUnitSelects();
+    }
     saveState();
 
     // Refresh visible view without wiping unsaved Settings form inputs
     if (activeTab === 'settings') {
       updateSyncUI();
+      renderUnitsSettingsList(isKitchenMode() ? 'kitchen' : 'admin');
       if ((Number(merged.household && merged.household.updatedAt) || 0) > prevHhUpdatedAt) {
         renderHouseholdForm(isKitchenMode() ? 'kitchen' : 'admin');
       }
@@ -19243,7 +19620,8 @@ async function syncKitchenData(reason = 'auto') {
       merged.weeklyCapMeta,
       now,
       merged.categoriesMeta,
-      merged.stockVisibleCatsMeta
+      merged.stockVisibleCatsMeta,
+      merged.unitsMeta
     );
     const needsPush = !remoteRow ||
       canonicalKitchenPayload(packedWire, merged.shoppingList, merged.wasteLog) !==
@@ -20609,6 +20987,7 @@ window.addEventListener('DOMContentLoaded', () => {
     activeShopTab = 'stock';
   }
   applyAppMode();
+  refreshAllUnitSelects();
   populateMonths();
   renderAll();
   syncKitchenData('startup');

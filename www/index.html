@@ -3349,6 +3349,11 @@
    1. STATE & DEFAULTS (START AT 0)
    ========================= */
 const STORAGE_KEY = 'masroufi_state_v2';
+const LEGACY_STORAGE_KEYS = ['masroufi_state_v1', 'masroufi_state'];
+const AR_MONTHS = [
+  'جانفي', 'فيفري', 'مارس', 'أفريل', 'ماي', 'جوان',
+  'جويلية', 'أوت', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'
+];
 const MEAL_SUGGESTIONS_CACHE_KEY = 'masroufi_meal_suggestions_v1';
 const GLOBAL_ANALYSIS_CACHE_KEY = 'masroufi_global_analysis_v1';
 const DEFAULT_AI_MODEL = 'gemini-2.5-flash';
@@ -4326,12 +4331,16 @@ function computeCycleBalances(cycle = null, overrides = null, targetState = null
 
 function syncCurrentCycleBalancesToState(targetState = null) {
   const st = targetState || (typeof state !== 'undefined' ? state : null);
-  if (!st) return;
-  const startDay = normalizeCycleStartDay(st.settings ? st.settings.cycleStartDay : 1);
-  const currentCycle = getFinancialCycle(new Date(), 0, startDay);
-  const bal = computeCycleBalances(currentCycle, null, st);
-  st.ccpBalance = bal.ccpBalance;
-  st.cashBalance = bal.cashBalance;
+  if (!st || typeof st !== 'object') return;
+  try {
+    const startDay = normalizeCycleStartDay(st.settings ? st.settings.cycleStartDay : 1);
+    const currentCycle = getFinancialCycle(new Date(), 0, startDay);
+    const bal = computeCycleBalances(currentCycle, null, st);
+    st.ccpBalance = bal.ccpBalance;
+    st.cashBalance = bal.cashBalance;
+  } catch (e) {
+    console.error('[Masroufi] syncCurrentCycleBalancesToState failed:', e);
+  }
 }
 
 function migrateStateObject(parsed) {
@@ -4494,19 +4503,95 @@ let syncRuntime = {
 };
 
 function loadState() {
+  let raw = null;
+  let loadedFromLegacyKey = false;
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return createFreshState();
-    const parsed = JSON.parse(raw);
-    return migrateStateObject(parsed);
+    raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw && Array.isArray(LEGACY_STORAGE_KEYS)) {
+      for (const legacyKey of LEGACY_STORAGE_KEYS) {
+        const legacyRaw = localStorage.getItem(legacyKey);
+        if (legacyRaw) {
+          raw = legacyRaw;
+          loadedFromLegacyKey = true;
+          break;
+        }
+      }
+    }
   } catch (e) {
+    console.error('[Masroufi] Failed reading localStorage:', e);
     return createFreshState();
+  }
+
+  if (!raw) return createFreshState();
+
+  let parsed = null;
+  try {
+    parsed = JSON.parse(raw);
+  } catch (e) {
+    console.error('[Masroufi] Corrupt JSON in localStorage; preserving raw storage without overwriting:', e);
+    return createFreshState();
+  }
+
+  if (!parsed || typeof parsed !== 'object') {
+    return createFreshState();
+  }
+
+  try {
+    const migrated = migrateStateObject(parsed);
+    const needsInPlacePersist = loadedFromLegacyKey ||
+      !Array.isArray(parsed.withdrawals) ||
+      typeof parsed.ccpBalance !== 'number' ||
+      typeof parsed.cashBalance !== 'number' ||
+      (Array.isArray(parsed.transactions) && parsed.transactions.some(t => t && typeof t === 'object' && !t.source));
+    if (needsInPlacePersist) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+      } catch (persistErr) {
+        console.error('[Masroufi] Failed persisting migrated state:', persistErr);
+      }
+    }
+    return migrated;
+  } catch (e) {
+    console.error('[Masroufi] migrateStateObject failed on startup; using non-destructive fallback merge:', e);
+    const fresh = createFreshState();
+    const fallbackCategories = Array.isArray(parsed.categories) && parsed.categories.length ? parsed.categories : fresh.categories;
+    const fallbackTransactions = Array.isArray(parsed.transactions)
+      ? parsed.transactions.filter(t => t && typeof t === 'object').map(t => ({
+          ...t,
+          source: normalizeTxSource(t.source, t.type || 'expense', t.category || '', fallbackCategories)
+        }))
+      : [];
+    return {
+      ...fresh,
+      ...parsed,
+      settings: {
+        ...fresh.settings,
+        ...(parsed.settings && typeof parsed.settings === 'object' ? parsed.settings : {})
+      },
+      categories: fallbackCategories,
+      transactions: fallbackTransactions,
+      withdrawals: Array.isArray(parsed.withdrawals) ? parsed.withdrawals : [],
+      piggyLog: Array.isArray(parsed.piggyLog) ? parsed.piggyLog : [],
+      catalog: Array.isArray(parsed.catalog) ? parsed.catalog : [],
+      stock: Array.isArray(parsed.stock) ? parsed.stock : [],
+      shoppingList: Array.isArray(parsed.shoppingList) ? parsed.shoppingList : [],
+      wasteLog: Array.isArray(parsed.wasteLog) ? parsed.wasteLog : []
+    };
   }
 }
 
 function saveState() {
   syncCurrentCycleBalancesToState(state);
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    return true;
+  } catch (e) {
+    console.error('[Masroufi] Failed saving state to localStorage:', e);
+    if (typeof showToast === 'function') {
+      showToast('⚠️ تعذر حفظ البيانات في ذاكرة الهاتف (المساحة ممتلئة)', 'err');
+    }
+    return false;
+  }
 }
 
 function isKitchenMode() {
@@ -4840,10 +4925,6 @@ function fmt(n) {
 function esc(s) {
   return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
 }
-const AR_MONTHS = [
-  'جانفي', 'فيفري', 'مارس', 'أفريل', 'ماي', 'جوان',
-  'جويلية', 'أوت', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'
-];
 
 function normalizeCycleStartDay(val) {
   const n = parseInt(val, 10);
@@ -18288,15 +18369,29 @@ async function exportBackup() {
 
 function applyBackupJsonString(rawText, source = 'file') {
   try {
-    const text = String(rawText || '').trim();
+    const text = String(rawText || '').replace(/^\uFEFF/, '').trim();
     if (!text) throw new Error('بيانات فارغة');
     const parsed = JSON.parse(text);
-    if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.categories) || !parsed.settings || typeof parsed.settings !== 'object') {
+    const hasRecognizedShape = parsed && typeof parsed === 'object' && !Array.isArray(parsed) && (
+      (parsed.settings && typeof parsed.settings === 'object') ||
+      Array.isArray(parsed.categories) ||
+      Array.isArray(parsed.transactions) ||
+      Array.isArray(parsed.catalog) ||
+      Array.isArray(parsed.stock) ||
+      Array.isArray(parsed.products) ||
+      Array.isArray(parsed.shoppingList) ||
+      Array.isArray(parsed.piggyLog)
+    );
+    if (!hasRecognizedShape) {
       throw new Error('ملف غير صالح');
     }
-    state = migrateStateObject(parsed);
+    const migrated = migrateStateObject(parsed);
+    state = migrated;
     cycleOffset = 0;
-    saveState();
+    const saved = saveState();
+    if (!saved) {
+      throw new Error('تعذر حفظ البيانات المسترجعة في ذاكرة الهاتف');
+    }
     if (isKitchenMode()) {
       activeTab = 'shop';
       activeShopTab = 'stock';
@@ -18306,10 +18401,11 @@ function applyBackupJsonString(rawText, source = 'file') {
     renderAll();
     initPushNotifications();
     syncLocalNotificationSchedules();
-    showToast('✅ تم استرجاع البيانات بنجاح');
+    showToast('✅ تم استرجاع وحفظ البيانات بنجاح', 'ok');
     return true;
   } catch (e) {
-    showToast(source === 'text' ? '❌ نص النسخة الاحتياطية غير صالح' : '❌ ملف النسخة الاحتياطية غير صالح');
+    console.error('[Masroufi] applyBackupJsonString error:', e);
+    showToast(source === 'text' ? '❌ نص النسخة الاحتياطية غير صالح' : '❌ ملف النسخة الاحتياطية غير صالح', 'err');
     return false;
   }
 }

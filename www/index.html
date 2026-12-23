@@ -1841,10 +1841,10 @@
       </div>
       <div id="homeCarryoverBar" class="hero-carryover-bar" style="display:none;">
         <div class="hero-carryover-top">
-          <span class="hero-carryover-lbl">↩️ مرحّل من الأشهر السابقة (Report)</span>
+          <span class="hero-carryover-lbl">↩️ المتبقي من الأشهر السابقة (CCP)</span>
           <span class="hero-carryover-val" id="homeCarryoverTotal">0 دج</span>
         </div>
-        <div class="hero-carryover-detail" id="homeCarryoverDetail"></div>
+        <div class="hero-carryover-detail" id="homeCarryoverDetail" style="display:none;"></div>
       </div>
       <div class="hero-actions-row">
         <button type="button" class="hero-withdraw-btn" onclick="openWithdrawModal(false)">🏧 سحب من CCP</button>
@@ -4239,21 +4239,27 @@ function isBillExpenseCategory(catId, categoriesList = null) {
   return false;
 }
 
-function getDefaultSourceForTx(type, categoryId = '', categoriesList = null) {
-  if (type === 'income') return 'ccp';
+const CASH_KEYWORD_RE = /(?:cash|esp[eè]ces?|pocket|كاش|الجيب|فالجيب|جيب|نقد|نقدا|نقداً|يد)/i;
+
+function getDefaultSourceForTx(type, categoryId = '', categoriesList = null, note = '') {
+  if (type === 'income') {
+    if (note && CASH_KEYWORD_RE.test(String(note)) && !detectCcpKeywords(note)) return 'cash';
+    return 'ccp';
+  }
   if (type === 'save') return 'cash';
   return isBillExpenseCategory(categoryId, categoriesList) ? 'ccp' : 'cash';
 }
 
-function normalizeTxSource(source, type = 'expense', categoryId = '', categoriesList = null) {
+function normalizeTxSource(source, type = 'expense', categoryId = '', categoriesList = null, note = '') {
   const s = String(source || '').trim().toLowerCase();
-  if (s === 'ccp' || s === 'cash') return s;
-  return getDefaultSourceForTx(type, categoryId, categoriesList);
+  if (s === 'ccp') return 'ccp';
+  if (s === 'cash' || s === 'pocket' || s === 'كاش' || s === 'جيب' || s === 'الجيب') return 'cash';
+  return getDefaultSourceForTx(type, categoryId, categoriesList, note);
 }
 
 function getTxSource(tx, categoriesList = null) {
   if (!tx || typeof tx !== 'object') return 'cash';
-  return normalizeTxSource(tx.source, tx.type || 'expense', tx.category || '', categoriesList);
+  return normalizeTxSource(tx.source, tx.type || 'expense', tx.category || '', categoriesList, tx.note || '');
 }
 
 function getSourceLabelHTML(source) {
@@ -4321,14 +4327,12 @@ function computeCycleBalances(cycle = null, overrides = null, targetState = null
     ? Math.max(0, Number(overrides.initialCashOnHand) || 0)
     : Math.max(0, Number(st && st.settings ? st.settings.initialCashOnHand : 0) || 0);
 
-  // 1. Historical activity strictly before activeCyc.startStr -> Opening Balance (Carryover / Report de solde)
-  const priorCycleKeys = new Set();
+  // 1. Historical CCP activity strictly before activeCyc.startStr -> CCP Opening Balance (Carryover)
+  const priorAllCycleKeys = new Set();
+  const priorCcpCycleKeys = new Set();
   let priorExtraIncomeCcp = 0;
-  let priorExtraIncomeCash = 0;
   let priorSpentCcp = 0;
-  let priorSpentCash = 0;
   let priorSavedCcp = 0;
-  let priorSavedCash = 0;
   let priorWithdrawals = 0;
 
   // 2. Activity strictly inside activeCyc (startStr .. endStr)
@@ -4349,16 +4353,13 @@ function computeCycleBalances(cycle = null, overrides = null, targetState = null
 
     if (ymd < activeCyc.startStr) {
       const ck = getCycleKeyForDate(ymd, startDay);
-      if (ck) priorCycleKeys.add(ck);
-      if (t.type === 'income') {
-        if (src === 'cash') priorExtraIncomeCash += amt;
-        else priorExtraIncomeCcp += amt;
-      } else if (t.type === 'expense') {
-        if (src === 'ccp') priorSpentCcp += amt;
-        else priorSpentCash += amt;
-      } else if (t.type === 'save') {
-        if (src === 'ccp') priorSavedCcp += amt;
-        else priorSavedCash += amt;
+      if (ck) priorAllCycleKeys.add(ck);
+      // Only CCP-sourced transactions belong to CCP Carryover; Cash transactions never affect CCP.
+      if (src === 'ccp') {
+        if (ck) priorCcpCycleKeys.add(ck);
+        if (t.type === 'income') priorExtraIncomeCcp += amt;
+        else if (t.type === 'expense') priorSpentCcp += amt;
+        else if (t.type === 'save') priorSavedCcp += amt;
       }
     } else if (ymd <= activeCyc.endStr) {
       if (t.type === 'income') {
@@ -4383,25 +4384,26 @@ function computeCycleBalances(cycle = null, overrides = null, targetState = null
 
     if (ymd < activeCyc.startStr) {
       const ck = getCycleKeyForDate(ymd, startDay);
-      if (ck) priorCycleKeys.add(ck);
+      if (ck) {
+        priorAllCycleKeys.add(ck);
+        priorCcpCycleKeys.add(ck);
+      }
       priorWithdrawals += amt;
     } else if (ymd <= activeCyc.endStr) {
       wds.push(w);
     }
   });
 
-  const priorActiveCyclesCount = priorCycleKeys.size;
-  const hasPriorData = priorActiveCyclesCount > 0;
+  const priorActiveCyclesCount = priorCcpCycleKeys.size;
+  const hasPriorData = priorAllCycleKeys.size > 0;
+  const hasPriorCcpData = priorActiveCyclesCount > 0;
 
-  // Base monthly salary is read from settings once per active prior cycle (never stored as a tx, so no double counting).
-  // initialCashOnHand is a one-time opening pocket cash balance applied to the earliest tracked period only.
-  const carryoverCcp = hasPriorData
-    ? (priorActiveCyclesCount * baseIncome) + priorExtraIncomeCcp - priorWithdrawals - priorSpentCcp - priorSavedCcp
+  // CCP Opening Balance (Carryover): cumulative net CCP from strictly prior CCP periods (no double-counting base salary, no Cash mixing).
+  const carryoverCcp = hasPriorCcpData
+    ? (priorActiveCyclesCount * baseIncome) + priorExtraIncomeCcp - priorSpentCcp - priorSavedCcp - priorWithdrawals
     : 0;
-  const carryoverCash = hasPriorData
-    ? initialCash + priorExtraIncomeCash + priorWithdrawals - priorSpentCash - priorSavedCash
-    : 0;
-  const carryoverTotal = carryoverCcp + carryoverCash;
+  const carryoverCash = 0;
+  const carryoverTotal = carryoverCcp;
 
   const periodInitialCash = hasPriorData ? 0 : initialCash;
   const withdrawalsTotal = wds.reduce((acc, w) => acc + Math.max(0, Number(w.amount || 0)), 0);
@@ -4410,8 +4412,10 @@ function computeCycleBalances(cycle = null, overrides = null, targetState = null
   const totalSpent = spentCcp + spentCash;
   const totalSaved = savedCcp + savedCash;
 
-  const ccpBalance = carryoverCcp + baseIncome + extraIncomeCcp - withdrawalsTotal - spentCcp - savedCcp;
-  const cashBalance = carryoverCash + periodInitialCash + extraIncomeCash + withdrawalsTotal - spentCash - savedCash;
+  // 1. CCP Balance = CCP Carryover + Fixed Monthly Salary + Period CCP Extra Incomes - Period CCP Expenses/Savings - Period Withdrawals (CCP -> Cash)
+  const ccpBalance = carryoverCcp + baseIncome + extraIncomeCcp - spentCcp - savedCcp - withdrawalsTotal;
+  // 2. Cash (Pocket) Balance = Period Withdrawals from CCP + Period Cash Extra Incomes (+ optional initialCash on first period) - Period Cash Expenses/Savings
+  const cashBalance = periodInitialCash + withdrawalsTotal + extraIncomeCash - spentCash - savedCash;
   const totalRemaining = ccpBalance + cashBalance;
 
   return {
@@ -4420,6 +4424,7 @@ function computeCycleBalances(cycle = null, overrides = null, targetState = null
     initialCash,
     periodInitialCash,
     hasPriorData,
+    hasPriorCcpData,
     priorActiveCyclesCount,
     carryoverCcp,
     carryoverCash,
@@ -4483,7 +4488,7 @@ function migrateStateObject(parsed) {
         .filter(t => t && typeof t === 'object')
         .map(t => ({
           ...t,
-          source: normalizeTxSource(t.source, t.type || 'expense', t.category || '', migratedCategories)
+          source: normalizeTxSource(t.source, t.type || 'expense', t.category || '', migratedCategories, t.note || '')
         }))
     : [];
   const migratedWithdrawals = Array.isArray(parsed.withdrawals)
@@ -5507,8 +5512,12 @@ function renderHome() {
   }
   const cashSubEl = document.getElementById('homeCashSub');
   if (cashSubEl) {
-    if (bal.spentCash > 0) {
+    if (bal.extraIncomeCash > 0 && bal.spentCash > 0) {
+      cashSubEl.textContent = `إضافي: ${fmt(bal.extraIncomeCash)} • صرف: ${fmt(bal.spentCash)}`;
+    } else if (bal.spentCash > 0) {
       cashSubEl.textContent = `صرف الجيب: ${fmt(bal.spentCash)}`;
+    } else if (bal.extraIncomeCash > 0) {
+      cashSubEl.textContent = `مدخول كاش: +${fmt(bal.extraIncomeCash)}`;
     } else if (bal.withdrawalsTotal > 0) {
       cashSubEl.textContent = `مسحوب: ${fmt(bal.withdrawalsTotal)}`;
     } else {
@@ -5523,8 +5532,12 @@ function renderHome() {
   }
   const ccpSubEl = document.getElementById('homeCcpSub');
   if (ccpSubEl) {
-    if (bal.spentCcp > 0) {
+    if (bal.extraIncomeCcp > 0 && bal.spentCcp > 0) {
+      ccpSubEl.textContent = `إضافي: ${fmt(bal.extraIncomeCcp)} • فواتير: ${fmt(bal.spentCcp)}`;
+    } else if (bal.spentCcp > 0) {
       ccpSubEl.textContent = `فواتير/CCP: ${fmt(bal.spentCcp)}`;
+    } else if (bal.extraIncomeCcp > 0) {
+      ccpSubEl.textContent = `مدخول CCP: +${fmt(bal.extraIncomeCcp)}`;
     } else if (bal.withdrawalsTotal > 0) {
       ccpSubEl.textContent = `تم سحب: ${fmt(bal.withdrawalsTotal)}`;
     } else {
@@ -5541,19 +5554,17 @@ function renderHome() {
   const coTotalEl = document.getElementById('homeCarryoverTotal');
   const coDetailEl = document.getElementById('homeCarryoverDetail');
   if (coBarEl) {
-    const showCarryover = bal.hasPriorData && (bal.carryoverCcp !== 0 || bal.carryoverCash !== 0);
+    const showCarryover = bal.hasPriorCcpData && bal.carryoverCcp !== 0;
     coBarEl.style.display = showCarryover ? 'flex' : 'none';
     if (showCarryover) {
       if (coTotalEl) {
-        coTotalEl.textContent = fmtSigned(bal.carryoverTotal);
-        coTotalEl.classList.toggle('pos', bal.carryoverTotal > 0);
-        coTotalEl.classList.toggle('neg', bal.carryoverTotal < 0);
+        coTotalEl.textContent = fmtSigned(bal.carryoverCcp);
+        coTotalEl.classList.toggle('pos', bal.carryoverCcp > 0);
+        coTotalEl.classList.toggle('neg', bal.carryoverCcp < 0);
       }
       if (coDetailEl) {
-        const parts = [];
-        if (bal.carryoverCcp !== 0) parts.push(`📮 CCP: <bdi dir="ltr">${esc(fmtSigned(bal.carryoverCcp))}</bdi>`);
-        if (bal.carryoverCash !== 0) parts.push(`💵 الجيب: <bdi dir="ltr">${esc(fmtSigned(bal.carryoverCash))}</bdi>`);
-        coDetailEl.innerHTML = parts.join(' • ');
+        coDetailEl.style.display = 'none';
+        coDetailEl.innerHTML = '';
       }
     }
   }
@@ -5980,7 +5991,7 @@ function renderTxCardHTML(t, compact) {
       ${hasPdf ? `<button type="button" class="btn btn-xs btn-pdf-badge" onclick="openPdfPreviewModal('${t.id}')" title="${esc(t.pdfAttachment.name || 'PDF')}">📎 PDF</button>` : ''}
       ${t.items && t.items.length ? `<button type="button" class="btn btn-xs btn-soft" onclick="toggleTxItems('${t.id}')">🛒 تفاصيل السلع (${t.items.length})</button>` : ''}
       ${!compact ? `<div style="margin-right:auto;display:flex;gap:6px;">
-        ${isExp ? `<button type="button" class="btn btn-xs btn-soft" onclick="openEditTxModal('${t.id}')" title="تعديل المصروف">✏️</button>` : ''}
+        <button type="button" class="btn btn-xs btn-soft" onclick="openEditTxModal('${t.id}')" title="تعديل العملية">✏️</button>
         <button type="button" class="btn btn-xs btn-soft" style="color:#dc2626;" onclick="deleteTx('${t.id}')" title="حذف العملية">🗑️</button>
       </div>` : ''}
     </div>` : ''}
@@ -6224,7 +6235,9 @@ function updateTxSourceUI() {
   }
   if (hintEl) {
     if (txType === 'income') {
-      hintEl.textContent = 'المدخول الإضافي يُضاف إلى حساب CCP افتراضياً، ويمكنك تغييره للجيب';
+      hintEl.textContent = selectedTxSource === 'cash'
+        ? '💵 يُضاف هذا المدخول الإضافي إلى الجيب (كاش) فقط — ولا يُضاف إلى CCP'
+        : '📮 يُضاف هذا المدخول الإضافي إلى حساب CCP فقط';
     } else if (txType === 'save') {
       hintEl.textContent = 'اختر إذا كانت التخبية من الكاش (الجيب) أو من حساب CCP';
     } else if (isBillExpenseCategory(selectedTxCat)) {
@@ -6279,23 +6292,28 @@ function openTxModal() {
 }
 
 function openEditTxModal(txId) {
-  const tx = state.transactions.find(t => t.id === txId && t.type === 'expense');
+  const tx = state.transactions.find(t => t.id === txId);
   if (!tx) return;
+  const isExp = tx.type === 'expense';
   editingTxId = tx.id;
-  editingTxExistingPdf = tx.pdfAttachment && tx.pdfAttachment.id ? { ...tx.pdfAttachment } : null;
+  editingTxExistingPdf = isExp && tx.pdfAttachment && tx.pdfAttachment.id ? { ...tx.pdfAttachment } : null;
   editingTxRemovePdf = false;
-  txType = 'expense';
+  txType = tx.type || 'expense';
   txSourceManual = true;
   expenseCart = [];
   clearPendingMedia(true);
 
   const titleEl = document.getElementById('txModalTitle');
-  if (titleEl) titleEl.textContent = '✏️ تعديل المصروف';
+  if (titleEl) {
+    titleEl.textContent = txType === 'income'
+      ? '✏️ تعديل المدخول الإضافي'
+      : (txType === 'save' ? '✏️ تعديل التخبية فالحصّالة' : '✏️ تعديل المصروف');
+  }
   const tabsEl = document.getElementById('txTypeTabs');
   if (tabsEl) tabsEl.style.display = 'none';
   document.getElementById('expenseCartBox').style.display = 'none';
-  document.getElementById('txCatSection').style.display = 'block';
-  document.getElementById('txMediaSection').style.display = 'block';
+  document.getElementById('txCatSection').style.display = isExp ? 'block' : 'none';
+  document.getElementById('txMediaSection').style.display = isExp ? 'block' : 'none';
   document.getElementById('txExpenseActions').style.display = 'none';
   document.getElementById('txSimpleActions').style.display = 'none';
   const editActionsEl = document.getElementById('txEditActions');
@@ -6304,9 +6322,11 @@ function openEditTxModal(txId) {
   document.getElementById('txAmount').value = String(Number(tx.amount || 0));
   document.getElementById('txDate').value = tx.date || getTodayStr();
   document.getElementById('txNote').value = tx.note || '';
-  selectedTxCat = tx.category || (state.categories[0] ? state.categories[0].id : 'supermarket');
+  if (isExp) {
+    selectedTxCat = tx.category || (state.categories[0] ? state.categories[0].id : 'supermarket');
+    renderTxCatGrid();
+  }
   selectedTxSource = getTxSource(tx);
-  renderTxCatGrid();
   updateTxSourceUI();
   renderTxPdfPreview();
   document.getElementById('txModal').classList.add('open');
@@ -6639,45 +6659,60 @@ async function saveEditedTx() {
   const amt = Number(document.getElementById('txAmount').value);
   if (!amt || amt <= 0) return showToast('دخل مبلغ صحيح');
 
+  const isExp = tx.type === 'expense';
   tx.amount = amt;
-  tx.category = selectedTxCat;
-  tx.source = normalizeTxSource(selectedTxSource, tx.type || 'expense', selectedTxCat);
+  if (isExp) {
+    tx.category = selectedTxCat;
+  }
+  tx.source = normalizeTxSource(selectedTxSource, tx.type || 'expense', isExp ? selectedTxCat : tx.category);
   tx.date = document.getElementById('txDate').value || tx.date || getTodayStr();
   tx.note = (document.getElementById('txNote').value || '').trim();
 
-  if (pendingPhotoData) {
-    const newPhotoId = uid('ph');
-    await saveMediaBlob(newPhotoId, 'photo', pendingPhotoData);
-    if (tx.photoId) await deleteMediaBlob(tx.photoId);
-    tx.photoId = newPhotoId;
-  }
-  if (pendingAudioData) {
-    const newAudioId = uid('au');
-    await saveMediaBlob(newAudioId, 'audio', pendingAudioData);
-    if (tx.audioId) await deleteMediaBlob(tx.audioId);
-    tx.audioId = newAudioId;
+  if (tx.type === 'save' && tx.piggyRefId) {
+    const pg = (state.piggyLog || []).find(p => p && p.id === tx.piggyRefId);
+    if (pg) {
+      pg.amount = amt;
+      pg.date = tx.date;
+      pg.note = tx.note || 'تخبية فالحصّالة';
+      pg.source = tx.source;
+    }
   }
 
   let pdfSaveFailed = false;
-  if (pendingPdfFile) {
-    const newPdfId = uid('pdf');
-    const ok = await savePdfAttachment(newPdfId, pendingPdfFile);
-    if (ok) {
-      const oldPdfId = tx.pdfAttachment && tx.pdfAttachment.id ? tx.pdfAttachment.id : null;
-      tx.pdfAttachment = {
-        id: newPdfId,
-        name: pendingPdfFile.name || 'document.pdf',
-        size: Number(pendingPdfFile.size || 0),
-        addedAt: new Date().toISOString()
-      };
-      if (oldPdfId) await deletePdfAttachment(oldPdfId);
-    } else {
-      pdfSaveFailed = true;
+  if (isExp) {
+    if (pendingPhotoData) {
+      const newPhotoId = uid('ph');
+      await saveMediaBlob(newPhotoId, 'photo', pendingPhotoData);
+      if (tx.photoId) await deleteMediaBlob(tx.photoId);
+      tx.photoId = newPhotoId;
     }
-  } else if (editingTxRemovePdf) {
-    const oldPdfId = tx.pdfAttachment && tx.pdfAttachment.id ? tx.pdfAttachment.id : null;
-    if (oldPdfId) await deletePdfAttachment(oldPdfId);
-    delete tx.pdfAttachment;
+    if (pendingAudioData) {
+      const newAudioId = uid('au');
+      await saveMediaBlob(newAudioId, 'audio', pendingAudioData);
+      if (tx.audioId) await deleteMediaBlob(tx.audioId);
+      tx.audioId = newAudioId;
+    }
+
+    if (pendingPdfFile) {
+      const newPdfId = uid('pdf');
+      const ok = await savePdfAttachment(newPdfId, pendingPdfFile);
+      if (ok) {
+        const oldPdfId = tx.pdfAttachment && tx.pdfAttachment.id ? tx.pdfAttachment.id : null;
+        tx.pdfAttachment = {
+          id: newPdfId,
+          name: pendingPdfFile.name || 'document.pdf',
+          size: Number(pendingPdfFile.size || 0),
+          addedAt: new Date().toISOString()
+        };
+        if (oldPdfId) await deletePdfAttachment(oldPdfId);
+      } else {
+        pdfSaveFailed = true;
+      }
+    } else if (editingTxRemovePdf) {
+      const oldPdfId = tx.pdfAttachment && tx.pdfAttachment.id ? tx.pdfAttachment.id : null;
+      if (oldPdfId) await deletePdfAttachment(oldPdfId);
+      delete tx.pdfAttachment;
+    }
   }
 
   saveState();
@@ -6686,11 +6721,11 @@ async function saveEditedTx() {
   populateMonths();
   renderAll();
   renderPdfAttachmentsStats();
-  if (tx.type === 'expense') checkBudgetCapAlerts();
+  if (isExp) checkBudgetCapAlerts();
   if (pdfSaveFailed) {
     showToast('⚠️ تم حفظ التعديل لكن تعذّر حفظ ملف الـ PDF الجديد', 'err');
   } else {
-    showToast('✅ تم تحديث المصروف بنجاح!', 'ok');
+    showToast('✅ تم تحديث العملية بنجاح!', 'ok');
   }
 }
 

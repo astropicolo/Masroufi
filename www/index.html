@@ -170,6 +170,24 @@
     }
     .hero-total-bar .lbl { opacity: 0.88; font-weight: 700; }
     .hero-total-bar .val { font-size: 14px; font-weight: 900; white-space: nowrap; }
+    .hero-carryover-bar {
+      display: flex; flex-direction: column; gap: 2px;
+      background: rgba(255,255,255,0.1);
+      border: 1px dashed rgba(255,255,255,0.24);
+      border-radius: 10px; padding: 6px 10px; margin-bottom: 9px;
+      font-size: 11.5px;
+    }
+    .hero-carryover-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .hero-carryover-lbl { opacity: 0.9; font-weight: 700; }
+    .hero-carryover-val { font-weight: 900; white-space: nowrap; }
+    .hero-carryover-val.pos { color: #a7f3d0; }
+    .hero-carryover-val.neg { color: #fecaca; }
+    .hero-carryover-detail {
+      font-size: 10.5px; opacity: 0.82; font-weight: 600;
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
     .hero-actions-row {
       display: flex; gap: 7px; margin-bottom: 10px;
     }
@@ -1820,6 +1838,13 @@
       <div class="hero-total-bar">
         <span class="lbl">المجموع المتبقي (الجيب + CCP)</span>
         <span class="val" id="homeRemaining">0 دج</span>
+      </div>
+      <div id="homeCarryoverBar" class="hero-carryover-bar" style="display:none;">
+        <div class="hero-carryover-top">
+          <span class="hero-carryover-lbl">↩️ مرحّل من الأشهر السابقة (Report)</span>
+          <span class="hero-carryover-val" id="homeCarryoverTotal">0 دج</span>
+        </div>
+        <div class="hero-carryover-detail" id="homeCarryoverDetail"></div>
       </div>
       <div class="hero-actions-row">
         <button type="button" class="hero-withdraw-btn" onclick="openWithdrawModal(false)">🏧 سحب من CCP</button>
@@ -4252,6 +4277,28 @@ function normalizeWithdrawalEntry(raw) {
   };
 }
 
+function getCycleKeyForDate(dateStr, startDay = 1) {
+  const ymd = normalizeYMD(dateStr);
+  if (!ymd || ymd.length < 10) return '';
+  const y = parseInt(ymd.slice(0, 4), 10);
+  const m = parseInt(ymd.slice(5, 7), 10) - 1;
+  const d = parseInt(ymd.slice(8, 10), 10);
+  if (!Number.isFinite(y) || !Number.isFinite(m) || !Number.isFinite(d)) return '';
+  const day = normalizeCycleStartDay(startDay);
+  if (day === 1) {
+    return `${y}-${String(m + 1).padStart(2, '0')}`;
+  }
+  const clampedThisMonth = clampDayInMonth(y, m, day);
+  if (d >= clampedThisMonth) {
+    return toLocalYMD(new Date(y, m, clampedThisMonth));
+  }
+  const prevAnchor = new Date(y, m - 1, 1);
+  const pY = prevAnchor.getFullYear();
+  const pM = prevAnchor.getMonth();
+  const pD = clampDayInMonth(pY, pM, day);
+  return toLocalYMD(new Date(pY, pM, pD));
+}
+
 function getCycleWithdrawals(cycle = null, targetState = null) {
   const st = targetState || (typeof state !== 'undefined' ? state : null);
   if (!st) return [];
@@ -4264,8 +4311,8 @@ function computeCycleBalances(cycle = null, overrides = null, targetState = null
   const startDay = normalizeCycleStartDay(st && st.settings ? st.settings.cycleStartDay : 1);
   const activeCyc = cycle || (targetState ? getFinancialCycle(new Date(), 0, startDay) : getActiveCycle());
   const cats = st && Array.isArray(st.categories) ? st.categories : DEFAULT_CATEGORIES;
-  const txs = (st && Array.isArray(st.transactions) ? st.transactions : []).filter(t => t && isDateInCycle(t.date, activeCyc));
-  const wds = (st && Array.isArray(st.withdrawals) ? st.withdrawals : []).filter(w => w && isDateInCycle(w.date, activeCyc));
+  const allTxs = st && Array.isArray(st.transactions) ? st.transactions : [];
+  const allWds = st && Array.isArray(st.withdrawals) ? st.withdrawals : [];
 
   const baseIncome = overrides && overrides.monthlyIncome !== undefined
     ? Math.max(0, Number(overrides.monthlyIncome) || 0)
@@ -4274,42 +4321,109 @@ function computeCycleBalances(cycle = null, overrides = null, targetState = null
     ? Math.max(0, Number(overrides.initialCashOnHand) || 0)
     : Math.max(0, Number(st && st.settings ? st.settings.initialCashOnHand : 0) || 0);
 
+  // 1. Historical activity strictly before activeCyc.startStr -> Opening Balance (Carryover / Report de solde)
+  const priorCycleKeys = new Set();
+  let priorExtraIncomeCcp = 0;
+  let priorExtraIncomeCash = 0;
+  let priorSpentCcp = 0;
+  let priorSpentCash = 0;
+  let priorSavedCcp = 0;
+  let priorSavedCash = 0;
+  let priorWithdrawals = 0;
+
+  // 2. Activity strictly inside activeCyc (startStr .. endStr)
   let extraIncomeCcp = 0;
   let extraIncomeCash = 0;
   let spentCcp = 0;
   let spentCash = 0;
   let savedCcp = 0;
   let savedCash = 0;
+  const wds = [];
 
-  txs.forEach(t => {
+  allTxs.forEach(t => {
+    if (!t || typeof t !== 'object') return;
+    const ymd = normalizeYMD(t.date);
+    if (!ymd || ymd.length < 10) return;
     const amt = Number(t.amount || 0);
     const src = getTxSource(t, cats);
-    if (t.type === 'income') {
-      if (src === 'cash') extraIncomeCash += amt;
-      else extraIncomeCcp += amt;
-    } else if (t.type === 'expense') {
-      if (src === 'ccp') spentCcp += amt;
-      else spentCash += amt;
-    } else if (t.type === 'save') {
-      if (src === 'ccp') savedCcp += amt;
-      else savedCash += amt;
+
+    if (ymd < activeCyc.startStr) {
+      const ck = getCycleKeyForDate(ymd, startDay);
+      if (ck) priorCycleKeys.add(ck);
+      if (t.type === 'income') {
+        if (src === 'cash') priorExtraIncomeCash += amt;
+        else priorExtraIncomeCcp += amt;
+      } else if (t.type === 'expense') {
+        if (src === 'ccp') priorSpentCcp += amt;
+        else priorSpentCash += amt;
+      } else if (t.type === 'save') {
+        if (src === 'ccp') priorSavedCcp += amt;
+        else priorSavedCash += amt;
+      }
+    } else if (ymd <= activeCyc.endStr) {
+      if (t.type === 'income') {
+        if (src === 'cash') extraIncomeCash += amt;
+        else extraIncomeCcp += amt;
+      } else if (t.type === 'expense') {
+        if (src === 'ccp') spentCcp += amt;
+        else spentCash += amt;
+      } else if (t.type === 'save') {
+        if (src === 'ccp') savedCcp += amt;
+        else savedCash += amt;
+      }
     }
   });
 
+  allWds.forEach(w => {
+    if (!w || typeof w !== 'object') return;
+    const ymd = normalizeYMD(w.date);
+    if (!ymd || ymd.length < 10) return;
+    const amt = Math.max(0, Number(w.amount || 0));
+    if (amt <= 0) return;
+
+    if (ymd < activeCyc.startStr) {
+      const ck = getCycleKeyForDate(ymd, startDay);
+      if (ck) priorCycleKeys.add(ck);
+      priorWithdrawals += amt;
+    } else if (ymd <= activeCyc.endStr) {
+      wds.push(w);
+    }
+  });
+
+  const priorActiveCyclesCount = priorCycleKeys.size;
+  const hasPriorData = priorActiveCyclesCount > 0;
+
+  // Base monthly salary is read from settings once per active prior cycle (never stored as a tx, so no double counting).
+  // initialCashOnHand is a one-time opening pocket cash balance applied to the earliest tracked period only.
+  const carryoverCcp = hasPriorData
+    ? (priorActiveCyclesCount * baseIncome) + priorExtraIncomeCcp - priorWithdrawals - priorSpentCcp - priorSavedCcp
+    : 0;
+  const carryoverCash = hasPriorData
+    ? initialCash + priorExtraIncomeCash + priorWithdrawals - priorSpentCash - priorSavedCash
+    : 0;
+  const carryoverTotal = carryoverCcp + carryoverCash;
+
+  const periodInitialCash = hasPriorData ? 0 : initialCash;
   const withdrawalsTotal = wds.reduce((acc, w) => acc + Math.max(0, Number(w.amount || 0)), 0);
   const extraIncome = extraIncomeCcp + extraIncomeCash;
-  const totalIncome = baseIncome + extraIncome + initialCash;
+  const totalIncome = baseIncome + extraIncome + periodInitialCash;
   const totalSpent = spentCcp + spentCash;
   const totalSaved = savedCcp + savedCash;
 
-  const ccpBalance = baseIncome + extraIncomeCcp - withdrawalsTotal - spentCcp - savedCcp;
-  const cashBalance = initialCash + extraIncomeCash + withdrawalsTotal - spentCash - savedCash;
+  const ccpBalance = carryoverCcp + baseIncome + extraIncomeCcp - withdrawalsTotal - spentCcp - savedCcp;
+  const cashBalance = carryoverCash + periodInitialCash + extraIncomeCash + withdrawalsTotal - spentCash - savedCash;
   const totalRemaining = ccpBalance + cashBalance;
 
   return {
     cycle: activeCyc,
     baseIncome,
     initialCash,
+    periodInitialCash,
+    hasPriorData,
+    priorActiveCyclesCount,
+    carryoverCcp,
+    carryoverCash,
+    carryoverTotal,
     extraIncome,
     extraIncomeCcp,
     extraIncomeCash,
@@ -4922,6 +5036,12 @@ function fmt(n) {
   const num = Math.round(Number(n) || 0);
   return num.toLocaleString('fr-DZ') + ' دج';
 }
+function fmtSigned(n) {
+  const num = Math.round(Number(n) || 0);
+  if (num > 0) return '+' + num.toLocaleString('fr-DZ') + ' دج';
+  if (num < 0) return '-' + Math.abs(num).toLocaleString('fr-DZ') + ' دج';
+  return '0 دج';
+}
 function esc(s) {
   return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
 }
@@ -5415,6 +5535,27 @@ function renderHome() {
   const wdCountEl = document.getElementById('homeWithdrawCount');
   if (wdCountEl) {
     wdCountEl.textContent = `(${bal.withdrawalsCount})`;
+  }
+
+  const coBarEl = document.getElementById('homeCarryoverBar');
+  const coTotalEl = document.getElementById('homeCarryoverTotal');
+  const coDetailEl = document.getElementById('homeCarryoverDetail');
+  if (coBarEl) {
+    const showCarryover = bal.hasPriorData && (bal.carryoverCcp !== 0 || bal.carryoverCash !== 0);
+    coBarEl.style.display = showCarryover ? 'flex' : 'none';
+    if (showCarryover) {
+      if (coTotalEl) {
+        coTotalEl.textContent = fmtSigned(bal.carryoverTotal);
+        coTotalEl.classList.toggle('pos', bal.carryoverTotal > 0);
+        coTotalEl.classList.toggle('neg', bal.carryoverTotal < 0);
+      }
+      if (coDetailEl) {
+        const parts = [];
+        if (bal.carryoverCcp !== 0) parts.push(`📮 CCP: <bdi dir="ltr">${esc(fmtSigned(bal.carryoverCcp))}</bdi>`);
+        if (bal.carryoverCash !== 0) parts.push(`💵 الجيب: <bdi dir="ltr">${esc(fmtSigned(bal.carryoverCash))}</bdi>`);
+        coDetailEl.innerHTML = parts.join(' • ');
+      }
+    }
   }
 
   document.getElementById('homeRemaining').textContent = fmt(remaining);
@@ -13116,6 +13257,9 @@ function computeCycleAnalytics(cycle) {
     spentCash: bal.spentCash,
     spentCcp: bal.spentCcp,
     withdrawalsTotal: bal.withdrawalsTotal,
+    carryoverCcp: bal.carryoverCcp,
+    carryoverCash: bal.carryoverCash,
+    carryoverTotal: bal.carryoverTotal,
     ccpBalance: bal.ccpBalance,
     cashBalance: bal.cashBalance,
     totalSaved,

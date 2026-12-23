@@ -951,6 +951,72 @@
       display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px;
     }
 
+    /* Dynamic Expense Category Picker (Shopping List & Stock Modals) */
+    .dyn-cat-picker {
+      display: flex; flex-wrap: wrap; gap: 6px;
+      max-height: 138px; overflow-y: auto; padding: 2px 1px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .dyn-cat-btn {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 6px 10px; border-radius: 10px;
+      border: 1.5px solid var(--border); background: #f8fafc; color: #334155;
+      font-family: inherit; font-size: 12px; font-weight: 800;
+      cursor: pointer; transition: all 0.12s ease; line-height: 1.3;
+    }
+    .dyn-cat-btn.active {
+      background: var(--primary-soft); border-color: var(--primary); color: #065f46;
+      box-shadow: 0 1px 4px rgba(5, 150, 105, 0.14);
+    }
+    .dyn-cat-label-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 6px; margin-bottom: 5px;
+    }
+    .dyn-cat-label-row label { margin: 0; }
+    .dyn-cat-selected-badge {
+      font-size: 11.5px; font-weight: 800; color: var(--primary);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 65%;
+    }
+    .dyn-cat-manage-link {
+      border: none; background: transparent; color: var(--primary);
+      font-family: inherit; font-size: 11.5px; font-weight: 800;
+      cursor: pointer; padding: 2px 4px;
+    }
+
+    /* Kitchen Stock Categories Configuration Modal */
+    .stock-cat-presets {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;
+    }
+    .stock-cat-config-list {
+      display: flex; flex-direction: column; gap: 7px;
+      max-height: 50vh; overflow-y: auto; padding: 2px 1px;
+      margin-bottom: 12px; -webkit-overflow-scrolling: touch;
+    }
+    .stock-cat-config-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 9px 11px; border-radius: 12px;
+      border: 1.5px solid var(--border); background: #fff;
+      cursor: pointer; transition: border-color 0.12s ease, background 0.12s ease;
+    }
+    .stock-cat-config-row.is-enabled {
+      border-color: #a7f3d0; background: #f0fdf4;
+    }
+    .stock-cat-config-left {
+      display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1;
+    }
+    .stock-cat-config-ico {
+      width: 34px; height: 34px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; flex-shrink: 0; background: #f1f5f9;
+    }
+    .stock-cat-config-name {
+      font-weight: 800; font-size: 13px; color: #1e293b;
+      word-break: break-word; line-height: 1.3;
+    }
+    .stock-cat-config-count {
+      font-size: 11px; font-weight: 700; color: var(--muted); margin-top: 1px;
+    }
+
     /* Non-intrusive Horizontal Autocomplete Chips Bar */
     .shop-chips-bar {
       display: flex; overflow-x: auto; white-space: nowrap; gap: 6px;
@@ -1968,13 +2034,11 @@
           <div id="shopNameChipsBar" class="shop-chips-bar" style="display:none;" aria-label="اقتراحات القاموس"></div>
         </div>
         <div class="field">
-          <label>النوع</label>
-          <div class="sec-picker-4" id="shopAddCatPicker">
-            <button type="button" class="sec-btn active" id="shopAddCat-superette" onclick="selectShopAddCat('superette', true)">🛒 السوبيرات</button>
-            <button type="button" class="sec-btn" id="shopAddCat-produce" onclick="selectShopAddCat('produce', true)">🥬 الخضر والفواكه</button>
-            <button type="button" class="sec-btn" id="shopAddCat-meat" onclick="selectShopAddCat('meat', true)">🥩 اللحوم</button>
-            <button type="button" class="sec-btn" id="shopAddCat-other" onclick="selectShopAddCat('other', true)">📦 سلع أخرى</button>
+          <div class="dyn-cat-label-row">
+            <label>النوع</label>
+            <span id="shopAddCatSelectedBadge" class="dyn-cat-selected-badge"></span>
           </div>
+          <div class="dyn-cat-picker" id="shopAddCatPicker"></div>
         </div>
         <div class="row" style="margin-bottom:8px;">
           <div>
@@ -2047,6 +2111,7 @@
         <div class="card-title" style="flex-wrap:wrap;gap:6px;">
           <span>🏠 الكوزينة والستوك</span>
           <div class="card-title-actions">
+            <button type="button" id="stockCatsConfigBtn" class="btn btn-soft btn-xs" onclick="openStockCatsConfigModal()" title="اختيار فئات الستوك">⚙️ الفئات</button>
             <button type="button" id="stockMultiSelectBtn" class="btn btn-soft btn-xs multi-select-toggle" onclick="toggleStockSelectMode()">☑️ تحديد متعدد</button>
             <button type="button" class="btn btn-primary btn-xs" onclick="openAddStockModal()">➕ إضافة للستوك</button>
           </div>
@@ -2930,13 +2995,11 @@
       <div id="stockNameChipsBar" class="shop-chips-bar" style="display:none;" aria-label="اقتراحات القاموس"></div>
     </div>
     <div class="field">
-      <label>النوع</label>
-      <div class="sec-picker-4">
-        <button type="button" class="sec-btn active" id="stockAddCat-superette" onclick="selectStockAddCat('superette', true)">🛒 السوبيرات</button>
-        <button type="button" class="sec-btn" id="stockAddCat-produce" onclick="selectStockAddCat('produce', true)">🥬 الخضر والفواكه</button>
-        <button type="button" class="sec-btn" id="stockAddCat-meat" onclick="selectStockAddCat('meat', true)">🥩 اللحوم</button>
-        <button type="button" class="sec-btn" id="stockAddCat-other" onclick="selectStockAddCat('other', true)">📦 سلع أخرى</button>
+      <div class="dyn-cat-label-row">
+        <label>النوع</label>
+        <button type="button" class="dyn-cat-manage-link" onclick="openStockCatsConfigModal('stockAdd')">⚙️ تخصيص الفئات</button>
       </div>
+      <div class="dyn-cat-picker" id="stockAddCatPicker"></div>
     </div>
     <div class="field">
       <label>الحالة</label>
@@ -2984,13 +3047,11 @@
       <input id="stockEditName" class="input" autocomplete="off" />
     </div>
     <div class="field">
-      <label>النوع</label>
-      <div class="sec-picker-4">
-        <button type="button" class="sec-btn" id="stockEditCat-superette" onclick="selectStockEditCat('superette')">🛒 السوبيرات</button>
-        <button type="button" class="sec-btn" id="stockEditCat-produce" onclick="selectStockEditCat('produce')">🥬 الخضر والفواكه</button>
-        <button type="button" class="sec-btn" id="stockEditCat-meat" onclick="selectStockEditCat('meat')">🥩 اللحوم</button>
-        <button type="button" class="sec-btn" id="stockEditCat-other" onclick="selectStockEditCat('other')">📦 سلع أخرى</button>
+      <div class="dyn-cat-label-row">
+        <label>النوع</label>
+        <button type="button" class="dyn-cat-manage-link" onclick="openStockCatsConfigModal('stockEdit')">⚙️ تخصيص الفئات</button>
       </div>
+      <div class="dyn-cat-picker" id="stockEditCatPicker"></div>
     </div>
     <div class="row" style="margin-bottom:8px;">
       <div>
@@ -3020,6 +3081,26 @@
       <button type="button" class="btn btn-soft btn-sm" style="color:#b45309;" onclick="markProductWastedFromModal()">🗑️ فسدت (تبذير)</button>
       <button type="button" class="btn btn-soft btn-sm" style="color:#dc2626;" onclick="deleteProductFromModal()">🗑️ حذف من الستوك</button>
     </div>
+  </div>
+</div>
+
+<!-- MODAL: CONFIGURE VISIBLE KITCHEN STOCK CATEGORIES -->
+<div id="stockCatsConfigModal" class="modal-backdrop">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h3>⚙️ فئات الكوزينة والستوك</h3>
+      <button type="button" class="close-btn" onclick="closeModal('stockCatsConfigModal')">✕</button>
+    </div>
+    <p class="muted" style="margin:0 0 10px;font-size:12.5px;line-height:1.5;">
+      اختر أنواع المصاريف اللي تحب تبان في <b>الستوك</b>. أي نوع غير مختار يبقى مخفي حتى تفعّلو هنا.
+    </p>
+    <div class="stock-cat-presets">
+      <button type="button" class="btn btn-soft btn-xs" onclick="applyStockCatsPreset('default')">🥗 الأساسية فقط</button>
+      <button type="button" class="btn btn-soft btn-xs" onclick="applyStockCatsPreset('all')">✅ تحديد الكل</button>
+      <button type="button" class="btn btn-soft btn-xs" onclick="applyStockCatsPreset('none')">⬜ إلغاء الكل</button>
+    </div>
+    <div id="stockCatsConfigList" class="stock-cat-config-list"></div>
+    <button type="button" class="btn btn-primary btn-block" onclick="closeModal('stockCatsConfigModal')">✅ تم</button>
   </div>
 </div>
 
@@ -3779,6 +3860,183 @@ function getDictCategoryMeta(dc) {
   return DICT_CATEGORY_MAP[dc] || DICT_CATEGORIES[3];
 }
 
+function normalizeExpenseCatId(rawId) {
+  const id = String(rawId || '').trim();
+  if (!id) return '';
+  if (id === 'superette') return 'supermarket';
+  return id;
+}
+
+function getRegisteredCategories(categoriesList = null) {
+  if (Array.isArray(categoriesList) && categoriesList.length) return categoriesList;
+  if (typeof state !== 'undefined' && state && Array.isArray(state.categories) && state.categories.length) {
+    return state.categories;
+  }
+  return DEFAULT_CATEGORIES;
+}
+
+function getDefaultExpenseCatId(categoriesList = null) {
+  const cats = getRegisteredCategories(categoriesList);
+  const sup = cats.find(c => c && c.id === 'supermarket');
+  if (sup) return sup.id;
+  return (cats[0] && cats[0].id) ? cats[0].id : 'supermarket';
+}
+
+function resolveValidExpenseCategoryId(rawId, categoriesList = null, allowOther = false) {
+  const cats = getRegisteredCategories(categoriesList);
+  const norm = normalizeExpenseCatId(rawId);
+  if (norm && cats.some(c => c && c.id === norm)) return norm;
+  if (allowOther && norm === 'other') return 'other';
+  return getDefaultExpenseCatId(cats);
+}
+
+function getExpenseCatDisplayMeta(catId, categoriesList = null) {
+  const cats = getRegisteredCategories(categoriesList);
+  const norm = normalizeExpenseCatId(catId);
+  const found = cats.find(c => c && c.id === norm);
+  if (found) {
+    const icon = found.icon || '📌';
+    const name = found.name || found.id;
+    return { id: found.id, name, icon, label: `${icon} ${name}`, color: found.color || '#64748b' };
+  }
+  if (norm === 'other') {
+    return { id: 'other', name: 'سلع أخرى', icon: '📦', label: '📦 سلع أخرى', color: '#64748b' };
+  }
+  return { id: norm || 'other', name: 'أخرى', icon: '📌', label: '📌 أخرى', color: '#64748b' };
+}
+
+function expenseCategoryToDictCategory(catId, fallbackName = '') {
+  const norm = normalizeExpenseCatId(catId);
+  if (norm === 'supermarket' || norm === 'produce' || norm === 'meat' || norm === 'other') {
+    return norm;
+  }
+  if (fallbackName) {
+    const detected = detectDictCategory(fallbackName);
+    if (detected === 'supermarket' || detected === 'produce' || detected === 'meat') return detected;
+  }
+  return 'other';
+}
+
+const _BABY_MILK_KW = ['ليكوش', 'حفاضات', 'حفاض', 'بامبرز', 'حليب رضيع', 'حليب بيبي', 'ببرون', 'سيريلاك', 'couche', 'pampers', 'guigoz', 'aptamil', 'celia', 'novalac', 'biberon', 'cerelac', 'lingette'];
+const _BAKERY_KW = ['خبز', 'باقيط', 'باقيت', 'مطلوع', 'كسره', 'كرواسون', 'بريوش', 'باتيسري', 'مخبزه', 'baguette', 'pain', 'croissant', 'brioche', 'boulangerie', 'patisserie'];
+const _HEALTH_KW = ['دواء', 'صيدليه', 'فيتامين', 'دوليبران', 'باراسيتامول', 'مرهم', 'شراب سعال', 'doliprane', 'pharmacie', 'medicament'];
+const _CAR_KW = ['بنزين', 'مازوت', 'ايصونص', 'زيت محرك', 'لافاج', 'essence', 'gasoil', 'vidange'];
+
+function detectExpenseCategoryForItem(name, categoriesList = null) {
+  const cats = getRegisteredCategories(categoriesList);
+  const norm = _normalizeDetectText(name);
+  if (norm) {
+    // 1. Check Baby Milk & Diapers category if registered
+    const babyCat = cats.find(c => c && (c.id === 'baby_milk' || /(?:ليكوش|حفاض|رضيع|بيبي|baby|couche)/i.test(String(c.name || ''))));
+    if (babyCat && _BABY_MILK_KW.some(kw => /^[a-z]+$/.test(kw) ? _matchesLatinWord(norm, kw) : norm.includes(kw))) {
+      return babyCat.id;
+    }
+    // 2. Check Bakery category if registered (e.g. custom Bakery / المخبزة category)
+    const bakeryCat = cats.find(c => c && /(?:مخبز|خبز|boulang|bakery|patiss|باتيسر)/i.test(String(c.name || '')));
+    if (bakeryCat && _BAKERY_KW.some(kw => /^[a-z]+$/.test(kw) ? _matchesLatinWord(norm, kw) : norm.includes(kw))) {
+      return bakeryCat.id;
+    }
+    // 3. Check Health / Pharmacy category if registered
+    const healthCat = cats.find(c => c && (c.id === 'health' || /(?:صح|دواء|صيدل|health|pharm)/i.test(String(c.name || ''))));
+    if (healthCat && _HEALTH_KW.some(kw => /^[a-z]+$/.test(kw) ? _matchesLatinWord(norm, kw) : norm.includes(kw))) {
+      return healthCat.id;
+    }
+    // 4. Check Car / Fuel category if registered
+    const carCat = cats.find(c => c && (c.id === 'car' || /(?:سيار|بنزين|car|auto)/i.test(String(c.name || ''))));
+    if (carCat && _CAR_KW.some(kw => /^[a-z]+$/.test(kw) ? _matchesLatinWord(norm, kw) : norm.includes(kw))) {
+      return carCat.id;
+    }
+  }
+
+  const dc = detectDictCategory(name);
+  if (dc !== 'other' && cats.some(c => c && c.id === dc)) return dc;
+  return getDefaultExpenseCatId(cats);
+}
+
+function getItemExpenseCategoryId(item, categoriesList = null) {
+  const cats = getRegisteredCategories(categoriesList);
+  if (!item) return getDefaultExpenseCatId(cats);
+  const catSet = new Set(cats.map(c => c && c.id).filter(Boolean));
+  const candidates = [
+    normalizeExpenseCatId(item.expenseCategory),
+    normalizeExpenseCatId(item.category),
+    normalizeExpenseCatId(item.stockCategory),
+    normalizeExpenseCatId(item.dictCategory)
+  ].filter(Boolean);
+
+  for (let i = 0; i < candidates.length; i++) {
+    const cid = candidates[i];
+    if (catSet.has(cid) || cid === 'other') return cid;
+  }
+  if (item.expenseCategory) return normalizeExpenseCatId(item.expenseCategory);
+  return detectExpenseCategoryForItem(item.name, cats);
+}
+
+function getDefaultStockVisibleCategories(categoriesList = null, existingStock = null) {
+  const cats = getRegisteredCategories(categoriesList);
+  const defaults = cats
+    .filter(c => c && (c.isFood || c.id === 'supermarket' || c.id === 'produce' || c.id === 'meat'))
+    .map(c => c.id);
+  if (!defaults.length && cats.length && cats[0].id) {
+    defaults.push(cats[0].id);
+  }
+  const catSet = new Set(cats.map(c => c && c.id).filter(Boolean));
+  if (Array.isArray(existingStock) && !catSet.has('other')) {
+    const hasLegacyOther = existingStock.some(s => s && !s.deleted && getItemExpenseCategoryId(s, cats) === 'other');
+    if (hasLegacyOther && !defaults.includes('other')) {
+      defaults.push('other');
+    }
+  }
+  return defaults;
+}
+
+function normalizeStockVisibleCategories(rawArr, categoriesList = null, existingStock = null) {
+  const cats = getRegisteredCategories(categoriesList);
+  if (!Array.isArray(rawArr)) {
+    return getDefaultStockVisibleCategories(cats, existingStock);
+  }
+  const catSet = new Set(cats.map(c => c && c.id).filter(Boolean));
+  const out = [];
+  const seen = new Set();
+  rawArr.forEach(rawId => {
+    const norm = normalizeExpenseCatId(rawId);
+    if (!norm || seen.has(norm)) return;
+    if (catSet.has(norm) || norm === 'other') {
+      seen.add(norm);
+      out.push(norm);
+    }
+  });
+  return out;
+}
+
+function getStockVisibleCategoryIds() {
+  const raw = (typeof state !== 'undefined' && state && state.settings)
+    ? state.settings.stockVisibleCategories
+    : null;
+  const activeStock = (typeof state !== 'undefined' && state && Array.isArray(state.stock))
+    ? state.stock.filter(s => s && !s.deleted)
+    : [];
+  return normalizeStockVisibleCategories(raw, getRegisteredCategories(), activeStock);
+}
+
+function getStockVisibleCategories() {
+  const cats = getRegisteredCategories();
+  const visibleIds = new Set(getStockVisibleCategoryIds());
+  const list = cats
+    .filter(c => c && visibleIds.has(c.id))
+    .map(c => getExpenseCatDisplayMeta(c.id, cats));
+  if (visibleIds.has('other') && !cats.some(c => c && c.id === 'other')) {
+    list.push(getExpenseCatDisplayMeta('other', cats));
+  }
+  return list;
+}
+
+function isStockCategoryVisible(catId) {
+  const norm = normalizeExpenseCatId(catId);
+  if (!norm) return false;
+  return getStockVisibleCategoryIds().includes(norm);
+}
+
 function getItemPriority(item) {
   if (!item) return 'essential';
   if (item.priority === 'optional' || item.priority === 'luxury') return 'optional';
@@ -3957,7 +4215,10 @@ function createFreshState() {
         backupReminder: true
       },
       splashIntroEnabled: true,   // Local only — NEVER sent in kitchen_sync
-      splashSoundEnabled: true    // Local only — NEVER sent in kitchen_sync
+      splashSoundEnabled: true,   // Local only — NEVER sent in kitchen_sync
+      stockVisibleCategories: ['supermarket', 'produce', 'meat'],
+      stockVisibleCategoriesUpdatedAt: 0,
+      categoriesUpdatedAt: 0
     },
     categories: DEFAULT_CATEGORIES.map(c => ({ ...c })),
     transactions: [],
@@ -3966,8 +4227,8 @@ function createFreshState() {
     cashBalance: 0,     // Persisted derived current-cycle Pocket (الجيب) cash balance
     piggyLog: [],
     catalog: [],        // Permanent product & price reference: { id, name, category:'supermarket'|'produce'|'meat'|'other', dictCategory, stockCategory, unit, price, lastPrice, previousPrice, priceUpdatedAt, priceHistory, purchaseDates, priority:'essential'|'optional', isLuxury, updatedAt, deleted? }
-    stock: [],          // Physical kitchen/fridge inventory today: { id, name, category:'supermarket'|'produce'|'meat'|'other', dictCategory, stockCategory, qty, unit, stockNote, status:'available'|'low', wasteCount, wasteTotal, updatedAt, deleted? }
-    shoppingList: [],   // { id, catalogId?, productId?, name, dictCategory, stockCategory, category, unit, qty, price, priority, isLuxury, checked, urgent?, updatedAt, deleted? }
+    stock: [],          // Physical kitchen/fridge inventory today: { id, name, category, expenseCategory, dictCategory, stockCategory, qty, unit, stockNote, status:'available'|'low', wasteCount, wasteTotal, updatedAt, deleted? }
+    shoppingList: [],   // { id, catalogId?, productId?, name, category, expenseCategory, dictCategory, stockCategory, unit, qty, price, priority, isLuxury, checked, urgent?, updatedAt, deleted? }
     wasteLog: [],       // { id, productId, name, amount, date, updatedAt, deleted? }
     mealPlan: null      // Active Smart Meal Plan (synced bidirectionally via kitchen_sync)
   };
@@ -4101,22 +4362,23 @@ function normalizeCatalogItem(raw) {
   return copy;
 }
 
-function normalizeStockItem(raw) {
+function normalizeStockItem(raw, categoriesList = null) {
   if (!raw || typeof raw !== 'object') return null;
   const cleanName = String(raw.name || '').trim().replace(/\s+/g, ' ');
-  const rawCat = raw.dictCategory || raw.category || raw.stockCategory || '';
-  const dc = (rawCat === 'supermarket' || rawCat === 'produce' || rawCat === 'meat' || rawCat === 'other')
-    ? rawCat
-    : detectDictCategory(cleanName, rawCat);
-  const sc = dictCategoryToStockCategory(dc);
+  const expCat = getItemExpenseCategoryId(raw, categoriesList);
+  const rawDc = raw.dictCategory || '';
+  const dc = (rawDc === 'supermarket' || rawDc === 'produce' || rawDc === 'meat' || rawDc === 'other')
+    ? rawDc
+    : expenseCategoryToDictCategory(expCat, cleanName);
   const rawQty = Number(raw.qty);
   const qty = (Number.isFinite(rawQty) && rawQty > 0) ? rawQty : 1;
   const copy = {
     id: String(raw.id || uid('st')),
     name: cleanName,
-    category: dc,
+    category: expCat,
+    expenseCategory: expCat,
     dictCategory: dc,
-    stockCategory: sc,
+    stockCategory: expCat,
     qty,
     unit: String(raw.unit || 'حبة').trim() || 'حبة',
     stockNote: typeof raw.stockNote === 'string' ? raw.stockNote.trim() : '',
@@ -4134,12 +4396,12 @@ function migrateCatalogArray(arr, now = Date.now()) {
   return purgeOldDeleted(arr.map(normalizeCatalogItem).filter(Boolean), now);
 }
 
-function migrateStockArray(arr, now = Date.now()) {
+function migrateStockArray(arr, now = Date.now(), categoriesList = null) {
   if (!Array.isArray(arr)) return [];
-  return purgeOldDeleted(arr.map(normalizeStockItem).filter(Boolean), now);
+  return purgeOldDeleted(arr.map(raw => normalizeStockItem(raw, categoriesList)).filter(Boolean), now);
 }
 
-function migrateKitchenArray(arr, now = Date.now(), withStockCategory = false, isProductList = false) {
+function migrateKitchenArray(arr, now = Date.now(), withStockCategory = false, isProductList = false, categoriesList = null) {
   if (!Array.isArray(arr)) return [];
   const normalized = arr
     .filter(item => item && typeof item === 'object')
@@ -4147,22 +4409,15 @@ function migrateKitchenArray(arr, now = Date.now(), withStockCategory = false, i
       const copy = { ...item, updatedAt: Number(item.updatedAt) || 1 };
       if (copy.deleted) copy.deleted = true;
       if (withStockCategory) {
-        let dc;
-        if (copy.dictCategory === 'supermarket' || copy.dictCategory === 'produce' || copy.dictCategory === 'meat' || copy.dictCategory === 'other') {
-          dc = copy.dictCategory;
-        } else {
-          const rawOld = copy.category || copy.stockCategory || '';
-          if (rawOld === 'produce' || rawOld === 'meat' || rawOld === 'other') {
-            dc = rawOld;
-          } else {
-            dc = detectDictCategory(copy.name, rawOld);
-          }
-        }
+        const expCat = getItemExpenseCategoryId(copy, categoriesList);
+        const rawDc = copy.dictCategory || '';
+        const dc = (rawDc === 'supermarket' || rawDc === 'produce' || rawDc === 'meat' || rawDc === 'other')
+          ? rawDc
+          : expenseCategoryToDictCategory(expCat, copy.name);
+        copy.category = expCat;
+        copy.expenseCategory = expCat;
+        copy.stockCategory = expCat;
         copy.dictCategory = dc;
-        copy.stockCategory = dictCategoryToStockCategory(dc);
-        if (!copy.category || !['supermarket', 'produce', 'meat', 'other'].includes(copy.category)) {
-          copy.category = dc === 'other' ? 'other' : stockCategoryToExpenseCategory(copy.stockCategory);
-        }
         const prio = getItemPriority(copy);
         copy.priority = prio;
         copy.isLuxury = prio === 'optional';
@@ -4503,19 +4758,20 @@ function migrateStateObject(parsed) {
   const parsedNotifs = parsedSettings.notifications && typeof parsedSettings.notifications === 'object' ? parsedSettings.notifications : {};
   const now = Date.now();
 
+  const migratedCategories = Array.isArray(parsed.categories) && parsed.categories.length ? parsed.categories : fresh.categories;
+
   let catalog = [];
   let stock = [];
   const hasSeparatedKeys = Array.isArray(parsed.catalog) || Array.isArray(parsed.stock);
   if (hasSeparatedKeys) {
     catalog = migrateCatalogArray(parsed.catalog, now);
-    stock = migrateStockArray(parsed.stock, now);
+    stock = migrateStockArray(parsed.stock, now, migratedCategories);
   } else if (Array.isArray(parsed.products)) {
     const split = splitLegacyProductsToCatalogAndStock(parsed.products, now);
     catalog = split.catalog;
     stock = split.stock;
   }
 
-  const migratedCategories = Array.isArray(parsed.categories) && parsed.categories.length ? parsed.categories : fresh.categories;
   const migratedTransactions = Array.isArray(parsed.transactions)
     ? parsed.transactions
         .filter(t => t && typeof t === 'object')
@@ -4527,6 +4783,12 @@ function migrateStateObject(parsed) {
   const migratedWithdrawals = Array.isArray(parsed.withdrawals)
     ? parsed.withdrawals.map(normalizeWithdrawalEntry).filter(Boolean)
     : [];
+
+  const migratedStockVisibleCategories = normalizeStockVisibleCategories(
+    parsedSettings.stockVisibleCategories,
+    migratedCategories,
+    stock
+  );
 
   const migrated = {
     settings: {
@@ -4570,7 +4832,10 @@ function migrateStateObject(parsed) {
         backupReminder: typeof parsedNotifs.backupReminder === 'boolean' ? parsedNotifs.backupReminder : true
       },
       splashIntroEnabled: typeof parsedSettings.splashIntroEnabled === 'boolean' ? parsedSettings.splashIntroEnabled : true,
-      splashSoundEnabled: typeof parsedSettings.splashSoundEnabled === 'boolean' ? parsedSettings.splashSoundEnabled : true
+      splashSoundEnabled: typeof parsedSettings.splashSoundEnabled === 'boolean' ? parsedSettings.splashSoundEnabled : true,
+      stockVisibleCategories: migratedStockVisibleCategories,
+      stockVisibleCategoriesUpdatedAt: Number(parsedSettings.stockVisibleCategoriesUpdatedAt) || 0,
+      categoriesUpdatedAt: Number(parsedSettings.categoriesUpdatedAt) || 0
     },
     categories: migratedCategories,
     transactions: migratedTransactions,
@@ -4580,8 +4845,8 @@ function migrateStateObject(parsed) {
     piggyLog: Array.isArray(parsed.piggyLog) ? parsed.piggyLog : [],
     catalog,
     stock,
-    shoppingList: migrateKitchenArray(parsed.shoppingList, now, true, false),
-    wasteLog: migrateKitchenArray(parsed.wasteLog, now, false, false),
+    shoppingList: migrateKitchenArray(parsed.shoppingList, now, true, false, migratedCategories),
+    wasteLog: migrateKitchenArray(parsed.wasteLog, now, false, false, migratedCategories),
     mealPlan: normalizeMealPlan(parsed.mealPlan)
   };
   syncCurrentCycleBalancesToState(migrated);
@@ -4593,11 +4858,11 @@ let cycleOffset = 0;
 let activeTab = 'home';
 let activeShopTab = 'list';
 let expFilter = 'all';
-let stockFilter = 'all';       // 'all' | 'superette' | 'produce' | 'meat' | 'other'
-let shopListFilter = 'all';    // 'all' | 'superette' | 'produce' | 'meat' | 'other'
+let stockFilter = 'all';       // 'all' | expense category id
+let shopListFilter = 'all';    // 'all' | expense category id
 let dictFilter = 'all';        // 'all' | 'supermarket' | 'produce' | 'meat' | 'other'
 let foodStatsPeriod = 'current'; // 'current' | 'all'
-let shopAddSelectedCat = 'superette';
+let shopAddSelectedCat = getDefaultExpenseCatId();
 let shopAddCatManual = false;
 let shopAddPriceManual = false;
 let shopChipsDebounceTimer = null;
@@ -4606,11 +4871,12 @@ let lastDictPriceUndo = null;
 let priceUndoTimer = null;
 let pendingCatalogAddItem = null;
 let catalogAddSnackbarTimer = null;
-let stockAddSelectedCat = 'superette';
+let stockAddSelectedCat = getDefaultExpenseCatId();
 let stockAddCatManual = false;
 let stockAddSelectedStatus = 'available';
 let stockEditItemId = null;
-let stockEditSelectedCat = 'superette';
+let stockEditSelectedCat = getDefaultExpenseCatId();
+let stockCatsConfigSource = 'stock';
 let snackbarStockId = null;
 let snackbarTimer = null;
 let stockSelectMode = false;
@@ -6902,6 +7168,49 @@ function openEditCategoryModal(catId) {
   document.getElementById('catModal').classList.add('open');
 }
 
+function reassignDeletedCategoryReferences(deletedCatId, fallbackCatId) {
+  const now = Date.now();
+  const matchesDeleted = (item) => {
+    if (!item) return false;
+    return normalizeExpenseCatId(item.expenseCategory) === deletedCatId ||
+      normalizeExpenseCatId(item.category) === deletedCatId ||
+      normalizeExpenseCatId(item.stockCategory) === deletedCatId ||
+      getItemExpenseCategoryId(item) === deletedCatId;
+  };
+  (state.shoppingList || []).forEach(s => {
+    if (!s || s.deleted) return;
+    if (matchesDeleted(s)) {
+      s.category = fallbackCatId;
+      s.expenseCategory = fallbackCatId;
+      s.stockCategory = fallbackCatId;
+      s.dictCategory = expenseCategoryToDictCategory(fallbackCatId, s.name);
+      s.updatedAt = now;
+    }
+  });
+  (state.stock || []).forEach(s => {
+    if (!s || s.deleted) return;
+    if (matchesDeleted(s)) {
+      s.category = fallbackCatId;
+      s.expenseCategory = fallbackCatId;
+      s.stockCategory = fallbackCatId;
+      s.dictCategory = expenseCategoryToDictCategory(fallbackCatId, s.name);
+      s.updatedAt = now;
+    }
+  });
+  if (Array.isArray(state.settings.stockVisibleCategories)) {
+    const hadDeleted = state.settings.stockVisibleCategories.includes(deletedCatId);
+    state.settings.stockVisibleCategories = state.settings.stockVisibleCategories.filter(id => id !== deletedCatId);
+    if (hadDeleted) {
+      state.settings.stockVisibleCategoriesUpdatedAt = now;
+    }
+  }
+  if (shopListFilter === deletedCatId) shopListFilter = 'all';
+  if (stockFilter === deletedCatId) stockFilter = 'all';
+  if (shopAddSelectedCat === deletedCatId) shopAddSelectedCat = fallbackCatId;
+  if (stockAddSelectedCat === deletedCatId) stockAddSelectedCat = fallbackCatId;
+  if (stockEditSelectedCat === deletedCatId) stockEditSelectedCat = fallbackCatId;
+}
+
 function saveNewCategory() {
   const name = (document.getElementById('newCatName').value || '').trim();
   if (!name) return showToast('اكتب اسم النوع');
@@ -6917,9 +7226,11 @@ function saveNewCategory() {
       existing.icon = icon;
       existing.color = color;
       existing.cap = cap;
+      state.settings.categoriesUpdatedAt = Date.now();
       saveState();
       closeModal('catModal');
       renderAll();
+      scheduleKitchenSync('editCategory');
       showToast(`✅ تم تحديث نوع "${name}"`, 'ok');
       return;
     }
@@ -6934,14 +7245,20 @@ function saveNewCategory() {
     custom: true
   };
   state.categories.push(newCat);
+  state.settings.categoriesUpdatedAt = Date.now();
   saveState();
   closeModal('catModal');
   if (catModalSource === 'tx') {
     selectedTxCat = newCat.id;
     renderTxCatGrid();
+  } else if (catModalSource === 'shop') {
+    shopAddSelectedCat = newCat.id;
+    shopAddCatManual = true;
+    renderShop();
   } else {
     renderSettings();
   }
+  scheduleKitchenSync('addCategory');
   showToast(`✅ تزاد نوع "${name}"`, 'ok');
 }
 
@@ -6958,6 +7275,7 @@ function openDeleteCategoryFlow(catId) {
   if (linkedTxs.length === 0) {
     if (!confirm(`تحذف نوع "${cat.name}"؟`)) return;
     state.categories = state.categories.filter(c => c.id !== cat.id);
+    const fallbackId = getDefaultExpenseCatId();
     if (expFilter === cat.id) expFilter = 'all';
     if (selectedTxCat === cat.id && state.categories.length) {
       selectedTxCat = state.categories[0].id;
@@ -6965,8 +7283,11 @@ function openDeleteCategoryFlow(catId) {
     expenseCart.forEach(it => {
       if (it.category === cat.id && state.categories.length) it.category = state.categories[0].id;
     });
+    reassignDeletedCategoryReferences(cat.id, fallbackId);
+    state.settings.categoriesUpdatedAt = Date.now();
     saveState();
     renderAll();
+    scheduleKitchenSync('deleteCategory');
     showToast(`🗑️ تم حذف نوع "${cat.name}"`);
     return;
   }
@@ -7021,10 +7342,13 @@ function confirmDeleteCategoryWithReassign() {
   state.categories = state.categories.filter(c => c.id !== cat.id);
   if (expFilter === cat.id) expFilter = 'all';
   if (selectedTxCat === cat.id) selectedTxCat = targetCat.id;
+  reassignDeletedCategoryReferences(cat.id, targetCat.id);
+  state.settings.categoriesUpdatedAt = Date.now();
 
   saveState();
   closeModal('catDeleteModal');
   renderAll();
+  scheduleKitchenSync('deleteCategoryReassign');
   showToast(`✅ تم نقل ${movedCount} مصاريف إلى "${targetCat.name}" وحذف "${cat.name}"`, 'ok');
 }
 
@@ -7132,16 +7456,18 @@ function upsertCatalogItem({ name, dictCategory, stockCategory, category, unit, 
 }
 
 /* Stock-only upsert (NEVER modifies state.catalog) */
-function upsertStockItem({ name, dictCategory, stockCategory, category, qty, unit, stockNote, status }) {
+function upsertStockItem({ name, expenseCategory, dictCategory, stockCategory, category, qty, unit, stockNote, status }) {
   const now = Date.now();
   const cleanName = String(name || '').trim().replace(/\s+/g, ' ');
   if (!cleanName) return null;
+  const hasExplicitCat = !!(expenseCategory || category || stockCategory || dictCategory);
+  const rawExp = normalizeExpenseCatId(expenseCategory || category || stockCategory || dictCategory || '');
+  const resolvedExpCat = rawExp
+    ? resolveValidExpenseCategoryId(rawExp, null, true)
+    : detectExpenseCategoryForItem(cleanName);
   const resolvedDc = dictCategory
     ? normalizeDictCategory(dictCategory, cleanName)
-    : (category
-        ? normalizeDictCategory(category, cleanName)
-        : normalizeDictCategory(stockCategory, cleanName));
-  const resolvedSc = dictCategoryToStockCategory(resolvedDc);
+    : expenseCategoryToDictCategory(resolvedExpCat, cleanName);
   const resolvedStatus = normalizeStockStatus(status || 'available');
   const rawQty = Number(qty);
   const resolvedQty = (Number.isFinite(rawQty) && rawQty > 0) ? rawQty : null;
@@ -7151,9 +7477,10 @@ function upsertStockItem({ name, dictCategory, stockCategory, category, qty, uni
     item = {
       id: uid('st'),
       name: cleanName,
-      category: resolvedDc,
+      category: resolvedExpCat,
+      expenseCategory: resolvedExpCat,
       dictCategory: resolvedDc,
-      stockCategory: resolvedSc,
+      stockCategory: resolvedExpCat,
       qty: resolvedQty || 1,
       unit: String(unit || 'حبة').trim() || 'حبة',
       stockNote: typeof stockNote === 'string' ? stockNote.trim() : '',
@@ -7164,10 +7491,11 @@ function upsertStockItem({ name, dictCategory, stockCategory, category, qty, uni
     };
     state.stock.push(item);
   } else {
-    if (dictCategory || stockCategory || category || !item.category) {
-      item.category = resolvedDc;
+    if (hasExplicitCat || !item.category) {
+      item.category = resolvedExpCat;
+      item.expenseCategory = resolvedExpCat;
       item.dictCategory = resolvedDc;
-      item.stockCategory = resolvedSc;
+      item.stockCategory = resolvedExpCat;
     }
     if (resolvedQty !== null) item.qty = resolvedQty;
     if (unit) item.unit = String(unit).trim() || item.unit || 'حبة';
@@ -7328,14 +7656,62 @@ function confirmAddPendingItemToCatalog() {
   }
 }
 
-function selectShopAddCat(sc, isManual = false) {
-  const valid = (sc === 'produce' || sc === 'meat' || sc === 'other') ? sc : 'superette';
+function scrollActiveBtnIntoPicker(pickerEl) {
+  if (!pickerEl) return;
+  const activeBtn = pickerEl.querySelector('.dyn-cat-btn.active');
+  if (!activeBtn) return;
+  const btnTop = activeBtn.offsetTop;
+  const btnBottom = btnTop + activeBtn.offsetHeight;
+  const viewTop = pickerEl.scrollTop;
+  const viewBottom = viewTop + pickerEl.clientHeight;
+  if (btnTop < viewTop) {
+    pickerEl.scrollTop = Math.max(0, btnTop - 4);
+  } else if (btnBottom > viewBottom) {
+    pickerEl.scrollTop = btnBottom - pickerEl.clientHeight + 4;
+  }
+}
+
+function renderShopAddCatPicker() {
+  const picker = document.getElementById('shopAddCatPicker');
+  const cats = getRegisteredCategories();
+  shopAddSelectedCat = resolveValidExpenseCategoryId(shopAddSelectedCat, cats);
+  if (picker) {
+    picker.innerHTML = cats.map(c => {
+      const isAct = c.id === shopAddSelectedCat;
+      const safeId = esc(c.id).replace(/'/g, '&#39;');
+      return `<button type="button" class="dyn-cat-btn ${isAct ? 'active' : ''}" data-cat-id="${esc(c.id)}" onclick="selectShopAddCat('${safeId}', true)"><span>${c.icon || '📌'}</span><span>${esc(c.name)}</span></button>`;
+    }).join('');
+    scrollActiveBtnIntoPicker(picker);
+  }
+  const badge = document.getElementById('shopAddCatSelectedBadge');
+  if (badge) {
+    const meta = getExpenseCatDisplayMeta(shopAddSelectedCat, cats);
+    badge.textContent = meta.label;
+  }
+}
+
+function selectShopAddCat(catId, isManual = false) {
+  const cats = getRegisteredCategories();
+  const valid = resolveValidExpenseCategoryId(catId, cats);
   shopAddSelectedCat = valid;
   if (isManual) shopAddCatManual = true;
-  ['superette', 'produce', 'meat', 'other'].forEach(k => {
-    const btn = document.getElementById('shopAddCat-' + k);
-    if (btn) btn.classList.toggle('active', k === valid);
-  });
+  const picker = document.getElementById('shopAddCatPicker');
+  if (picker) {
+    const btns = picker.querySelectorAll('.dyn-cat-btn');
+    if (!btns.length) {
+      renderShopAddCatPicker();
+    } else {
+      btns.forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-cat-id') === valid);
+      });
+      scrollActiveBtnIntoPicker(picker);
+    }
+  }
+  const badge = document.getElementById('shopAddCatSelectedBadge');
+  if (badge) {
+    const meta = getExpenseCatDisplayMeta(valid, cats);
+    badge.textContent = meta.label;
+  }
 }
 
 function onShopAddPriceInput() {
@@ -7360,7 +7736,11 @@ function autoFillShopFromDict(catalogItem = null, forceCat = false) {
     document.getElementById('shopAddPrice').value = cPrice;
   }
   if (forceCat || !shopAddCatManual) {
-    selectShopAddCat(getItemStockCategory(p), false);
+    const stockMatch = findStockItemByName(p.name);
+    const detected = stockMatch
+      ? getItemExpenseCategoryId(stockMatch)
+      : (getItemExpenseCategoryId(p) !== 'other' ? getItemExpenseCategoryId(p) : detectExpenseCategoryForItem(p.name));
+    selectShopAddCat(detected, false);
   }
   document.getElementById('shopAddType').value = getItemPriority(p) === 'optional' ? 'luxury' : 'essential';
 }
@@ -7425,7 +7805,7 @@ function onShopAddNameInput() {
 
   if (!val) {
     shopAddCatManual = false;
-    selectShopAddCat('superette', false);
+    selectShopAddCat(getDefaultExpenseCatId(), false);
     hideShopNameChips();
     return;
   }
@@ -7434,7 +7814,9 @@ function onShopAddNameInput() {
   if (catItem) {
     autoFillShopFromDict(catItem, false);
   } else if (!shopAddCatManual) {
-    selectShopAddCat(detectStockCategory(val), false);
+    const stockMatch = findStockItemByName(val);
+    const detected = stockMatch ? getItemExpenseCategoryId(stockMatch) : detectExpenseCategoryForItem(val);
+    selectShopAddCat(detected, false);
   }
 
   if (val.length < 3) {
@@ -7459,11 +7841,17 @@ function addShoppingItem() {
   const unit = document.getElementById('shopAddUnit').value;
   const enteredPrice = isKitchenPricesHidden() ? 0 : (Number(document.getElementById('shopAddPrice').value) || 0);
   const existingCat = findCatalogItemByName(name);
-  const stockCategory = shopAddCatManual
-    ? shopAddSelectedCat
-    : (existingCat ? getItemStockCategory(existingCat) : detectStockCategory(name));
-  const dictCategory = stockCategoryToDictCategory(stockCategory);
-  const category = dictCategory === 'other' ? 'other' : stockCategoryToExpenseCategory(stockCategory);
+  const existingStock = findStockItemByName(name);
+  const resolvedExpCat = shopAddCatManual
+    ? resolveValidExpenseCategoryId(shopAddSelectedCat)
+    : resolveValidExpenseCategoryId(
+        existingStock
+          ? getItemExpenseCategoryId(existingStock)
+          : (existingCat && getItemExpenseCategoryId(existingCat) !== 'other'
+              ? getItemExpenseCategoryId(existingCat)
+              : detectExpenseCategoryForItem(name))
+      );
+  const dictCategory = expenseCategoryToDictCategory(resolvedExpCat, name);
   const isLuxury = document.getElementById('shopAddType').value === 'luxury';
   const priority = isLuxury ? 'optional' : 'essential';
   const urgentEl = document.getElementById('shopAddUrgent');
@@ -7484,9 +7872,10 @@ function addShoppingItem() {
     catalogId: existingCat ? existingCat.id : null,
     productId: existingCat ? existingCat.id : null,
     name,
+    category: resolvedExpCat,
+    expenseCategory: resolvedExpCat,
     dictCategory,
-    stockCategory,
-    category,
+    stockCategory: resolvedExpCat,
     unit,
     qty,
     price: finalPrice,
@@ -7505,7 +7894,7 @@ function addShoppingItem() {
   shopAddCatManual = false;
   shopAddPriceManual = false;
   hideShopNameChips();
-  selectShopAddCat('superette', false);
+  selectShopAddCat(getDefaultExpenseCatId(), false);
   renderShop();
   scheduleKitchenSync('addShoppingItem');
   if (isUrgent) {
@@ -7524,8 +7913,8 @@ function sendStockToList(stockId) {
     return showToast('راهي ديجا في ليستة القضيان!');
   }
   const catMatch = findCatalogItemByName(s.name);
-  const dc = getItemDictCategory(s);
-  const sc = dictCategoryToStockCategory(dc);
+  const expCat = getItemExpenseCategoryId(s);
+  const dc = expenseCategoryToDictCategory(expCat, s.name);
   const prio = catMatch ? getItemPriority(catMatch) : 'essential';
   const refPrice = catMatch ? (Number(catMatch.price ?? catMatch.lastPrice) || 0) : 0;
   state.shoppingList.push({
@@ -7533,9 +7922,10 @@ function sendStockToList(stockId) {
     catalogId: catMatch ? catMatch.id : null,
     productId: catMatch ? catMatch.id : null,
     name: s.name,
+    category: expCat,
+    expenseCategory: expCat,
     dictCategory: dc,
-    stockCategory: sc,
-    category: dc === 'other' ? 'other' : stockCategoryToExpenseCategory(sc),
+    stockCategory: expCat,
     unit: s.unit || (catMatch && catMatch.unit) || 'حبة',
     qty: 1,
     price: refPrice,
@@ -7559,8 +7949,12 @@ function sendCatalogToList(catalogId) {
   if (isItemInShoppingList(c)) {
     return showToast('راهي ديجا في ليستة القضيان!');
   }
+  const stockMatch = findStockItemByName(c.name);
+  const rawExp = stockMatch
+    ? getItemExpenseCategoryId(stockMatch)
+    : (getItemExpenseCategoryId(c) !== 'other' ? getItemExpenseCategoryId(c) : detectExpenseCategoryForItem(c.name));
+  const expCat = resolveValidExpenseCategoryId(rawExp, null, true);
   const dc = getItemDictCategory(c);
-  const sc = dictCategoryToStockCategory(dc);
   const prio = getItemPriority(c);
   const refPrice = Number(c.price ?? c.lastPrice) || 0;
   state.shoppingList.push({
@@ -7568,9 +7962,10 @@ function sendCatalogToList(catalogId) {
     catalogId: c.id,
     productId: c.id,
     name: c.name,
+    category: expCat,
+    expenseCategory: expCat,
     dictCategory: dc,
-    stockCategory: sc,
-    category: dc === 'other' ? 'other' : stockCategoryToExpenseCategory(sc),
+    stockCategory: expCat,
     unit: c.unit || 'حبة',
     qty: 1,
     price: refPrice,
@@ -7605,12 +8000,13 @@ function updateShopRow(id, field, val) {
     item.updatedAt = now;
     if (isNowChecked) {
       item.urgent = false;
-      const dc = getItemDictCategory(item);
-      const sc = dictCategoryToStockCategory(dc);
+      const expCat = getItemExpenseCategoryId(item);
+      const dc = expenseCategoryToDictCategory(expCat, item.name);
       const prio = getItemPriority(item);
+      item.category = expCat;
+      item.expenseCategory = expCat;
+      item.stockCategory = expCat;
       item.dictCategory = dc;
-      item.stockCategory = sc;
-      item.category = dc === 'other' ? 'other' : stockCategoryToExpenseCategory(sc);
       item.priority = prio;
       item.isLuxury = prio === 'optional';
       const itemPrice = Number(item.price) || 0;
@@ -7619,9 +8015,11 @@ function updateShopRow(id, field, val) {
       item.total = itemPrice * itemQty;
       item.boughtDate = getTodayStr();
 
-      // 1. One-way automatic stock update: add or mark as 'available' in state.stock
+      // 1. One-way automatic stock update: add or mark as 'available' in state.stock preserving exact expense category
       upsertStockItem({
         name: item.name,
+        category: expCat,
+        expenseCategory: expCat,
         dictCategory: dc,
         qty: itemQty,
         unit: item.unit || 'حبة',
@@ -7652,8 +8050,10 @@ function updateShopRow(id, field, val) {
           price: itemPrice,
           priority: prio
         });
-      } else {
+      } else if (isStockCategoryVisible(expCat)) {
         showToast(`✅ "${item.name}" تحوّل للستوك (متوفر)`);
+      } else {
+        showToast(`✅ تم شراء "${item.name}"`);
       }
     } else {
       unqueueBoughtShoppingPush(item.name);
@@ -7719,12 +8119,12 @@ function checkoutShoppingList() {
   const checked = getActiveShoppingList().filter(s => s.checked);
   if (!checked.length) return showToast('كوشي السلع اللي شريتهم أولاً');
   const today = getTodayStr();
-  // Group checked items by expense category while preserving canonical dict category & full stats metadata
+  // Group checked items by their exact registered expense category
   const groups = {};
   checked.forEach(item => {
-    const dc = getItemDictCategory(item);
-    const sc = dictCategoryToStockCategory(dc);
-    const expCat = stockCategoryToExpenseCategory(sc);
+    const rawExpCat = getItemExpenseCategoryId(item);
+    const expCat = resolveValidExpenseCategoryId(rawExpCat);
+    const dc = expenseCategoryToDictCategory(rawExpCat, item.name);
     const prio = getItemPriority(item);
     const catItem = findCatalogItemByName(item.name);
     const qty = Number(item.qty) || 1;
@@ -7741,15 +8141,19 @@ function checkoutShoppingList() {
       price: unitPrice,
       total: lineTotal,
       date: today,
-      category: dc,
-      stockCategory: sc,
+      category: expCat,
+      expenseCategory: expCat,
+      dictCategory: dc,
+      stockCategory: rawExpCat,
       priority: prio,
       isLuxury: prio === 'optional'
     });
 
-    // 1. Update stock (available)
+    // 1. Update stock (available) preserving exact expense category
     upsertStockItem({
       name: item.name,
+      category: rawExpCat,
+      expenseCategory: rawExpCat,
       dictCategory: dc,
       qty,
       unit: item.unit || 'حبة',
@@ -7800,14 +8204,57 @@ function checkoutShoppingList() {
 }
 
 /* Direct Add to Stock Modal (NEVER touches state.catalog) */
-function selectStockAddCat(sc, isManual = false) {
-  const valid = (sc === 'produce' || sc === 'meat' || sc === 'other') ? sc : 'superette';
+function getStockPickerCategories(includeCatId = null) {
+  const configured = getStockVisibleCategories();
+  const base = configured.length
+    ? configured.slice()
+    : getRegisteredCategories().map(c => getExpenseCatDisplayMeta(c.id));
+  if (includeCatId) {
+    const norm = normalizeExpenseCatId(includeCatId);
+    if (norm && !base.some(c => c.id === norm)) {
+      base.push(getExpenseCatDisplayMeta(norm));
+    }
+  }
+  return base;
+}
+
+function renderStockAddCatPicker() {
+  const picker = document.getElementById('stockAddCatPicker');
+  const opts = getStockPickerCategories();
+  const normSel = normalizeExpenseCatId(stockAddSelectedCat);
+  if (!opts.some(c => c.id === normSel)) {
+    stockAddSelectedCat = opts.length ? opts[0].id : getDefaultExpenseCatId();
+  } else {
+    stockAddSelectedCat = normSel;
+  }
+  if (!picker) return;
+  picker.innerHTML = opts.map(c => {
+    const isAct = c.id === stockAddSelectedCat;
+    const safeId = esc(c.id).replace(/'/g, '&#39;');
+    return `<button type="button" class="dyn-cat-btn ${isAct ? 'active' : ''}" data-cat-id="${esc(c.id)}" onclick="selectStockAddCat('${safeId}', true)"><span>${c.icon}</span><span>${esc(c.name)}</span></button>`;
+  }).join('');
+  scrollActiveBtnIntoPicker(picker);
+}
+
+function selectStockAddCat(catId, isManual = false) {
+  const opts = getStockPickerCategories();
+  const norm = normalizeExpenseCatId(catId);
+  const matched = opts.find(c => c.id === norm);
+  const valid = matched ? matched.id : (opts.length ? opts[0].id : getDefaultExpenseCatId());
   stockAddSelectedCat = valid;
   if (isManual) stockAddCatManual = true;
-  ['superette', 'produce', 'meat', 'other'].forEach(k => {
-    const btn = document.getElementById('stockAddCat-' + k);
-    if (btn) btn.classList.toggle('active', k === valid);
-  });
+  const picker = document.getElementById('stockAddCatPicker');
+  if (picker) {
+    const btns = picker.querySelectorAll('.dyn-cat-btn');
+    if (!btns.length) {
+      renderStockAddCatPicker();
+    } else {
+      btns.forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-cat-id') === valid);
+      });
+      scrollActiveBtnIntoPicker(picker);
+    }
+  }
 }
 
 function selectStockAddStatus(st) {
@@ -7843,7 +8290,14 @@ function applyStockChipSuggestion(catalogId) {
   if (!item) return;
   const nameInp = document.getElementById('stockAddName');
   if (nameInp) nameInp.value = item.name;
-  selectStockAddCat(getItemStockCategory(item), false);
+  const stockMatch = findStockItemByName(item.name);
+  const detected = stockMatch
+    ? getItemExpenseCategoryId(stockMatch)
+    : (getItemExpenseCategoryId(item) !== 'other' ? getItemExpenseCategoryId(item) : detectExpenseCategoryForItem(item.name));
+  const opts = getStockPickerCategories();
+  if (opts.some(c => c.id === detected)) {
+    selectStockAddCat(detected, false);
+  }
   const unitEl = document.getElementById('stockAddUnit');
   if (unitEl && item.unit) {
     setStockUnitSelectValue(unitEl, item.unit);
@@ -7896,9 +8350,10 @@ function onStockAddNameInput() {
   const val = (document.getElementById('stockAddName').value || '').trim();
   clearTimeout(stockChipsDebounceTimer);
 
+  const opts = getStockPickerCategories();
   if (!val) {
     stockAddCatManual = false;
-    selectStockAddCat('superette', false);
+    selectStockAddCat(opts.length ? opts[0].id : getDefaultExpenseCatId(), false);
     hideStockNameChips();
     return;
   }
@@ -7907,7 +8362,14 @@ function onStockAddNameInput() {
   const existingCat = !existingStock ? findCatalogItemByName(val) : null;
   const hint = existingStock || existingCat;
   if (!stockAddCatManual) {
-    selectStockAddCat(hint ? getItemStockCategory(hint) : detectStockCategory(val), false);
+    const detected = existingStock
+      ? getItemExpenseCategoryId(existingStock)
+      : (existingCat && getItemExpenseCategoryId(existingCat) !== 'other'
+          ? getItemExpenseCategoryId(existingCat)
+          : detectExpenseCategoryForItem(val));
+    if (opts.some(c => c.id === detected)) {
+      selectStockAddCat(detected, false);
+    }
   }
   const unitEl = document.getElementById('stockAddUnit');
   if (unitEl && hint && hint.unit) {
@@ -7938,7 +8400,12 @@ function openAddStockModal() {
   if (qtyEl) qtyEl.value = '1';
   if (unitEl) unitEl.value = 'حبة';
   document.getElementById('stockAddNote').value = '';
-  const initialCat = (stockFilter !== 'all') ? stockFilter : 'superette';
+  const opts = getStockPickerCategories();
+  const initialCat = (stockFilter !== 'all' && opts.some(c => c.id === stockFilter))
+    ? stockFilter
+    : (opts.length ? opts[0].id : getDefaultExpenseCatId());
+  stockAddSelectedCat = initialCat;
+  renderStockAddCatPicker();
   selectStockAddCat(initialCat, false);
   selectStockAddStatus('available');
   document.getElementById('stockAddModal').classList.add('open');
@@ -7956,14 +8423,18 @@ function saveDirectStockItem() {
   const unit = (document.getElementById('stockAddUnit')?.value || 'حبة').trim() || 'حبة';
   const note = (document.getElementById('stockAddNote').value || '').trim();
   const existing = findStockItemByName(cleanName);
-  const sc = stockAddCatManual
-    ? stockAddSelectedCat
-    : (existing ? getItemStockCategory(existing) : detectStockCategory(cleanName));
-  const dc = stockCategoryToDictCategory(sc);
+  const opts = getStockPickerCategories();
+  const autoExp = existing ? getItemExpenseCategoryId(existing) : detectExpenseCategoryForItem(cleanName);
+  const resolvedExpCat = stockAddCatManual
+    ? resolveValidExpenseCategoryId(stockAddSelectedCat, null, true)
+    : (opts.some(c => c.id === autoExp) ? autoExp : resolveValidExpenseCategoryId(stockAddSelectedCat, null, true));
+  const dc = expenseCategoryToDictCategory(resolvedExpCat, cleanName);
   const status = stockAddSelectedStatus === 'low' ? 'low' : 'available';
 
   upsertStockItem({
     name: cleanName,
+    category: resolvedExpCat,
+    expenseCategory: resolvedExpCat,
     dictCategory: dc,
     qty,
     unit,
@@ -7979,13 +8450,42 @@ function saveDirectStockItem() {
 }
 
 /* Edit / Delete Stock Item Modal (NEVER touches state.catalog) */
-function selectStockEditCat(sc) {
-  const valid = (sc === 'produce' || sc === 'meat' || sc === 'other') ? sc : 'superette';
+function renderStockEditCatPicker(includeCatId = null) {
+  const picker = document.getElementById('stockEditCatPicker');
+  const opts = getStockPickerCategories(includeCatId || stockEditSelectedCat);
+  const normSel = normalizeExpenseCatId(stockEditSelectedCat);
+  if (!opts.some(c => c.id === normSel)) {
+    stockEditSelectedCat = opts.length ? opts[0].id : getDefaultExpenseCatId();
+  } else {
+    stockEditSelectedCat = normSel;
+  }
+  if (!picker) return;
+  picker.innerHTML = opts.map(c => {
+    const isAct = c.id === stockEditSelectedCat;
+    const safeId = esc(c.id).replace(/'/g, '&#39;');
+    return `<button type="button" class="dyn-cat-btn ${isAct ? 'active' : ''}" data-cat-id="${esc(c.id)}" onclick="selectStockEditCat('${safeId}')"><span>${c.icon}</span><span>${esc(c.name)}</span></button>`;
+  }).join('');
+  scrollActiveBtnIntoPicker(picker);
+}
+
+function selectStockEditCat(catId) {
+  const opts = getStockPickerCategories(catId);
+  const norm = normalizeExpenseCatId(catId);
+  const matched = opts.find(c => c.id === norm);
+  const valid = matched ? matched.id : (opts.length ? opts[0].id : getDefaultExpenseCatId());
   stockEditSelectedCat = valid;
-  ['superette', 'produce', 'meat', 'other'].forEach(k => {
-    const btn = document.getElementById('stockEditCat-' + k);
-    if (btn) btn.classList.toggle('active', k === valid);
-  });
+  const picker = document.getElementById('stockEditCatPicker');
+  if (picker) {
+    const btns = picker.querySelectorAll('.dyn-cat-btn');
+    if (!btns.length) {
+      renderStockEditCatPicker(valid);
+    } else {
+      btns.forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-cat-id') === valid);
+      });
+      scrollActiveBtnIntoPicker(picker);
+    }
+  }
 }
 
 function openEditStockModal(stockId) {
@@ -8001,7 +8501,10 @@ function openEditStockModal(stockId) {
     unitEl.value = hasOpt ? s.unit : 'حبة';
   }
   document.getElementById('stockEditNote').value = s.stockNote || '';
-  selectStockEditCat(getItemStockCategory(s));
+  const curCat = getItemExpenseCategoryId(s);
+  stockEditSelectedCat = curCat;
+  renderStockEditCatPicker(curCat);
+  selectStockEditCat(curCat);
   document.getElementById('stockEditModal').classList.add('open');
 }
 
@@ -8016,13 +8519,14 @@ function saveEditStockItem() {
     return showToast('⚠️ كاين منتج آخر بنفس الاسم في الستوك');
   }
 
-  const sc = stockEditSelectedCat || detectStockCategory(cleanName);
-  const dc = stockCategoryToDictCategory(sc);
+  const expCat = resolveValidExpenseCategoryId(stockEditSelectedCat || detectExpenseCategoryForItem(cleanName), null, true);
+  const dc = expenseCategoryToDictCategory(expCat, cleanName);
   const qtyVal = Number(document.getElementById('stockEditQty')?.value);
   s.name = cleanName;
-  s.category = dc;
+  s.category = expCat;
+  s.expenseCategory = expCat;
   s.dictCategory = dc;
-  s.stockCategory = sc;
+  s.stockCategory = expCat;
   s.qty = (Number.isFinite(qtyVal) && qtyVal > 0) ? qtyVal : 1;
   s.unit = (document.getElementById('stockEditUnit')?.value || s.unit || 'حبة').trim() || 'حبة';
   s.stockNote = (document.getElementById('stockEditNote').value || '').trim();
@@ -8032,6 +8536,114 @@ function saveEditStockItem() {
   renderShop();
   scheduleKitchenSync('editStockItem');
   showToast('✅ تم تعديل المنتج في الستوك');
+}
+
+/* Kitchen Stock Visible Categories Config Modal */
+function openStockCatsConfigModal(source = 'stock') {
+  stockCatsConfigSource = source || 'stock';
+  renderStockCatsConfigModal();
+  const modal = document.getElementById('stockCatsConfigModal');
+  if (modal) modal.classList.add('open');
+}
+
+function renderStockCatsConfigModal() {
+  const listEl = document.getElementById('stockCatsConfigList');
+  if (!listEl) return;
+  const cats = getRegisteredCategories();
+  const visibleSet = new Set(getStockVisibleCategoryIds());
+  const activeStock = getActiveStock();
+  const stockCounts = {};
+  activeStock.forEach(s => {
+    const cid = getItemExpenseCategoryId(s, cats);
+    stockCounts[cid] = (stockCounts[cid] || 0) + 1;
+  });
+
+  const rows = cats.map(c => ({
+    id: c.id,
+    icon: c.icon || '📌',
+    name: c.name || c.id,
+    count: stockCounts[c.id] || 0,
+    enabled: visibleSet.has(c.id)
+  }));
+
+  // Include legacy 'other' only if items exist in it or it is currently enabled
+  if (!cats.some(c => c && c.id === 'other') && ((stockCounts.other || 0) > 0 || visibleSet.has('other'))) {
+    rows.push({
+      id: 'other',
+      icon: '📦',
+      name: 'سلع أخرى',
+      count: stockCounts.other || 0,
+      enabled: visibleSet.has('other')
+    });
+  }
+
+  listEl.innerHTML = rows.map(r => {
+    const safeId = esc(r.id).replace(/'/g, '&#39;');
+    const countLabel = r.count > 0
+      ? `<div class="stock-cat-config-count">${r.count} ${r.count === 1 ? 'منتج في الستوك' : 'منتجات في الستوك'}</div>`
+      : '';
+    return `
+      <label class="stock-cat-config-row ${r.enabled ? 'is-enabled' : ''}">
+        <div class="stock-cat-config-left">
+          <div class="stock-cat-config-ico">${r.icon}</div>
+          <div style="min-width:0;">
+            <div class="stock-cat-config-name">${esc(r.name)}</div>
+            ${countLabel}
+          </div>
+        </div>
+        <input type="checkbox" class="switch" ${r.enabled ? 'checked' : ''} onchange="toggleStockVisibleCategory('${safeId}', this.checked)" />
+      </label>
+    `;
+  }).join('');
+}
+
+function applyStockVisibleCategoriesUpdate(nextIds) {
+  const cats = getRegisteredCategories();
+  const cleaned = normalizeStockVisibleCategories(nextIds, cats, getActiveStock());
+  state.settings.stockVisibleCategories = cleaned;
+  state.settings.stockVisibleCategoriesUpdatedAt = Date.now();
+  if (stockFilter !== 'all' && !cleaned.includes(stockFilter)) {
+    stockFilter = 'all';
+  }
+  saveState();
+  renderStockCatsConfigModal();
+  renderStock();
+  if (document.getElementById('stockAddModal')?.classList.contains('open')) {
+    renderStockAddCatPicker();
+  }
+  if (document.getElementById('stockEditModal')?.classList.contains('open')) {
+    renderStockEditCatPicker(stockEditSelectedCat);
+  }
+  scheduleKitchenSync('stockVisibleCats');
+}
+
+function toggleStockVisibleCategory(catId, isEnabled) {
+  const norm = normalizeExpenseCatId(catId);
+  if (!norm) return;
+  const current = new Set(getStockVisibleCategoryIds());
+  if (typeof isEnabled === 'boolean') {
+    if (isEnabled) current.add(norm);
+    else current.delete(norm);
+  } else {
+    if (current.has(norm)) current.delete(norm);
+    else current.add(norm);
+  }
+  applyStockVisibleCategoriesUpdate(Array.from(current));
+}
+
+function applyStockCatsPreset(mode) {
+  const cats = getRegisteredCategories();
+  if (mode === 'all') {
+    const allIds = cats.map(c => c.id);
+    const hasOther = getActiveStock().some(s => getItemExpenseCategoryId(s, cats) === 'other');
+    if (hasOther && !allIds.includes('other')) allIds.push('other');
+    applyStockVisibleCategoriesUpdate(allIds);
+  } else if (mode === 'none') {
+    applyStockVisibleCategoriesUpdate([]);
+  } else {
+    const defaults = getDefaultStockVisibleCategories(cats, null);
+    applyStockVisibleCategoriesUpdate(defaults);
+  }
 }
 
 function deleteProductFromModal() {
@@ -8162,10 +8774,16 @@ function deleteCatalogItem(catalogId) {
 /* =========================
    9A. MULTI-SELECT & BULK DELETE (STOCK + CATALOG) + CLEAR ALL STOCK
    ========================= */
+function getConfiguredStockItems() {
+  const visibleSet = new Set(getStockVisibleCategoryIds());
+  if (!visibleSet.size) return [];
+  return getActiveStock().filter(s => visibleSet.has(getItemExpenseCategoryId(s)));
+}
+
 function getVisibleStockItems() {
-  const active = getActiveStock();
-  if (stockFilter === 'all') return active;
-  return active.filter(s => getItemStockCategory(s) === stockFilter);
+  const configured = getConfiguredStockItems();
+  if (stockFilter === 'all') return configured;
+  return configured.filter(s => getItemExpenseCategoryId(s) === stockFilter);
 }
 
 function getVisibleCatalogItems() {
@@ -8180,7 +8798,7 @@ function getVisibleCatalogItems() {
 
 function toggleStockSelectMode(forceVal) {
   const next = typeof forceVal === 'boolean' ? forceVal : !stockSelectMode;
-  if (next && !getActiveStock().length) {
+  if (next && !getConfiguredStockItems().length) {
     showToast('الستوك فارغ حالياً');
     return;
   }
@@ -8209,7 +8827,7 @@ function toggleSelectAllVisibleStock() {
 }
 
 function bulkDeleteSelectedStock() {
-  const activeIds = new Set(getActiveStock().map(s => s.id));
+  const activeIds = new Set(getConfiguredStockItems().map(s => s.id));
   const toDelete = Array.from(stockSelectedIds).filter(id => activeIds.has(id));
   if (!toDelete.length) return;
   if (!confirm(`هل تريد حذف ${toDelete.length} منتج من الستوك؟\nالقاموس والأسعار سيبقون محفوظين بدون أي تغيير.`)) return;
@@ -8235,14 +8853,15 @@ function bulkDeleteSelectedStock() {
 }
 
 function clearAllStock() {
-  const active = getActiveStock();
-  if (!active.length) return showToast('الستوك راهو فارغ ديجا');
-  if (!confirm('هل تريد تفريغ كامل الستوك؟ القاموس والأسعار سيبقون محفوظين')) return;
-  if (!confirm(`تأكيد نهائي: سيتم حذف جميع المنتجات (${active.length}) من الستوك الآن، بينما القاموس والأسعار سيبقون محفوظين كما هم. متابعة؟`)) return;
+  const configured = getConfiguredStockItems();
+  if (!configured.length) return showToast('الستوك راهو فارغ ديجا');
+  if (!confirm('هل تريد تفريغ المنتجات المعروضة في الستوك؟ القاموس والأسعار سيبقون محفوظين')) return;
+  if (!confirm(`تأكيد نهائي: سيتم حذف (${configured.length}) منتج من الفئات المعروضة في الستوك الآن، بينما القاموس والأسعار سيبقون محفوظين كما هم. متابعة؟`)) return;
 
+  const targetIds = new Set(configured.map(s => s.id));
   const now = Date.now();
   (state.stock || []).forEach(s => {
-    if (s && !s.deleted) {
+    if (s && !s.deleted && targetIds.has(s.id)) {
       s.deleted = true;
       s.updatedAt = now;
     }
@@ -8252,7 +8871,7 @@ function clearAllStock() {
   saveState();
   renderShop();
   scheduleKitchenSync('clearAllStock');
-  showToast('🧹 تم تفريغ الستوك بالكامل (القاموس والأسعار محفوظين)', 'ok');
+  showToast('🧹 تم تفريغ الستوك (القاموس والأسعار محفوظين)', 'ok');
 }
 
 function toggleDictSelectMode(forceVal) {
@@ -8638,53 +9257,86 @@ function renderShop() {
   else if (activeShopTab === 'stats') renderFoodStats();
 }
 
-function renderStockCategoryFilterBar(containerId, items, activeFilter, handlerName) {
-  const el = document.getElementById(containerId);
-  if (!el) return;
-  const counts = { all: items.length, superette: 0, produce: 0, meat: 0, other: 0 };
-  items.forEach(it => {
-    const sc = getItemStockCategory(it);
-    counts[sc] = (counts[sc] || 0) + 1;
+function buildOrderedCategoryMetasForItems(items, explicitAllowedCats = null) {
+  const cats = getRegisteredCategories();
+  if (Array.isArray(explicitAllowedCats)) {
+    return explicitAllowedCats.slice();
+  }
+  const presentIds = new Set();
+  (items || []).forEach(it => {
+    const cid = getItemExpenseCategoryId(it, cats);
+    if (cid) presentIds.add(cid);
   });
-  const chips = [
-    { id: 'all', label: 'الكل', count: counts.all },
-    { id: 'superette', label: '🛒 السوبيرات', count: counts.superette },
-    { id: 'produce', label: '🥬 الخضر والفواكه', count: counts.produce },
-    { id: 'meat', label: '🥩 اللحوم', count: counts.meat },
-    { id: 'other', label: '📦 سلع أخرى', count: counts.other }
-  ];
-  el.innerHTML = chips.map(c =>
-    `<button type="button" class="chip ${activeFilter === c.id ? 'active' : ''}" onclick="${handlerName}('${c.id}')">${c.label} <span class="chip-cnt">(${c.count})</span></button>`
-  ).join('');
+  const ordered = [];
+  const seen = new Set();
+  cats.forEach(c => {
+    if (c && presentIds.has(c.id)) {
+      seen.add(c.id);
+      ordered.push(getExpenseCatDisplayMeta(c.id, cats));
+    }
+  });
+  presentIds.forEach(cid => {
+    if (!seen.has(cid)) {
+      seen.add(cid);
+      ordered.push(getExpenseCatDisplayMeta(cid, cats));
+    }
+  });
+  return ordered;
 }
 
-function renderGroupedByStockCategory(items, activeFilter, renderItemFn) {
+function renderDynamicCategoryFilterBar(containerId, items, activeFilter, handlerName, explicitCats = null) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  const cats = getRegisteredCategories();
+  const counts = {};
+  (items || []).forEach(it => {
+    const cid = getItemExpenseCategoryId(it, cats);
+    counts[cid] = (counts[cid] || 0) + 1;
+  });
+  const catMetas = buildOrderedCategoryMetasForItems(items, explicitCats);
+  const chips = [
+    { id: 'all', label: 'الكل', count: (items || []).length },
+    ...catMetas.map(m => ({ id: m.id, label: m.label, count: counts[m.id] || 0 }))
+  ];
+  el.innerHTML = chips.map(c => {
+    const safeId = esc(c.id).replace(/'/g, '&#39;');
+    return `<button type="button" class="chip ${activeFilter === c.id ? 'active' : ''}" onclick="${handlerName}('${safeId}')">${esc(c.label)} <span class="chip-cnt">(${c.count})</span></button>`;
+  }).join('');
+}
+
+function renderGroupedByExpenseCategory(items, activeFilter, renderItemFn, orderedCatMetas = null) {
+  const cats = getRegisteredCategories();
   if (activeFilter !== 'all') {
-    const filtered = items.filter(it => getItemStockCategory(it) === activeFilter);
+    const filtered = (items || []).filter(it => getItemExpenseCategoryId(it, cats) === activeFilter);
     if (!filtered.length) return '';
     return filtered.map(renderItemFn).join('');
   }
-  const buckets = { superette: [], produce: [], meat: [], other: [] };
-  items.forEach(it => {
-    const sc = getItemStockCategory(it);
-    if (!buckets[sc]) buckets.other.push(it);
-    else buckets[sc].push(it);
+  const buckets = new Map();
+  (items || []).forEach(it => {
+    const cid = getItemExpenseCategoryId(it, cats);
+    if (!buckets.has(cid)) buckets.set(cid, []);
+    buckets.get(cid).push(it);
   });
-  return STOCK_CATEGORIES
-    .filter(cat => buckets[cat.id] && buckets[cat.id].length > 0)
-    .map(cat => `
-      <div class="sec-group">
-        <div class="sec-group-head">
-          <span>${cat.label}</span>
-          <span class="sec-group-count">${buckets[cat.id].length}</span>
+  const metas = buildOrderedCategoryMetasForItems(items, orderedCatMetas);
+  return metas
+    .filter(meta => buckets.has(meta.id) && buckets.get(meta.id).length > 0)
+    .map(meta => {
+      const list = buckets.get(meta.id);
+      return `
+        <div class="sec-group">
+          <div class="sec-group-head">
+            <span>${esc(meta.label)}</span>
+            <span class="sec-group-count">${list.length}</span>
+          </div>
+          ${list.map(renderItemFn).join('')}
         </div>
-        ${buckets[cat.id].map(renderItemFn).join('')}
-      </div>
-    `).join('');
+      `;
+    }).join('');
 }
 
 function setShopListFilter(f) {
-  shopListFilter = (f === 'superette' || f === 'produce' || f === 'meat' || f === 'other') ? f : 'all';
+  const norm = normalizeExpenseCatId(f);
+  shopListFilter = (!norm || norm === 'all') ? 'all' : norm;
   renderShopList();
 }
 
@@ -8692,20 +9344,23 @@ function renderShopList() {
   const kitchen = isKitchenMode();
   const hidePrices = isKitchenPricesHidden();
   const activeList = getActiveShoppingList();
-  const activeStock = getActiveStock();
+  const configuredStock = getConfiguredStockItems();
   const activeCatalog = getActiveCatalog();
+
+  // Always keep dynamic category picker synchronized with all registered expense categories
+  renderShopAddCatPicker();
 
   const priceWrap = document.getElementById('shopAddPriceWrap');
   if (priceWrap) priceWrap.style.display = hidePrices ? 'none' : 'block';
 
-  // Smart suggestions: low/out items from stock + overdue cycle items from catalog (deduplicated by name)
+  // Smart suggestions: low/out items from configured stock + overdue cycle items from catalog (deduplicated by name)
   const seenSug = new Set();
   const suggestions = [];
   const availableStockNorms = new Set(
-    activeStock.filter(s => normalizeStockStatus(s.status) === 'available').map(s => _normalizeDetectText(s.name))
+    configuredStock.filter(s => normalizeStockStatus(s.status) === 'available').map(s => _normalizeDetectText(s.name))
   );
 
-  activeStock.forEach(s => {
+  configuredStock.forEach(s => {
     const st = normalizeStockStatus(s.status);
     if (st !== 'out' && st !== 'low') return;
     if (isItemInShoppingList(s)) return;
@@ -8757,7 +9412,11 @@ function renderShopList() {
     totalEstEl.textContent = 'تقديري: ' + fmt(totalEst);
   }
 
-  renderStockCategoryFilterBar('shopListFilterChips', activeList, shopListFilter, 'setShopListFilter');
+  const listCatMetas = buildOrderedCategoryMetasForItems(activeList);
+  if (shopListFilter !== 'all' && !listCatMetas.some(m => m.id === shopListFilter)) {
+    shopListFilter = 'all';
+  }
+  renderDynamicCategoryFilterBar('shopListFilterChips', activeList, shopListFilter, 'setShopListFilter', listCatMetas);
 
   const container = document.getElementById('shopListContainer');
   if (!activeList.length) {
@@ -8769,7 +9428,7 @@ function renderShopList() {
   }
 
   const renderRow = (item) => {
-    const dcMeta = getDictCategoryMeta(getItemDictCategory(item));
+    const catMeta = getExpenseCatDisplayMeta(getItemExpenseCategoryId(item));
     const isLux = getItemPriority(item) === 'optional';
     return `
     <div class="shop-row ${item.checked ? 'checked' : (item.urgent ? 'urgent' : '')}">
@@ -8777,7 +9436,7 @@ function renderShopList() {
         <label style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:800;cursor:pointer;flex:1;min-width:0;">
           <input type="checkbox" ${item.checked ? 'checked' : ''} style="width:20px;height:20px;accent-color:#059669;flex-shrink:0;" onchange="updateShopRow('${item.id}','checked',this.checked)" />
           <span style="word-break:break-word;">${esc(item.name)}</span>
-          <span class="type-mini-badge">${dcMeta.label}</span>
+          <span class="type-mini-badge">${esc(catMeta.label)}</span>
           ${item.checked ? `<span class="tag tag-ok">✓ تم الشراء</span>` : `${item.urgent ? `<span class="tag tag-urgent">🚨 عاجل</span>` : ''}<span class="tag ${isLux ? 'tag-lux' : 'tag-ess'}">${isLux ? 'كماليات' : 'أساسي'}</span>`}
         </label>
         <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
@@ -8803,9 +9462,9 @@ function renderShopList() {
   `;
   };
 
-  const groupedHtml = renderGroupedByStockCategory(activeList, shopListFilter, renderRow);
+  const groupedHtml = renderGroupedByExpenseCategory(activeList, shopListFilter, renderRow, listCatMetas);
   if (!groupedHtml) {
-    const meta = getStockCategoryMeta(shopListFilter);
+    const meta = getExpenseCatDisplayMeta(shopListFilter);
     container.innerHTML = `<div class="empty-state"><div class="big">${meta.icon}</div>ما كاين حتى سلعة في نوع <b>${esc(meta.label)}</b> حالياً.</div>`;
   } else {
     container.innerHTML = groupedHtml;
@@ -8818,10 +9477,10 @@ function renderShopList() {
     bar.style.display = 'block';
     if (!kitchen && !hidePrices) {
       const chTotal = checked.reduce((a, s) => a + (Number(s.qty)||1) * (Number(s.price)||0), 0);
-      document.getElementById('shopCheckedSummary').textContent = `✅ تم شراء ${checked.length} سلعة (تحوّلت للستوك) — المجموع: ${fmt(chTotal)}`;
+      document.getElementById('shopCheckedSummary').textContent = `✅ تم شراء ${checked.length} سلعة — المجموع: ${fmt(chTotal)}`;
       if (expBtn) expBtn.style.display = 'block';
     } else {
-      document.getElementById('shopCheckedSummary').textContent = `✅ تم شراء ${checked.length} سلعة وتحويلها للستوك (متوفر)`;
+      document.getElementById('shopCheckedSummary').textContent = `✅ تم شراء ${checked.length} سلعة`;
       if (expBtn) expBtn.style.display = 'none';
     }
   } else {
@@ -8830,13 +9489,29 @@ function renderShopList() {
 }
 
 function setStockFilter(f) {
-  stockFilter = (f === 'superette' || f === 'produce' || f === 'meat' || f === 'other') ? f : 'all';
+  const norm = normalizeExpenseCatId(f);
+  const visibleIds = getStockVisibleCategoryIds();
+  stockFilter = (norm && norm !== 'all' && visibleIds.includes(norm)) ? norm : 'all';
   renderStock();
 }
 
 function renderStock() {
   const el = document.getElementById('stockContainer');
-  const activeStock = getActiveStock();
+  const allActiveStock = getActiveStock();
+  const visibleCats = getStockVisibleCategories();
+  const visibleCatIds = new Set(visibleCats.map(c => c.id));
+  const configuredStock = allActiveStock.filter(s => visibleCatIds.has(getItemExpenseCategoryId(s)));
+  const hiddenCount = Math.max(0, allActiveStock.length - configuredStock.length);
+
+  const configBtn = document.getElementById('stockCatsConfigBtn');
+  if (configBtn) {
+    configBtn.textContent = `⚙️ الفئات (${visibleCats.length})`;
+  }
+
+  if (stockFilter !== 'all' && !visibleCatIds.has(stockFilter)) {
+    stockFilter = 'all';
+  }
+
   const toggleBtn = document.getElementById('stockMultiSelectBtn');
   const barEl = document.getElementById('stockMultiSelectBar');
   const clearFooterEl = document.getElementById('stockClearFooter');
@@ -8852,29 +9527,29 @@ function renderStock() {
     }
   }
 
-  if (!activeStock.length && stockSelectMode) {
+  if (!configuredStock.length && stockSelectMode) {
     stockSelectMode = false;
     stockSelectedIds.clear();
   }
 
   // Prune any stale IDs from selection set
-  const activeIdSet = new Set(activeStock.map(s => s.id));
-  stockSelectedIds.forEach(id => { if (!activeIdSet.has(id)) stockSelectedIds.delete(id); });
+  const configuredIdSet = new Set(configuredStock.map(s => s.id));
+  stockSelectedIds.forEach(id => { if (!configuredIdSet.has(id)) stockSelectedIds.delete(id); });
 
   if (toggleBtn) {
-    toggleBtn.style.display = activeStock.length ? 'inline-flex' : 'none';
+    toggleBtn.style.display = configuredStock.length ? 'inline-flex' : 'none';
     toggleBtn.classList.toggle('active', stockSelectMode);
     toggleBtn.textContent = stockSelectMode ? '✕ إنهاء التحديد' : '☑️ تحديد متعدد';
   }
   if (clearFooterEl) {
-    clearFooterEl.style.display = activeStock.length ? 'flex' : 'none';
+    clearFooterEl.style.display = configuredStock.length ? 'flex' : 'none';
   }
 
-  renderStockCategoryFilterBar('stockFilterChips', activeStock, stockFilter, 'setStockFilter');
+  renderDynamicCategoryFilterBar('stockFilterChips', configuredStock, stockFilter, 'setStockFilter', visibleCats);
 
   // Render sticky multi-select toolbar when active
   if (barEl) {
-    if (stockSelectMode && activeStock.length) {
+    if (stockSelectMode && configuredStock.length) {
       const visible = getVisibleStockItems();
       const allVisSelected = visible.length > 0 && visible.every(s => stockSelectedIds.has(s.id));
       const selCount = stockSelectedIds.size;
@@ -8894,8 +9569,17 @@ function renderStock() {
     }
   }
 
-  if (!activeStock.length) {
-    el.innerHTML = `<div class="empty-state"><div class="big">🏠</div>الستوك فارغ حالياً.<br/>اضغط على <b>➕ إضافة للستوك</b> الفوق باش تزيد واش راهو كاين في الكوزينة.</div>`;
+  if (!visibleCats.length) {
+    el.innerHTML = `<div class="empty-state"><div class="big">⚙️</div>لم يتم تفعيل أي فئة للعرض في الستوك حالياً.<br/><button type="button" class="btn btn-primary btn-sm" style="margin-top:10px;" onclick="openStockCatsConfigModal()">⚙️ اختيار فئات الستوك</button></div>`;
+    return;
+  }
+
+  if (!configuredStock.length) {
+    if (hiddenCount > 0) {
+      el.innerHTML = `<div class="empty-state"><div class="big">🏠</div>ما كاين حتى منتج ضمن الفئات المختارة حالياً.<br/><span class="muted" style="font-size:12px;">توجد ${hiddenCount} منتجات في فئات أخرى مخفية.</span><br/><button type="button" class="btn btn-soft btn-sm" style="margin-top:10px;" onclick="openStockCatsConfigModal()">⚙️ تخصيص فئات الستوك</button></div>`;
+    } else {
+      el.innerHTML = `<div class="empty-state"><div class="big">🏠</div>الستوك فارغ حالياً.<br/>اضغط على <b>➕ إضافة للستوك</b> الفوق باش تزيد واش راهو كاين في الكوزينة.</div>`;
+    }
     return;
   }
 
@@ -8945,9 +9629,9 @@ function renderStock() {
     `;
   };
 
-  const groupedHtml = renderGroupedByStockCategory(activeStock, stockFilter, renderStockLine);
+  const groupedHtml = renderGroupedByExpenseCategory(configuredStock, stockFilter, renderStockLine, visibleCats);
   if (!groupedHtml) {
-    const meta = getStockCategoryMeta(stockFilter);
+    const meta = getExpenseCatDisplayMeta(stockFilter);
     el.innerHTML = `<div class="empty-state"><div class="big">${meta.icon}</div>ما كاين حتى منتج في نوع <b>${esc(meta.label)}</b> حالياً.</div>`;
   } else {
     el.innerHTML = groupedHtml;
@@ -11041,7 +11725,7 @@ function normalizeIngredientKey(name) {
 }
 
 function getAvailableKitchenIngredients() {
-  return getActiveStock()
+  return getConfiguredStockItems()
     .filter(s => {
       const status = normalizeStockStatus(s.status);
       if (status === 'out') return false;
@@ -15351,9 +16035,11 @@ function commitDarjaQuickExpenses() {
     });
 
     if (darjaQuickSyncStock && (it.addToStock || isFoodExpenseCategory(catId))) {
-      // 1. Add/update in Stock (status: 'available')
+      // 1. Add/update in Stock (status: 'available') preserving exact expense category
       upsertStockItem({
         name: cleanName,
+        category: catId,
+        expenseCategory: catId,
         dictCategory: dc,
         qty,
         unit: it.unit || 'حبة',
@@ -17247,7 +17933,55 @@ function mergeWeeklyCapLWW(localCapMeta, remoteCapMeta, isAdmin, now = Date.now(
   return loc || { weeklyGroceryCap: 0, updatedAt: 0 };
 }
 
+function sanitizeCategoriesMetaForSync(cats) {
+  if (!Array.isArray(cats)) return [];
+  return cats
+    .filter(c => c && typeof c === 'object' && String(c.id || '').trim())
+    .map(c => ({
+      id: String(c.id).trim(),
+      name: String(c.name || c.id).trim(),
+      icon: String(c.icon || '📌').trim() || '📌',
+      color: String(c.color || '#64748b').trim(),
+      isFood: !!c.isFood,
+      custom: !!c.custom
+    }));
+}
+
+function mergeCategoriesMetaLWW(localMeta, remoteMeta, isAdmin) {
+  const norm = (m) => (m && typeof m === 'object' && Array.isArray(m.categories) && m.categories.length)
+    ? { categories: sanitizeCategoriesMetaForSync(m.categories), updatedAt: Number(m.updatedAt) || 0 }
+    : null;
+  const loc = norm(localMeta);
+  const rem = norm(remoteMeta);
+  if (isAdmin) {
+    if (loc) return loc;
+    return rem;
+  }
+  if (rem && (!loc || rem.updatedAt >= loc.updatedAt)) {
+    return rem;
+  }
+  return loc;
+}
+
+function mergeStockVisibleCatsLWW(localMeta, remoteMeta) {
+  const norm = (m) => (m && typeof m === 'object' && Array.isArray(m.ids))
+    ? { ids: m.ids.map(normalizeExpenseCatId).filter(Boolean), updatedAt: Number(m.updatedAt) || 0 }
+    : null;
+  const loc = norm(localMeta);
+  const rem = norm(remoteMeta);
+  if (!loc && !rem) return null;
+  if (!loc) return rem;
+  if (!rem) return loc;
+  return rem.updatedAt > loc.updatedAt ? rem : loc;
+}
+
 function mergeKitchenData(localData, remoteData, now = Date.now()) {
+  const isAdmin = !isKitchenMode();
+  const mergedCategoriesMeta = mergeCategoriesMetaLWW(localData.categoriesMeta, remoteData.categoriesMeta, isAdmin);
+  const effectiveCats = (mergedCategoriesMeta && mergedCategoriesMeta.categories.length)
+    ? mergedCategoriesMeta.categories
+    : getRegisteredCategories();
+
   const mergedStockRaw = mergeByIdLWW(localData.stock, remoteData.stock);
   const mergedCatalogRaw = mergeByIdLWW(localData.catalog, remoteData.catalog);
   const mergedShoppingRaw = mergeByIdLWW(localData.shoppingList, remoteData.shoppingList);
@@ -17261,16 +17995,24 @@ function mergeKitchenData(localData, remoteData, now = Date.now()) {
     const nextCatalogId = (s.catalogId && idRemap.has(s.catalogId))
       ? idRemap.get(s.catalogId)
       : (s.productId && idRemap.has(s.productId) ? idRemap.get(s.productId) : (s.catalogId || s.productId || null));
-    const sc = getItemStockCategory(s);
-    if (nextCatalogId !== s.productId || nextCatalogId !== s.catalogId || s.stockCategory !== sc) {
-      return { ...s, catalogId: nextCatalogId, productId: nextCatalogId, stockCategory: sc };
+    const expCat = getItemExpenseCategoryId(s, effectiveCats);
+    if (nextCatalogId !== s.productId || nextCatalogId !== s.catalogId || s.expenseCategory !== expCat || s.category !== expCat || s.stockCategory !== expCat) {
+      return {
+        ...s,
+        catalogId: nextCatalogId,
+        productId: nextCatalogId,
+        category: expCat,
+        expenseCategory: expCat,
+        stockCategory: expCat
+      };
     }
     return s;
   });
 
   const mergedHousehold = mergeHouseholdLWW(localData.household, remoteData.household);
   const mergedMealPlan = mergeMealPlanLWW(localData.mealPlan, remoteData.mealPlan);
-  const mergedWeeklyCapMeta = mergeWeeklyCapLWW(localData.weeklyCapMeta, remoteData.weeklyCapMeta, !isKitchenMode(), now);
+  const mergedWeeklyCapMeta = mergeWeeklyCapLWW(localData.weeklyCapMeta, remoteData.weeklyCapMeta, isAdmin, now);
+  const mergedStockVisibleCatsMeta = mergeStockVisibleCatsLWW(localData.stockVisibleCatsMeta, remoteData.stockVisibleCatsMeta);
 
   return {
     stock: purgeOldDeleted(dedupedStock, now),
@@ -17279,7 +18021,9 @@ function mergeKitchenData(localData, remoteData, now = Date.now()) {
     wasteLog: purgeOldDeleted(mergedWasteRaw, now),
     household: mergedHousehold,
     mealPlan: mergedMealPlan,
-    weeklyCapMeta: mergedWeeklyCapMeta
+    weeklyCapMeta: mergedWeeklyCapMeta,
+    categoriesMeta: mergedCategoriesMeta,
+    stockVisibleCatsMeta: mergedStockVisibleCatsMeta
   };
 }
 
@@ -17304,16 +18048,20 @@ function unpackKitchenRemoteRow(remoteRow, now = Date.now()) {
       weeklyCapMeta: rawCap !== undefined && rawCap !== null
         ? { weeklyGroceryCap: Math.max(0, Math.round(Number(rawCap) || 0)), updatedAt: Number(remoteRow.updated_at_ms || now) }
         : null,
+      categoriesMeta: null,
+      stockVisibleCatsMeta: null,
       rawProducts: remoteProducts
     };
   }
 
-  const taggedStock = [];
+  const taggedStockRaw = [];
   const taggedCatalog = [];
   const untaggedLegacy = [];
   let remoteHousehold = null;
   let remoteMealPlan = null;
   let remoteWeeklyCapMeta = null;
+  let remoteCategoriesMeta = null;
+  let remoteStockVisibleCatsMeta = null;
   let hasV2Tags = false;
 
   remoteProducts.forEach(entry => {
@@ -17334,19 +18082,43 @@ function unpackKitchenRemoteRow(remoteRow, now = Date.now()) {
         weeklyGroceryCap: Math.max(0, Math.round(Number(entry.payload.weeklyGroceryCap) || 0)),
         updatedAt: Number(entry.payload.updatedAt) || Number(entry.updatedAt) || 0
       };
+    } else if (entry._syncKind === 'categoriesMeta' && entry.payload && typeof entry.payload === 'object') {
+      hasV2Tags = true;
+      if (Array.isArray(entry.payload.categories) && entry.payload.categories.length) {
+        remoteCategoriesMeta = {
+          categories: sanitizeCategoriesMetaForSync(entry.payload.categories),
+          updatedAt: Number(entry.payload.updatedAt) || Number(entry.updatedAt) || 0
+        };
+      }
+    } else if (entry._syncKind === 'stockVisibleCats' && entry.payload && typeof entry.payload === 'object') {
+      hasV2Tags = true;
+      if (Array.isArray(entry.payload.ids)) {
+        remoteStockVisibleCatsMeta = {
+          ids: entry.payload.ids.map(normalizeExpenseCatId).filter(Boolean),
+          updatedAt: Number(entry.payload.updatedAt) || Number(entry.updatedAt) || 0
+        };
+      }
     } else if (entry._syncKind === 'stock') {
       hasV2Tags = true;
-      const item = normalizeStockItem(entry);
-      if (item) taggedStock.push(item);
+      taggedStockRaw.push(entry);
     } else {
       untaggedLegacy.push(entry);
     }
   });
 
+  const unpackCats = (remoteCategoriesMeta && remoteCategoriesMeta.categories.length)
+    ? remoteCategoriesMeta.categories
+    : getRegisteredCategories();
+
   if (hasV2Tags) {
+    const taggedStock = [];
+    taggedStockRaw.forEach(raw => {
+      const item = normalizeStockItem(raw, unpackCats);
+      if (item) taggedStock.push(item);
+    });
     // Any untagged items alongside V2 tags came from an older APK's Stock screen -> map ONLY to stock (never pollute catalog)
     untaggedLegacy.forEach(raw => {
-      const item = normalizeStockItem(raw);
+      const item = normalizeStockItem(raw, unpackCats);
       if (item) taggedStock.push(item);
     });
     return {
@@ -17357,6 +18129,8 @@ function unpackKitchenRemoteRow(remoteRow, now = Date.now()) {
       household: remoteHousehold,
       mealPlan: remoteMealPlan,
       weeklyCapMeta: remoteWeeklyCapMeta,
+      categoriesMeta: remoteCategoriesMeta,
+      stockVisibleCatsMeta: remoteStockVisibleCatsMeta,
       rawProducts: remoteProducts
     };
   }
@@ -17371,11 +18145,13 @@ function unpackKitchenRemoteRow(remoteRow, now = Date.now()) {
     household: null,
     mealPlan: null,
     weeklyCapMeta: null,
+    categoriesMeta: null,
+    stockVisibleCatsMeta: null,
     rawProducts: remoteProducts
   };
 }
 
-function packKitchenProductsWire(stock, catalog, household, mealPlan, weeklyCapMeta, now = Date.now()) {
+function packKitchenProductsWire(stock, catalog, household, mealPlan, weeklyCapMeta, now = Date.now(), categoriesMeta = null, stockVisibleCatsMeta = null) {
   const weekMs = 7 * 86400000;
   const weekBucketTs = Math.floor(now / weekMs) * weekMs;
   const keepAliveTs = (realTs, isDeleted) => {
@@ -17386,17 +18162,22 @@ function packKitchenProductsWire(stock, catalog, household, mealPlan, weeklyCapM
 
   const wire = [];
 
-  // 1. Stock items (visible to old APKs with 'ok' instead of 'available' so old UI shows green)
+  // 1. Stock items (visible to old APKs with 'ok' instead of 'available' and 4-way stockCategory, while preserving exact expenseCategory)
   (stock || []).forEach(raw => {
     const s = normalizeStockItem(raw);
     if (!s) return;
     const wireStatus = s.status === 'available' ? 'ok' : s.status;
+    const expCat = getItemExpenseCategoryId(s);
+    const wireStockCat = (expCat === 'supermarket')
+      ? 'superette'
+      : ((expCat === 'produce' || expCat === 'meat' || expCat === 'other') ? expCat : 'other');
     const obj = {
       id: s.id,
       name: s.name,
-      category: s.category,
+      category: expCat,
+      expenseCategory: expCat,
       dictCategory: s.dictCategory,
-      stockCategory: s.stockCategory,
+      stockCategory: wireStockCat,
       qty: s.qty,
       unit: s.unit,
       stockNote: s.stockNote,
@@ -17457,6 +18238,36 @@ function packKitchenProductsWire(stock, catalog, household, mealPlan, weeklyCapM
       payload: {
         weeklyGroceryCap: capVal,
         updatedAt: capTs
+      }
+    });
+  }
+
+  // 6. Privacy-safe Expense Categories Metadata ONLY (id, name, icon, color, isFood, custom — NEVER cap or budget amounts!)
+  if (categoriesMeta && Array.isArray(categoriesMeta.categories) && categoriesMeta.categories.length) {
+    const catTs = Number(categoriesMeta.updatedAt) || 1;
+    wire.push({
+      id: '__meta__:categoriesMeta',
+      _syncKind: 'categoriesMeta',
+      deleted: true,
+      updatedAt: keepAliveTs(catTs, false),
+      payload: {
+        categories: sanitizeCategoriesMetaForSync(categoriesMeta.categories),
+        updatedAt: catTs
+      }
+    });
+  }
+
+  // 7. Configurable Kitchen Stock Visible Categories (bidirectional LWW)
+  if (stockVisibleCatsMeta && Array.isArray(stockVisibleCatsMeta.ids)) {
+    const svTs = Number(stockVisibleCatsMeta.updatedAt) || 1;
+    wire.push({
+      id: '__meta__:stockVisibleCats',
+      _syncKind: 'stockVisibleCats',
+      deleted: true,
+      updatedAt: keepAliveTs(svTs, false),
+      payload: {
+        ids: stockVisibleCatsMeta.ids.map(normalizeExpenseCatId).filter(Boolean),
+        updatedAt: svTs
       }
     });
   }
@@ -17627,6 +18438,14 @@ async function syncKitchenData(reason = 'auto') {
         weeklyCapMeta: {
           weeklyGroceryCap: state.settings.syncedWeeklyGroceryCap || 0,
           updatedAt: state.settings.syncedWeeklyGroceryCapUpdatedAt || 0
+        },
+        categoriesMeta: {
+          categories: sanitizeCategoriesMetaForSync(state.categories),
+          updatedAt: Number(state.settings.categoriesUpdatedAt) || 0
+        },
+        stockVisibleCatsMeta: {
+          ids: getStockVisibleCategoryIds(),
+          updatedAt: Number(state.settings.stockVisibleCategoriesUpdatedAt) || 0
         }
       },
       {
@@ -17636,7 +18455,9 @@ async function syncKitchenData(reason = 'auto') {
         wasteLog: unpacked.wasteLog,
         household: unpacked.household,
         mealPlan: unpacked.mealPlan,
-        weeklyCapMeta: unpacked.weeklyCapMeta
+        weeklyCapMeta: unpacked.weeklyCapMeta,
+        categoriesMeta: unpacked.categoriesMeta,
+        stockVisibleCatsMeta: unpacked.stockVisibleCatsMeta
       },
       now
     );
@@ -17650,6 +18471,22 @@ async function syncKitchenData(reason = 'auto') {
     if (merged.weeklyCapMeta) {
       state.settings.syncedWeeklyGroceryCap = Math.max(0, Math.round(Number(merged.weeklyCapMeta.weeklyGroceryCap) || 0));
       state.settings.syncedWeeklyGroceryCapUpdatedAt = Number(merged.weeklyCapMeta.updatedAt) || 0;
+    }
+    if (isKitchenMode() && merged.categoriesMeta && Array.isArray(merged.categoriesMeta.categories) && merged.categoriesMeta.categories.length) {
+      const capById = new Map((state.categories || []).map(c => [c.id, Number(c.cap) || 0]));
+      state.categories = merged.categoriesMeta.categories.map(c => ({
+        ...c,
+        cap: capById.get(c.id) || 0
+      }));
+      state.settings.categoriesUpdatedAt = Number(merged.categoriesMeta.updatedAt) || 0;
+    }
+    if (merged.stockVisibleCatsMeta && Array.isArray(merged.stockVisibleCatsMeta.ids)) {
+      state.settings.stockVisibleCategories = normalizeStockVisibleCategories(
+        merged.stockVisibleCatsMeta.ids,
+        state.categories,
+        state.stock
+      );
+      state.settings.stockVisibleCategoriesUpdatedAt = Number(merged.stockVisibleCatsMeta.updatedAt) || 0;
     }
     saveState();
 
@@ -17686,7 +18523,9 @@ async function syncKitchenData(reason = 'auto') {
       merged.household,
       merged.mealPlan,
       merged.weeklyCapMeta,
-      now
+      now,
+      merged.categoriesMeta,
+      merged.stockVisibleCatsMeta
     );
     const needsPush = !remoteRow ||
       canonicalKitchenPayload(packedWire, merged.shoppingList, merged.wasteLog) !==

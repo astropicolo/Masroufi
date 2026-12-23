@@ -1017,6 +1017,122 @@
       font-size: 11px; font-weight: 700; color: var(--muted); margin-top: 1px;
     }
 
+    /* Expanded Expense Item Details & Direct Inline Category Editing */
+    .tx-detail-box {
+      margin-top: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 8px;
+      font-size: 12.5px;
+    }
+    .tx-detail-item {
+      padding: 7px 4px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .tx-detail-item:last-child {
+      border-bottom: none;
+      padding-bottom: 2px;
+    }
+    .tx-detail-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .tx-detail-item-info {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      min-width: 0;
+      flex: 1;
+    }
+    .tx-detail-item-name {
+      font-weight: 800;
+      color: #0f172a;
+      word-break: break-word;
+    }
+    .tx-detail-item-qty {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #64748b;
+    }
+    .tx-detail-item-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .tx-detail-item-price {
+      font-weight: 900;
+      color: #0f172a;
+      white-space: nowrap;
+    }
+    .tx-item-edit-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: #334155;
+      border-radius: 8px;
+      padding: 3px 7px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      line-height: 1.2;
+    }
+    .tx-item-edit-btn:active { background: #e2e8f0; }
+    .tx-detail-item-cat-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .tx-detail-cat-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: #64748b;
+      flex-shrink: 0;
+    }
+    .tx-detail-cat-select {
+      flex: 1;
+      min-width: 0;
+      max-width: 240px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #fff;
+      color: #1e293b;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 4px 8px;
+      cursor: pointer;
+    }
+    .shop-row-cat-select {
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #334155;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      max-width: 170px;
+      cursor: pointer;
+    }
+    .tx-item-total-preview {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
     /* Non-intrusive Horizontal Autocomplete Chips Bar */
     .shop-chips-bar {
       display: flex; overflow-x: auto; white-space: nowrap; gap: 6px;
@@ -3104,6 +3220,67 @@
   </div>
 </div>
 
+<!-- MODAL: EDIT INDIVIDUAL EXPENSE ITEM FROM ITEM DETAILS -->
+<div id="txItemEditModal" class="modal-backdrop">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h3>✏️ تعديل السلعة</h3>
+      <button type="button" class="close-btn" onclick="closeModal('txItemEditModal')">✕</button>
+    </div>
+    <div class="field">
+      <label for="txItemEditName">اسم السلعة *</label>
+      <input id="txItemEditName" class="input" autocomplete="off" placeholder="اسم السلعة..." />
+    </div>
+    <div class="field">
+      <div class="dyn-cat-label-row">
+        <label>النوع (الفئة)</label>
+        <span id="txItemEditCatBadge" class="dyn-cat-selected-badge"></span>
+      </div>
+      <div class="dyn-cat-picker" id="txItemEditCatPicker"></div>
+    </div>
+    <div class="row" style="margin-bottom:8px;">
+      <div>
+        <label for="txItemEditQty" style="font-size:11.5px;font-weight:700;color:#475569;">الكمية</label>
+        <input id="txItemEditQty" class="input" type="number" inputmode="decimal" step="0.1" value="1" oninput="updateTxItemEditTotalPreview()" />
+      </div>
+      <div>
+        <label for="txItemEditUnit" style="font-size:11.5px;font-weight:700;color:#475569;">الوحدة</label>
+        <select id="txItemEditUnit" class="input">
+          <option value="حبة">حبة</option>
+          <option value="كغ">كغ</option>
+          <option value="رطل">رطل</option>
+          <option value="لتر">لتر</option>
+          <option value="بواطة">بواطة</option>
+          <option value="علبة">علبة</option>
+          <option value="ربطة">ربطة</option>
+          <option value="شكارة">شكارة</option>
+        </select>
+      </div>
+      <div>
+        <label for="txItemEditPrice" style="font-size:11.5px;font-weight:700;color:#475569;">سعر الوحدة (دج)</label>
+        <input id="txItemEditPrice" class="input" type="number" inputmode="decimal" step="1" placeholder="0" oninput="updateTxItemEditTotalPreview()" />
+      </div>
+    </div>
+    <div class="tx-item-total-preview">
+      <span>المجموع الجديد للسلعة:</span>
+      <span id="txItemEditTotalPreviewVal">0 دج</span>
+    </div>
+    <div class="field">
+      <label>الأولوية</label>
+      <div class="sec-picker-2">
+        <button type="button" class="sec-btn active" id="txItemEditPrio-essential" onclick="selectTxItemEditPriority('essential')">✅ أساسي</button>
+        <button type="button" class="sec-btn" id="txItemEditPrio-optional" onclick="selectTxItemEditPriority('optional')">🍿 كماليات</button>
+      </div>
+    </div>
+    <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:#334155;margin:0 0 12px;cursor:pointer;">
+      <input id="txItemEditSyncStock" type="checkbox" style="width:18px;height:18px;accent-color:#059669;" checked />
+      <span id="txItemEditSyncStockLabel">🏠 تحديث المنتج في الستوك أيضاً</span>
+    </label>
+    <button type="button" class="btn btn-primary btn-block" style="margin-bottom:8px;" onclick="saveEditedTxItem()">💾 حفظ التعديلات</button>
+    <button type="button" class="btn btn-soft btn-sm btn-block" style="color:#dc2626;" onclick="deleteTxItemFromModal()">🗑️ حذف السلعة من المصروف</button>
+  </div>
+</div>
+
 <!-- MODAL: PIGGY BANK IN / OUT -->
 <div id="piggyModal" class="modal-backdrop">
   <div class="modal-sheet">
@@ -4894,6 +5071,10 @@ let pendingPdfFile = null;       // Newly selected File/Blob awaiting save
 let editingTxId = null;          // Transaction ID currently being edited in #txModal
 let editingTxExistingPdf = null; // Existing pdfAttachment metadata on edited tx (null if none/removed)
 let editingTxRemovePdf = false;  // True if user removed existing PDF during edit
+let expandedTxItems = new Set(); // Track expanded "تفاصيل السلع" panels keyed by `${scope}:${txId}`
+let editingTxItemRef = null;     // { txId, itemIdx } currently edited in #txItemEditModal
+let txItemEditSelectedCat = getDefaultExpenseCatId();
+let txItemEditSelectedPriority = 'essential';
 let activePdfTxId = null;        // Transaction ID shown in #pdfPreviewModal
 let catModalSource = 'settings';
 let catModalEditId = null;
@@ -6265,13 +6446,87 @@ function renderExpenses() {
   container.innerHTML = list.map(t => renderTxCardHTML(t, false)).join('');
 }
 
+function getTxItemLineTotal(it) {
+  if (!it || typeof it !== 'object') return 0;
+  const explicitTotal = Number(it.total);
+  if (Number.isFinite(explicitTotal) && explicitTotal > 0) return explicitTotal;
+  const qty = Number(it.qty);
+  const safeQty = (Number.isFinite(qty) && qty > 0) ? qty : 1;
+  const unitPrice = Number(it.price ?? it.unitPrice) || 0;
+  return Math.max(0, Math.round(safeQty * unitPrice));
+}
+
+function getTxItemUnitPrice(it) {
+  if (!it || typeof it !== 'object') return 0;
+  const p = Number(it.price ?? it.unitPrice);
+  if (Number.isFinite(p) && p > 0) return p;
+  const tot = Number(it.total) || 0;
+  const qty = Number(it.qty) > 0 ? Number(it.qty) : 1;
+  return tot > 0 ? Math.round((tot / qty) * 100) / 100 : 0;
+}
+
+function getTxItemExpenseCategoryId(it, parentTxCat = '') {
+  const cats = getRegisteredCategories();
+  const catSet = new Set(cats.map(c => c && c.id).filter(Boolean));
+  if (it && it.expenseCategory) {
+    const norm = normalizeExpenseCatId(it.expenseCategory);
+    if (catSet.has(norm)) return norm;
+  }
+  const parentNorm = normalizeExpenseCatId(parentTxCat);
+  if (parentNorm && catSet.has(parentNorm)) return parentNorm;
+  return resolveValidExpenseCategoryId(getItemExpenseCategoryId(it, cats), cats);
+}
+
 function renderTxCardHTML(t, compact) {
+  const scope = compact ? 'home' : 'exp';
   const isExp = t.type === 'expense';
   const cat = isExp ? getCat(t.category) : (t.type === 'income' ? { name: 'مدخول إضافي', icon: '💵', color: '#059669' } : { name: 'تخبية فالحصّالة', icon: '🏦', color: '#2563eb' });
   const sign = isExp ? '-' : '+';
   const txSource = getTxSource(t);
   const hasPdf = !!(t.pdfAttachment && t.pdfAttachment.id);
-  const hasActions = t.photoId || t.audioId || hasPdf || (t.items && t.items.length) || !compact;
+  const itemEntries = Array.isArray(t.items)
+    ? t.items.map((it, idx) => ({ it, idx })).filter(x => x.it && typeof x.it === 'object')
+    : [];
+  const hasItems = itemEntries.length > 0;
+  const slotKey = `${scope}:${t.id}`;
+  const isExpanded = hasItems && expandedTxItems.has(slotKey);
+  const safeTxId = esc(t.id).replace(/'/g, '&#39;');
+  const cats = getRegisteredCategories();
+  const hasActions = t.photoId || t.audioId || hasPdf || hasItems || !compact;
+
+  const itemsHtml = hasItems ? `<div id="items-slot-${scope}-${esc(t.id)}" class="tx-detail-box" style="display:${isExpanded ? 'block' : 'none'};">
+    ${itemEntries.map(({ it, idx }) => {
+      const qtyVal = (Number(it.qty) > 0) ? Number(it.qty) : 1;
+      const unitStr = String(it.unit || '').trim();
+      const qtyLabel = unitStr ? `${qtyVal} ${unitStr}` : String(qtyVal);
+      const lineTotal = getTxItemLineTotal(it);
+      const isLux = getItemPriority(it) === 'optional';
+      const itemCatId = getTxItemExpenseCategoryId(it, t.category);
+      const catOptions = cats.map(c =>
+        `<option value="${esc(c.id)}" ${c.id === itemCatId ? 'selected' : ''}>${c.icon || '📌'} ${esc(c.name)}</option>`
+      ).join('');
+      return `<div class="tx-detail-item">
+        <div class="tx-detail-item-top">
+          <div class="tx-detail-item-info">
+            <span class="tx-detail-item-name">${esc(it.name || 'سلعة')}</span>
+            <span class="tx-detail-item-qty">(${esc(qtyLabel)})</span>
+            <span class="tag ${isLux ? 'tag-lux' : 'tag-ess'}">${isLux ? 'كماليات' : 'أساسي'}</span>
+          </div>
+          <div class="tx-detail-item-right">
+            <b class="tx-detail-item-price">${fmt(lineTotal)}</b>
+            ${isExp ? `<button type="button" class="tx-item-edit-btn" onclick="openEditTxItemModal('${safeTxId}', ${idx})" title="تعديل السلعة">✏️</button>` : ''}
+          </div>
+        </div>
+        ${isExp ? `<div class="tx-detail-item-cat-row">
+          <span class="tx-detail-cat-label">النوع:</span>
+          <select class="tx-detail-cat-select" onchange="changeTxItemCategory('${safeTxId}', ${idx}, this.value)" aria-label="تغيير نوع السلعة">
+            ${catOptions}
+          </select>
+        </div>` : ''}
+      </div>`;
+    }).join('')}
+  </div>` : '';
+
   return `<div class="tx-item">
     <div class="tx-top">
       <div class="tx-left">
@@ -6287,22 +6542,17 @@ function renderTxCardHTML(t, compact) {
       <div class="tx-amt ${t.type}">${sign}${fmt(t.amount)}</div>
     </div>
     ${hasActions ? `<div class="tx-actions">
-      ${t.photoId ? `<button type="button" class="btn btn-xs btn-soft" onclick="viewReceiptPhoto('${t.photoId}')">📷 تيكي</button>` : ''}
-      ${t.audioId ? `<button type="button" class="btn btn-xs btn-soft" onclick="toggleInlineAudio('${t.id}','${t.audioId}')">🎤 فوكال</button>` : ''}
-      ${hasPdf ? `<button type="button" class="btn btn-xs btn-pdf-badge" onclick="openPdfPreviewModal('${t.id}')" title="${esc(t.pdfAttachment.name || 'PDF')}">📎 PDF</button>` : ''}
-      ${t.items && t.items.length ? `<button type="button" class="btn btn-xs btn-soft" onclick="toggleTxItems('${t.id}')">🛒 تفاصيل السلع (${t.items.length})</button>` : ''}
+      ${t.photoId ? `<button type="button" class="btn btn-xs btn-soft" onclick="viewReceiptPhoto('${esc(t.photoId)}')">📷 تيكي</button>` : ''}
+      ${t.audioId ? `<button type="button" class="btn btn-xs btn-soft" onclick="toggleInlineAudio('${safeTxId}','${esc(t.audioId)}','${scope}')">🎤 فوكال</button>` : ''}
+      ${hasPdf ? `<button type="button" class="btn btn-xs btn-pdf-badge" onclick="openPdfPreviewModal('${safeTxId}')" title="${esc(t.pdfAttachment.name || 'PDF')}">📎 PDF</button>` : ''}
+      ${hasItems ? `<button type="button" id="items-btn-${scope}-${esc(t.id)}" class="btn btn-xs btn-soft" onclick="toggleTxItems('${safeTxId}','${scope}')">🛒 تفاصيل السلع (${itemEntries.length}) ${isExpanded ? '▴' : '▾'}</button>` : ''}
       ${!compact ? `<div style="margin-right:auto;display:flex;gap:6px;">
-        <button type="button" class="btn btn-xs btn-soft" onclick="openEditTxModal('${t.id}')" title="تعديل العملية">✏️</button>
-        <button type="button" class="btn btn-xs btn-soft" style="color:#dc2626;" onclick="deleteTx('${t.id}')" title="حذف العملية">🗑️</button>
+        <button type="button" class="btn btn-xs btn-soft" onclick="openEditTxModal('${safeTxId}')" title="تعديل العملية">✏️</button>
+        <button type="button" class="btn btn-xs btn-soft" style="color:#dc2626;" onclick="deleteTx('${safeTxId}')" title="حذف العملية">🗑️</button>
       </div>` : ''}
     </div>` : ''}
-    <div id="audio-slot-${t.id}" style="display:none;margin-top:8px;"></div>
-    ${t.items && t.items.length ? `<div id="items-slot-${t.id}" style="display:none;margin-top:8px;background:#f8fafc;border-radius:10px;padding:8px;font-size:12.5px;">
-      ${t.items.map(it => `<div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid #e2e8f0;">
-        <span>${esc(it.name)} (${it.qty} ${esc(it.unit || '')}) <span class="tag ${it.isLuxury ? 'tag-lux' : 'tag-ess'}">${it.isLuxury ? 'كماليات' : 'أساسي'}</span></span>
-        <b>${fmt((Number(it.qty)||1) * (Number(it.price)||0))}</b>
-      </div>`).join('')}
-    </div>` : ''}
+    <div id="audio-slot-${scope}-${esc(t.id)}" style="display:none;margin-top:8px;"></div>
+    ${itemsHtml}
   </div>`;
 }
 
@@ -6314,8 +6564,8 @@ async function viewReceiptPhoto(photoId) {
   document.getElementById('photoModal').classList.add('open');
 }
 
-async function toggleInlineAudio(txId, audioId) {
-  const slot = document.getElementById('audio-slot-' + txId);
+async function toggleInlineAudio(txId, audioId, scope = 'exp') {
+  const slot = document.getElementById(`audio-slot-${scope}-${txId}`) || document.getElementById('audio-slot-' + txId);
   if (!slot) return;
   if (slot.style.display === 'block') {
     slot.style.display = 'none';
@@ -6328,9 +6578,414 @@ async function toggleInlineAudio(txId, audioId) {
   slot.innerHTML = `<audio controls autoplay src="${dataUrl}" style="width:100%;height:38px;"></audio>`;
 }
 
-function toggleTxItems(txId) {
-  const el = document.getElementById('items-slot-' + txId);
-  if (el) el.style.display = el.style.display === 'none' ? 'block' : 'none';
+function toggleTxItems(txId, scope = 'exp') {
+  const el = document.getElementById(`items-slot-${scope}-${txId}`) || document.getElementById('items-slot-' + txId);
+  if (!el) return;
+  const slotKey = `${scope}:${txId}`;
+  const isOpening = el.style.display === 'none' || !expandedTxItems.has(slotKey);
+  if (isOpening) {
+    expandedTxItems.add(slotKey);
+    el.style.display = 'block';
+  } else {
+    expandedTxItems.delete(slotKey);
+    el.style.display = 'none';
+  }
+  const btn = document.getElementById(`items-btn-${scope}-${txId}`);
+  if (btn) {
+    const tx = (state.transactions || []).find(t => t && t.id === txId);
+    const cnt = tx && Array.isArray(tx.items) ? tx.items.filter(x => x && typeof x === 'object').length : 0;
+    btn.textContent = `🛒 تفاصيل السلع (${cnt}) ${isOpening ? '▴' : '▾'}`;
+  }
+}
+
+function updateTxNoteItemCount(tx) {
+  if (!tx || !Array.isArray(tx.items)) return;
+  const n = tx.items.length;
+  if (typeof tx.note === 'string' && /\(\d+\s*سلع\)/.test(tx.note)) {
+    tx.note = tx.note.replace(/\(\d+\s*سلع\)/, `(${n} سلع)`);
+  } else if (n === 1 && tx.items[0] && tx.items[0].name && (!tx.note || tx.note.includes('،'))) {
+    tx.note = tx.items[0].name;
+  }
+}
+
+function syncEditedTxItemToStock({ oldName, newName, qty, unit, catId, createIfMissing = false }) {
+  const cleanOld = String(oldName || '').trim().replace(/\s+/g, ' ');
+  const cleanNew = String(newName || '').trim().replace(/\s+/g, ' ');
+  if (!cleanNew) return false;
+  const validCat = resolveValidExpenseCategoryId(catId, null, true);
+  const dc = expenseCategoryToDictCategory(validCat, cleanNew);
+  const now = Date.now();
+
+  const existingOld = cleanOld ? findStockItemByName(cleanOld) : null;
+  const existingNew = findStockItemByName(cleanNew);
+
+  if (existingOld) {
+    if (existingNew && existingNew.id !== existingOld.id) {
+      // Target renamed item already exists in stock: update target cleanly without creating duplicates
+      existingNew.category = validCat;
+      existingNew.expenseCategory = validCat;
+      existingNew.stockCategory = validCat;
+      existingNew.dictCategory = dc;
+      if (Number.isFinite(qty) && qty > 0) existingNew.qty = qty;
+      if (unit) existingNew.unit = unit;
+      existingNew.updatedAt = now;
+    } else {
+      existingOld.name = cleanNew;
+      existingOld.category = validCat;
+      existingOld.expenseCategory = validCat;
+      existingOld.stockCategory = validCat;
+      existingOld.dictCategory = dc;
+      if (Number.isFinite(qty) && qty > 0) existingOld.qty = qty;
+      if (unit) existingOld.unit = unit;
+      existingOld.updatedAt = now;
+    }
+    return true;
+  }
+
+  if (existingNew) {
+    existingNew.category = validCat;
+    existingNew.expenseCategory = validCat;
+    existingNew.stockCategory = validCat;
+    existingNew.dictCategory = dc;
+    if (Number.isFinite(qty) && qty > 0) existingNew.qty = qty;
+    if (unit) existingNew.unit = unit;
+    existingNew.updatedAt = now;
+    return true;
+  }
+
+  if (createIfMissing) {
+    upsertStockItem({
+      name: cleanNew,
+      category: validCat,
+      expenseCategory: validCat,
+      dictCategory: dc,
+      qty: (Number.isFinite(qty) && qty > 0) ? qty : 1,
+      unit: unit || 'حبة',
+      status: 'available'
+    });
+    return true;
+  }
+  return false;
+}
+
+function reassignTxItemToCategory(tx, itemIdx, newCatId, { syncStock = true, oldNameForStock = null, createStockIfMissing = false } = {}) {
+  if (!tx || !Array.isArray(tx.items) || !tx.items[itemIdx]) return null;
+  const item = tx.items[itemIdx];
+  const validCat = resolveValidExpenseCategoryId(newCatId);
+  const dc = expenseCategoryToDictCategory(validCat, item.name);
+
+  item.category = validCat;
+  item.expenseCategory = validCat;
+  item.stockCategory = validCat;
+  item.dictCategory = dc;
+
+  let targetTx = tx;
+  let moved = false;
+
+  if (validCat !== tx.category) {
+    moved = true;
+    if (tx.items.length <= 1) {
+      tx.category = validCat;
+    } else {
+      const oldItemsSum = tx.items.reduce((acc, x) => acc + getTxItemLineTotal(x), 0);
+      const movedTotal = getTxItemLineTotal(item);
+      const [movedItem] = tx.items.splice(itemIdx, 1);
+      const remainingSum = tx.items.reduce((acc, x) => acc + getTxItemLineTotal(x), 0);
+
+      if (oldItemsSum > 0 && Math.abs(Number(tx.amount) - oldItemsSum) <= 5) {
+        tx.amount = Math.max(0, Math.round(remainingSum));
+      } else {
+        tx.amount = Math.max(0, Math.round(Number(tx.amount) - movedTotal));
+      }
+      updateTxNoteItemCount(tx);
+
+      const splitKey = tx._splitGroupId || tx.id;
+      tx._splitGroupId = splitKey;
+      const txSrc = getTxSource(tx);
+      const sibling = (state.transactions || []).find(t =>
+        t && t.id !== tx.id && t.type === 'expense' &&
+        t._splitGroupId === splitKey &&
+        t.category === validCat &&
+        t.date === tx.date &&
+        getTxSource(t) === txSrc
+      );
+
+      if (sibling) {
+        if (!Array.isArray(sibling.items)) sibling.items = [];
+        sibling.items.push(movedItem);
+        sibling.amount = Math.max(0, Math.round(Number(sibling.amount || 0) + movedTotal));
+        const names = sibling.items.map(x => x.name).slice(0, 3).join('، ');
+        sibling.note = sibling.items.length > 3 ? `${names}... (${sibling.items.length} سلع)` : names;
+        targetTx = sibling;
+      } else {
+        targetTx = {
+          id: uid('tx'),
+          type: 'expense',
+          amount: Math.max(0, Math.round(movedTotal)),
+          category: validCat,
+          source: txSrc,
+          date: tx.date || getTodayStr(),
+          note: movedItem.name || 'سلعة',
+          items: [movedItem],
+          _splitGroupId: splitKey,
+          createdAt: Date.now()
+        };
+        state.transactions.push(targetTx);
+      }
+
+      // Preserve expanded state on the newly created/updated sibling card
+      ['home', 'exp'].forEach(sc => {
+        if (expandedTxItems.has(`${sc}:${tx.id}`)) {
+          expandedTxItems.add(`${sc}:${targetTx.id}`);
+        }
+      });
+    }
+  }
+
+  let stockSynced = false;
+  if (syncStock) {
+    stockSynced = syncEditedTxItemToStock({
+      oldName: oldNameForStock || item.name,
+      newName: item.name,
+      qty: Number(item.qty) || 1,
+      unit: item.unit || 'حبة',
+      catId: validCat,
+      createIfMissing: createStockIfMissing
+    });
+  }
+
+  return { targetTx, moved, stockSynced, catId: validCat };
+}
+
+function changeTxItemCategory(txId, itemIdx, newCatId) {
+  const tx = (state.transactions || []).find(t => t && t.id === txId);
+  if (!tx || !Array.isArray(tx.items) || !tx.items[itemIdx]) return;
+  const item = tx.items[itemIdx];
+  const currentCat = getTxItemExpenseCategoryId(item, tx.category);
+  const validNewCat = resolveValidExpenseCategoryId(newCatId);
+  if (validNewCat === currentCat && validNewCat === tx.category) return;
+
+  const itemName = item.name || 'السلعة';
+  const res = reassignTxItemToCategory(tx, itemIdx, validNewCat, { syncStock: true });
+  if (!res) return;
+
+  saveState();
+  populateMonths();
+  renderAll();
+  checkBudgetCapAlerts();
+  if (res.stockSynced) {
+    scheduleKitchenSync('changeTxItemCategory');
+  }
+  const catMeta = getExpenseCatDisplayMeta(validNewCat);
+  showToast(`✅ تم نقل "${itemName}" إلى ${catMeta.label}${res.stockSynced ? ' وتحديث الستوك' : ''}`, 'ok');
+}
+
+function renderTxItemEditCatPicker() {
+  const picker = document.getElementById('txItemEditCatPicker');
+  const cats = getRegisteredCategories();
+  txItemEditSelectedCat = resolveValidExpenseCategoryId(txItemEditSelectedCat, cats);
+  if (picker) {
+    picker.innerHTML = cats.map(c => {
+      const isAct = c.id === txItemEditSelectedCat;
+      const safeId = esc(c.id).replace(/'/g, '&#39;');
+      return `<button type="button" class="dyn-cat-btn ${isAct ? 'active' : ''}" data-cat-id="${esc(c.id)}" onclick="selectTxItemEditCat('${safeId}')"><span>${c.icon || '📌'}</span><span>${esc(c.name)}</span></button>`;
+    }).join('');
+    scrollActiveBtnIntoPicker(picker);
+  }
+  const badge = document.getElementById('txItemEditCatBadge');
+  if (badge) {
+    badge.textContent = getExpenseCatDisplayMeta(txItemEditSelectedCat, cats).label;
+  }
+}
+
+function selectTxItemEditCat(catId) {
+  const cats = getRegisteredCategories();
+  const valid = resolveValidExpenseCategoryId(catId, cats);
+  txItemEditSelectedCat = valid;
+  const picker = document.getElementById('txItemEditCatPicker');
+  if (picker) {
+    const btns = picker.querySelectorAll('.dyn-cat-btn');
+    if (!btns.length) {
+      renderTxItemEditCatPicker();
+    } else {
+      btns.forEach(btn => btn.classList.toggle('active', btn.getAttribute('data-cat-id') === valid));
+      scrollActiveBtnIntoPicker(picker);
+    }
+  }
+  const badge = document.getElementById('txItemEditCatBadge');
+  if (badge) {
+    badge.textContent = getExpenseCatDisplayMeta(valid, cats).label;
+  }
+}
+
+function selectTxItemEditPriority(prio) {
+  txItemEditSelectedPriority = (prio === 'optional' || prio === 'luxury') ? 'optional' : 'essential';
+  ['essential', 'optional'].forEach(k => {
+    const btn = document.getElementById('txItemEditPrio-' + k);
+    if (btn) btn.classList.toggle('active', k === txItemEditSelectedPriority);
+  });
+}
+
+function updateTxItemEditTotalPreview() {
+  const qty = Math.max(0, Number(document.getElementById('txItemEditQty')?.value) || 0);
+  const price = Math.max(0, Number(document.getElementById('txItemEditPrice')?.value) || 0);
+  const tot = Math.round(qty * price);
+  const el = document.getElementById('txItemEditTotalPreviewVal');
+  if (el) el.textContent = fmt(tot);
+}
+
+function openEditTxItemModal(txId, itemIdx) {
+  const tx = (state.transactions || []).find(t => t && t.id === txId);
+  if (!tx || !Array.isArray(tx.items) || !tx.items[itemIdx]) return;
+  const it = tx.items[itemIdx];
+  editingTxItemRef = { txId, itemIdx };
+
+  const nameEl = document.getElementById('txItemEditName');
+  const qtyEl = document.getElementById('txItemEditQty');
+  const unitEl = document.getElementById('txItemEditUnit');
+  const priceEl = document.getElementById('txItemEditPrice');
+  const syncCb = document.getElementById('txItemEditSyncStock');
+  const syncLbl = document.getElementById('txItemEditSyncStockLabel');
+
+  if (nameEl) nameEl.value = it.name || '';
+  const qtyVal = Number(it.qty) > 0 ? Number(it.qty) : 1;
+  if (qtyEl) qtyEl.value = String(qtyVal);
+  const unitVal = String(it.unit || 'حبة').trim() || 'حبة';
+  if (unitEl) {
+    const hasOpt = Array.from(unitEl.options).some(o => o.value === unitVal);
+    if (!hasOpt) {
+      const opt = document.createElement('option');
+      opt.value = unitVal;
+      opt.textContent = unitVal;
+      unitEl.appendChild(opt);
+    }
+    unitEl.value = unitVal;
+  }
+  const unitPrice = getTxItemUnitPrice(it);
+  if (priceEl) priceEl.value = unitPrice > 0 ? String(unitPrice) : '';
+
+  txItemEditSelectedCat = getTxItemExpenseCategoryId(it, tx.category);
+  renderTxItemEditCatPicker();
+  selectTxItemEditPriority(getItemPriority(it));
+  updateTxItemEditTotalPreview();
+
+  const inStock = !!findStockItemByName(it.name || '');
+  if (syncCb) syncCb.checked = inStock;
+  if (syncLbl) {
+    syncLbl.textContent = inStock
+      ? '🏠 تحديث هذا المنتج في الستوك أيضاً'
+      : '🏠 إضافة هذا المنتج للستوك';
+  }
+
+  document.getElementById('txItemEditModal').classList.add('open');
+}
+
+function saveEditedTxItem() {
+  if (!editingTxItemRef) return closeModal('txItemEditModal');
+  const { txId, itemIdx } = editingTxItemRef;
+  const tx = (state.transactions || []).find(t => t && t.id === txId);
+  if (!tx || !Array.isArray(tx.items) || !tx.items[itemIdx]) {
+    editingTxItemRef = null;
+    return closeModal('txItemEditModal');
+  }
+
+  const it = tx.items[itemIdx];
+  const oldName = String(it.name || '').trim();
+  const newName = (document.getElementById('txItemEditName')?.value || '').trim().replace(/\s+/g, ' ');
+  if (!newName) return showToast('اكتب اسم السلعة');
+
+  const qtyRaw = Number(document.getElementById('txItemEditQty')?.value);
+  const newQty = (Number.isFinite(qtyRaw) && qtyRaw > 0) ? qtyRaw : 1;
+  const newUnit = (document.getElementById('txItemEditUnit')?.value || it.unit || 'حبة').trim() || 'حبة';
+  const priceRaw = Number(document.getElementById('txItemEditPrice')?.value);
+  const newUnitPrice = (Number.isFinite(priceRaw) && priceRaw >= 0) ? priceRaw : 0;
+  const newTotal = Math.round(newQty * newUnitPrice);
+  const newCatId = resolveValidExpenseCategoryId(txItemEditSelectedCat);
+  const newPrio = txItemEditSelectedPriority === 'optional' ? 'optional' : 'essential';
+  const syncStock = !!(document.getElementById('txItemEditSyncStock')?.checked);
+
+  const oldItemsSum = tx.items.reduce((acc, x) => acc + getTxItemLineTotal(x), 0);
+  const oldLineTotal = getTxItemLineTotal(it);
+  const delta = newTotal - oldLineTotal;
+
+  it.name = newName;
+  it.qty = newQty;
+  it.unit = newUnit;
+  it.price = newUnitPrice;
+  it.unitPrice = newUnitPrice;
+  it.total = newTotal;
+  it.priority = newPrio;
+  it.isLuxury = newPrio === 'optional';
+
+  const updatedItemsSum = tx.items.reduce((acc, x) => acc + getTxItemLineTotal(x), 0);
+  if (oldItemsSum > 0 && Math.abs(Number(tx.amount) - oldItemsSum) <= 5) {
+    tx.amount = Math.max(0, Math.round(updatedItemsSum));
+  } else {
+    tx.amount = Math.max(0, Math.round(Number(tx.amount || 0) + delta));
+  }
+
+  // Update tx.note if single-item tx used the old item name as its note
+  if (tx.items.length === 1 && tx.note === oldName) {
+    tx.note = newName;
+  }
+
+  const res = reassignTxItemToCategory(tx, itemIdx, newCatId, {
+    syncStock,
+    oldNameForStock: oldName,
+    createStockIfMissing: syncStock
+  });
+
+  editingTxItemRef = null;
+  saveState();
+  closeModal('txItemEditModal');
+  populateMonths();
+  renderAll();
+  checkBudgetCapAlerts();
+  if (res && res.stockSynced) {
+    scheduleKitchenSync('editTxItem');
+  }
+  showToast(`✅ تم تحديث "${newName}"${res && res.stockSynced ? ' ومزامنة الستوك' : ''}`, 'ok');
+}
+
+function deleteTxItemFromModal() {
+  if (!editingTxItemRef) return closeModal('txItemEditModal');
+  const { txId, itemIdx } = editingTxItemRef;
+  const tx = (state.transactions || []).find(t => t && t.id === txId);
+  if (!tx || !Array.isArray(tx.items) || !tx.items[itemIdx]) {
+    editingTxItemRef = null;
+    return closeModal('txItemEditModal');
+  }
+  const it = tx.items[itemIdx];
+  if (tx.items.length <= 1) {
+    if (!confirm(`هذه هي السلعة الوحيدة في هذا المصروف ("${it.name}"). هل تريد حذف المصروف بالكامل؟`)) return;
+    editingTxItemRef = null;
+    closeModal('txItemEditModal');
+    state.transactions = state.transactions.filter(t => t.id !== tx.id);
+    expandedTxItems.delete(`home:${tx.id}`);
+    expandedTxItems.delete(`exp:${tx.id}`);
+    saveState();
+    populateMonths();
+    renderAll();
+    showToast('🗑️ تم حذف المصروف');
+    return;
+  }
+  if (!confirm(`تحذف "${it.name}" من تفاصيل هذا المصروف؟`)) return;
+  const oldItemsSum = tx.items.reduce((acc, x) => acc + getTxItemLineTotal(x), 0);
+  const removedTotal = getTxItemLineTotal(it);
+  tx.items.splice(itemIdx, 1);
+  const remainingSum = tx.items.reduce((acc, x) => acc + getTxItemLineTotal(x), 0);
+  if (oldItemsSum > 0 && Math.abs(Number(tx.amount) - oldItemsSum) <= 5) {
+    tx.amount = Math.max(0, Math.round(remainingSum));
+  } else {
+    tx.amount = Math.max(0, Math.round(Number(tx.amount || 0) - removedTotal));
+  }
+  updateTxNoteItemCount(tx);
+  editingTxItemRef = null;
+  saveState();
+  closeModal('txItemEditModal');
+  populateMonths();
+  renderAll();
+  showToast(`🗑️ تم حذف "${it.name}" وتحديث مبلغ المصروف`);
 }
 
 function openPdfPreviewModal(txId) {
@@ -6961,13 +7616,31 @@ async function saveEditedTx() {
   if (!amt || amt <= 0) return showToast('دخل مبلغ صحيح');
 
   const isExp = tx.type === 'expense';
+  const prevCat = tx.category;
   tx.amount = amt;
+  let stockCatSynced = false;
   if (isExp) {
     tx.category = selectedTxCat;
+    if (prevCat !== selectedTxCat && Array.isArray(tx.items) && tx.items.length) {
+      tx.items.forEach(it => {
+        if (!it || typeof it !== 'object') return;
+        const itemCat = getTxItemExpenseCategoryId(it, prevCat);
+        if (itemCat === prevCat || !it.expenseCategory) {
+          it.category = selectedTxCat;
+          it.expenseCategory = selectedTxCat;
+          it.stockCategory = selectedTxCat;
+          it.dictCategory = expenseCategoryToDictCategory(selectedTxCat, it.name);
+          if (syncEditedTxItemToStock({ oldName: it.name, newName: it.name, qty: Number(it.qty) || 1, unit: it.unit || 'حبة', catId: selectedTxCat, createIfMissing: false })) {
+            stockCatSynced = true;
+          }
+        }
+      });
+    }
   }
   tx.source = normalizeTxSource(selectedTxSource, tx.type || 'expense', isExp ? selectedTxCat : tx.category);
   tx.date = document.getElementById('txDate').value || tx.date || getTodayStr();
   tx.note = (document.getElementById('txNote').value || '').trim();
+  if (stockCatSynced) scheduleKitchenSync('editTxCategory');
 
   if (tx.type === 'save' && tx.piggyRefId) {
     const pg = (state.piggyLog || []).find(p => p && p.id === tx.piggyRefId);
@@ -7988,6 +8661,34 @@ function sendProdToList(id) {
     return sendStockToList(id);
   }
   return sendCatalogToList(id);
+}
+
+function updateShopItemCategory(id, newCatId) {
+  const item = (state.shoppingList || []).find(s => s && !s.deleted && s.id === id);
+  if (!item) return;
+  const validCat = resolveValidExpenseCategoryId(newCatId);
+  const dc = expenseCategoryToDictCategory(validCat, item.name);
+  const now = Date.now();
+  item.category = validCat;
+  item.expenseCategory = validCat;
+  item.stockCategory = validCat;
+  item.dictCategory = dc;
+  item.updatedAt = now;
+  if (item.checked) {
+    syncEditedTxItemToStock({
+      oldName: item.name,
+      newName: item.name,
+      qty: Number(item.qty) || 1,
+      unit: item.unit || 'حبة',
+      catId: validCat,
+      createIfMissing: false
+    });
+  }
+  saveState();
+  renderShop();
+  scheduleKitchenSync('updateShopItemCategory');
+  const meta = getExpenseCatDisplayMeta(validCat);
+  showToast(`✅ تم تغيير نوع "${item.name}" إلى ${meta.label}`, 'ok');
 }
 
 function updateShopRow(id, field, val) {
@@ -9427,32 +10128,39 @@ function renderShopList() {
     return;
   }
 
+  const allRegCats = getRegisteredCategories();
   const renderRow = (item) => {
-    const catMeta = getExpenseCatDisplayMeta(getItemExpenseCategoryId(item));
+    const itemCatId = getItemExpenseCategoryId(item, allRegCats);
     const isLux = getItemPriority(item) === 'optional';
+    const safeItemId = esc(item.id).replace(/'/g, '&#39;');
+    const catOpts = allRegCats.map(c =>
+      `<option value="${esc(c.id)}" ${c.id === itemCatId ? 'selected' : ''}>${c.icon || '📌'} ${esc(c.name)}</option>`
+    ).join('');
     return `
     <div class="shop-row ${item.checked ? 'checked' : (item.urgent ? 'urgent' : '')}">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
-        <label style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:800;cursor:pointer;flex:1;min-width:0;">
-          <input type="checkbox" ${item.checked ? 'checked' : ''} style="width:20px;height:20px;accent-color:#059669;flex-shrink:0;" onchange="updateShopRow('${item.id}','checked',this.checked)" />
-          <span style="word-break:break-word;">${esc(item.name)}</span>
-          <span class="type-mini-badge">${esc(catMeta.label)}</span>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:1;min-width:0;">
+          <label style="display:inline-flex;align-items:center;gap:6px;font-weight:800;cursor:pointer;min-width:0;">
+            <input type="checkbox" ${item.checked ? 'checked' : ''} style="width:20px;height:20px;accent-color:#059669;flex-shrink:0;" onchange="updateShopRow('${safeItemId}','checked',this.checked)" />
+            <span style="word-break:break-word;">${esc(item.name)}</span>
+          </label>
+          <select class="shop-row-cat-select" onchange="updateShopItemCategory('${safeItemId}', this.value)" aria-label="تغيير نوع السلعة">${catOpts}</select>
           ${item.checked ? `<span class="tag tag-ok">✓ تم الشراء</span>` : `${item.urgent ? `<span class="tag tag-urgent">🚨 عاجل</span>` : ''}<span class="tag ${isLux ? 'tag-lux' : 'tag-ess'}">${isLux ? 'كماليات' : 'أساسي'}</span>`}
-        </label>
+        </div>
         <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
-          ${item.checked ? '' : `<button type="button" class="urgent-btn ${item.urgent ? 'active' : ''}" onclick="toggleShopItemUrgent('${item.id}')" title="تنبيه عاجل">🚨</button>`}
-          <button type="button" class="btn btn-xs btn-soft" onclick="removeShopRow('${item.id}')">✕</button>
+          ${item.checked ? '' : `<button type="button" class="urgent-btn ${item.urgent ? 'active' : ''}" onclick="toggleShopItemUrgent('${safeItemId}')" title="تنبيه عاجل">🚨</button>`}
+          <button type="button" class="btn btn-xs btn-soft" onclick="removeShopRow('${safeItemId}')">✕</button>
         </div>
       </div>
       <div class="row">
         <div>
           <span class="muted">الكمية (${esc(item.unit || 'حبة')})</span>
-          <input class="input" style="padding:6px 8px;font-size:13px;" type="number" inputmode="decimal" step="0.1" value="${item.qty}" onchange="updateShopRow('${item.id}','qty',this.value)" />
+          <input class="input" style="padding:6px 8px;font-size:13px;" type="number" inputmode="decimal" step="0.1" value="${item.qty}" onchange="updateShopRow('${safeItemId}','qty',this.value)" />
         </div>
         ${hidePrices ? '' : `
         <div>
           <span class="muted">سعر الوحدة (دج)</span>
-          <input class="input" style="padding:6px 8px;font-size:13px;" type="number" inputmode="decimal" value="${item.price}" onchange="updateShopRow('${item.id}','price',this.value)" />
+          <input class="input" style="padding:6px 8px;font-size:13px;" type="number" inputmode="decimal" value="${item.price}" onchange="updateShopRow('${safeItemId}','price',this.value)" />
         </div>
         <div style="text-align:left;padding-top:16px;font-weight:900;color:#059669;flex:0.8;">
           ${fmt((Number(item.qty)||1)*(Number(item.price)||0))}
@@ -11459,7 +12167,11 @@ async function saveAiScannedItems() {
     if (!cleanName) return;
     const dc = normalizeDictCategory(it.category, cleanName);
     const sc = dictCategoryToStockCategory(dc);
-    const expCat = stockCategoryToExpenseCategory(sc);
+    const expCat = resolveValidExpenseCategoryId(
+      it.category && state.categories.some(c => c.id === it.category)
+        ? it.category
+        : stockCategoryToExpenseCategory(sc)
+    );
     const prio = (it.priority === 'optional' || it.isLuxury) ? 'optional' : 'essential';
     const qty = Number(it.qty) || 1;
     const unitPrice = Number(it.price) || 0;
@@ -11473,14 +12185,18 @@ async function saveAiScannedItems() {
       price: unitPrice,
       total: lineTotal,
       date: today,
-      category: dc,
-      stockCategory: sc,
+      category: expCat,
+      expenseCategory: expCat,
+      dictCategory: dc,
+      stockCategory: expCat,
       priority: prio,
       isLuxury: prio === 'optional'
     });
     // 1. Add/update in Stock
     upsertStockItem({
       name: cleanName,
+      category: expCat,
+      expenseCategory: expCat,
       dictCategory: dc,
       qty,
       unit: it.unit || 'حبة',
@@ -16028,8 +16744,10 @@ function commitDarjaQuickExpenses() {
       price: unitPrice,
       total,
       date: today,
-      category: dc,
-      stockCategory: sc,
+      category: catId,
+      expenseCategory: catId,
+      dictCategory: dc,
+      stockCategory: catId,
       priority: prio,
       isLuxury: prio === 'optional'
     });

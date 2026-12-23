@@ -1841,7 +1841,7 @@
       </div>
       <div id="homeCarryoverBar" class="hero-carryover-bar" style="display:none;">
         <div class="hero-carryover-top">
-          <span class="hero-carryover-lbl">↩️ المتبقي من الأشهر السابقة (CCP)</span>
+          <span class="hero-carryover-lbl">↩️ المتبقي من الأشهر السابقة (مرحّل تلقائياً)</span>
           <span class="hero-carryover-val" id="homeCarryoverTotal">0 دج</span>
         </div>
         <div class="hero-carryover-detail" id="homeCarryoverDetail" style="display:none;"></div>
@@ -4327,13 +4327,25 @@ function computeCycleBalances(cycle = null, overrides = null, targetState = null
     ? Math.max(0, Number(overrides.initialCashOnHand) || 0)
     : Math.max(0, Number(st && st.settings ? st.settings.initialCashOnHand : 0) || 0);
 
-  // 1. Historical CCP activity strictly before activeCyc.startStr -> CCP Opening Balance (Carryover)
-  const priorAllCycleKeys = new Set();
-  const priorCcpCycleKeys = new Set();
-  let priorExtraIncomeCcp = 0;
-  let priorSpentCcp = 0;
-  let priorSavedCcp = 0;
-  let priorWithdrawals = 0;
+  // 1. Group all historical activity strictly before activeCyc.startStr by cycle key (chronological carryover)
+  const priorCyclesMap = new Map();
+  const getOrCreatePriorBucket = (ck) => {
+    let b = priorCyclesMap.get(ck);
+    if (!b) {
+      b = {
+        hasCcpTx: false,
+        extraCcp: 0,
+        spentCcp: 0,
+        savedCcp: 0,
+        extraCash: 0,
+        spentCash: 0,
+        savedCash: 0,
+        withdrawals: 0
+      };
+      priorCyclesMap.set(ck, b);
+    }
+    return b;
+  };
 
   // 2. Activity strictly inside activeCyc (startStr .. endStr)
   let extraIncomeCcp = 0;
@@ -4353,13 +4365,17 @@ function computeCycleBalances(cycle = null, overrides = null, targetState = null
 
     if (ymd < activeCyc.startStr) {
       const ck = getCycleKeyForDate(ymd, startDay);
-      if (ck) priorAllCycleKeys.add(ck);
-      // Only CCP-sourced transactions belong to CCP Carryover; Cash transactions never affect CCP.
+      if (!ck) return;
+      const b = getOrCreatePriorBucket(ck);
       if (src === 'ccp') {
-        if (ck) priorCcpCycleKeys.add(ck);
-        if (t.type === 'income') priorExtraIncomeCcp += amt;
-        else if (t.type === 'expense') priorSpentCcp += amt;
-        else if (t.type === 'save') priorSavedCcp += amt;
+        b.hasCcpTx = true;
+        if (t.type === 'income') b.extraCcp += amt;
+        else if (t.type === 'expense') b.spentCcp += amt;
+        else if (t.type === 'save') b.savedCcp += amt;
+      } else {
+        if (t.type === 'income') b.extraCash += amt;
+        else if (t.type === 'expense') b.spentCash += amt;
+        else if (t.type === 'save') b.savedCash += amt;
       }
     } else if (ymd <= activeCyc.endStr) {
       if (t.type === 'income') {
@@ -4384,24 +4400,41 @@ function computeCycleBalances(cycle = null, overrides = null, targetState = null
 
     if (ymd < activeCyc.startStr) {
       const ck = getCycleKeyForDate(ymd, startDay);
-      if (ck) {
-        priorAllCycleKeys.add(ck);
-        priorCcpCycleKeys.add(ck);
-      }
-      priorWithdrawals += amt;
+      if (!ck) return;
+      const b = getOrCreatePriorBucket(ck);
+      b.withdrawals += amt;
     } else if (ymd <= activeCyc.endStr) {
       wds.push(w);
     }
   });
 
-  const priorActiveCyclesCount = priorCcpCycleKeys.size;
-  const hasPriorData = priorAllCycleKeys.size > 0;
-  const hasPriorCcpData = priorActiveCyclesCount > 0;
+  // Compute automatic opening CCP carryover by rolling forward each prior period's closing balance chronologically.
+  // - Standard CCP-tracked period (withdrawals > 0, or CCP-only activity):
+  //     delta = Salary + CCP Extra Incomes - CCP Expenses - CCP Savings - CCP Withdrawals
+  //     (Cash Extra Incomes NEVER touch CCP!)
+  // - Legacy pre-split period (withdrawals === 0, Cash Extra Incomes === 0, and daily expenses > 0):
+  //     delta = Salary + CCP Extra Incomes - CCP Expenses - CCP Savings - Cash Expenses - Cash Savings
+  //     so historical periods recorded before the Withdraw button existed carry over their true net closing balance.
+  const sortedPriorKeys = Array.from(priorCyclesMap.keys()).sort();
+  let carryoverCcp = 0;
+  let priorActiveCyclesCount = 0;
 
-  // CCP Opening Balance (Carryover): cumulative net CCP from strictly prior CCP periods (no double-counting base salary, no Cash mixing).
-  const carryoverCcp = hasPriorCcpData
-    ? (priorActiveCyclesCount * baseIncome) + priorExtraIncomeCcp - priorSpentCcp - priorSavedCcp - priorWithdrawals
-    : 0;
+  sortedPriorKeys.forEach(ck => {
+    const c = priorCyclesMap.get(ck);
+    const hasCcpActivity = c.hasCcpTx || c.withdrawals > 0;
+    const isLegacyPreSplit = c.withdrawals === 0 && c.extraCash === 0 && (c.spentCash + c.savedCash) > 0;
+
+    if (isLegacyPreSplit) {
+      priorActiveCyclesCount += 1;
+      carryoverCcp += baseIncome + c.extraCcp - c.spentCcp - c.savedCcp - c.spentCash - c.savedCash;
+    } else if (hasCcpActivity) {
+      priorActiveCyclesCount += 1;
+      carryoverCcp += baseIncome + c.extraCcp - c.spentCcp - c.savedCcp - c.withdrawals;
+    }
+  });
+
+  const hasPriorData = priorCyclesMap.size > 0;
+  const hasPriorCcpData = priorActiveCyclesCount > 0;
   const carryoverCash = 0;
   const carryoverTotal = carryoverCcp;
 
@@ -4412,9 +4445,9 @@ function computeCycleBalances(cycle = null, overrides = null, targetState = null
   const totalSpent = spentCcp + spentCash;
   const totalSaved = savedCcp + savedCash;
 
-  // 1. CCP Balance = CCP Carryover + Fixed Monthly Salary + Period CCP Extra Incomes - Period CCP Expenses/Savings - Period Withdrawals (CCP -> Cash)
+  // 1. CCP Account Balance = Carryover + Fixed Monthly Salary + CCP Extra Incomes - CCP Expenses/Savings - CCP Withdrawals
   const ccpBalance = carryoverCcp + baseIncome + extraIncomeCcp - spentCcp - savedCcp - withdrawalsTotal;
-  // 2. Cash (Pocket) Balance = Period Withdrawals from CCP + Period Cash Extra Incomes (+ optional initialCash on first period) - Period Cash Expenses/Savings
+  // 2. Cash (Jib) Account Balance = CCP Withdrawals + Cash Extra Incomes (+ optional initialCash on first period) - Cash Expenses/Savings
   const cashBalance = periodInitialCash + withdrawalsTotal + extraIncomeCash - spentCash - savedCash;
   const totalRemaining = ccpBalance + cashBalance;
 
@@ -5540,6 +5573,8 @@ function renderHome() {
       ccpSubEl.textContent = `مدخول CCP: +${fmt(bal.extraIncomeCcp)}`;
     } else if (bal.withdrawalsTotal > 0) {
       ccpSubEl.textContent = `تم سحب: ${fmt(bal.withdrawalsTotal)}`;
+    } else if (bal.hasPriorCcpData && bal.carryoverCcp !== 0) {
+      ccpSubEl.textContent = `الشهرية + مرحّل (${fmtSigned(bal.carryoverCcp)})`;
     } else {
       ccpSubEl.textContent = 'رصيد البريد / الفواتير';
     }
@@ -6237,7 +6272,7 @@ function updateTxSourceUI() {
     if (txType === 'income') {
       hintEl.textContent = selectedTxSource === 'cash'
         ? '💵 يُضاف هذا المدخول الإضافي إلى الجيب (كاش) فقط — ولا يُضاف إلى CCP'
-        : '📮 يُضاف هذا المدخول الإضافي إلى حساب CCP فقط';
+        : '📮 يُضاف لحساب CCP فقط — المتبقي من الشهر السابق يُرحَّل تلقائياً فلا داعي لإدخاله هنا';
     } else if (txType === 'save') {
       hintEl.textContent = 'اختر إذا كانت التخبية من الكاش (الجيب) أو من حساب CCP';
     } else if (isBillExpenseCategory(selectedTxCat)) {

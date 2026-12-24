@@ -2324,9 +2324,10 @@
           <input id="setIncome" class="input" type="number" inputmode="decimal" placeholder="0" oninput="updateSettingsCalc()" />
         </div>
         <div class="field">
-          <label for="setInitialCash">💵 رصيد الكاش الأولي فالجيب (اختياري — دج)</label>
+          <label for="setInitialCash">💵 رصيد الكاش الأولي في الجيب (اختياري — دج)</label>
           <input id="setInitialCash" class="input" type="number" inputmode="decimal" min="0" placeholder="0" oninput="updateSettingsCalc()" />
-          <div class="muted" style="margin-top:3px;font-size:11.5px;">المدخول الشهري يدخل أوتوماتيكياً في حساب CCP، والجيب يبدا من 0 دج إلا إذا سحبت كاش أو دخلت مبلغ كاش أولي هنا.</div>
+          <div id="setInitialCashAutoBanner" class="cycle-preview-pill" style="display:none;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;"></div>
+          <div id="setInitialCashHint" class="muted" style="margin-top:3px;font-size:11.5px;">المدخول الشهري يدخل أوتوماتيكياً في حساب CCP. أدخل رصيد الكاش الأولي في الجيب هنا عند البداية، ومع كل شهر جديد يُرحَّل المتبقي في الجيب تلقائياً مثل CCP.</div>
         </div>
         <div class="row">
           <div class="field">
@@ -4907,6 +4908,7 @@ function computeCycleBalances(cycle = null, overrides = null, targetState = null
     if (!b) {
       b = {
         hasCcpTx: false,
+        hasCashTx: false,
         extraCcp: 0,
         spentCcp: 0,
         savedCcp: 0,
@@ -4946,6 +4948,7 @@ function computeCycleBalances(cycle = null, overrides = null, targetState = null
         else if (t.type === 'expense') b.spentCcp += amt;
         else if (t.type === 'save') b.savedCcp += amt;
       } else {
+        b.hasCashTx = true;
         if (t.type === 'income') b.extraCash += amt;
         else if (t.type === 'expense') b.spentCash += amt;
         else if (t.type === 'save') b.savedCash += amt;
@@ -4981,46 +4984,75 @@ function computeCycleBalances(cycle = null, overrides = null, targetState = null
     }
   });
 
-  // Compute automatic opening CCP carryover by rolling forward each prior period's closing balance chronologically.
-  // - Standard CCP-tracked period (withdrawals > 0, or CCP-only activity):
-  //     delta = Salary + CCP Extra Incomes - CCP Expenses - CCP Savings - CCP Withdrawals
-  //     (Cash Extra Incomes NEVER touch CCP!)
-  // - Legacy pre-split period (withdrawals === 0, Cash Extra Incomes === 0, and daily expenses > 0):
-  //     delta = Salary + CCP Extra Incomes - CCP Expenses - CCP Savings - Cash Expenses - Cash Savings
-  //     so historical periods recorded before the Withdraw button existed carry over their true net closing balance.
+  // Compute automatic opening CCP & Pocket Cash carryovers by rolling forward each prior period's
+  // closing balance chronologically:
+  // - Standard split-account period:
+  //     CCP delta  = Salary + CCP Extra Incomes - CCP Expenses - CCP Savings - CCP Withdrawals
+  //     Cash delta = CCP Withdrawals + Cash Extra Incomes - Cash Expenses - Cash Savings
+  //     (one-time initialCashOnHand seeds the earliest non-legacy tracked period;
+  //      Cash Extra Incomes NEVER touch CCP!)
+  // - Legacy pre-split period (before any split cash history existed, initialCash === 0,
+  //   withdrawals === 0, Cash Extra Incomes === 0, and daily expenses/savings > 0):
+  //     CCP delta  = Salary + CCP Extra Incomes - CCP Expenses - CCP Savings - Cash Expenses - Cash Savings
+  //     Cash delta = 0 (historical pre-split expenses were deducted from the single monthly budget)
   const sortedPriorKeys = Array.from(priorCyclesMap.keys()).sort();
   let carryoverCcp = 0;
+  let carryoverCash = 0;
   let priorActiveCyclesCount = 0;
+  let priorCashCyclesCount = 0;
+  let hasSplitCashHistory = false;
+  let initialCashAppliedToHistory = false;
 
   sortedPriorKeys.forEach(ck => {
     const c = priorCyclesMap.get(ck);
     const hasCcpActivity = c.hasCcpTx || c.withdrawals > 0;
-    const isLegacyPreSplit = c.withdrawals === 0 && c.extraCash === 0 && (c.spentCash + c.savedCash) > 0;
+    const hasCashInflow = c.withdrawals > 0 || c.extraCash > 0;
+    const hasCashOutflow = (c.spentCash + c.savedCash) > 0;
+    const isLegacyPreSplit = !hasSplitCashHistory && initialCash === 0 && !hasCashInflow && hasCashOutflow;
 
     if (isLegacyPreSplit) {
       priorActiveCyclesCount += 1;
       carryoverCcp += baseIncome + c.extraCcp - c.spentCcp - c.savedCcp - c.spentCash - c.savedCash;
-    } else if (hasCcpActivity) {
-      priorActiveCyclesCount += 1;
-      carryoverCcp += baseIncome + c.extraCcp - c.spentCcp - c.savedCcp - c.withdrawals;
+    } else {
+      if (!initialCashAppliedToHistory && initialCash > 0) {
+        carryoverCash += initialCash;
+        initialCashAppliedToHistory = true;
+        hasSplitCashHistory = true;
+        priorCashCyclesCount += 1;
+      }
+
+      if (hasCcpActivity || priorActiveCyclesCount > 0) {
+        priorActiveCyclesCount += 1;
+        carryoverCcp += baseIncome + c.extraCcp - c.spentCcp - c.savedCcp - c.withdrawals;
+      }
+
+      if (hasCashInflow || (hasSplitCashHistory && (c.hasCashTx || hasCashOutflow))) {
+        hasSplitCashHistory = true;
+        priorCashCyclesCount += 1;
+        carryoverCash += c.withdrawals + c.extraCash - c.spentCash - c.savedCash;
+      }
     }
   });
 
   const hasPriorData = priorCyclesMap.size > 0;
   const hasPriorCcpData = priorActiveCyclesCount > 0;
-  const carryoverCash = 0;
-  const carryoverTotal = carryoverCcp;
+  const hasPriorCashData = priorCashCyclesCount > 0;
+  const carryoverTotal = carryoverCcp + carryoverCash;
 
-  const periodInitialCash = hasPriorData ? 0 : initialCash;
+  // On the earliest period (no prior history), initialCashOnHand is the opening Pocket Cash balance.
+  // On each subsequent period, the previous cycle's remaining Pocket Cash (carryoverCash) is
+  // automatically transferred and set as the Initial Pocket Cash Balance (periodInitialCash).
+  const firstPeriodInitialCash = (!hasPriorData && !initialCashAppliedToHistory) ? initialCash : 0;
+  const periodInitialCash = hasPriorCashData ? carryoverCash : firstPeriodInitialCash;
   const withdrawalsTotal = wds.reduce((acc, w) => acc + Math.max(0, Number(w.amount || 0)), 0);
   const extraIncome = extraIncomeCcp + extraIncomeCash;
-  const totalIncome = baseIncome + extraIncome + periodInitialCash;
+  const totalIncome = baseIncome + extraIncome + firstPeriodInitialCash;
   const totalSpent = spentCcp + spentCash;
   const totalSaved = savedCcp + savedCash;
 
   // 1. CCP Account Balance = Carryover + Fixed Monthly Salary + CCP Extra Incomes - CCP Expenses/Savings - CCP Withdrawals
   const ccpBalance = carryoverCcp + baseIncome + extraIncomeCcp - spentCcp - savedCcp - withdrawalsTotal;
-  // 2. Cash (Jib) Account Balance = CCP Withdrawals + Cash Extra Incomes (+ optional initialCash on first period) - Cash Expenses/Savings
+  // 2. Cash (Jib) Account Balance = Initial Pocket Cash (carried over automatically or first-period initial) + CCP Withdrawals + Cash Extra Incomes - Cash Expenses/Savings
   const cashBalance = periodInitialCash + withdrawalsTotal + extraIncomeCash - spentCash - savedCash;
   const totalRemaining = ccpBalance + cashBalance;
 
@@ -5031,7 +5063,9 @@ function computeCycleBalances(cycle = null, overrides = null, targetState = null
     periodInitialCash,
     hasPriorData,
     hasPriorCcpData,
+    hasPriorCashData,
     priorActiveCyclesCount,
+    priorCashCyclesCount,
     carryoverCcp,
     carryoverCash,
     carryoverTotal,
@@ -6144,6 +6178,10 @@ function renderHome() {
       cashSubEl.textContent = `مدخول كاش: +${fmt(bal.extraIncomeCash)}`;
     } else if (bal.withdrawalsTotal > 0) {
       cashSubEl.textContent = `مسحوب: ${fmt(bal.withdrawalsTotal)}`;
+    } else if (bal.hasPriorCashData && bal.carryoverCash !== 0) {
+      cashSubEl.textContent = `رصيد أولي مرحّل (${fmtSigned(bal.carryoverCash)})`;
+    } else if (bal.periodInitialCash > 0) {
+      cashSubEl.textContent = `رصيد أولي: ${fmt(bal.periodInitialCash)}`;
     } else {
       cashSubEl.textContent = 'متاح للصرف اليومي';
     }
@@ -6180,17 +6218,27 @@ function renderHome() {
   const coTotalEl = document.getElementById('homeCarryoverTotal');
   const coDetailEl = document.getElementById('homeCarryoverDetail');
   if (coBarEl) {
-    const showCarryover = bal.hasPriorCcpData && bal.carryoverCcp !== 0;
+    const hasCcpCo = bal.hasPriorCcpData && bal.carryoverCcp !== 0;
+    const hasCashCo = bal.hasPriorCashData && bal.carryoverCash !== 0;
+    const showCarryover = hasCcpCo || hasCashCo;
     coBarEl.style.display = showCarryover ? 'flex' : 'none';
     if (showCarryover) {
       if (coTotalEl) {
-        coTotalEl.textContent = fmtSigned(bal.carryoverCcp);
-        coTotalEl.classList.toggle('pos', bal.carryoverCcp > 0);
-        coTotalEl.classList.toggle('neg', bal.carryoverCcp < 0);
+        coTotalEl.textContent = fmtSigned(bal.carryoverTotal);
+        coTotalEl.classList.toggle('pos', bal.carryoverTotal > 0);
+        coTotalEl.classList.toggle('neg', bal.carryoverTotal < 0);
       }
       if (coDetailEl) {
-        coDetailEl.style.display = 'none';
-        coDetailEl.innerHTML = '';
+        const parts = [];
+        if (hasCcpCo) parts.push(`📮 CCP: <bdi dir="ltr">${esc(fmtSigned(bal.carryoverCcp))}</bdi>`);
+        if (hasCashCo) parts.push(`💵 الجيب: <bdi dir="ltr">${esc(fmtSigned(bal.carryoverCash))}</bdi>`);
+        if (parts.length) {
+          coDetailEl.style.display = 'flex';
+          coDetailEl.innerHTML = parts.join(' • ');
+        } else {
+          coDetailEl.style.display = 'none';
+          coDetailEl.innerHTML = '';
+        }
       }
     }
   }
@@ -7329,7 +7377,7 @@ function updateTxSourceUI() {
   if (hintEl) {
     if (txType === 'income') {
       hintEl.textContent = selectedTxSource === 'cash'
-        ? '💵 يُضاف هذا المدخول الإضافي إلى الجيب (كاش) فقط — ولا يُضاف إلى CCP'
+        ? '💵 يُضاف لحساب الجيب (كاش) فقط — المتبقي من الشهر السابق يُرحَّل تلقائياً فلا داعي لإدخاله هنا'
         : '📮 يُضاف لحساب CCP فقط — المتبقي من الشهر السابق يُرحَّل تلقائياً فلا داعي لإدخاله هنا';
     } else if (txType === 'save') {
       hintEl.textContent = 'اختر إذا كانت التخبية من الكاش (الجيب) أو من حساب CCP';
@@ -14876,6 +14924,9 @@ function computeCycleAnalytics(cycle) {
     baseIncome,
     extraIncome,
     initialCash: bal.initialCash,
+    periodInitialCash: bal.periodInitialCash,
+    hasPriorCcpData: bal.hasPriorCcpData,
+    hasPriorCashData: bal.hasPriorCashData,
     totalIncome,
     totalSpent,
     spentCash: bal.spentCash,
@@ -17106,6 +17157,88 @@ function populateCycleStartDaySelect(selectedDay = getCycleStartDay()) {
   sel.value = String(target);
 }
 
+function renderSettingsInitialCashField(forceEditBase = false, previewStartDay = null) {
+  const setInitCashEl = document.getElementById('setInitialCash');
+  const bannerEl = document.getElementById('setInitialCashAutoBanner');
+  const hintEl = document.getElementById('setInitialCashHint');
+  if (!setInitCashEl) return;
+
+  const day = previewStartDay !== null ? normalizeCycleStartDay(previewStartDay) : getCycleStartDay();
+  const previewState = day === getCycleStartDay()
+    ? state
+    : { ...state, settings: { ...state.settings, cycleStartDay: day } };
+  const currentCycle = getFinancialCycle(new Date(), 0, day);
+  const bal = computeCycleBalances(currentCycle, null, previewState);
+  const baseInitial = Math.max(0, Math.round(Number(state.settings.initialCashOnHand) || 0));
+
+  if (bal.hasPriorCashData && !forceEditBase) {
+    const carriedVal = Math.round(Number(bal.carryoverCash) || 0);
+    setInitCashEl.value = String(carriedVal);
+    setInitCashEl.readOnly = true;
+    setInitCashEl.removeAttribute('min');
+    setInitCashEl.dataset.autoCarryover = '1';
+    setInitCashEl.style.background = carriedVal < 0 ? '#fef2f2' : '#f0fdf4';
+    setInitCashEl.style.borderColor = carriedVal < 0 ? '#fca5a5' : '#86efac';
+    setInitCashEl.style.fontWeight = '800';
+    if (bannerEl) {
+      bannerEl.style.display = 'flex';
+      bannerEl.style.background = carriedVal < 0 ? '#fef2f2' : '';
+      bannerEl.style.borderColor = carriedVal < 0 ? '#fca5a5' : '';
+      bannerEl.style.color = carriedVal < 0 ? '#b91c1c' : '';
+      bannerEl.innerHTML = `
+        <span>↩️ مرحّل تلقائياً للشهر الحالي (${esc(currentCycle.label)}): <b>${fmt(carriedVal)}</b></span>
+        <button type="button" class="btn btn-xs btn-soft" onclick="toggleBaseInitialCashEdit(true)">✏️ الرصيد التأسيسي (${fmt(baseInitial)})</button>
+      `;
+    }
+    if (hintEl) {
+      hintEl.textContent = 'مع بداية كل دورة شهرية جديدة، يُنقل المتبقي من كاش الجيب تلقائياً ويُضبط كرصيد أولي للفترة الجديدة مثل رصيد CCP.';
+    }
+  } else {
+    setInitCashEl.value = String(baseInitial);
+    setInitCashEl.readOnly = false;
+    setInitCashEl.setAttribute('min', '0');
+    setInitCashEl.dataset.autoCarryover = '0';
+    setInitCashEl.style.background = '';
+    setInitCashEl.style.borderColor = '';
+    setInitCashEl.style.fontWeight = '';
+    if (bannerEl) {
+      if (bal.hasPriorCashData) {
+        const carriedVal = Math.round(Number(bal.carryoverCash) || 0);
+        bannerEl.style.display = 'flex';
+        bannerEl.style.background = '#fffbeb';
+        bannerEl.style.borderColor = '#fde68a';
+        bannerEl.style.color = '#92400e';
+        bannerEl.innerHTML = `
+          <span>⚙️ تعديل الرصيد التأسيسي لأول دورة فقط (المرحّل حالياً: ${fmt(carriedVal)})</span>
+          <button type="button" class="btn btn-xs btn-soft" onclick="toggleBaseInitialCashEdit(false)">↩️ إلغاء</button>
+        `;
+      } else {
+        bannerEl.style.display = 'none';
+        bannerEl.innerHTML = '';
+      }
+    }
+    if (hintEl) {
+      hintEl.textContent = bal.hasPriorCashData
+        ? 'غيّر الرصيد التأسيسي لأول دورة ثم اضغط حفظ الإعدادات، وسيُعاد حساب الرصيد المرحّل تلقائياً.'
+        : 'المدخول الشهري يدخل أوتوماتيكياً في حساب CCP. أدخل رصيد الكاش الأولي في الجيب هنا عند البداية، ومع كل شهر جديد يُرحَّل المتبقي في الجيب تلقائياً مثل CCP.';
+    }
+  }
+}
+
+function toggleBaseInitialCashEdit(editBase) {
+  const sel = document.getElementById('setCycleStartDay');
+  const day = sel ? normalizeCycleStartDay(sel.value) : getCycleStartDay();
+  renderSettingsInitialCashField(!!editBase, day);
+  updateSettingsCalc();
+  if (editBase) {
+    const el = document.getElementById('setInitialCash');
+    if (el) {
+      el.focus();
+      el.select();
+    }
+  }
+}
+
 function updateCycleStartPreview() {
   const sel = document.getElementById('setCycleStartDay');
   const prevEl = document.getElementById('setCycleStartPreview');
@@ -17113,13 +17246,16 @@ function updateCycleStartPreview() {
   const day = normalizeCycleStartDay(sel ? sel.value : getCycleStartDay());
   const previewCycle = getFinancialCycle(new Date(), 0, day);
   prevEl.textContent = `الشهر الحالي: ${previewCycle.label}`;
+  const setInitCashEl = document.getElementById('setInitialCash');
+  if (setInitCashEl && setInitCashEl.dataset.autoCarryover === '1') {
+    renderSettingsInitialCashField(false, day);
+  }
 }
 
 function renderSettings() {
   if (!isKitchenMode()) {
     document.getElementById('setIncome').value = state.settings.monthlyIncome || 0;
-    const setInitCashEl = document.getElementById('setInitialCash');
-    if (setInitCashEl) setInitCashEl.value = state.settings.initialCashOnHand || 0;
+    renderSettingsInitialCashField(false, getCycleStartDay());
     document.getElementById('setSavePct').value = state.settings.savingsTargetPct ?? 30;
     document.getElementById('setEmergencyGoal').value = state.settings.emergencyGoal || 0;
     const setMsgEl = document.getElementById('setMonthlySavingsGoal');
@@ -18235,9 +18371,12 @@ function updateBudgetGuardPreview() {
   const msgEl = document.getElementById('setMonthlySavingsGoal');
   const fbrEl = document.getElementById('setFixedBillsReserve');
 
+  const isAutoCarryoverCash = !!(initCashEl && initCashEl.dataset.autoCarryover === '1');
   const stats = getBudgetGuardStats({
     monthlyIncome: incEl ? Number(incEl.value) || 0 : state.settings.monthlyIncome,
-    initialCashOnHand: initCashEl ? Math.max(0, Number(initCashEl.value) || 0) : state.settings.initialCashOnHand,
+    initialCashOnHand: isAutoCarryoverCash
+      ? state.settings.initialCashOnHand
+      : (initCashEl ? Math.max(0, Number(initCashEl.value) || 0) : state.settings.initialCashOnHand),
     monthlySavingsGoal: msgEl ? Number(msgEl.value) || 0 : state.settings.monthlySavingsGoal,
     fixedBillsReserve: fbrEl ? Number(fbrEl.value) || 0 : state.settings.fixedBillsReserve
   });
@@ -18648,7 +18787,10 @@ function saveAllSettings() {
 
   state.settings.monthlyIncome = Number(document.getElementById('setIncome').value) || 0;
   const setInitCashEl = document.getElementById('setInitialCash');
-  state.settings.initialCashOnHand = setInitCashEl ? Math.max(0, Math.round(Number(setInitCashEl.value) || 0)) : (state.settings.initialCashOnHand || 0);
+  const isAutoCarryoverCash = !!(setInitCashEl && setInitCashEl.dataset.autoCarryover === '1');
+  if (!isAutoCarryoverCash) {
+    state.settings.initialCashOnHand = setInitCashEl ? Math.max(0, Math.round(Number(setInitCashEl.value) || 0)) : (state.settings.initialCashOnHand || 0);
+  }
   state.settings.savingsTargetPct = Number(document.getElementById('setSavePct').value) || 0;
   state.settings.emergencyGoal = Number(document.getElementById('setEmergencyGoal').value) || 0;
   state.settings.monthlySavingsGoal = Math.max(0, Math.round(Number(document.getElementById('setMonthlySavingsGoal')?.value) || 0));

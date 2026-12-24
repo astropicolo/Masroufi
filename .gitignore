@@ -5,6 +5,10 @@
 # Firebase configuration (never commit private config)
 android/app/google-services.json
 
+# Environment secrets (never commit API keys)
+.env
+.env.local
+
 # Dependencies & generated native project
 node_modules/
 android/

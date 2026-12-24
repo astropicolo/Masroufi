@@ -2510,11 +2510,11 @@
         <div class="field" style="padding-bottom:10px;border-bottom:1px dashed var(--border);">
           <label for="setPrimaryAiProvider">🎯 المزود الرئيسي للذكاء الاصطناعي</label>
           <select id="setPrimaryAiProvider" class="input">
-            <option value="gemini">Gemini (مجاني + صوت)</option>
+            <option value="gemini">Gemini (رئيسي — صور + صوت + نصوص)</option>
             <option value="deepseek">DeepSeek (ذكي واقتصادي للنصوص)</option>
-            <option value="groq">Groq (سريع + احتياطي صوت)</option>
+            <option value="groq">Groq (سريع + احتياطي صور وصوت)</option>
           </select>
-          <div class="muted" style="margin-top:4px;">إذا تعذر المزود الرئيسي، يتحوّل التطبيق تلقائياً للمزودات الأخرى المُعدّة بدون توقف.</div>
+          <div class="muted" style="margin-top:4px;">الترتيب الافتراضي للنصوص: Gemini ← DeepSeek ← Groq، ولسكان التيكي: Gemini ← Groq Vision تلقائياً بدون توقف.</div>
         </div>
         <div class="switch-row" style="margin-bottom:10px;">
           <div>
@@ -2550,10 +2550,10 @@
 
       <!-- DeepSeek AI Provider Settings -->
       <div class="card">
-        <div class="card-title"><span>🧠 مزود DeepSeek API</span></div>
-        <div class="muted" style="margin-bottom:10px;">ذكي واقتصادي للنصوص والتخطيط — المفتاح يتخزّن محلياً في تلفونك وما يتبعثش لـ Supabase.</div>
+        <div class="card-title"><span>🧠 مزود DeepSeek API (الاحتياطي الأول للنصوص)</span></div>
+        <div class="muted" style="margin-bottom:10px;">يشتغل تلقائياً كاحتياطي أول للنصوص («واش نطيبو اليوم؟»، التخطيط والتحليل) عند تعذر Gemini — المفتاح يتخزّن محلياً في تلفونك وما يتبعثش لـ Supabase.</div>
         <div class="field">
-          <label for="setDeepSeekKey">🔑 مفتاح DeepSeek API</label>
+          <label for="setDeepSeekKey">🔑 مفتاح DeepSeek API (DEEPSEEK_API_KEY)</label>
           <div class="key-input-wrap">
             <input id="setDeepSeekKey" class="input mono-input" type="password" placeholder="sk-..." autocomplete="off" />
             <button type="button" id="setDeepSeekKeyToggleBtn" class="btn btn-soft btn-sm" style="flex:0 0 auto;" onclick="togglePasswordField('setDeepSeekKey', 'setDeepSeekKeyToggleBtn')" aria-label="إظهار أو إخفاء المفتاح">👁️</button>
@@ -2572,8 +2572,8 @@
 
       <!-- AI Fallback Provider Settings -->
       <div class="card">
-        <div class="card-title"><span>⚡ مزود الذكاء الاصطناعي الاحتياطي (Fallback / Groq)</span></div>
-        <div class="muted" style="margin-bottom:10px;">يشتغل تلقائياً إذا تبلوكا Gemini (كوطا، ضغط أو خطأ) — المفتاح يتخزّن محلياً في تلفونك وما يتبعثش لـ Supabase.</div>
+        <div class="card-title"><span>⚡ مزود الذكاء الاصطناعي الاحتياطي (Groq / Vision Fallback)</span></div>
+        <div class="muted" style="margin-bottom:10px;">يشتغل تلقائياً كاحتياطي ثانٍ للنصوص وكبديل لقراءة صور التيكي (Groq Vision) والصوت إذا تبلوكا Gemini — المفتاح يتخزّن محلياً في تلفونك وما يتبعثش لـ Supabase.</div>
         <div class="ai-preset-row">
           <button type="button" class="ai-preset-btn" data-preset-scope="admin" data-preset="groq" onclick="applyFallbackPreset('groq', 'admin')">⚡ Groq (موصى به)</button>
           <button type="button" class="ai-preset-btn" data-preset-scope="admin" data-preset="openrouter" onclick="applyFallbackPreset('openrouter', 'admin')">🔀 OpenRouter</button>
@@ -3728,11 +3728,20 @@ const MEAL_SUGGESTIONS_CACHE_KEY = 'masroufi_meal_suggestions_v1';
 const GLOBAL_ANALYSIS_CACHE_KEY = 'masroufi_global_analysis_v1';
 const DEFAULT_AI_MODEL = 'gemini-2.5-flash';
 const GEMINI_LITE_MODEL = 'gemini-2.5-flash-lite';
+const GEMINI_VISION_RETRY_DELAY_MS = 2000;
+const GEMINI_ALT_FLASH_MODELS = ['gemini-2.5-flash-lite', 'gemini-2.0-flash'];
 const DEEPSEEK_API_URL = 'https://api.deepseek.com/chat/completions';
 const DEFAULT_DEEPSEEK_MODEL = 'deepseek-chat';
 const DEFAULT_AI_FALLBACK_URL = 'https://api.groq.com/openai/v1/chat/completions';
 const DEFAULT_AI_FALLBACK_MODEL = 'llama-3.3-70b-versatile';
 const GROQ_LITE_MODEL = 'llama-3.1-8b-instant';
+const DEFAULT_GROQ_VISION_MODEL = 'qwen/qwen3.8-27b';
+const GROQ_VISION_FALLBACK_MODELS = [
+  'qwen/qwen3.8-27b',
+  'meta-llama/llama-4-scout-17b-16e-instruct',
+  'meta-llama/llama-4-maverick-17b-128e-instruct'
+];
+const GROQ_VISION_MODEL_RE = /(qwen3\.[6-9]|qwen.*vl|llama-4-(?:scout|maverick)|vision|muse-spark)/i;
 const GEMINI_EXCLUDED_MODEL_RE = /(embedding|imagen|veo|tts|audio|robotics|aqa|image|computer-use|deep-research|learnlm|nano-banana|live)/i;
 const GROQ_NON_CHAT_MODEL_RE = /(guard|prompt-guard|safeguard|whisper|tts|audio|playai|orpheus|speech|transcribe|distil-whisper|allam|embed)/i;
 const AI_MODELS_CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes
@@ -3780,9 +3789,28 @@ function getConfiguredDeepSeekModel() {
   return normalizeDeepSeekModel(s.deepseekModel || DEFAULT_DEEPSEEK_MODEL);
 }
 
-function hasDeepSeekConfigured() {
+function getConfiguredDeepSeekApiKey() {
   const s = state && state.settings ? state.settings : {};
-  return !!String(s.deepseekApiKey || '').trim();
+  const fromSettings = String(s.deepseekApiKey || '').trim();
+  if (fromSettings) return fromSettings;
+  try {
+    const globalEnv = (typeof window !== 'undefined' && (window.__MASROUFI_ENV__ || window.MASROUFI_ENV || window.ENV)) || null;
+    const fromGlobal = String(
+      (globalEnv && globalEnv.DEEPSEEK_API_KEY) ||
+      (typeof window !== 'undefined' && window.DEEPSEEK_API_KEY) ||
+      ''
+    ).trim();
+    if (fromGlobal) return fromGlobal;
+    if (typeof localStorage !== 'undefined') {
+      const fromStorage = String(localStorage.getItem('DEEPSEEK_API_KEY') || '').trim();
+      if (fromStorage) return fromStorage;
+    }
+  } catch (e) {}
+  return '';
+}
+
+function hasDeepSeekConfigured() {
+  return !!getConfiguredDeepSeekApiKey();
 }
 
 function normalizeAiModel(raw) {
@@ -3840,9 +3868,42 @@ function getConfiguredGroqLightModel() {
   return sanitizeGroqChatModel(s.groqLightModel, GROQ_LITE_MODEL);
 }
 
+function getConfiguredGroqVisionModel() {
+  const s = state && state.settings ? state.settings : {};
+  const cleaned = String(s.groqVisionModel || '').trim();
+  if (cleaned && !GROQ_NON_CHAT_MODEL_RE.test(cleaned)) {
+    return cleaned;
+  }
+  return DEFAULT_GROQ_VISION_MODEL;
+}
+
+function getGroqApiKey() {
+  const s = state && state.settings ? state.settings : {};
+  const fbKey = String(s.aiFallbackApiKey || '').trim();
+  const fbUrl = String(s.aiFallbackUrl || '').trim();
+  if (fbKey && (!fbUrl || /groq\.com/i.test(fbUrl) || /^gsk_/i.test(fbKey))) {
+    return fbKey;
+  }
+  try {
+    const globalEnv = (typeof window !== 'undefined' && (window.__MASROUFI_ENV__ || window.MASROUFI_ENV || window.ENV)) || null;
+    const fromGlobal = String(
+      (globalEnv && globalEnv.GROQ_API_KEY) ||
+      (typeof window !== 'undefined' && window.GROQ_API_KEY) ||
+      ''
+    ).trim();
+    if (fromGlobal) return fromGlobal;
+  } catch (e) {}
+  return '';
+}
+
 function hasFallbackAiConfigured() {
   const s = state && state.settings ? state.settings : {};
   return !!(String(s.aiFallbackApiKey || '').trim() && String(s.aiFallbackUrl || '').trim());
+}
+
+function hasVisionAiConfigured() {
+  const s = state && state.settings ? state.settings : {};
+  return !!(String(s.aiApiKey || '').trim() || getGroqApiKey());
 }
 
 function hasAnyTextAiConfigured() {
@@ -3863,7 +3924,7 @@ function renderAiProviderBadgeHtml(provider, providerLabel = '') {
   if (provider === 'deepseek') {
     return `<span class="ai-provider-badge deepseek">🧠 ${esc(providerLabel || 'DeepSeek')}</span>`;
   }
-  if (provider === 'fallback') {
+  if (provider === 'fallback' || provider === 'groq' || provider === 'groq-vision') {
     return `<span class="ai-provider-badge fallback">⚡ ${esc(providerLabel || 'مزود احتياطي')}</span>`;
   }
   if (provider === 'gemini') {
@@ -3882,7 +3943,7 @@ function isGroqModelNotFoundOrDecommissionedError(status, apiMsg, errCode = '') 
   const codeStr = String(errCode || '');
   if (status === 404) return true;
   if (/model_not_found|model_decommissioned/i.test(codeStr)) return true;
-  if (status === 400 && /(model_not_found|model_decommissioned|decommissioned|no longer available|not found|does not exist|text classification|not supported|invalid model)/i.test(msg)) {
+  if (status === 400 && /(model_not_found|model_decommissioned|decommissioned|no longer available|not found|does not exist|text classification|not supported|invalid model|does not support image|image_url|multimodal)/i.test(msg)) {
     return true;
   }
   return /(model_not_found|model_decommissioned|has been decommissioned|no longer available|does not exist)/i.test(msg);
@@ -4555,6 +4616,7 @@ function createFreshState() {
       aiFallbackModel: DEFAULT_AI_FALLBACK_MODEL,
       groqModel: DEFAULT_AI_FALLBACK_MODEL,
       groqLightModel: GROQ_LITE_MODEL,
+      groqVisionModel: DEFAULT_GROQ_VISION_MODEL,
       youtubeApiKey: '',
       appMode: 'admin',           // 'admin' | 'kitchen'
       hidePricesInKitchen: true,
@@ -5205,6 +5267,9 @@ function migrateStateObject(parsed) {
       aiFallbackModel: normalizeAiFallbackModel(parsedSettings.aiFallbackModel || parsedSettings.groqModel, parsedSettings.aiFallbackUrl),
       groqModel: normalizeAiFallbackModel(parsedSettings.groqModel || parsedSettings.aiFallbackModel, parsedSettings.aiFallbackUrl),
       groqLightModel: sanitizeGroqChatModel(parsedSettings.groqLightModel, GROQ_LITE_MODEL),
+      groqVisionModel: typeof parsedSettings.groqVisionModel === 'string' && parsedSettings.groqVisionModel.trim()
+        ? parsedSettings.groqVisionModel.trim()
+        : DEFAULT_GROQ_VISION_MODEL,
       youtubeApiKey: typeof parsedSettings.youtubeApiKey === 'string' ? parsedSettings.youtubeApiKey.trim() : '',
       appMode: parsedSettings.appMode === 'kitchen' ? 'kitchen' : 'admin',
       hidePricesInKitchen: typeof parsedSettings.hidePricesInKitchen === 'boolean' ? parsedSettings.hidePricesInKitchen : true,
@@ -5301,6 +5366,7 @@ let piggyActionType = 'in';
 let piggySource = 'cash';        // 'cash' | 'ccp' for saving into piggy bank
 let editingWithdrawalId = null;  // Withdrawal ID currently being edited in #withdrawModal
 let aiScannedItems = [];
+let aiReceiptMeta = null;
 let aiReceiptPhotoData = null;
 let aiReceiptSourceMode = 'camera';
 let aiReceiptFileName = '';
@@ -10101,8 +10167,8 @@ async function fetchMarketExplorerItems(forceOffline = false) {
       fetchBtn.textContent = '✨ اقترح بالذكاء الاصطناعي';
     }
     const offlineList = OFFLINE_MARKET_CATALOG[explorerCategory] || OFFLINE_MARKET_CATALOG.supermarket;
-    const errNote = (err && (err.isAll429 || err.code === 'ALL_429'))
-      ? '⏳ وصلت للحد المؤقت للطلبات — عرضنا لك القائمة الجاهزة أوفلاين (استنى دقيقة وعاود جرّب)'
+    const errNote = (err && (err.isAll429 || err.code === 'ALL_429' || err.isAllUnavailable || err.code === 'ALL_UNAVAILABLE' || err.isTemporaryUnavailable))
+      ? '⏳ خدمة الذكاء الاصطناعي غير متاحة مؤقتاً — عرضنا لك القائمة الجاهزة أوفلاين (عاود جرّب بعد قليل)'
       : '⚠️ تعذر الاتصال بالذكاء الاصطناعي — عرضنا لك القائمة الجاهزة أوفلاين';
     setExplorerItemsFromList(offlineList, errNote);
   }
@@ -11028,6 +11094,40 @@ function isQuota429Error(err) {
   return /\b429\b|RESOURCE_EXHAUSTED|rate[\s_-]*limit|too many requests/i.test(msg);
 }
 
+function isTransient503Error(err) {
+  if (!err) return false;
+  if (err.code === 503 || err.status === 503 || err.isTransient503 || err.isHighDemand) return true;
+  const msg = String(err.message || err.shortReason || '');
+  return /\b503\b|UNAVAILABLE|high demand|overloaded|temporarily unavailable|service unavailable|currently experiencing high demand/i.test(msg);
+}
+
+function isTemporaryUnavailableError(err) {
+  if (!err) return false;
+  if (
+    isQuota429Error(err) ||
+    isTransient503Error(err) ||
+    err.isTemporaryUnavailable ||
+    err.isAllUnavailable ||
+    err.isSaturated ||
+    err.isTimeout ||
+    err.code === 'TIMEOUT' ||
+    err.status === 502 ||
+    err.status === 504 ||
+    err.code === 502 ||
+    err.code === 504
+  ) {
+    return true;
+  }
+  const msg = String(err.message || err.shortReason || '');
+  return /\b(429|502|503|504)\b|UNAVAILABLE|RESOURCE_EXHAUSTED|high demand|overloaded|rate[\s_-]*limit|too many requests|service unavailable/i.test(msg);
+}
+
+function sleepMs(ms) {
+  const wait = Math.max(0, Number(ms) || 0);
+  if (!wait) return Promise.resolve();
+  return new Promise(resolve => setTimeout(resolve, wait));
+}
+
 function normalizeAlgerianTerms(text, { isFoodContext = false } = {}) {
   if (typeof text !== 'string' || !text.trim()) return text;
   let out = text;
@@ -11259,8 +11359,10 @@ async function fetchAvailableGroqModels(apiKey, { forceRefresh = false } = {}) {
   if (cached && (Date.now() - cached.fetchedAt) < AI_MODELS_CACHE_TTL_MS) {
     return {
       models: [...cached.models],
+      visionModels: [...(cached.visionModels || [])],
       recommendedHeavy: cached.recommendedHeavy,
       recommendedLight: cached.recommendedLight,
+      recommendedVision: cached.recommendedVision || '',
       fromCache: true
     };
   }
@@ -11321,6 +11423,16 @@ async function fetchAvailableGroqModels(apiKey, { forceRefresh = false } = {}) {
     return 0;
   };
 
+  const groqVisionScore = (id) => {
+    const low = id.toLowerCase();
+    if (/qwen3\.[6-9]|qwen.*vl/i.test(low)) return 6;
+    if (low.includes('llama-4-scout')) return 5;
+    if (low.includes('llama-4-maverick')) return 4;
+    if (low.includes('vision')) return 3;
+    if (low.includes('muse-spark')) return 2;
+    return 0;
+  };
+
   entries.sort((a, b) => {
     const hsDiff = groqHeavyScore(b.id) - groqHeavyScore(a.id);
     if (hsDiff !== 0) return hsDiff;
@@ -11349,17 +11461,31 @@ async function fetchAvailableGroqModels(apiKey, { forceRefresh = false } = {}) {
   });
   const recommendedLight = (lightRanked.find(e => groqLightScore(e.id) > 0)?.id) || recommendedHeavy;
 
+  const visionRanked = [...entries]
+    .filter(e => groqVisionScore(e.id) > 0 || GROQ_VISION_MODEL_RE.test(e.id))
+    .sort((a, b) => {
+      const d = groqVisionScore(b.id) - groqVisionScore(a.id);
+      if (d !== 0) return d;
+      return b.created - a.created;
+    });
+  const visionModels = visionRanked.map(e => e.id);
+  const recommendedVision = visionModels[0] || '';
+
   const cacheEntry = {
     models,
+    visionModels,
     recommendedHeavy,
     recommendedLight,
+    recommendedVision,
     fetchedAt: Date.now()
   };
   aiModelsSessionCache.groq.set(cacheKey, cacheEntry);
   return {
     models: [...models],
+    visionModels: [...visionModels],
     recommendedHeavy,
     recommendedLight,
+    recommendedVision,
     fromCache: false
   };
 }
@@ -11415,13 +11541,17 @@ function persistDiscoveredGeminiModels(heavy, light, models = []) {
   return { heavy: cleanHeavy, light: cleanLight };
 }
 
-function persistDiscoveredGroqModels(heavy, light, models = []) {
+function persistDiscoveredGroqModels(heavy, light, models = [], vision = '') {
   const cleanHeavy = sanitizeGroqChatModel(heavy);
   const cleanLight = sanitizeGroqChatModel(light || cleanHeavy, cleanHeavy);
+  const cleanVision = String(vision || '').trim();
   if (state && state.settings) {
     state.settings.aiFallbackModel = cleanHeavy;
     state.settings.groqModel = cleanHeavy;
     state.settings.groqLightModel = cleanLight;
+    if (cleanVision && !GROQ_NON_CHAT_MODEL_RE.test(cleanVision)) {
+      state.settings.groqVisionModel = cleanVision;
+    }
     saveState();
   }
   ['setAiFallbackModel', 'kitchenAiFallbackModelInput'].forEach(id => {
@@ -11432,7 +11562,7 @@ function persistDiscoveredGroqModels(heavy, light, models = []) {
     populateModelSelectDropdown('setAiFallbackModelSelect', models, cleanHeavy, cleanHeavy, cleanLight);
     populateModelSelectDropdown('kitchenAiFallbackModelSelect', models, cleanHeavy, cleanHeavy, cleanLight);
   }
-  return { heavy: cleanHeavy, light: cleanLight };
+  return { heavy: cleanHeavy, light: cleanLight, vision: cleanVision || getConfiguredGroqVisionModel() };
 }
 
 function extractJsonFromAiText(rawText) {
@@ -11559,9 +11689,32 @@ async function callGeminiText({ apiKey, model, systemPrompt = '', userPrompt, ex
       quotaErr.code = 429;
       quotaErr.status = 429;
       quotaErr.isQuota429 = true;
+      quotaErr.isTemporaryUnavailable = true;
+      quotaErr.isSaturated = true;
       quotaErr.model = model;
       quotaErr.shortReason = apiMsg ? `HTTP 429 - ${apiMsg}` : 'HTTP 429 (كوطا)';
       throw quotaErr;
+    }
+    if (
+      resp.status === 503 ||
+      resp.status === 502 ||
+      resp.status === 504 ||
+      rawJson?.error?.code === 503 ||
+      apiStatus === 'UNAVAILABLE' ||
+      apiStatus === 'OVERLOADED' ||
+      /high demand|overloaded|temporarily unavailable|service unavailable/i.test(rawApiMsg)
+    ) {
+      const busyStatus = resp.status || 503;
+      const busyErr = new Error(apiMsg ? `HTTP ${busyStatus} - ${apiMsg}` : `خدمة Gemini مضغوطة مؤقتاً (HTTP ${busyStatus})`);
+      busyErr.code = busyStatus;
+      busyErr.status = busyStatus;
+      busyErr.isTransient503 = true;
+      busyErr.isHighDemand = true;
+      busyErr.isTemporaryUnavailable = true;
+      busyErr.isSaturated = true;
+      busyErr.model = model;
+      busyErr.shortReason = apiMsg ? `HTTP ${busyStatus} (ضغط مؤقت) - ${apiMsg}` : `HTTP ${busyStatus} (ضغط مؤقت)`;
+      throw busyErr;
     }
     if (resp.status === 401 || resp.status === 403 || (resp.status === 400 && /api[\s_-]*key/i.test(rawApiMsg))) {
       const authStatus = resp.status || 403;
@@ -11692,7 +11845,15 @@ async function callOpenAICompatibleFallback({
     err.code = resp.status;
     err.apiCode = apiErrCode;
     err.model = cleanModel;
-    if (resp.status === 429) err.isQuota429 = true;
+    if (resp.status === 429) {
+      err.isQuota429 = true;
+      err.isTemporaryUnavailable = true;
+      err.isSaturated = true;
+    } else if (resp.status === 503 || resp.status === 502 || resp.status === 504 || /overloaded|high demand|service unavailable/i.test(rawApiMsg)) {
+      err.isTransient503 = true;
+      err.isTemporaryUnavailable = true;
+      err.isSaturated = true;
+    }
     if (isGroqModelNotFoundOrDecommissionedError(resp.status, rawApiMsg, apiErrCode)) {
       err.isModelUnavailable = true;
     }
@@ -11708,7 +11869,7 @@ async function callOpenAICompatibleFallback({
     throw emptyErr;
   }
 
-  const parsedData = expectJson ? extractJsonFromAiText(content) : content;
+  const parsedData = expectJson ? extractJsonFromAiText(content) : content.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
   const detectedName = detectFallbackProviderLabel(cleanUrl);
   const isLightGroq = detectedName === 'Groq' && /(instant|8b|scout|mini|small)/i.test(cleanModel);
   const shortTag = isLightGroq ? 'Groq Fast' : detectedName;
@@ -11734,7 +11895,7 @@ async function callDeepSeek(prompt, {
   apiKey = '',
   model = ''
 } = {}) {
-  const cleanKey = String(apiKey || (state && state.settings ? state.settings.deepseekApiKey : '') || '').trim();
+  const cleanKey = String(apiKey || getConfiguredDeepSeekApiKey() || '').trim();
   if (!cleanKey) {
     const keyErr = new Error('مفتاح DeepSeek API غير مضبوط');
     keyErr.status = 401;
@@ -11750,10 +11911,14 @@ async function callDeepSeek(prompt, {
 
   let finalSystemPrompt = String(systemPrompt || '').trim();
   const cleanUserPrompt = String(prompt || '').trim();
-  if (expectJson && !/json/i.test(finalSystemPrompt) && !/json/i.test(cleanUserPrompt)) {
-    finalSystemPrompt = finalSystemPrompt
-      ? `${finalSystemPrompt}\nأرجع JSON صالحاً فقط.`
-      : 'أرجع JSON صالحاً فقط.';
+  if (expectJson) {
+    // DeepSeek requires the word "JSON" in the prompt when response_format is json_object
+    // and strict formatting guidance ensures consistent schema adherence.
+    const hasStrictJsonNote = /json/i.test(finalSystemPrompt) && /(?:only|فقط|strict|بدون\s*markdown)/i.test(finalSystemPrompt);
+    if (!hasStrictJsonNote) {
+      const jsonDirective = 'أرجع كائن JSON صالحاً فقط مطابقاً تماماً للمفاتيح المطلوبة بدون أي نص إضافي أو Markdown.';
+      finalSystemPrompt = finalSystemPrompt ? `${finalSystemPrompt}\n${jsonDirective}` : jsonDirective;
+    }
   }
 
   const messages = [];
@@ -11813,8 +11978,16 @@ async function callDeepSeek(prompt, {
       err.shortReason = 'HTTP 402 (رصيد فارغ)';
     } else if (statusCode === 429) {
       err.isQuota429 = true;
+      err.isTemporaryUnavailable = true;
+      err.isSaturated = true;
       err.shortReason = apiMsg ? `HTTP 429 (حد الطلبات) - ${apiMsg}` : 'HTTP 429 (حد الطلبات)';
+    } else if (statusCode === 503 || statusCode === 502 || statusCode === 504) {
+      err.isTransient503 = true;
+      err.isTemporaryUnavailable = true;
+      err.isSaturated = true;
+      err.shortReason = apiMsg ? `HTTP ${statusCode} (ضغط مؤقت) - ${apiMsg}` : `HTTP ${statusCode} (ضغط مؤقت)`;
     } else if (statusCode >= 500) {
+      err.isTemporaryUnavailable = true;
       err.shortReason = apiMsg ? `HTTP ${statusCode} - ${apiMsg}` : `HTTP ${statusCode} (خطأ خادم)`;
     } else {
       err.shortReason = apiMsg ? `HTTP ${statusCode} - ${apiMsg}` : `HTTP ${statusCode}`;
@@ -11830,10 +12003,11 @@ async function callDeepSeek(prompt, {
     throw emptyErr;
   }
 
-  const parsedData = expectJson ? extractJsonFromAiText(content) : content;
+  const cleanTextContent = content.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+  const parsedData = expectJson ? extractJsonFromAiText(content) : cleanTextContent;
   return {
     data: parsedData,
-    rawText: content,
+    rawText: cleanTextContent || content,
     provider: 'deepseek',
     providerName: 'DeepSeek',
     providerLabel: isReasoner ? 'DeepSeek Reasoner' : 'DeepSeek',
@@ -11847,7 +12021,7 @@ async function callTextAI({ systemPrompt = '', userPrompt, expectJson = true, te
   let geminiHeavy = getConfiguredAiModel();
   let geminiLight = getConfiguredGeminiLightModel();
 
-  const deepseekKey = String(state.settings.deepseekApiKey || '').trim();
+  const deepseekKey = getConfiguredDeepSeekApiKey();
   const deepseekHeavyModel = getConfiguredDeepSeekModel();
 
   const fallbackKey = String(state.settings.aiFallbackApiKey || '').trim();
@@ -11861,7 +12035,8 @@ async function callTextAI({ systemPrompt = '', userPrompt, expectJson = true, te
   const smartQuota = state.settings.aiSmartQuota !== false;
   const effectiveTier = (tier === 'light' && smartQuota) ? 'light' : 'heavy';
 
-  // Build ordered list of configured text providers starting with user's primary choice
+  // Priority order for text-based AI features:
+  // Default: 1) Gemini (Primary) -> 2) DeepSeek (First Fallback) -> 3) Groq (Second Fallback)
   const primaryChoice = getConfiguredPrimaryAiProvider();
   const priorityOrder = primaryChoice === 'deepseek'
     ? ['deepseek', 'gemini', 'groq']
@@ -11946,78 +12121,84 @@ async function callTextAI({ systemPrompt = '', userPrompt, expectJson = true, te
     return false;
   };
 
-  const runGeminiProvider = async () => {
+  const runGeminiProvider = async (hasFallbackNext) => {
     let geminiErr = null;
     let geminiHad429 = false;
-    if (effectiveTier === 'light') {
-      try {
-        return await tryGeminiModel(geminiLight);
-      } catch (err) {
-        geminiErr = err;
-        if (isQuota429Error(err)) geminiHad429 = true;
-        if (isGeminiHealTrigger(err)) {
-          await autoHealGeminiOnce();
-          if (!triedGeminiSet.has(geminiLight)) {
-            try {
-              return await tryGeminiModel(geminiLight);
-            } catch (errLight2) {
-              geminiErr = errLight2;
-              if (isQuota429Error(errLight2)) geminiHad429 = true;
-            }
-          }
-          if (isGeminiHealTrigger(geminiErr) && !triedGeminiSet.has(geminiHeavy)) {
-            try {
-              return await tryGeminiModel(geminiHeavy);
-            } catch (errHeavy2) {
-              geminiErr = errHeavy2;
-              if (isQuota429Error(errHeavy2)) geminiHad429 = true;
-            }
+    let geminiHadTempUnavailable = false;
+    const trackGeminiErr = (e) => {
+      geminiErr = e;
+      if (isQuota429Error(e)) geminiHad429 = true;
+      if (isTemporaryUnavailableError(e)) geminiHadTempUnavailable = true;
+    };
+
+    const primaryGemModel = effectiveTier === 'light' ? geminiLight : geminiHeavy;
+    const altGemModel = effectiveTier === 'light' ? geminiHeavy : geminiLight;
+
+    try {
+      return await tryGeminiModel(primaryGemModel);
+    } catch (err) {
+      trackGeminiErr(err);
+
+      // Auto-heal on 404 / deprecated Gemini model
+      if (isGeminiHealTrigger(err)) {
+        await autoHealGeminiOnce();
+        const refreshedPrimary = effectiveTier === 'light' ? geminiLight : geminiHeavy;
+        if (!triedGeminiSet.has(refreshedPrimary)) {
+          try {
+            return await tryGeminiModel(refreshedPrimary);
+          } catch (err2) {
+            trackGeminiErr(err2);
           }
         }
       }
-    } else {
-      try {
-        return await tryGeminiModel(geminiHeavy);
-      } catch (err) {
-        geminiErr = err;
-        if (isQuota429Error(err)) geminiHad429 = true;
-        if (isGeminiHealTrigger(err)) {
-          await autoHealGeminiOnce();
-          if (!triedGeminiSet.has(geminiHeavy)) {
-            try {
-              return await tryGeminiModel(geminiHeavy);
-            } catch (errHeavy2) {
-              geminiErr = errHeavy2;
-              if (isQuota429Error(errHeavy2)) geminiHad429 = true;
-            }
-          }
-        }
-        // Anti-429: automatically try light Gemini model once before switching to next provider
-        if (geminiErr && isQuota429Error(geminiErr)) {
-          geminiHad429 = true;
-          if (!triedGeminiSet.has(geminiLight)) {
-            try {
-              return await tryGeminiModel(geminiLight);
-            } catch (errLite) {
-              geminiErr = errLite;
-              if (isQuota429Error(errLite)) geminiHad429 = true;
-              if (isGeminiHealTrigger(errLite)) {
-                await autoHealGeminiOnce();
-                if (!triedGeminiSet.has(geminiLight)) {
-                  try {
-                    return await tryGeminiModel(geminiLight);
-                  } catch (errLite2) {
-                    geminiErr = errLite2;
-                    if (isQuota429Error(errLite2)) geminiHad429 = true;
-                  }
+
+      // Graceful 503 (High Demand) / 429 handling: try alternative Gemini Flash model first
+      if (geminiErr && (isQuota429Error(geminiErr) || isTransient503Error(geminiErr))) {
+        const refreshedAlt = effectiveTier === 'light' ? geminiHeavy : geminiLight;
+        const altCandidate = refreshedAlt || altGemModel;
+        if (altCandidate && !triedGeminiSet.has(altCandidate)) {
+          try {
+            return await tryGeminiModel(altCandidate);
+          } catch (errAlt) {
+            trackGeminiErr(errAlt);
+            if (isGeminiHealTrigger(errAlt)) {
+              await autoHealGeminiOnce();
+              const healedAlt = effectiveTier === 'light' ? geminiHeavy : geminiLight;
+              if (healedAlt && !triedGeminiSet.has(healedAlt)) {
+                try {
+                  return await tryGeminiModel(healedAlt);
+                } catch (errAlt2) {
+                  trackGeminiErr(errAlt2);
                 }
               }
             }
           }
         }
+        // If Gemini is the ONLY configured provider and hit 503 High Demand, retry once after a short delay
+        if (!hasFallbackNext && geminiErr && isTransient503Error(geminiErr)) {
+          await sleepMs(GEMINI_VISION_RETRY_DELAY_MS);
+          try {
+            return await tryGeminiModel(primaryGemModel);
+          } catch (errRetry) {
+            trackGeminiErr(errRetry);
+          }
+        }
+      } else if (isGeminiHealTrigger(geminiErr)) {
+        const fallbackAlt = effectiveTier === 'light' ? geminiHeavy : geminiLight;
+        if (fallbackAlt && !triedGeminiSet.has(fallbackAlt)) {
+          try {
+            return await tryGeminiModel(fallbackAlt);
+          } catch (errAlt3) {
+            trackGeminiErr(errAlt3);
+          }
+        }
       }
     }
-    if (geminiErr) geminiErr._had429 = geminiHad429;
+
+    if (geminiErr) {
+      geminiErr._had429 = geminiHad429;
+      geminiErr._hadTempUnavailable = geminiHadTempUnavailable;
+    }
     throw geminiErr || new Error('تعذر الاتصال بـ Gemini');
   };
 
@@ -12040,7 +12221,10 @@ async function callTextAI({ systemPrompt = '', userPrompt, expectJson = true, te
       }
       return res;
     } catch (err) {
-      if (err && isQuota429Error(err)) err._had429 = true;
+      if (err) {
+        if (isQuota429Error(err)) err._had429 = true;
+        if (isTemporaryUnavailableError(err)) err._hadTempUnavailable = true;
+      }
       throw err;
     }
   };
@@ -12081,7 +12265,7 @@ async function callTextAI({ systemPrompt = '', userPrompt, expectJson = true, te
     try {
       const disc = await fetchAvailableGroqModels(fallbackKey, { forceRefresh: true });
       if (disc && disc.recommendedHeavy) {
-        const saved = persistDiscoveredGroqModels(disc.recommendedHeavy, disc.recommendedLight, disc.models);
+        const saved = persistDiscoveredGroqModels(disc.recommendedHeavy, disc.recommendedLight, disc.models, disc.recommendedVision);
         primaryFbModel = saved.heavy;
         groqLight = saved.light;
         return true;
@@ -12093,6 +12277,13 @@ async function callTextAI({ systemPrompt = '', userPrompt, expectJson = true, te
   const runGroqFallbackProvider = async (isPrimarySlot) => {
     let fbErr = null;
     let fallbackHad429 = false;
+    let fallbackHadTempUnavailable = false;
+    const trackFbErr = (e) => {
+      fbErr = e;
+      if (isQuota429Error(e)) fallbackHad429 = true;
+      if (isTemporaryUnavailableError(e)) fallbackHadTempUnavailable = true;
+    };
+
     if (isGroqFallback) {
       primaryFbModel = sanitizeGroqChatModel(primaryFbModel);
     }
@@ -12100,16 +12291,14 @@ async function callTextAI({ systemPrompt = '', userPrompt, expectJson = true, te
       try {
         return await tryFallbackModel(groqLight, isPrimarySlot);
       } catch (err) {
-        fbErr = err;
-        if (isQuota429Error(err)) fallbackHad429 = true;
+        trackFbErr(err);
         if (isGroqHealTrigger(err)) {
           await autoHealGroqOnce();
           if (!triedFallbackSet.has(groqLight)) {
             try {
               return await tryFallbackModel(groqLight, isPrimarySlot);
             } catch (err2) {
-              fbErr = err2;
-              if (isQuota429Error(err2)) fallbackHad429 = true;
+              trackFbErr(err2);
             }
           }
         }
@@ -12118,16 +12307,14 @@ async function callTextAI({ systemPrompt = '', userPrompt, expectJson = true, te
           try {
             return await tryFallbackModel(primaryFbModel, isPrimarySlot);
           } catch (err3) {
-            fbErr = err3;
-            if (isQuota429Error(err3)) fallbackHad429 = true;
+            trackFbErr(err3);
             if (isGroqHealTrigger(err3)) {
               await autoHealGroqOnce();
               if (!triedFallbackSet.has(primaryFbModel)) {
                 try {
                   return await tryFallbackModel(primaryFbModel, isPrimarySlot);
                 } catch (err4) {
-                  fbErr = err4;
-                  if (isQuota429Error(err4)) fallbackHad429 = true;
+                  trackFbErr(err4);
                 }
               }
             }
@@ -12138,35 +12325,30 @@ async function callTextAI({ systemPrompt = '', userPrompt, expectJson = true, te
       try {
         return await tryFallbackModel(primaryFbModel, isPrimarySlot);
       } catch (err) {
-        fbErr = err;
-        if (isQuota429Error(err)) fallbackHad429 = true;
+        trackFbErr(err);
         if (isGroqFallback && isGroqHealTrigger(err)) {
           await autoHealGroqOnce();
           if (!triedFallbackSet.has(primaryFbModel)) {
             try {
               return await tryFallbackModel(primaryFbModel, isPrimarySlot);
             } catch (err2) {
-              fbErr = err2;
-              if (isQuota429Error(err2)) fallbackHad429 = true;
+              trackFbErr(err2);
             }
           }
         }
-        if (fbErr && isGroqFallback && isQuota429Error(fbErr)) {
-          fallbackHad429 = true;
+        if (fbErr && isGroqFallback && (isQuota429Error(fbErr) || isTransient503Error(fbErr))) {
           if (!triedFallbackSet.has(groqLight)) {
             try {
               return await tryFallbackModel(groqLight, isPrimarySlot);
             } catch (errLite) {
-              fbErr = errLite;
-              if (isQuota429Error(errLite)) fallbackHad429 = true;
+              trackFbErr(errLite);
               if (isGroqHealTrigger(errLite)) {
                 await autoHealGroqOnce();
                 if (!triedFallbackSet.has(groqLight)) {
                   try {
                     return await tryFallbackModel(groqLight, isPrimarySlot);
                   } catch (errLite2) {
-                    fbErr = errLite2;
-                    if (isQuota429Error(errLite2)) fallbackHad429 = true;
+                    trackFbErr(errLite2);
                   }
                 }
               }
@@ -12175,7 +12357,10 @@ async function callTextAI({ systemPrompt = '', userPrompt, expectJson = true, te
         }
       }
     }
-    if (fbErr) fbErr._had429 = fallbackHad429;
+    if (fbErr) {
+      fbErr._had429 = fallbackHad429;
+      fbErr._hadTempUnavailable = fallbackHadTempUnavailable;
+    }
     throw fbErr || new Error(`تعذر الاتصال بـ ${fbDisplayName}`);
   };
 
@@ -12183,11 +12368,12 @@ async function callTextAI({ systemPrompt = '', userPrompt, expectJson = true, te
   for (let i = 0; i < orderedProviders.length; i++) {
     const prov = orderedProviders[i];
     const isPrimarySlot = i === 0;
+    const hasNextProvider = i < (orderedProviders.length - 1);
     const provLabel = prov === 'gemini' ? 'Gemini' : (prov === 'deepseek' ? 'DeepSeek' : fbDisplayName);
     try {
       let res;
       if (prov === 'gemini') {
-        res = await runGeminiProvider();
+        res = await runGeminiProvider(hasNextProvider);
       } else if (prov === 'deepseek') {
         res = await runDeepSeekProvider();
       } else {
@@ -12200,15 +12386,17 @@ async function callTextAI({ systemPrompt = '', userPrompt, expectJson = true, te
         provider: prov,
         label: provLabel,
         err,
-        had429: !!(err && (err._had429 || isQuota429Error(err)))
+        had429: !!(err && (err._had429 || isQuota429Error(err))),
+        hadTempUnavailable: !!(err && (err._hadTempUnavailable || isTemporaryUnavailableError(err)))
       });
     }
   }
 
-  // All configured providers failed: build clear consolidated diagnostics
+  // Unified Error Handling: only reached if EVERY provider in the fallback chain failed
   const consolidatedDetail = providerFailures
     .map(f => `${f.label}: ${formatAiShortReason(f.err)}`)
     .join(' | ');
+  const modelTrail = triedModels.length ? ` | الموديلات: ${triedModels.join(' ← ')}` : '';
 
   if (providerFailures.length > 0 && providerFailures.every(f => f.had429)) {
     const allQuotaErr = new Error('⏳ وصلت للحد المؤقت للطلبات، استنى دقيقة وعاود جرّب');
@@ -12216,9 +12404,23 @@ async function callTextAI({ systemPrompt = '', userPrompt, expectJson = true, te
     allQuotaErr.status = 429;
     allQuotaErr.isAll429 = true;
     allQuotaErr.isQuota429 = true;
+    allQuotaErr.isTemporaryUnavailable = true;
+    allQuotaErr.isSaturated = true;
     allQuotaErr.triedModels = triedModels;
-    allQuotaErr.detail = `${consolidatedDetail}${triedModels.length ? ` | الموديلات: ${triedModels.join(' ← ')}` : ''}`;
+    allQuotaErr.detail = `${consolidatedDetail}${modelTrail}`;
     throw allQuotaErr;
+  }
+
+  if (providerFailures.length > 0 && providerFailures.every(f => f.hadTempUnavailable)) {
+    const allBusyErr = new Error('⏳ خدمة الذكاء الاصطناعي غير متاحة مؤقتاً بسبب الضغط، عاود جرّب بعد قليل');
+    allBusyErr.code = 'ALL_UNAVAILABLE';
+    allBusyErr.status = 503;
+    allBusyErr.isAllUnavailable = true;
+    allBusyErr.isTemporaryUnavailable = true;
+    allBusyErr.isSaturated = true;
+    allBusyErr.triedModels = triedModels;
+    allBusyErr.detail = `${consolidatedDetail}${modelTrail}`;
+    throw allBusyErr;
   }
 
   if (providerFailures.length > 1) {
@@ -12249,10 +12451,672 @@ async function callTextAI({ systemPrompt = '', userPrompt, expectJson = true, te
 }
 
 /* =========================
-   10A. AI RECEIPT SCANNER (GEMINI VISION)
+   10A. AI RECEIPT SCANNER (GEMINI VISION + GROQ VISION FALLBACK)
    ========================= */
 const RECEIPT_IMAGE_MAX_BYTES = 25 * 1024 * 1024;
 const RECEIPT_IMAGE_EXT_RE = /\.(jpe?g|png|webp|gif|bmp|heic|heif|avif)$/i;
+
+function normalizeReceiptDateStr(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  let y = 0, m = 0, d = 0;
+  let match = s.match(/\b(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})\b/);
+  if (match) {
+    y = Number(match[1]);
+    m = Number(match[2]);
+    d = Number(match[3]);
+  } else {
+    match = s.match(/\b(\d{1,2})[-/.](\d{1,2})[-/.](20\d{2})\b/);
+    if (match) {
+      d = Number(match[1]);
+      m = Number(match[2]);
+      y = Number(match[3]);
+    } else {
+      return '';
+    }
+  }
+  if (y < 2000 || y > 2100 || m < 1 || m > 12 || d < 1 || d > 31) return '';
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  if (dt.getUTCFullYear() !== y || (dt.getUTCMonth() + 1) !== m || dt.getUTCDate() !== d) return '';
+  return `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+}
+
+function parseReceiptNumericValue(raw, fallback = 0) {
+  if (typeof raw === 'number' && Number.isFinite(raw)) return raw;
+  const cleaned = String(raw || '')
+    .replace(/[^\d.,-]/g, '')
+    .replace(/,(?=\d{1,2}$)/, '.')
+    .replace(/,/g, '');
+  const n = Number(cleaned);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+function parseReceiptScanJson(parsedOrText) {
+  const parsed = typeof parsedOrText === 'string' ? extractJsonFromAiText(parsedOrText) : parsedOrText;
+  let rawItems = [];
+  let rawTotal = 0;
+  let rawDate = '';
+
+  if (Array.isArray(parsed)) {
+    rawItems = parsed;
+  } else if (parsed && typeof parsed === 'object') {
+    if (Array.isArray(parsed.items)) rawItems = parsed.items;
+    else if (Array.isArray(parsed.products)) rawItems = parsed.products;
+    else if (Array.isArray(parsed.lines)) rawItems = parsed.lines;
+    rawTotal = parseReceiptNumericValue(parsed.total ?? parsed.grandTotal ?? parsed.totalAmount, 0);
+    rawDate = normalizeReceiptDateStr(parsed.date || parsed.receiptDate || parsed.receipt_date || '');
+  }
+
+  const allowedCats = new Set(['supermarket', 'produce', 'meat']);
+  const items = rawItems
+    .map(it => {
+      if (!it || typeof it !== 'object') return null;
+      const rawName = String(it.name || it.item || it.label || it.title || '').trim().replace(/\s+/g, ' ');
+      const name = normalizeAlgerianTerms(rawName, { isFoodContext: true });
+      if (!name) return null;
+      const qtyRaw = parseReceiptNumericValue(it.qty ?? it.quantity, 1);
+      const qty = qtyRaw > 0 ? qtyRaw : 1;
+      const priceRaw = parseReceiptNumericValue(it.price ?? it.unitPrice ?? it.unit_price, 0);
+      const price = priceRaw >= 0 ? Math.round(priceRaw * 100) / 100 : 0;
+      const rawCat = String(it.category || '').trim().toLowerCase();
+      const category = allowedCats.has(rawCat) ? rawCat : 'supermarket';
+      const unit = String(it.unit || '').trim() || 'حبة';
+      const isLuxury = it.isLuxury === true || it.is_luxury === true || it.priority === 'optional';
+      return { name, qty, unit, price, category, isLuxury };
+    })
+    .filter(Boolean);
+
+  if (!items.length) {
+    const err = new Error('ما قدرش يستخرج سلع واضحة من الصورة');
+    err.isJsonError = true;
+    err.shortReason = 'لم يتم استخراج سلع واضحة';
+    throw err;
+  }
+
+  const computedTotal = Math.round(
+    items.reduce((acc, it) => acc + (Number(it.qty) || 1) * (Number(it.price) || 0), 0) * 100
+  ) / 100;
+  const total = rawTotal > 0 ? Math.round(rawTotal * 100) / 100 : computedTotal;
+
+  return {
+    items,
+    total,
+    date: rawDate
+  };
+}
+
+function buildReceiptVisionPrompts() {
+  const systemPrompt = 'You are an expert Algerian grocery receipt OCR & extraction assistant. Always return ONLY valid JSON matching the exact requested schema, with no markdown fences and no extra text.';
+  const userPrompt = `Analyze this grocery/supermarket receipt (from Algeria, prices in DZD). Return ONLY a valid JSON object matching this exact schema:
+{
+  "date": "YYYY-MM-DD",
+  "total": 1500,
+  "items": [
+    {"name":"اسم السلعة بالعربية أو كما في التيكي","qty":1,"unit":"حبة","price":150,"category":"supermarket","isLuxury":false}
+  ]
+}
+Rules:
+- items: array of every purchased product line on the receipt
+- category MUST be one of: "supermarket", "produce", "meat"
+- price is the UNIT price in DZD (number)
+- total is the grand total in DZD (number)
+- date is the receipt date formatted as "YYYY-MM-DD" (or "" if not readable on the receipt)
+- isLuxury is true for snacks/soda/chips/chocolate/sweets, false for essentials.`;
+  return { systemPrompt, userPrompt };
+}
+
+async function callGeminiVisionReceipt({
+  apiKey,
+  model,
+  base64,
+  mimeType = 'image/jpeg',
+  systemPrompt,
+  userPrompt,
+  timeoutMs = 30000
+}) {
+  const cleanModel = normalizeAiModel(model);
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cleanModel)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+  const sendReq = async (useThinkingConfig) => {
+    const body = {
+      contents: [{
+        parts: [
+          { text: userPrompt },
+          { inline_data: { mime_type: mimeType, data: base64 } }
+        ]
+      }],
+      generationConfig: {
+        temperature: 0.2,
+        responseMimeType: 'application/json'
+      }
+    };
+    if (systemPrompt && String(systemPrompt).trim()) {
+      body.systemInstruction = { parts: [{ text: String(systemPrompt).trim() }] };
+    }
+    if (useThinkingConfig) {
+      body.generationConfig.thinkingConfig = { thinkingBudget: 0 };
+    }
+    const resp = await fetchWithTimeout(
+      endpoint,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      },
+      timeoutMs
+    );
+    const { rawText: respText, parsed: parsedResp } = await readApiResponse(resp);
+    return { resp, respText, rawJson: parsedResp || {} };
+  };
+
+  let { resp, respText, rawJson } = await sendReq(true);
+  if (!resp.ok && resp.status === 400) {
+    const rawApiMsg0 = String(rawJson?.error?.message || respText || '');
+    if (!/api[\s_-]*key/i.test(rawApiMsg0)) {
+      ({ resp, respText, rawJson } = await sendReq(false));
+    }
+  }
+
+  if (!resp.ok) {
+    const apiMsg = extractApiErrorDetail(rawJson, respText, 240);
+    const rawApiMsg = String(rawJson?.error?.message || respText || '');
+    const apiStatus = String(rawJson?.error?.status || '').toUpperCase();
+    const statusCode = resp.status || 0;
+    const detail = apiMsg ? `HTTP ${statusCode} - ${apiMsg}` : `HTTP ${statusCode}`;
+
+    if (resp.status === 429 || rawJson?.error?.code === 429 || apiStatus === 'RESOURCE_EXHAUSTED') {
+      const quotaErr = new Error(detail);
+      quotaErr.code = 429;
+      quotaErr.status = 429;
+      quotaErr.isQuota429 = true;
+      quotaErr.isTemporaryUnavailable = true;
+      quotaErr.isSaturated = true;
+      quotaErr.model = cleanModel;
+      quotaErr.shortReason = apiMsg ? `HTTP 429 - ${apiMsg}` : 'HTTP 429 (كوطا)';
+      throw quotaErr;
+    }
+    if (
+      resp.status === 503 ||
+      resp.status === 502 ||
+      resp.status === 504 ||
+      rawJson?.error?.code === 503 ||
+      apiStatus === 'UNAVAILABLE' ||
+      apiStatus === 'OVERLOADED' ||
+      /high demand|overloaded|temporarily unavailable|service unavailable/i.test(rawApiMsg)
+    ) {
+      const busyStatus = resp.status || 503;
+      const busyErr = new Error(apiMsg ? `HTTP ${busyStatus} - ${apiMsg}` : `خدمة Gemini مضغوطة مؤقتاً (HTTP ${busyStatus})`);
+      busyErr.code = busyStatus;
+      busyErr.status = busyStatus;
+      busyErr.isTransient503 = true;
+      busyErr.isHighDemand = true;
+      busyErr.isTemporaryUnavailable = true;
+      busyErr.isSaturated = true;
+      busyErr.model = cleanModel;
+      busyErr.shortReason = apiMsg ? `HTTP ${busyStatus} (ضغط مؤقت) - ${apiMsg}` : `HTTP ${busyStatus} (ضغط مؤقت)`;
+      throw busyErr;
+    }
+    if (resp.status === 401 || resp.status === 403 || (resp.status === 400 && /api[\s_-]*key/i.test(rawApiMsg))) {
+      const authStatus = resp.status || 403;
+      const authErr = new Error(apiMsg ? `HTTP ${authStatus} - ${apiMsg}` : 'مفتاح Gemini API غير صالح');
+      authErr.code = 403;
+      authErr.status = authStatus;
+      authErr.model = cleanModel;
+      authErr.shortReason = apiMsg ? `HTTP ${authStatus} - ${apiMsg}` : `HTTP ${authStatus} (مفتاح غير صالح)`;
+      throw authErr;
+    }
+    if (isGeminiModelNotFoundError(resp.status, rawApiMsg, apiStatus)) {
+      const nfStatus = resp.status || 404;
+      const modelErr = new Error(detail);
+      modelErr.code = 404;
+      modelErr.status = nfStatus;
+      modelErr.isModelUnavailable = true;
+      modelErr.model = cleanModel;
+      modelErr.shortReason = apiMsg ? `HTTP ${nfStatus} - ${apiMsg}` : `HTTP ${nfStatus} (موديل غير متاح)`;
+      throw modelErr;
+    }
+    const genErr = new Error(detail || 'تعذّر الاتصال بـ Gemini');
+    genErr.status = statusCode;
+    genErr.code = statusCode || 'GEMINI_VISION_ERR';
+    genErr.model = cleanModel;
+    genErr.shortReason = detail;
+    throw genErr;
+  }
+
+  const partText = rawJson?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim() || '';
+  if (!partText) {
+    const emptyErr = new Error('رد فارغ من Gemini');
+    emptyErr.code = 'EMPTY_RESPONSE';
+    emptyErr.model = cleanModel;
+    emptyErr.shortReason = 'رد فارغ';
+    throw emptyErr;
+  }
+
+  const parsedReceipt = parseReceiptScanJson(partText);
+  const isLite = /lite/i.test(cleanModel);
+  return {
+    data: parsedReceipt,
+    rawText: partText,
+    provider: 'gemini',
+    providerName: 'Gemini',
+    providerLabel: isLite ? 'Gemini Lite' : 'Gemini',
+    modelUsed: cleanModel,
+    fallbackUsed: false
+  };
+}
+
+async function callGroqVisionReceipt({
+  apiKey,
+  imageDataUrl,
+  systemPrompt,
+  userPrompt,
+  timeoutMs = 35000
+}) {
+  const cleanKey = String(apiKey || '').trim();
+  const endpoint = DEFAULT_AI_FALLBACK_URL;
+
+  const candidates = [];
+  const addCandidate = (id) => {
+    const clean = String(id || '').trim();
+    if (clean && !GROQ_NON_CHAT_MODEL_RE.test(clean) && !candidates.includes(clean)) {
+      candidates.push(clean);
+    }
+  };
+
+  addCandidate(getConfiguredGroqVisionModel());
+  const cachedGroq = aiModelsSessionCache.groq.get(makeAiCacheKey(cleanKey));
+  if (cachedGroq && Array.isArray(cachedGroq.visionModels)) {
+    cachedGroq.visionModels.forEach(addCandidate);
+  }
+  GROQ_VISION_FALLBACK_MODELS.forEach(addCandidate);
+
+  const invokeGroqVisionModel = async (modelId) => {
+    const messages = [];
+    if (systemPrompt && String(systemPrompt).trim()) {
+      messages.push({ role: 'system', content: String(systemPrompt).trim() });
+    }
+    messages.push({
+      role: 'user',
+      content: [
+        { type: 'text', text: userPrompt },
+        { type: 'image_url', image_url: { url: imageDataUrl } }
+      ]
+    });
+
+    const sendReq = async (useJsonFormat) => {
+      const payload = {
+        model: modelId,
+        messages,
+        temperature: 0.2
+      };
+      if (useJsonFormat) {
+        payload.response_format = { type: 'json_object' };
+      }
+      const resp = await fetchWithTimeout(
+        endpoint,
+        {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${cleanKey}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(payload)
+        },
+        timeoutMs
+      );
+      const { rawText, parsed } = await readApiResponse(resp);
+      return { resp, data: parsed || {}, rawText };
+    };
+
+    let { resp, data, rawText } = await sendReq(true);
+    if (!resp.ok && resp.status === 400) {
+      const rawMsg0 = String(data?.error?.message || rawText || '');
+      const errCode0 = String(data?.error?.code || '');
+      if (!isGroqModelNotFoundOrDecommissionedError(resp.status, rawMsg0, errCode0)) {
+        ({ resp, data, rawText } = await sendReq(false));
+      }
+    }
+
+    if (!resp.ok) {
+      const apiMsg = extractApiErrorDetail(data, rawText, 240);
+      const rawApiMsg = String(data?.error?.message || rawText || '');
+      const apiErrCode = String(data?.error?.code || '');
+      const detail = apiMsg ? `HTTP ${resp.status} - ${apiMsg}` : `HTTP ${resp.status}`;
+      const err = new Error(detail);
+      err.status = resp.status;
+      err.code = resp.status;
+      err.apiCode = apiErrCode;
+      err.model = modelId;
+      err.shortReason = detail;
+      if (resp.status === 429) {
+        err.isQuota429 = true;
+        err.isTemporaryUnavailable = true;
+        err.isSaturated = true;
+      } else if (resp.status === 503 || resp.status === 502 || resp.status === 504 || /overloaded|high demand|service unavailable/i.test(rawApiMsg)) {
+        err.isTransient503 = true;
+        err.isTemporaryUnavailable = true;
+        err.isSaturated = true;
+      }
+      if (isGroqModelNotFoundOrDecommissionedError(resp.status, rawApiMsg, apiErrCode)) {
+        err.isModelUnavailable = true;
+      }
+      throw err;
+    }
+
+    const content = extractOpenAICompatibleContent(data);
+    if (!content) {
+      const emptyErr = new Error('رد فارغ من Groq Vision');
+      emptyErr.model = modelId;
+      emptyErr.shortReason = 'رد فارغ';
+      throw emptyErr;
+    }
+
+    const parsedReceipt = parseReceiptScanJson(content);
+    if (state && state.settings && state.settings.groqVisionModel !== modelId) {
+      state.settings.groqVisionModel = modelId;
+      saveState();
+    }
+    return {
+      data: parsedReceipt,
+      rawText: content,
+      provider: 'fallback',
+      providerName: 'Groq Vision',
+      providerLabel: 'احتياطي (Groq Vision)',
+      modelUsed: modelId,
+      fallbackUsed: true
+    };
+  };
+
+  let lastErr = null;
+  let had429 = false;
+  let hadTempUnavailable = false;
+  let discoveredOnce = false;
+  const tried = new Set();
+
+  for (let i = 0; i < candidates.length; i++) {
+    const modelId = candidates[i];
+    if (!modelId || tried.has(modelId)) continue;
+    tried.add(modelId);
+    try {
+      return await invokeGroqVisionModel(modelId);
+    } catch (err) {
+      lastErr = err;
+      if (isQuota429Error(err)) had429 = true;
+      if (isTemporaryUnavailableError(err)) hadTempUnavailable = true;
+
+      // Auth error won't be fixed by trying another Groq model
+      if (err && (err.status === 401 || err.status === 403)) {
+        break;
+      }
+
+      // Auto-discover active Groq vision models once if model is unavailable/decommissioned
+      if (err && (err.isModelUnavailable || err.status === 404) && !discoveredOnce) {
+        discoveredOnce = true;
+        try {
+          const disc = await fetchAvailableGroqModels(cleanKey, { forceRefresh: true });
+          if (disc && Array.isArray(disc.visionModels) && disc.visionModels.length) {
+            if (disc.recommendedHeavy) {
+              persistDiscoveredGroqModels(disc.recommendedHeavy, disc.recommendedLight, disc.models, disc.recommendedVision);
+            }
+            const freshVision = disc.visionModels.filter(m => !tried.has(m));
+            if (freshVision.length) {
+              candidates.splice(i + 1, 0, ...freshVision);
+            }
+          }
+        } catch (e) {}
+      }
+    }
+  }
+
+  if (lastErr) {
+    lastErr._had429 = had429;
+    lastErr._hadTempUnavailable = hadTempUnavailable;
+  }
+  throw lastErr || new Error('تعذّر تحليل الصورة عبر Groq Vision');
+}
+
+async function callVisionReceiptAI({ imageDataUrl, mimeType = 'image/jpeg', onStatus = null }) {
+  const geminiKey = String(state && state.settings ? state.settings.aiApiKey : '').trim();
+  const groqKey = getGroqApiKey();
+
+  if (!geminiKey && !groqKey) {
+    const noKeyErr = new Error('فعّل السكان وحط مفتاح Gemini أو Groq في الإعدادات أولاً');
+    noKeyErr.code = 'NO_AI_KEY';
+    throw noKeyErr;
+  }
+
+  const base64 = String(imageDataUrl || '').includes(',') ? String(imageDataUrl).split(',')[1] : String(imageDataUrl || '');
+  const fullDataUrl = String(imageDataUrl || '').startsWith('data:')
+    ? String(imageDataUrl)
+    : `data:${mimeType};base64,${base64}`;
+
+  const { systemPrompt, userPrompt } = buildReceiptVisionPrompts();
+  const triedModels = [];
+  const providerFailures = [];
+
+  // 1) Primary Provider: Gemini Vision (with Auto-Heal + 503/429 retry & alternative Flash model)
+  if (geminiKey) {
+    let geminiHeavy = getConfiguredAiModel();
+    let geminiLight = getConfiguredGeminiLightModel();
+    let discoveredGeminiFlash = [];
+    let geminiHealed = false;
+    let geminiErr = null;
+    let geminiHad429 = false;
+    let geminiHadTempUnavailable = false;
+    const triedGemini = new Set();
+
+    const trackGemErr = (e) => {
+      geminiErr = e;
+      if (isQuota429Error(e)) geminiHad429 = true;
+      if (isTemporaryUnavailableError(e)) geminiHadTempUnavailable = true;
+    };
+
+    const runGeminiVisionModel = async (targetModel) => {
+      const clean = normalizeAiModel(targetModel);
+      triedGemini.add(clean);
+      triedModels.push(clean);
+      return await callGeminiVisionReceipt({
+        apiKey: geminiKey,
+        model: clean,
+        base64,
+        mimeType,
+        systemPrompt,
+        userPrompt,
+        timeoutMs: 30000
+      });
+    };
+
+    const healGeminiVisionOnce = async () => {
+      if (geminiHealed) return false;
+      geminiHealed = true;
+      try {
+        const disc = await fetchAvailableGeminiModels(geminiKey, { forceRefresh: true });
+        if (disc && disc.recommendedHeavy) {
+          const saved = persistDiscoveredGeminiModels(disc.recommendedHeavy, disc.recommendedLight, disc.models);
+          geminiHeavy = saved.heavy;
+          geminiLight = saved.light;
+          discoveredGeminiFlash = (disc.models || []).filter(m => /flash/i.test(m));
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    };
+
+    const pickAlternativeGeminiFlashModel = () => {
+      const cachedGem = aiModelsSessionCache.gemini.get(makeAiCacheKey(geminiKey));
+      const pool = [
+        geminiLight,
+        ...discoveredGeminiFlash,
+        ...((cachedGem && Array.isArray(cachedGem.models)) ? cachedGem.models.filter(m => /flash/i.test(m)) : []),
+        ...GEMINI_ALT_FLASH_MODELS
+      ];
+      for (const cand of pool) {
+        const clean = normalizeAiModel(cand);
+        if (clean && !triedGemini.has(clean)) return clean;
+      }
+      return '';
+    };
+
+    try {
+      return await runGeminiVisionModel(geminiHeavy);
+    } catch (firstErr) {
+      trackGemErr(firstErr);
+
+      // Auto-heal once on 404 / deprecated model
+      if (firstErr && (firstErr.isModelUnavailable || firstErr.code === 404 || firstErr.status === 404)) {
+        await healGeminiVisionOnce();
+        if (!triedGemini.has(geminiHeavy)) {
+          try {
+            return await runGeminiVisionModel(geminiHeavy);
+          } catch (healedErr) {
+            trackGemErr(healedErr);
+          }
+        }
+      }
+
+      // Graceful 503 (High Demand) or 429 retry: wait 2 seconds, retry primary once (for 503) and/or try alternative Gemini Flash model
+      if (geminiErr && (isTransient503Error(geminiErr) || isQuota429Error(geminiErr))) {
+        const was503 = isTransient503Error(geminiErr);
+        if (typeof onStatus === 'function') {
+          onStatus('⏳ جاري إعادة محاولة قراءة التيكي تلقائياً...');
+        }
+        await sleepMs(GEMINI_VISION_RETRY_DELAY_MS);
+
+        if (was503) {
+          // Retry primary model once after short delay for transient 503 High Demand spikes
+          try {
+            triedModels.push(`${geminiHeavy} (retry)`);
+            return await callGeminiVisionReceipt({
+              apiKey: geminiKey,
+              model: geminiHeavy,
+              base64,
+              mimeType,
+              systemPrompt,
+              userPrompt,
+              timeoutMs: 30000
+            });
+          } catch (retryErr) {
+            trackGemErr(retryErr);
+          }
+        }
+
+        // Try an alternative Gemini Flash model if primary still failed with 503 or 429
+        if (geminiErr && (isTransient503Error(geminiErr) || isQuota429Error(geminiErr))) {
+          const altFlash = pickAlternativeGeminiFlashModel();
+          if (altFlash) {
+            try {
+              return await runGeminiVisionModel(altFlash);
+            } catch (altErr) {
+              trackGemErr(altErr);
+            }
+          } else if (!was503) {
+            // If no distinct alternative Flash model exists on 429, retry primary once after the delay
+            try {
+              triedModels.push(`${geminiHeavy} (retry)`);
+              return await callGeminiVisionReceipt({
+                apiKey: geminiKey,
+                model: geminiHeavy,
+                base64,
+                mimeType,
+                systemPrompt,
+                userPrompt,
+                timeoutMs: 30000
+              });
+            } catch (retry429Err) {
+              trackGemErr(retry429Err);
+            }
+          }
+        }
+      }
+
+      providerFailures.push({
+        provider: 'gemini',
+        label: 'Gemini Vision',
+        err: geminiErr,
+        had429: geminiHad429,
+        hadTempUnavailable: geminiHadTempUnavailable || isTemporaryUnavailableError(geminiErr)
+      });
+    }
+  }
+
+  // 2) Fallback Provider: Groq Vision (using existing Groq API configuration)
+  if (groqKey) {
+    if (typeof onStatus === 'function') {
+      onStatus(geminiKey
+        ? '⚡ جاري التحويل تلقائياً لقراءة التيكي عبر Groq Vision...'
+        : '🤖 راهو يقرأ التيكي عبر Groq Vision... استنى ثواني برك!');
+    }
+    try {
+      const groqRes = await callGroqVisionReceipt({
+        apiKey: groqKey,
+        imageDataUrl: fullDataUrl,
+        systemPrompt,
+        userPrompt,
+        timeoutMs: 35000
+      });
+      triedModels.push(groqRes.modelUsed);
+      groqRes.fallbackUsed = !!geminiKey;
+      groqRes.providerLabel = geminiKey ? 'احتياطي (Groq Vision)' : 'Groq Vision';
+      return groqRes;
+    } catch (groqErr) {
+      if (groqErr && groqErr.model) triedModels.push(groqErr.model);
+      providerFailures.push({
+        provider: 'groq-vision',
+        label: 'Groq Vision',
+        err: groqErr,
+        had429: !!(groqErr && (groqErr._had429 || isQuota429Error(groqErr))),
+        hadTempUnavailable: !!(groqErr && (groqErr._hadTempUnavailable || isTemporaryUnavailableError(groqErr)))
+      });
+    }
+  }
+
+  // 3) Unified Error Handling: ONLY throw user-facing error if EVERY provider in the vision fallback chain failed
+  const consolidatedDetail = providerFailures
+    .map(f => `${f.label}: ${formatAiShortReason(f.err)}`)
+    .join(' | ');
+  const modelTrail = triedModels.length ? ` | الموديلات: ${triedModels.join(' ← ')}` : '';
+
+  if (providerFailures.length > 0 && providerFailures.every(f => f.had429)) {
+    const all429Err = new Error('⏳ وصلت للحد المؤقت للطلبات على جميع مزودات قراءة الصور، استنى دقيقة وعاود جرّب');
+    all429Err.code = 'ALL_429';
+    all429Err.status = 429;
+    all429Err.isAll429 = true;
+    all429Err.isQuota429 = true;
+    all429Err.isTemporaryUnavailable = true;
+    all429Err.isSaturated = true;
+    all429Err.triedModels = triedModels;
+    all429Err.detail = `${consolidatedDetail}${modelTrail}`;
+    throw all429Err;
+  }
+
+  if (providerFailures.length > 0 && providerFailures.every(f => f.hadTempUnavailable)) {
+    const allBusyErr = new Error('⏳ خدمة قراءة التيكي غير متاحة مؤقتاً بسبب الضغط، عاود جرّب بعد قليل');
+    allBusyErr.code = 'ALL_UNAVAILABLE';
+    allBusyErr.status = 503;
+    allBusyErr.isAllUnavailable = true;
+    allBusyErr.isTemporaryUnavailable = true;
+    allBusyErr.isSaturated = true;
+    allBusyErr.triedModels = triedModels;
+    allBusyErr.detail = `${consolidatedDetail}${modelTrail}`;
+    throw allBusyErr;
+  }
+
+  if (providerFailures.length > 1) {
+    const multiErr = new Error('تعذّر تحليل التيكي على جميع المزودات المفعلة');
+    multiErr.code = 'BOTH_FAILED';
+    multiErr.triedModels = triedModels;
+    multiErr.detail = consolidatedDetail;
+    throw multiErr;
+  }
+
+  if (providerFailures.length === 1) {
+    const only = providerFailures[0];
+    if (only.err && !only.err.detail) only.err.detail = consolidatedDetail;
+    throw only.err;
+  }
+
+  throw new Error('تعذّرت قراءة التيكي حالياً');
+}
 
 function validateReceiptImageFile(file) {
   if (!file) return { ok: false, error: 'لم يتم اختيار أي صورة' };
@@ -12270,8 +13134,8 @@ function validateReceiptImageFile(file) {
 }
 
 function triggerAiScan(mode = 'camera') {
-  if (!state.settings.aiEnabled || !state.settings.aiApiKey) {
-    showToast('فعّل السكان وحط مفتاح Gemini في الإعدادات أولاً');
+  if (!state.settings.aiEnabled || !hasVisionAiConfigured()) {
+    showToast('فعّل السكان وحط مفتاح Gemini أو Groq في الإعدادات أولاً');
     switchTab('settings');
     return;
   }
@@ -12309,15 +13173,15 @@ function renderAiReceiptPreviewHtml() {
   </div>`;
 }
 
-function openAiModelSettingsFromScan() {
+function openAiModelSettingsFromScan(target = 'model') {
   closeModal('aiScanModal');
   switchTab('settings');
   setTimeout(() => {
-    const inp = document.getElementById('setAiModel');
+    const inp = document.getElementById(target === 'fallback' ? 'setAiFallbackKey' : 'setAiModel');
     if (inp) {
       inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
       inp.focus();
-      if (inp.select) inp.select();
+      if (target === 'model' && inp.select) inp.select();
     }
   }, 120);
 }
@@ -12335,6 +13199,7 @@ async function handleAiReceiptFile(event) {
   }
 
   aiScannedItems = [];
+  aiReceiptMeta = null;
   aiReceiptPhotoData = null;
   aiReceiptSourceMode = (input && input.id === 'aiReceiptUploadInput') ? 'upload' : 'camera';
   aiReceiptFileName = String(file.name || '').trim();
@@ -12344,106 +13209,65 @@ async function handleAiReceiptFile(event) {
   modal.classList.add('open');
   body.innerHTML = `<div class="empty-state"><div class="big">🤖</div>راهو يجهّز الصورة ويقرأ التيكي بالذكاء الاصطناعي... استنى ثواني برك!</div>`;
 
+  const setScanLoadingStatus = (statusMsg) => {
+    if (!body) return;
+    body.innerHTML = `${renderAiReceiptPreviewHtml()}<div class="empty-state"><div class="big">🤖</div>${esc(statusMsg)}</div>`;
+  };
+
   try {
     aiReceiptPhotoData = await compressImageFile(file, 1280, 0.82, 3200);
-    body.innerHTML = `${renderAiReceiptPreviewHtml()}<div class="empty-state"><div class="big">🤖</div>راهو يقرأ التيكي بالذكاء الاصطناعي... استنى ثواني برك!</div>`;
-    const base64 = aiReceiptPhotoData.split(',')[1];
-    const prompt = `Analyze this grocery/supermarket receipt (from Algeria, prices in DZD). Return ONLY valid JSON array of items, no markdown:
-[{"name":"اسم السلعة بالعربية أو كما في التيكي","qty":1,"unit":"حبة","price":150,"category":"supermarket","isLuxury":false}]
-Rules:
-- category MUST be one of: "supermarket", "produce", "meat"
-- price is the UNIT price in DZD (number)
-- isLuxury is true for snacks/soda/chips/chocolate/sweets, false for essentials.`;
+    setScanLoadingStatus('راهو يقرأ التيكي بالذكاء الاصطناعي... استنى ثواني برك!');
 
-    const key = state.settings.aiApiKey.trim();
-    let model = getConfiguredAiModel();
+    const result = await callVisionReceiptAI({
+      imageDataUrl: aiReceiptPhotoData,
+      mimeType: 'image/jpeg',
+      onStatus: setScanLoadingStatus
+    });
 
-    const sendVisionReq = async (targetModel) => {
-      const resp = await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(targetModel)}:generateContent?key=${encodeURIComponent(key)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{
-            parts: [
-              { text: prompt },
-              { inline_data: { mime_type: 'image/jpeg', data: base64 } }
-            ]
-          }]
-        })
-      }, 25000);
-      const data = await resp.json().catch(() => ({}));
-      const textOut = resp.ok ? data?.candidates?.[0]?.content?.parts?.[0]?.text : null;
-      return { resp, data, textOut };
+    const receiptData = result.data || {};
+    aiScannedItems = Array.isArray(receiptData.items) ? receiptData.items : [];
+    aiReceiptMeta = {
+      date: receiptData.date || getTodayStr(),
+      detectedDate: receiptData.date || '',
+      total: Number(receiptData.total) || 0,
+      provider: result.provider || 'gemini',
+      providerLabel: result.providerLabel || 'Gemini',
+      modelUsed: result.modelUsed || '',
+      fallbackUsed: !!result.fallbackUsed
     };
 
-    let { resp, data, textOut } = await sendVisionReq(model);
-
-    // Auto-Heal Gemini Vision model once on 404/deprecated model error
-    if (!textOut && isGeminiModelNotFoundError(resp.status, String(data?.error?.message || ''), String(data?.error?.status || '').toUpperCase())) {
-      try {
-        const disc = await fetchAvailableGeminiModels(key, { forceRefresh: true });
-        if (disc && disc.recommendedHeavy && disc.recommendedHeavy !== model) {
-          const saved = persistDiscoveredGeminiModels(disc.recommendedHeavy, disc.recommendedLight, disc.models);
-          model = saved.heavy;
-          ({ resp, data, textOut } = await sendVisionReq(model));
-        }
-      } catch (e) {}
-    }
-
-    if (!textOut) {
-      const apiMsg = extractApiErrorDetail(data, '', 240);
-      const apiStatus = String(data?.error?.status || '').toUpperCase();
-      if (resp.status === 429 || data?.error?.code === 429 || apiStatus === 'RESOURCE_EXHAUSTED' || resp.status === 503) {
-        const busyErr = new Error(apiMsg || ('HTTP ' + resp.status));
-        busyErr.code = resp.status || 429;
-        busyErr.isSaturated = true;
-        throw busyErr;
-      }
-      if (isGeminiModelNotFoundError(resp.status, apiMsg, apiStatus)) {
-        const modelErr = new Error(apiMsg || ('HTTP ' + resp.status));
-        modelErr.code = 404;
-        modelErr.model = model;
-        throw modelErr;
-      }
-      throw new Error(apiMsg || ('HTTP ' + resp.status) || 'تعذّر الاتصال بـ Gemini');
-    }
-
-    const parsedItems = extractJsonFromAiText(textOut);
-    aiScannedItems = Array.isArray(parsedItems)
-      ? parsedItems.map(it => ({
-          ...it,
-          name: normalizeAlgerianTerms(String(it?.name || '').trim(), { isFoodContext: true })
-        }))
-      : [];
-    if (!Array.isArray(aiScannedItems) || !aiScannedItems.length) throw new Error('ما قدرش يستخرج سلع واضحة من الصورة');
+    if (!aiScannedItems.length) throw new Error('ما قدرش يستخرج سلع واضحة من الصورة');
     renderAiScanReview();
+    if (result.fallbackUsed) {
+      showToast(`⚡ تم تحليل التيكي تلقائياً عبر ${result.providerName || 'Groq Vision'}`);
+    }
   } catch (err) {
-    const hasFb = hasFallbackAiConfigured();
-    const visionNote = hasFb
-      ? `<div class="alert alert-warn" style="margin-bottom:10px;">⚡ <b>ملاحظة:</b> Gemini مضغوط أو غير متاح مؤقتاً. المزود الاحتياطي شغّال لميزة «واش نطيبو اليوم؟»، لكن سكان صور التيكي يحتاج إلى Gemini (أو موديل يدعم تحليل الصور). عاود جرّب بعد قليل.</div>`
-      : '';
+    const hasGroq = !!getGroqApiKey();
     const previewHtml = renderAiReceiptPreviewHtml();
     const retryButtonsHtml = `<div class="row" style="margin-bottom:8px;">
       <button type="button" class="btn btn-accent btn-sm" onclick="triggerAiScan('camera')">📸 صوّر بالكاميرا</button>
       <button type="button" class="btn btn-outline btn-sm" onclick="triggerAiScan('upload')">🖼️ اختر صورة أخرى</button>
     </div>`;
+    const fallbackHint = !hasGroq
+      ? `<div class="muted" style="margin-bottom:10px;">💡 تقدر تزيد مفتاح <b>Groq</b> في الإعدادات كبديل تلقائي لقراءة صور التيكي عند ضغط Gemini.</div>
+         <button class="btn btn-outline btn-sm btn-block" style="margin-bottom:8px;" onclick="openAiModelSettingsFromScan('fallback')">⚡ إعداد Groq الاحتياطي</button>`
+      : '';
 
     if (err && err.code === 404) {
       const badModel = err.model || getConfiguredAiModel();
-      body.innerHTML = `${previewHtml}<div class="alert alert-danger">🤖 موديل الذكاء الاصطناعي (<b>${esc(badModel)}</b>) غير متاح أو غير موجود (خطأ 404).<br/><div style="margin-top:4px;font-size:12px;">${esc(err.message)}</div></div>
-        ${visionNote}
+      body.innerHTML = `${previewHtml}<div class="alert alert-danger">🤖 موديل الذكاء الاصطناعي (<b>${esc(badModel)}</b>) غير متاح أو غير موجود (خطأ 404).<br/><div style="margin-top:4px;font-size:12px;">${esc(err.detail || err.message)}</div></div>
         <div class="muted" style="margin-bottom:10px;">حدّث اسم موديل Gemini في الإعدادات (🤖 موديل الذكاء الاصطناعي) إلى موديل متاح وعاود جرّب.</div>
-        <button class="btn btn-outline btn-sm btn-block" style="margin-bottom:8px;" onclick="openAiModelSettingsFromScan()">⚙️ افتح الإعدادات لتحديث الموديل</button>
+        <button class="btn btn-outline btn-sm btn-block" style="margin-bottom:8px;" onclick="openAiModelSettingsFromScan('model')">⚙️ افتح الإعدادات لتحديث الموديل</button>
         <button class="btn btn-soft btn-block" onclick="closeModal('aiScanModal')">إغلاق</button>`;
-    } else if (err && err.isSaturated) {
-      body.innerHTML = `${previewHtml}<div class="alert alert-danger">⏳ خدمة <b>Gemini</b> مضغوطة مؤقتاً (خطأ ${esc(err.code)}).<br/><div style="margin-top:4px;font-size:12px;">${esc(err.message)}</div></div>
-        ${visionNote || `<div class="muted" style="margin-bottom:10px;">سكان صور التيكي يحتاج إلى Gemini (أو موديل يدعم تحليل الصور). استنى دقيقة وعاود جرّب.</div>`}
+    } else if (err && (err.isAllUnavailable || err.isAll429 || err.isTemporaryUnavailable || err.isSaturated)) {
+      body.innerHTML = `${previewHtml}<div class="alert alert-danger">⏳ <b>${esc(err.message || 'خدمة قراءة التيكي غير متاحة مؤقتاً بسبب الضغط، عاود جرّب بعد قليل')}</b>${err.detail ? `<div style="margin-top:4px;font-size:12px;word-break:break-word;">${esc(err.detail)}</div>` : ''}</div>
+        ${fallbackHint}
         ${retryButtonsHtml}
         <button class="btn btn-soft btn-block" onclick="closeModal('aiScanModal')">إغلاق</button>`;
     } else {
-      body.innerHTML = `${previewHtml}<div class="alert alert-danger">❌ صار خطأ أثناء قراءة التيكي:<br/><b>${esc(err && err.message ? err.message : 'خطأ غير معروف')}</b></div>
-        ${visionNote}
-        <div class="muted" style="margin-bottom:10px;">تأكد من الاتصال بالأنترنت، وضوح الصورة، وصحة مفتاح وموديل Gemini في الإعدادات.</div>
+      body.innerHTML = `${previewHtml}<div class="alert alert-danger">❌ صار خطأ أثناء قراءة التيكي:<br/><b>${esc(err && err.message ? err.message : 'خطأ غير معروف')}</b>${err && err.detail ? `<div style="margin-top:4px;font-size:12px;word-break:break-word;">${esc(err.detail)}</div>` : ''}</div>
+        ${fallbackHint}
+        <div class="muted" style="margin-bottom:10px;">تأكد من الاتصال بالأنترنت، وضوح الصورة، وصحة مفاتيح الذكاء الاصطناعي في الإعدادات.</div>
         ${retryButtonsHtml}
         <button class="btn btn-soft btn-block" onclick="closeModal('aiScanModal')">إغلاق</button>`;
     }
@@ -12455,11 +13279,22 @@ function setAiScanSource(src) {
   renderAiScanReview();
 }
 
+function setAiScanDate(val) {
+  const norm = normalizeReceiptDateStr(val);
+  if (!aiReceiptMeta) aiReceiptMeta = { date: norm || getTodayStr() };
+  else aiReceiptMeta.date = norm || getTodayStr();
+}
+
 function renderAiScanReview() {
   const body = document.getElementById('aiScanBody');
   const total = aiScannedItems.reduce((a, it) => a + (Number(it.qty)||1) * (Number(it.price)||0), 0);
+  const provBadge = aiReceiptMeta && aiReceiptMeta.provider
+    ? `<div class="ai-provider-bar" style="margin-bottom:6px;">${renderAiProviderBadgeHtml(aiReceiptMeta.provider, aiReceiptMeta.providerLabel)}</div>`
+    : '';
+  const scanDateVal = (aiReceiptMeta && aiReceiptMeta.date) ? aiReceiptMeta.date : getTodayStr();
   body.innerHTML = `
     ${renderAiReceiptPreviewHtml()}
+    ${provBadge}
     <div class="alert alert-ok">✅ تم استخراج <b>${aiScannedItems.length}</b> سلعة — المجموع: <b>${fmt(total)}</b></div>
     ${aiScannedItems.map((it, i) => `
       <div class="shop-row">
@@ -12479,6 +13314,10 @@ function renderAiScanReview() {
       </div>
     `).join('')}
     <div class="field" style="margin-top:8px;">
+      <label for="aiScanDateInput">📅 تاريخ التيكي</label>
+      <input id="aiScanDateInput" class="input" type="date" value="${esc(scanDateVal)}" onchange="setAiScanDate(this.value)" />
+    </div>
+    <div class="field" style="margin-top:8px;">
       <label>مصدر الدفع</label>
       <div class="sec-picker-2">
         <button type="button" class="sec-btn ${aiScanSource !== 'ccp' ? 'active' : ''}" onclick="setAiScanSource('cash')">💵 الجيب (كاش)</button>
@@ -12491,7 +13330,8 @@ function renderAiScanReview() {
 
 async function saveAiScannedItems() {
   if (!aiScannedItems.length) return closeModal('aiScanModal');
-  const today = getTodayStr();
+  const receiptDateInput = document.getElementById('aiScanDateInput')?.value || (aiReceiptMeta && aiReceiptMeta.date) || '';
+  const today = normalizeReceiptDateStr(receiptDateInput) || getTodayStr();
   let photoId = null;
   if (aiReceiptPhotoData) {
     photoId = uid('ph');
@@ -12572,6 +13412,7 @@ async function saveAiScannedItems() {
   aiScanSource = 'cash';
   aiReceiptPhotoData = null;
   aiScannedItems = [];
+  aiReceiptMeta = null;
   aiReceiptFileName = '';
   saveState();
   closeModal('aiScanModal');
@@ -13202,13 +14043,19 @@ async function fetchMealSuggestions(excludeCurrent = false) {
     renderMealSuggestions();
 
     if (result.fallbackUsed) {
-      showToast('⚡ تم التحويل تلقائياً للمزود الاحتياطي');
+      showToast(`⚡ تم التحويل تلقائياً إلى ${result.providerLabel || 'المزود الاحتياطي'}`);
     }
   } catch (err) {
     if (err && (err.isAll429 || err.code === 'ALL_429')) {
       renderMealError('⏳ وصلت للحد المؤقت للطلبات، استنى دقيقة وعاود جرّب', {
         detail: err.detail || 'تجاوز مؤقت للطلبات على المزودات المفعلة.',
-        showSettingsShortcut: !hasFallbackAiConfigured(),
+        showSettingsShortcut: !(hasDeepSeekConfigured() && hasFallbackAiConfigured()),
+        settingsTarget: 'fallback'
+      });
+    } else if (err && (err.isAllUnavailable || err.code === 'ALL_UNAVAILABLE' || err.isTemporaryUnavailable)) {
+      renderMealError('⏳ خدمة الذكاء الاصطناعي غير متاحة مؤقتاً بسبب الضغط، عاود جرّب بعد قليل', {
+        detail: err.detail || 'جميع المزودات المفعلة مضغوطة مؤقتاً.',
+        showSettingsShortcut: !(hasDeepSeekConfigured() && hasFallbackAiConfigured()),
         settingsTarget: 'fallback'
       });
     } else if (err && err.code === 'BOTH_FAILED') {
@@ -13225,7 +14072,7 @@ async function fetchMealSuggestions(excludeCurrent = false) {
       });
     } else if (err && err.code === 429) {
       renderMealError('⏳ وصلت للحد المؤقت للطلبات، استنى دقيقة وعاود جرّب', {
-        detail: err.detail || 'استنى دقيقة وعاود جرّب، ولا أضف مزود احتياطي (Groq / OpenRouter / Mistral) في الإعدادات.',
+        detail: err.detail || 'استنى دقيقة وعاود جرّب، ولا أضف مزود احتياطي (DeepSeek أو Groq) في الإعدادات.',
         showSettingsShortcut: true,
         settingsTarget: 'fallback'
       });
@@ -14195,7 +15042,7 @@ async function generateSmartMealPlan() {
     Promise.resolve().then(() => scheduleKitchenSync('generateMealPlan')).catch(() => {});
 
     if (result.fallbackUsed) {
-      showToast('⚡ تم بناء المخطط عبر المزود الاحتياطي');
+      showToast(`⚡ تم بناء المخطط عبر ${result.providerLabel || 'المزود الاحتياطي'}`);
     } else {
       showToast(`🗓️ تم بناء مخطط ${plan.days.length === 1 ? 'اليوم' : (plan.days.length + ' أيام')} بنجاح!`, 'ok');
     }
@@ -14205,7 +15052,13 @@ async function generateSmartMealPlan() {
     if (err && (err.isAll429 || err.code === 'ALL_429')) {
       renderPlannerError('⏳ وصلت للحد المؤقت للطلبات، استنى دقيقة وعاود جرّب', {
         detail: err.detail || 'تجاوز مؤقت للطلبات على المزودات المفعلة.',
-        showSettingsShortcut: !hasFallbackAiConfigured(),
+        showSettingsShortcut: !(hasDeepSeekConfigured() && hasFallbackAiConfigured()),
+        settingsTarget: 'fallback'
+      });
+    } else if (err && (err.isAllUnavailable || err.code === 'ALL_UNAVAILABLE' || err.isTemporaryUnavailable)) {
+      renderPlannerError('⏳ خدمة الذكاء الاصطناعي غير متاحة مؤقتاً بسبب الضغط، عاود جرّب بعد قليل', {
+        detail: err.detail || 'جميع المزودات المفعلة مضغوطة مؤقتاً.',
+        showSettingsShortcut: !(hasDeepSeekConfigured() && hasFallbackAiConfigured()),
         settingsTarget: 'fallback'
       });
     } else if (err && err.code === 'BOTH_FAILED') {
@@ -14222,7 +15075,7 @@ async function generateSmartMealPlan() {
       });
     } else if (err && err.code === 429) {
       renderPlannerError('⏳ وصلت للحد المؤقت للطلبات، استنى دقيقة وعاود جرّب', {
-        detail: err.detail || 'استنى دقيقة وعاود جرّب، ولا أضف مزود احتياطي في الإعدادات.',
+        detail: err.detail || 'استنى دقيقة وعاود جرّب، ولا أضف مزود احتياطي (DeepSeek أو Groq) في الإعدادات.',
         showSettingsShortcut: true,
         settingsTarget: 'fallback'
       });
@@ -14541,6 +15394,8 @@ JSON المطلوب:
     plannerSwappingDayIdx = -1;
     if (err && (err.isAll429 || err.code === 'ALL_429')) {
       showToast('⏳ وصلت للحد المؤقت للطلبات، استنى دقيقة وعاود جرّب');
+    } else if (err && (err.isAllUnavailable || err.code === 'ALL_UNAVAILABLE' || err.isTemporaryUnavailable)) {
+      showToast('⏳ خدمة الذكاء الاصطناعي غير متاحة مؤقتاً بسبب الضغط، عاود جرّب بعد قليل');
     } else {
       showToast(`⚠️ تعذّر تبديل اليوم: ${(err && err.message) ? err.message : 'عاود جرّب'}`);
     }
@@ -14631,6 +15486,8 @@ JSON المطلوب:
     plannerRecalcLoading = false;
     if (err && (err.isAll429 || err.code === 'ALL_429')) {
       showToast('⏳ وصلت للحد المؤقت للطلبات، استنى دقيقة وعاود جرّب');
+    } else if (err && (err.isAllUnavailable || err.code === 'ALL_UNAVAILABLE' || err.isTemporaryUnavailable)) {
+      showToast('⏳ خدمة الذكاء الاصطناعي غير متاحة مؤقتاً بسبب الضغط، عاود جرّب بعد قليل');
     } else {
       showToast(`⚠️ تعذّر إعادة الحساب: ${(err && err.message) ? err.message : 'عاود جرّب'}`);
     }
@@ -15872,7 +16729,7 @@ async function runGlobalAiAnalysis() {
     renderGlobalAnalysisAiCard();
 
     if (result.fallbackUsed) {
-      showToast('⚡ تم التحويل تلقائياً للمزود الاحتياطي');
+      showToast(`⚡ تم التحويل تلقائياً إلى ${result.providerLabel || 'المزود الاحتياطي'}`);
     } else {
       showToast('✅ تم توليد التشخيص المالي الذكي', 'ok');
     }
@@ -15881,7 +16738,13 @@ async function runGlobalAiAnalysis() {
     if (err && (err.isAll429 || err.code === 'ALL_429')) {
       renderGlobalAnalysisAiError('⏳ وصلت للحد المؤقت للطلبات، استنى دقيقة وعاود جرّب', {
         detail: err.detail || 'تجاوز مؤقت للطلبات على المزودات المفعلة.',
-        showSettingsShortcut: !hasFallbackAiConfigured(),
+        showSettingsShortcut: !(hasDeepSeekConfigured() && hasFallbackAiConfigured()),
+        settingsTarget: 'fallback'
+      });
+    } else if (err && (err.isAllUnavailable || err.code === 'ALL_UNAVAILABLE' || err.isTemporaryUnavailable)) {
+      renderGlobalAnalysisAiError('⏳ خدمة الذكاء الاصطناعي غير متاحة مؤقتاً بسبب الضغط، عاود جرّب بعد قليل', {
+        detail: err.detail || 'جميع المزودات المفعلة مضغوطة مؤقتاً.',
+        showSettingsShortcut: !(hasDeepSeekConfigured() && hasFallbackAiConfigured()),
         settingsTarget: 'fallback'
       });
     } else if (err && err.code === 'BOTH_FAILED') {
@@ -15898,7 +16761,7 @@ async function runGlobalAiAnalysis() {
       });
     } else if (err && err.code === 429) {
       renderGlobalAnalysisAiError('⏳ وصلت للحد المؤقت للطلبات، استنى دقيقة وعاود جرّب', {
-        detail: err.detail || 'استنى دقيقة وعاود جرّب، ولا أضف مزود احتياطي (Groq / OpenRouter / Mistral) في الإعدادات.',
+        detail: err.detail || 'استنى دقيقة وعاود جرّب، ولا أضف مزود احتياطي (DeepSeek أو Groq) في الإعدادات.',
         showSettingsShortcut: true,
         settingsTarget: 'fallback'
       });
@@ -16226,6 +17089,8 @@ JSON المطلوب:
     }
     if (err && (err.isAll429 || err.code === 'ALL_429')) {
       aiBoxEl.innerHTML = `<div class="alert alert-danger" style="margin:0;"><b>⏳ وصلت للحد المؤقت للطلبات، استنى دقيقة وعاود جرّب</b>${err.detail ? `<div class="muted" style="margin-top:4px;">${esc(err.detail)}</div>` : ''}</div>`;
+    } else if (err && (err.isAllUnavailable || err.code === 'ALL_UNAVAILABLE' || err.isTemporaryUnavailable)) {
+      aiBoxEl.innerHTML = `<div class="alert alert-danger" style="margin:0;"><b>⏳ خدمة الذكاء الاصطناعي غير متاحة مؤقتاً بسبب الضغط، عاود جرّب بعد قليل</b>${err.detail ? `<div class="muted" style="margin-top:4px;">${esc(err.detail)}</div>` : ''}</div>`;
     } else {
       const detailTxt = err && err.detail ? err.detail : (err && err.message ? err.message : 'عاود جرّب');
       aiBoxEl.innerHTML = `<div class="alert alert-danger" style="margin:0;">❌ تعذر الحصول على النصيحة الذكية حالياً (${esc(detailTxt)}).</div>`;
@@ -16415,14 +17280,7 @@ function updateDarjaVoiceUI() {
 }
 
 function getGroqWhisperKey() {
-  const s = state && state.settings ? state.settings : {};
-  const fbKey = String(s.aiFallbackApiKey || '').trim();
-  const fbUrl = String(s.aiFallbackUrl || '').trim();
-  if (!fbKey) return '';
-  if (!fbUrl || /groq\.com/i.test(fbUrl) || /^gsk_/i.test(fbKey)) {
-    return fbKey;
-  }
-  return '';
+  return getGroqApiKey();
 }
 
 function hasVoiceAiConfigured() {
@@ -16509,9 +17367,22 @@ JSON المطلوب:
         quotaErr.status = 429;
         quotaErr.code = 429;
         quotaErr.isQuota429 = true;
+        quotaErr.isTemporaryUnavailable = true;
+        quotaErr.isSaturated = true;
         quotaErr.model = cleanModel;
         quotaErr.shortReason = detail;
         throw quotaErr;
+      }
+      if (resp.status === 503 || resp.status === 502 || resp.status === 504 || apiStatus === 'UNAVAILABLE' || /high demand|overloaded/i.test(rawApiMsg)) {
+        const busyErr = new Error(detail);
+        busyErr.status = resp.status || 503;
+        busyErr.code = resp.status || 503;
+        busyErr.isTransient503 = true;
+        busyErr.isTemporaryUnavailable = true;
+        busyErr.isSaturated = true;
+        busyErr.model = cleanModel;
+        busyErr.shortReason = detail;
+        throw busyErr;
       }
       if (isGeminiModelNotFoundError(resp.status, rawApiMsg, apiStatus)) {
         const nfErr = new Error(detail);
@@ -16569,8 +17440,8 @@ JSON المطلوب:
         throw healErr;
       }
     }
-    // Single downgrade to Gemini Lite on HTTP 429 before falling back to Groq Whisper
-    if (err && isQuota429Error(err) && lightModel && !tried.has(lightModel)) {
+    // Single downgrade to Gemini Lite on HTTP 429 or 503 before falling back to Groq Whisper
+    if (err && (isQuota429Error(err) || isTransient503Error(err)) && lightModel && !tried.has(lightModel)) {
       tried.add(lightModel);
       return await invokeModel(lightModel);
     }
@@ -16710,10 +17581,14 @@ async function processDarjaVoiceBlob(blob, mimeType) {
     }
 
     // Both failed or no compatible audio provider
-    const had429 = (geminiErr && isQuota429Error(geminiErr)) || (groqErr && isQuota429Error(groqErr));
+    const voiceErrs = [geminiErr, groqErr].filter(Boolean);
+    const all429 = voiceErrs.length > 0 && voiceErrs.every(e => isQuota429Error(e));
+    const allTempUnavailable = voiceErrs.length > 0 && voiceErrs.every(e => isTemporaryUnavailableError(e));
     if (prevEl) {
-      if (had429) {
+      if (all429) {
         prevEl.innerHTML = `<div class="alert alert-danger" style="margin:8px 0 0;"><b>⏳ وصلت للحد المؤقت للطلبات، استنى دقيقة وعاود جرّب</b></div>`;
+      } else if (allTempUnavailable) {
+        prevEl.innerHTML = `<div class="alert alert-danger" style="margin:8px 0 0;"><b>⏳ خدمة تحليل الصوت غير متاحة مؤقتاً بسبب الضغط، عاود جرّب بعد قليل</b></div>`;
       } else {
         const parts = [];
         if (geminiErr) parts.push(`Gemini: ${formatAiShortReason(geminiErr)}`);
@@ -16935,6 +17810,8 @@ JSON المطلوب:
     if (prevEl) {
       if (err && (err.isAll429 || err.code === 'ALL_429')) {
         prevEl.innerHTML = `<div class="alert alert-danger" style="margin:8px 0 0;"><b>⏳ وصلت للحد المؤقت للطلبات، استنى دقيقة وعاود جرّب</b>${err.detail ? `<div class="muted" style="margin-top:4px;">${esc(err.detail)}</div>` : ''}</div>`;
+      } else if (err && (err.isAllUnavailable || err.code === 'ALL_UNAVAILABLE' || err.isTemporaryUnavailable)) {
+        prevEl.innerHTML = `<div class="alert alert-danger" style="margin:8px 0 0;"><b>⏳ خدمة الذكاء الاصطناعي غير متاحة مؤقتاً بسبب الضغط، عاود جرّب بعد قليل</b>${err.detail ? `<div class="muted" style="margin-top:4px;">${esc(err.detail)}</div>` : ''}</div>`;
       } else {
         const detailTxt = err && err.detail ? err.detail : (err && err.message ? err.message : 'عاود جرّب بصياغة أوضح');
         prevEl.innerHTML = `<div class="alert alert-danger" style="margin:8px 0 0;">❌ تعذر تحليل الجملة: ${esc(detailTxt)}</div>`;
@@ -18006,9 +18883,10 @@ async function discoverAndApplyAiModels(scope = 'admin') {
     if (canQueryGroq) {
       if (groqSettled.status === 'fulfilled' && groqSettled.value) {
         const q = groqSettled.value;
-        persistDiscoveredGroqModels(q.recommendedHeavy, q.recommendedLight, q.models);
+        persistDiscoveredGroqModels(q.recommendedHeavy, q.recommendedLight, q.models, q.recommendedVision);
         toastParts.push(`Groq (${q.recommendedHeavy})`);
-        detailLines.push(`⚡ <b>Groq:</b> <code>${esc(q.recommendedHeavy)}</code> | سريع: <code>${esc(q.recommendedLight)}</code> (${q.models.length} موديل نشط)`);
+        const visionPart = q.recommendedVision ? ` | صور: <code>${esc(q.recommendedVision)}</code>` : '';
+        detailLines.push(`⚡ <b>Groq:</b> <code>${esc(q.recommendedHeavy)}</code> | سريع: <code>${esc(q.recommendedLight)}</code>${visionPart} (${q.models.length} موديل نشط)`);
       } else if (groqSettled.status === 'rejected') {
         errors.push(`Groq: ${formatAiShortReason(groqSettled.reason)}`);
       }
@@ -18168,7 +19046,7 @@ async function testFallbackAi(scope = 'admin') {
     } catch (firstErr) {
       if (isGroq && firstErr && (firstErr.isModelUnavailable || firstErr.status === 404 || isGroqModelNotFoundOrDecommissionedError(firstErr.status, firstErr.message || firstErr.shortReason, firstErr.apiCode || ''))) {
         const disc = await fetchAvailableGroqModels(key, { forceRefresh: true });
-        const saved = persistDiscoveredGroqModels(disc.recommendedHeavy, disc.recommendedLight, disc.models);
+        const saved = persistDiscoveredGroqModels(disc.recommendedHeavy, disc.recommendedLight, disc.models, disc.recommendedVision);
         model = saved.heavy;
         healedInfo = ` • تم التصحيح التلقائي (${disc.models.length} موديل نشط)`;
         result = await callOpenAICompatibleFallback({

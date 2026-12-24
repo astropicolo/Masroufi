@@ -1903,6 +1903,78 @@
         animation: none;
       }
     }
+
+    /* ALG Poste Local SMS Listener UI */
+    .alg-sms-banner {
+      background: linear-gradient(135deg, #eff6ff, #f0fdf4);
+      border: 1.5px solid #93c5fd;
+      border-radius: 14px;
+      padding: 11px 12px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 10px rgba(37, 99, 235, 0.08);
+    }
+    .alg-sms-banner-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 900;
+      font-size: 13.5px;
+      color: #1e3a8a;
+      margin-bottom: 8px;
+    }
+    .alg-sms-item {
+      background: #ffffff;
+      border: 1px solid #dbeafe;
+      border-radius: 11px;
+      padding: 9px 10px;
+      margin-bottom: 7px;
+    }
+    .alg-sms-item:last-child { margin-bottom: 0; }
+    .alg-sms-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+    .alg-sms-amt { font-weight: 900; font-size: 14.5px; }
+    .alg-sms-amt.debit { color: #dc2626; }
+    .alg-sms-amt.credit { color: #059669; }
+    .alg-sms-meta { font-size: 11.5px; color: #475569; margin-bottom: 7px; }
+    .alg-sms-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .alg-sms-reconcile {
+      background: #fffbeb;
+      border: 1.5px solid #fcd34d;
+      border-radius: 14px;
+      padding: 11px 12px;
+      margin-bottom: 12px;
+    }
+    .alg-sms-sim-box {
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-radius: 12px;
+      padding: 10px;
+      margin-top: 10px;
+    }
+    .alg-sms-perm-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-top: 6px;
+    }
+    .alg-sms-perm-pill.ok { background: #dcfce7; color: #166534; }
+    .alg-sms-perm-pill.warn { background: #fef3c7; color: #92400e; }
+    .alg-sms-perm-pill.info { background: #e0f2fe; color: #075985; }
   </style>
 </head>
 <body>
@@ -2121,6 +2193,9 @@
         </div>
       </div>
     </div>
+
+    <div id="homeAlgPostePendingBanner" style="display:none;"></div>
+    <div id="homeCcpReconcileBanner" style="display:none;"></div>
 
     <div id="homeCapAlert"></div>
 
@@ -2693,6 +2768,50 @@
         <button type="button" class="btn btn-outline btn-sm btn-block" onclick="testLocalNotification()">🧪 اختبار التنبيه المحلي</button>
       </div>
 
+      <!-- ALG Poste Local SMS Listener Settings (Admin Only, 100% Offline Regex, No AI) -->
+      <div class="card" id="algPosteSmsSettingsCard">
+        <div class="card-title"><span>📮 تتبع رسائل بريد الجزائر (ALG Poste)</span></div>
+        <div class="muted" style="margin-bottom:10px;">
+          قراءة محلية 100% أوفلاين (Regex فقط بدون AI وبدون إنترنت) لرسائل إيداع وسحب CCP من المرسل <b>ALG Poste</b> فقط — يتم تجاهل رموز OTP والرسائل الإخبارية تلقائياً.
+        </div>
+        <div class="switch-row" style="margin-bottom:8px;">
+          <div>
+            <div style="font-weight:700;font-size:13.5px;">📲 تتبع رسائل بريد الجزائر تلقائياً</div>
+            <div class="muted">استقبال إشعار تفاعلي فوري عند كل خصم أو إيداع في CCP لتصنيفه بنقرة واحدة</div>
+          </div>
+          <input id="setAlgPosteSmsEnabled" type="checkbox" class="switch" onchange="onAlgPosteSmsToggleChange()" />
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <div id="algPosteSmsPermStatus" class="alg-sms-perm-pill info">🌐 وضع المتصفح — يمكنك التجربة بالمحاكي أدناه</div>
+          <button type="button" id="algPosteSmsPermBtn" class="btn btn-xs btn-soft" style="display:none;" onclick="requestAlgPosteSmsPermissionsFromUI()">🔐 منح إذن الرسائل</button>
+        </div>
+
+        <!-- Built-in Test SMS Parser Simulator -->
+        <div class="alg-sms-sim-box">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
+            <span style="font-weight:800;font-size:12.5px;color:#0f172a;">🧪 محاكي اختبار رسائل ALG Poste (Test SMS Parser)</span>
+            <button type="button" class="btn btn-xs btn-soft" onclick="clearAlgPosteDedupFromUI()" title="مسح ذاكرة منع التكرار لإعادة اختبار نفس الرسالة">🔄 مسح التكرار</button>
+          </div>
+          <div class="row" style="gap:6px;margin-bottom:8px;">
+            <button type="button" class="btn btn-xs btn-outline" style="flex:1;" onclick="fillAndRunAlgPosteSample('credit')">📥 عيّنة إيداع (Credit)</button>
+            <button type="button" class="btn btn-xs btn-outline" style="flex:1;" onclick="fillAndRunAlgPosteSample('debit')">📤 عيّنة خصم (Debit)</button>
+          </div>
+          <div class="field" style="margin-bottom:6px;">
+            <label for="algPosteSimSender" style="font-size:11.5px;">المرسل (Sender)</label>
+            <input id="algPosteSimSender" class="input" type="text" value="ALG Poste" placeholder="ALG Poste" style="padding:7px 10px;font-size:12.5px;" />
+          </div>
+          <div class="field" style="margin-bottom:8px;">
+            <label for="algPosteSimBody" style="font-size:11.5px;">نص الرسالة (SMS Body)</label>
+            <textarea id="algPosteSimBody" class="input" rows="2" dir="ltr" style="font-size:12px;text-align:left;" placeholder="Cher client, votre Compte est Débité de -50000.00 DA. Votre nouveau solde est de : 195337.11 DA."></textarea>
+          </div>
+          <div class="row" style="gap:6px;">
+            <button type="button" class="btn btn-primary btn-xs" style="flex:1.5;" onclick="runAlgPosteSmsSimulator()">▶️ تحليل الرسالة وإرسال إشعار</button>
+            <button type="button" class="btn btn-soft btn-xs" style="flex:0.9;" onclick="fillAndRunAlgPosteSample('otp')">🛡️ تجربة OTP</button>
+          </div>
+          <div id="algPosteSimResult" style="display:none;margin-top:8px;font-size:12px;"></div>
+        </div>
+      </div>
+
       <!-- Splash Intro Settings (Local only, never synced) -->
       <div class="card">
         <div class="card-title"><span>🎬 شاشة البداية المتحركة</span></div>
@@ -3027,6 +3146,8 @@
       <h3 id="txModalTitle">➕ تسجيل عملية جديدة</h3>
       <button type="button" class="close-btn" onclick="closeModal('txModal')">✕</button>
     </div>
+
+    <div id="txAlgPosteBanner" class="alert alert-info" style="display:none;margin:0 0 10px;font-size:12.5px;"></div>
 
     <div id="txTypeTabs" class="subtabs" style="grid-template-columns:repeat(3,1fr);">
       <button type="button" class="subtab active" id="txType-expense" onclick="setTxType('expense')">💸 مصروف</button>
@@ -3396,6 +3517,30 @@
       <input id="piggyNote" class="input" placeholder="مثلاً: تخبية الشهرية / مصروف طارئ" />
     </div>
     <button id="piggyConfirmBtn" class="btn btn-primary btn-block" onclick="confirmPiggyAction()">✅ تأكيد</button>
+  </div>
+</div>
+
+<!-- MODAL: ALG POSTE CREDIT CLASSIFICATION (SALARY VS EXTRA CCP INCOME) -->
+<div id="algPosteCreditModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('algPosteCreditModal')">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h3>📥 تصنيف إيداع بريد الجزائر (CCP)</h3>
+      <button type="button" class="close-btn" onclick="closeModal('algPosteCreditModal')">✕</button>
+    </div>
+    <div id="algPosteCreditSummary" class="withdraw-preview-box" style="margin-bottom:12px;"></div>
+    <div class="field" style="margin-bottom:12px;">
+      <label for="algPosteCreditNote">ملاحظة (اختياري)</label>
+      <input id="algPosteCreditNote" class="input" type="text" placeholder="مثلاً: الشهرية / تحويل عائلي / منحة..." />
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <button type="button" class="btn btn-primary btn-block" onclick="confirmAlgPosteCredit('salary')">
+        💼 تسجيله كـ المدخول الشهري الصافي (الشهرية)
+      </button>
+      <button type="button" class="btn btn-outline btn-block" onclick="confirmAlgPosteCredit('extra')">
+        💵 إضافته كـ مدخول إضافي في حساب CCP
+      </button>
+      <button type="button" class="btn btn-soft btn-block" onclick="closeModal('algPosteCreditModal')">لاحقاً</button>
+    </div>
   </div>
 </div>
 
@@ -4638,6 +4783,9 @@ function createFreshState() {
         eveningReminder: false,
         backupReminder: true
       },
+      algPosteSms: {
+        enabled: false // Local only — NEVER sent in kitchen_sync
+      },
       splashIntroEnabled: true,   // Local only — NEVER sent in kitchen_sync
       splashSoundEnabled: true,   // Local only — NEVER sent in kitchen_sync
       stockVisibleCategories: ['supermarket', 'produce', 'meat'],
@@ -4953,10 +5101,11 @@ function getSourceLabelHTML(source) {
 
 function normalizeWithdrawalEntry(raw) {
   if (!raw || typeof raw !== 'object') return null;
-  const amt = Math.round(Number(raw.amount) || 0);
+  const num = Number(raw.amount);
+  const amt = Number.isFinite(num) ? Math.round(num * 100) / 100 : 0;
   if (amt <= 0) return null;
   const createdAt = Number(raw.createdAt) || Date.now();
-  return {
+  const out = {
     id: String(raw.id || uid('wd')),
     amount: amt,
     date: normalizeYMD(raw.date) || getTodayStr(),
@@ -4964,6 +5113,8 @@ function normalizeWithdrawalEntry(raw) {
     createdAt,
     updatedAt: Number(raw.updatedAt) || createdAt
   };
+  if (raw.smsRefId) out.smsRefId = String(raw.smsRefId);
+  return out;
 }
 
 function getCycleKeyForDate(dateStr, startDay = 1) {
@@ -5302,6 +5453,9 @@ function migrateStateObject(parsed) {
         budgetAlerts: typeof parsedNotifs.budgetAlerts === 'boolean' ? parsedNotifs.budgetAlerts : true,
         eveningReminder: typeof parsedNotifs.eveningReminder === 'boolean' ? parsedNotifs.eveningReminder : false,
         backupReminder: typeof parsedNotifs.backupReminder === 'boolean' ? parsedNotifs.backupReminder : true
+      },
+      algPosteSms: {
+        enabled: !!(parsedSettings.algPosteSms && parsedSettings.algPosteSms.enabled)
       },
       splashIntroEnabled: typeof parsedSettings.splashIntroEnabled === 'boolean' ? parsedSettings.splashIntroEnabled : true,
       splashSoundEnabled: typeof parsedSettings.splashSoundEnabled === 'boolean' ? parsedSettings.splashSoundEnabled : true,
@@ -6019,6 +6173,14 @@ function closeModal(id) {
     editingTxId = null;
     editingTxExistingPdf = null;
     editingTxRemovePdf = false;
+    activeAlgPostePendingTxId = null;
+    const smsBanner = document.getElementById('txAlgPosteBanner');
+    if (smsBanner) {
+      smsBanner.style.display = 'none';
+      smsBanner.innerHTML = '';
+    }
+  } else if (id === 'algPosteCreditModal') {
+    activeAlgPosteCreditTxId = null;
   } else if (id === 'withdrawModal') {
     editingWithdrawalId = null;
   } else if (id === 'catModal') {
@@ -6375,6 +6537,9 @@ function renderHome() {
   document.getElementById('homeSpent').textContent = fmt(totalSpent);
   document.getElementById('homeSaved').textContent = fmt(totalSaved);
   document.getElementById('homeRateBadge').textContent = `نسبة التخبية: ${saveRate}%`;
+
+  renderAlgPostePendingBanner();
+  renderCcpReconciliationBanner();
 
   // Cap vs Savings summary alert
   const capAlertEl = document.getElementById('homeCapAlert');
@@ -7577,6 +7742,12 @@ function openTxModal() {
   editingTxId = null;
   editingTxExistingPdf = null;
   editingTxRemovePdf = false;
+  activeAlgPostePendingTxId = null;
+  const smsBanner = document.getElementById('txAlgPosteBanner');
+  if (smsBanner) {
+    smsBanner.style.display = 'none';
+    smsBanner.innerHTML = '';
+  }
   txType = 'expense';
   txSourceManual = false;
   expenseCart = [];
@@ -7964,9 +8135,16 @@ async function commitAllTransactions() {
       createdAt: Date.now()
     };
     if (pdfAttachment) txObj.pdfAttachment = pdfAttachment;
+    if (activeAlgPostePendingTxId) txObj.smsRefId = activeAlgPostePendingTxId;
     state.transactions.push(txObj);
   }
+  const resolvedSmsItem = activeAlgPostePendingTxId
+    ? markAlgPostePendingResolved(activeAlgPostePendingTxId)
+    : null;
   saveState();
+  if (resolvedSmsItem) {
+    evaluateCcpReconciliation(resolvedSmsItem);
+  }
   expenseCart = [];
   clearPendingMedia();
   closeModal('txModal');
@@ -18485,6 +18663,8 @@ function renderSettings() {
     if (neEl) neEl.checked = !!notifs.eveningReminder;
     if (nbkEl) nbkEl.checked = notifs.backupReminder !== false;
 
+    renderAlgPosteSmsSettingsUI();
+
     const spIntroEl = document.getElementById('setSplashIntroEnabled');
     const spSoundEl = document.getElementById('setSplashSoundEnabled');
     if (spIntroEl) spIntroEl.checked = state.settings.splashIntroEnabled !== false;
@@ -20007,6 +20187,15 @@ function saveAllSettings() {
     eveningReminder: document.getElementById('setNotifEvening') ? document.getElementById('setNotifEvening').checked : false,
     backupReminder: document.getElementById('setNotifBackup') ? document.getElementById('setNotifBackup').checked : true
   };
+  const algSmsEl = document.getElementById('setAlgPosteSmsEnabled');
+  if (algSmsEl) {
+    state.settings.algPosteSms = { enabled: !!algSmsEl.checked };
+    if (hasNativeAlgPosteSmsBridge()) {
+      try {
+        window.MasroufiNative.setAlgPosteSmsEnabled(!!algSmsEl.checked);
+      } catch (e) {}
+    }
+  }
   const spIntroEl = document.getElementById('setSplashIntroEnabled');
   const spSoundEl = document.getElementById('setSplashSoundEnabled');
   if (spIntroEl) state.settings.splashIntroEnabled = !!spIntroEl.checked;
@@ -22250,6 +22439,906 @@ document.addEventListener('keydown', (ev) => {
 });
 
 /* =========================
+   14C. ALG POSTE LOCAL SMS LISTENER, REGEX PARSER, PENDING QUEUE & CCP RECONCILIATION
+   (100% Local Offline Regex — Zero AI API calls)
+   ========================= */
+const PENDING_SMS_STORAGE_KEY = 'pending_sms_transactions';
+const ALG_POSTE_DEDUP_STORAGE_KEY = 'alg_poste_sms_dedup_v1';
+const ALG_POSTE_RECONCILE_STORAGE_KEY = 'alg_poste_ccp_reconcile_v1';
+const ALG_POSTE_DEDUP_WINDOW_MS = 60000;
+
+const ALG_POSTE_SMS_REGEX = /Compte\s+est\s+(Cr[eé]dit[eé]|D[eé]bit[eé])\s+de\s+-?([\d\s.,]+)\s*DA\.\s*Votre\s+nouveau\s+solde\s+est\s+de\s*:\s*([\d\s.,]+)\s*DA/i;
+
+const ALG_POSTE_SAMPLES = {
+  credit: 'Cher client, votre Compte est Crédité de 160082.99 DA. Votre nouveau solde est de : 230337.11 DA.',
+  debit: 'Cher client, votre Compte est Débité de -50000.00 DA. Votre nouveau solde est de : 195337.11 DA.',
+  otp: 'Cher client, votre code OTP ALG Poste est 482910. Ne le partagez avec personne.'
+};
+
+let activeAlgPostePendingTxId = null;
+let activeAlgPosteCreditTxId = null;
+let algPostePermissionRequestPendingToggle = false;
+
+function hasNativeAlgPosteSmsBridge() {
+  return !!(
+    typeof window !== 'undefined' &&
+    window.MasroufiNative &&
+    typeof window.MasroufiNative.getAlgPosteSmsConfig === 'function'
+  );
+}
+
+function fmtAlgPosteDzd(amount) {
+  const num = Number(amount);
+  if (!Number.isFinite(num)) return '0 دج';
+  const rounded = Math.round(num * 100) / 100;
+  const hasFraction = Math.abs(rounded - Math.round(rounded)) >= 0.005;
+  return rounded.toLocaleString('fr-DZ', {
+    minimumFractionDigits: hasFraction ? 2 : 0,
+    maximumFractionDigits: hasFraction ? 2 : 0
+  }) + ' دج';
+}
+
+function isAlgPosteSender(sender) {
+  return String(sender || '').trim().toLowerCase() === 'alg poste';
+}
+
+function parseAlgPosteNumber(raw) {
+  if (raw === null || raw === undefined) return NaN;
+  let clean = String(raw).replace(/[\s\u00A0\u202F]+/g, '').replace(/-/g, '').trim();
+  if (!clean) return NaN;
+  const lastComma = clean.lastIndexOf(',');
+  const lastDot = clean.lastIndexOf('.');
+  if (lastComma >= 0 && lastDot >= 0) {
+    if (lastComma > lastDot) {
+      clean = clean.replace(/\./g, '').replace(',', '.');
+    } else {
+      clean = clean.replace(/,/g, '');
+    }
+  } else if (lastComma >= 0) {
+    const digitsAfter = clean.length - lastComma - 1;
+    if (digitsAfter >= 1 && digitsAfter <= 2) {
+      clean = clean.replace(',', '.');
+    } else {
+      clean = clean.replace(/,/g, '');
+    }
+  }
+  const parsed = parseFloat(clean);
+  if (!Number.isFinite(parsed)) return NaN;
+  return Math.round(parsed * 100) / 100;
+}
+
+function computeAlgPosteDedupHash(type, amount, newBalance) {
+  const normAmt = Math.round(Math.abs(Number(amount) || 0) * 100) / 100;
+  const normBal = Math.round((Number(newBalance) || 0) * 100) / 100;
+  const key = `${String(type || '').toUpperCase()}|${normAmt.toFixed(2)}|${normBal.toFixed(2)}`;
+  let h1 = 0x811c9dc5;
+  let h2 = 0x9e3779b9;
+  for (let i = 0; i < key.length; i++) {
+    const c = key.charCodeAt(i);
+    h1 ^= c;
+    h1 = Math.imul(h1, 0x01000193) >>> 0;
+    h2 ^= c;
+    h2 = Math.imul(h2, 0x85ebca6b) >>> 0;
+  }
+  return h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
+}
+
+function parseAlgPosteSmsBody(sender, body, timestampMs = Date.now()) {
+  if (!isAlgPosteSender(sender)) return null;
+  const text = String(body || '').trim();
+  if (!text) return null;
+
+  const match = text.match(ALG_POSTE_SMS_REGEX);
+  if (!match) {
+    // Silently ignore OTP / verification codes / awareness messages
+    return null;
+  }
+
+  const kindRaw = String(match[1] || '').trim().toLowerCase();
+  const type = kindRaw.startsWith('cr') ? 'CREDIT' : 'DEBIT';
+  const amount = Math.abs(parseAlgPosteNumber(match[2]));
+  const newBalance = parseAlgPosteNumber(match[3]);
+  if (!Number.isFinite(amount) || amount <= 0 || !Number.isFinite(newBalance)) {
+    return null;
+  }
+
+  const ts = Number.isFinite(Number(timestampMs)) && Number(timestampMs) > 0
+    ? Number(timestampMs)
+    : Date.now();
+  const dedupHash = computeAlgPosteDedupHash(type, amount, newBalance);
+  return {
+    id: uid('sms'),
+    type,
+    amount,
+    newBalance,
+    sender: String(sender).trim(),
+    rawBody: text,
+    date: toLocalYMD(new Date(ts)),
+    timestamp: ts,
+    dedupHash,
+    status: 'pending'
+  };
+}
+
+function loadPendingSmsTransactions() {
+  try {
+    const raw = localStorage.getItem(PENDING_SMS_STORAGE_KEY);
+    if (!raw) return [];
+    const arr = JSON.parse(raw);
+    if (!Array.isArray(arr)) return [];
+    return arr.filter(x => x && typeof x === 'object' && x.id && (x.type === 'CREDIT' || x.type === 'DEBIT') && Number(x.amount) > 0);
+  } catch (e) {
+    return [];
+  }
+}
+
+function savePendingSmsTransactions(list) {
+  try {
+    localStorage.setItem(PENDING_SMS_STORAGE_KEY, JSON.stringify(Array.isArray(list) ? list : []));
+  } catch (e) {}
+}
+
+function loadAlgPosteDedupHistory() {
+  try {
+    const raw = localStorage.getItem(ALG_POSTE_DEDUP_STORAGE_KEY);
+    if (!raw) return [];
+    const arr = JSON.parse(raw);
+    return Array.isArray(arr) ? arr : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveAlgPosteDedupHistory(list) {
+  try {
+    localStorage.setItem(ALG_POSTE_DEDUP_STORAGE_KEY, JSON.stringify(Array.isArray(list) ? list : []));
+  } catch (e) {}
+}
+
+function clearAlgPosteDedupLocal() {
+  try {
+    localStorage.removeItem(ALG_POSTE_DEDUP_STORAGE_KEY);
+  } catch (e) {}
+}
+
+function recordAlgPosteSmsLocal(sender, body, timestampMs = Date.now()) {
+  if (!isAlgPosteSender(sender)) {
+    return { status: 'ignored_sender', tx: null };
+  }
+  const tx = parseAlgPosteSmsBody(sender, body, timestampMs);
+  if (!tx) {
+    return { status: 'ignored_format', tx: null };
+  }
+
+  const now = tx.timestamp;
+  const history = loadAlgPosteDedupHistory();
+  const isDup = history.some(h =>
+    h &&
+    h.hash === tx.dedupHash &&
+    Math.abs(now - Number(h.timestamp || 0)) <= ALG_POSTE_DEDUP_WINDOW_MS
+  );
+  if (isDup) {
+    return { status: 'duplicate', tx };
+  }
+
+  const pruned = history.filter(h => h && Math.abs(Date.now() - Number(h.timestamp || 0)) <= 10 * 60000);
+  pruned.push({ hash: tx.dedupHash, timestamp: now });
+  saveAlgPosteDedupHistory(pruned);
+
+  const pending = loadPendingSmsTransactions();
+  pending.unshift(tx);
+  savePendingSmsTransactions(pending);
+  return { status: 'parsed', tx };
+}
+
+function markAlgPostePendingResolved(txId) {
+  if (!txId) return null;
+  const list = loadPendingSmsTransactions();
+  const found = list.find(x => x.id === txId) || null;
+  const remaining = list.filter(x => x.id !== txId);
+  savePendingSmsTransactions(remaining);
+  if (hasNativeAlgPosteSmsBridge() && typeof window.MasroufiNative.resolveAlgPostePendingNative === 'function') {
+    try {
+      window.MasroufiNative.resolveAlgPostePendingNative(txId);
+    } catch (e) {}
+  }
+  return found;
+}
+
+function getAlgPosteNativeConfigSafe() {
+  if (!hasNativeAlgPosteSmsBridge()) {
+    return {
+      isAndroid: false,
+      enabled: !!(state && state.settings && state.settings.algPosteSms && state.settings.algPosteSms.enabled),
+      hasSmsPermission: false,
+      hasNotificationPermission: typeof Notification !== 'undefined' && Notification.permission === 'granted'
+    };
+  }
+  try {
+    const parsed = JSON.parse(window.MasroufiNative.getAlgPosteSmsConfig() || '{}');
+    return {
+      isAndroid: true,
+      enabled: !!parsed.enabled,
+      hasSmsPermission: !!parsed.hasSmsPermission,
+      hasNotificationPermission: !!parsed.hasNotificationPermission
+    };
+  } catch (e) {
+    return { isAndroid: true, enabled: false, hasSmsPermission: false, hasNotificationPermission: false };
+  }
+}
+
+function renderAlgPosteSmsSettingsUI() {
+  const toggleEl = document.getElementById('setAlgPosteSmsEnabled');
+  const statusEl = document.getElementById('algPosteSmsPermStatus');
+  const permBtn = document.getElementById('algPosteSmsPermBtn');
+  if (!toggleEl && !statusEl) return;
+
+  const cfg = getAlgPosteNativeConfigSafe();
+  const isEnabled = cfg.isAndroid
+    ? cfg.enabled
+    : !!(state && state.settings && state.settings.algPosteSms && state.settings.algPosteSms.enabled);
+
+  if (toggleEl) toggleEl.checked = isEnabled;
+
+  if (statusEl) {
+    statusEl.classList.remove('ok', 'warn', 'info');
+    if (cfg.isAndroid) {
+      if (cfg.hasSmsPermission && cfg.hasNotificationPermission) {
+        statusEl.classList.add('ok');
+        statusEl.textContent = isEnabled
+          ? '✅ إذن الرسائل والإشعارات مفعّل — المستمع جاهز'
+          : '✅ الأذونات ممنوحة (فعّل الزر أعلاه لبدء التتبع)';
+        if (permBtn) permBtn.style.display = 'none';
+      } else if (!cfg.hasSmsPermission) {
+        statusEl.classList.add('warn');
+        statusEl.textContent = '⚠️ يحتاج إذن استقبال رسائل SMS على أندرويد';
+        if (permBtn) permBtn.style.display = 'inline-flex';
+      } else {
+        statusEl.classList.add('warn');
+        statusEl.textContent = '⚠️ إذن SMS مفعّل — يرجى السماح بالإشعارات';
+        if (permBtn) permBtn.style.display = 'inline-flex';
+      }
+    } else {
+      statusEl.classList.add('info');
+      statusEl.textContent = '🌐 وضع المتصفح — التتبع التلقائي يعمل في تطبيق أندرويد APK والمحاكي يعمل هنا';
+      if (permBtn) permBtn.style.display = 'none';
+    }
+  }
+}
+
+function onAlgPosteSmsToggleChange() {
+  if (isKitchenMode()) return;
+  const toggleEl = document.getElementById('setAlgPosteSmsEnabled');
+  const wantEnabled = !!(toggleEl && toggleEl.checked);
+  state.settings.algPosteSms = { enabled: wantEnabled };
+
+  if (hasNativeAlgPosteSmsBridge()) {
+    try {
+      const cfg = getAlgPosteNativeConfigSafe();
+      if (wantEnabled && (!cfg.hasSmsPermission || !cfg.hasNotificationPermission)) {
+        algPostePermissionRequestPendingToggle = true;
+        window.MasroufiNative.setAlgPosteSmsEnabled(true);
+        saveState();
+        window.MasroufiNative.requestAlgPosteSmsPermissions();
+        return;
+      }
+      window.MasroufiNative.setAlgPosteSmsEnabled(wantEnabled);
+    } catch (e) {}
+  }
+
+  saveState();
+  renderAlgPosteSmsSettingsUI();
+  showToast(
+    wantEnabled
+      ? '✅ تم تفعيل تتبع رسائل بريد الجزائر (ALG Poste) محلياً'
+      : '⏸️ تم إيقاف تتبع رسائل بريد الجزائر',
+    wantEnabled ? 'ok' : ''
+  );
+}
+
+function requestAlgPosteSmsPermissionsFromUI() {
+  if (!hasNativeAlgPosteSmsBridge()) {
+    showToast('ℹ️ أذونات SMS متاحة فقط داخل تطبيق أندرويد (APK)');
+    return;
+  }
+  algPostePermissionRequestPendingToggle = false;
+  try {
+    window.MasroufiNative.requestAlgPosteSmsPermissions();
+  } catch (e) {}
+}
+
+window.__onMasroufiSmsPermissionsResult = function (jsonStr) {
+  let cfg = null;
+  try {
+    cfg = typeof jsonStr === 'string' ? JSON.parse(jsonStr) : jsonStr;
+  } catch (e) {
+    cfg = getAlgPosteNativeConfigSafe();
+  }
+  if (!cfg) return;
+
+  if (algPostePermissionRequestPendingToggle) {
+    algPostePermissionRequestPendingToggle = false;
+    if (!cfg.hasSmsPermission) {
+      state.settings.algPosteSms = { enabled: false };
+      try {
+        window.MasroufiNative.setAlgPosteSmsEnabled(false);
+      } catch (e) {}
+      saveState();
+      renderAlgPosteSmsSettingsUI();
+      showToast('⚠️ لم يتم منح إذن قراءة الرسائل (SMS) — يرجى تفعيله من إعدادات الهاتف', 'err');
+      return;
+    }
+    state.settings.algPosteSms = { enabled: true };
+    try {
+      window.MasroufiNative.setAlgPosteSmsEnabled(true);
+    } catch (e) {}
+    saveState();
+    renderAlgPosteSmsSettingsUI();
+    showToast('✅ تم منح الإذن وتفعيل تتبع رسائل ALG Poste!', 'ok');
+    return;
+  }
+
+  renderAlgPosteSmsSettingsUI();
+  if (cfg.hasSmsPermission) {
+    showToast('✅ تم منح إذن رسائل بريد الجزائر بنجاح!', 'ok');
+  } else {
+    showToast('⚠️ لم يتم منح إذن قراءة الرسائل (SMS)', 'err');
+  }
+};
+
+function clearAlgPosteDedupFromUI() {
+  clearAlgPosteDedupLocal();
+  if (hasNativeAlgPosteSmsBridge() && typeof window.MasroufiNative.clearAlgPosteDedupHistory === 'function') {
+    try {
+      window.MasroufiNative.clearAlgPosteDedupHistory();
+    } catch (e) {}
+  }
+  showToast('🔄 تم مسح ذاكرة منع التكرار — يمكنك إعادة التجربة الآن');
+}
+
+function fillAndRunAlgPosteSample(kind) {
+  const senderEl = document.getElementById('algPosteSimSender');
+  const bodyEl = document.getElementById('algPosteSimBody');
+  if (senderEl) senderEl.value = 'ALG Poste';
+  if (bodyEl) {
+    if (kind === 'credit') bodyEl.value = ALG_POSTE_SAMPLES.credit;
+    else if (kind === 'debit') bodyEl.value = ALG_POSTE_SAMPLES.debit;
+    else bodyEl.value = ALG_POSTE_SAMPLES.otp;
+  }
+  runAlgPosteSmsSimulator();
+}
+
+function triggerWebPreviewNotificationForAlgPoste(tx) {
+  if (!tx) return;
+  const isDebit = tx.type === 'DEBIT';
+  const title = isDebit
+    ? `خصم من CCP: ${fmtAlgPosteDzd(tx.amount)}`
+    : `إيداع في CCP: ${fmtAlgPosteDzd(tx.amount)}`;
+  const body = isDebit
+    ? `الرصيد الجديد: ${fmtAlgPosteDzd(tx.newBalance)} — اختر نوع العملية من الرئيسية`
+    : `الرصيد الجديد: ${fmtAlgPosteDzd(tx.newBalance)}`;
+
+  playMasroufiBeep();
+  showPushForegroundToast(title, body);
+
+  if (typeof Notification !== 'undefined') {
+    try {
+      if (Notification.permission === 'granted') {
+        new Notification(title, { body });
+      }
+    } catch (e) {}
+  }
+}
+
+function runAlgPosteSmsSimulator() {
+  const sender = (document.getElementById('algPosteSimSender')?.value || 'ALG Poste').trim();
+  const body = (document.getElementById('algPosteSimBody')?.value || '').trim();
+  const resEl = document.getElementById('algPosteSimResult');
+
+  if (!body) {
+    showToast('اكتب أو اختر رسالة تجريبية أولاً', 'err');
+    return;
+  }
+
+  let outcome = null;
+  if (hasNativeAlgPosteSmsBridge() && typeof window.MasroufiNative.simulateAlgPosteSms === 'function') {
+    try {
+      const raw = window.MasroufiNative.simulateAlgPosteSms(sender, body);
+      outcome = JSON.parse(raw || '{}');
+      syncAlgPosteSmsFromNative();
+    } catch (e) {
+      outcome = recordAlgPosteSmsLocal(sender, body);
+    }
+  } else {
+    outcome = recordAlgPosteSmsLocal(sender, body);
+    if (outcome.status === 'parsed' && outcome.tx) {
+      triggerWebPreviewNotificationForAlgPoste(outcome.tx);
+    }
+  }
+
+  renderAlgPostePendingBanner();
+
+  if (resEl) {
+    resEl.style.display = 'block';
+    if (outcome.status === 'parsed' && outcome.tx) {
+      const tx = outcome.tx;
+      const typeLabel = tx.type === 'CREDIT' ? '📥 إيداع (CREDIT)' : '📤 خصم (DEBIT)';
+      resEl.innerHTML = `<div class="alert alert-ok" style="margin:0;padding:8px 10px;">
+        <b>✅ تم تحليل الرسالة وإضافتها لقائمة الانتظار:</b><br/>
+        النوع: <b>${typeLabel}</b> • المبلغ: <b>${fmtAlgPosteDzd(tx.amount)}</b> • الرصيد الجديد: <b>${fmtAlgPosteDzd(tx.newBalance)}</b><br/>
+        <span class="muted">يمكنك تصنيفها من الإشعار أو من الشريط المعلّق في الصفحة الرئيسية.</span>
+        <div style="margin-top:6px;">
+          <button type="button" class="btn btn-xs btn-primary" onclick="switchTab('home')">🏠 عرض في الرئيسية</button>
+        </div>
+      </div>`;
+    } else if (outcome.status === 'duplicate') {
+      resEl.innerHTML = `<div class="alert alert-warn" style="margin:0;padding:8px 10px;">
+        🔁 <b>تم تجاهل الرسالة المكررة:</b> نفس العملية تكررت خلال أقل من 60 ثانية (Deduplication active). اضغط «🔄 مسح التكرار» لإعادة التجربة.
+      </div>`;
+    } else if (outcome.status === 'ignored_sender') {
+      resEl.innerHTML = `<div class="alert alert-info" style="margin:0;padding:8px 10px;">
+        🛡️ <b>تم التجاهل بصمت:</b> المرسل «${esc(sender)}» لا يطابق <code>ALG Poste</code>.
+      </div>`;
+    } else {
+      resEl.innerHTML = `<div class="alert alert-info" style="margin:0;padding:8px 10px;">
+        🛡️ <b>تم التجاهل بصمت:</b> الرسالة من <code>ALG Poste</code> لكنها ليست عملية إيداع أو خصم (مثل OTP أو إعلان).
+      </div>`;
+    }
+  }
+}
+
+function applyAlgPosteWithdrawToPocket(item, silent = false) {
+  if (!item || !item.id || Number(item.amount) <= 0) return false;
+  if (!Array.isArray(state.withdrawals)) state.withdrawals = [];
+  const exists = state.withdrawals.some(w => w && w.smsRefId === item.id);
+  if (!exists) {
+    const ts = Number(item.timestamp) || Date.now();
+    state.withdrawals.push({
+      id: uid('wd'),
+      amount: Math.round(Math.abs(Number(item.amount)) * 100) / 100,
+      date: normalizeYMD(item.date) || toLocalYMD(new Date(ts)),
+      note: 'سحب كاش من CCP (بريد الجزائر)',
+      smsRefId: item.id,
+      createdAt: ts,
+      updatedAt: Date.now()
+    });
+  }
+  markAlgPostePendingResolved(item.id);
+  saveState();
+  evaluateCcpReconciliation(item);
+  populateMonths();
+  renderAll();
+  if (!silent) {
+    showToast(`💵 تم سحب ${fmtAlgPosteDzd(item.amount)} من CCP وإضافتها للجيب!`, 'ok');
+  }
+  return true;
+}
+
+function resolveAlgPosteDebitToPocket(txId) {
+  const pending = loadPendingSmsTransactions();
+  const item = pending.find(x => x.id === txId);
+  if (!item) return;
+  applyAlgPosteWithdrawToPocket(item, false);
+}
+
+function openAlgPosteExpenseModal(txId) {
+  const pending = loadPendingSmsTransactions();
+  const item = pending.find(x => x.id === txId);
+  if (!item) {
+    showToast('⚠️ هذه العملية تم تصنيفها مسبقاً');
+    return;
+  }
+  if (activeTab !== 'home') {
+    switchTab('home');
+  }
+  openTxModal();
+  activeAlgPostePendingTxId = item.id;
+  setTxType('expense');
+
+  const tabsEl = document.getElementById('txTypeTabs');
+  if (tabsEl) tabsEl.style.display = 'none';
+  const titleEl = document.getElementById('txModalTitle');
+  if (titleEl) titleEl.textContent = '🧾 تصنيف مصروف / تحويل (CCP)';
+
+  const bannerEl = document.getElementById('txAlgPosteBanner');
+  if (bannerEl) {
+    bannerEl.style.display = 'block';
+    bannerEl.innerHTML = `📮 <b>خصم بريد الجزائر:</b> ${fmtAlgPosteDzd(item.amount)} • الرصيد الجديد: <b>${fmtAlgPosteDzd(item.newBalance)}</b><br/><span style="font-size:11.5px;">اختر نوع المصروف (عائلة، فواتير، سكن...) — يُخصم من CCP فقط ولا يُضاف للجيب.</span>`;
+  }
+
+  document.getElementById('txAmount').value = String(item.amount);
+  document.getElementById('txDate').value = normalizeYMD(item.date) || getTodayStr();
+  document.getElementById('txNote').value = 'عملية CCP (بريد الجزائر)';
+
+  const billsCat = (state.categories || []).find(c => c && isBillExpenseCategory(c.id, state.categories));
+  if (billsCat) {
+    selectedTxCat = billsCat.id;
+    renderTxCatGrid();
+  }
+  selectedTxSource = 'ccp';
+  txSourceManual = true;
+  updateTxSourceUI();
+}
+
+function openAlgPosteCreditModal(txId) {
+  const pending = loadPendingSmsTransactions();
+  const item = pending.find(x => x.id === txId);
+  if (!item) {
+    showToast('⚠️ هذه العملية تم تصنيفها مسبقاً');
+    return;
+  }
+  activeAlgPosteCreditTxId = item.id;
+  const summaryEl = document.getElementById('algPosteCreditSummary');
+  const noteEl = document.getElementById('algPosteCreditNote');
+  if (noteEl) noteEl.value = '';
+  if (summaryEl) {
+    const currSalary = Number(state.settings && state.settings.monthlyIncome) || 0;
+    summaryEl.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <span style="font-size:12.5px;font-weight:800;color:#065f46;">📥 مبلغ الإيداع في CCP</span>
+        <b style="font-size:16px;color:#059669;">+${fmtAlgPosteDzd(item.amount)}</b>
+      </div>
+      <div class="muted" style="font-size:12px;">
+        الرصيد الجديد في الرسالة: <b>${fmtAlgPosteDzd(item.newBalance)}</b> • التاريخ: ${esc(item.date || getTodayStr())}
+      </div>
+      <div class="muted" style="font-size:11.5px;margin-top:5px;">
+        المدخول الشهري الصافي الحالي في الإعدادات: <b>${fmt(currSalary)}</b>
+      </div>
+    `;
+  }
+  const modal = document.getElementById('algPosteCreditModal');
+  if (modal) modal.classList.add('open');
+}
+
+function confirmAlgPosteCredit(mode) {
+  if (!activeAlgPosteCreditTxId) return;
+  const pending = loadPendingSmsTransactions();
+  const item = pending.find(x => x.id === activeAlgPosteCreditTxId);
+  if (!item) {
+    closeModal('algPosteCreditModal');
+    return;
+  }
+  const customNote = (document.getElementById('algPosteCreditNote')?.value || '').trim();
+
+  if (mode === 'salary') {
+    state.settings.monthlyIncome = Math.round(Number(item.amount) * 100) / 100;
+  } else {
+    if (!Array.isArray(state.transactions)) state.transactions = [];
+    const exists = state.transactions.some(t => t && t.smsRefId === item.id);
+    if (!exists) {
+      state.transactions.push({
+        id: uid('tx'),
+        type: 'income',
+        amount: Math.round(Number(item.amount) * 100) / 100,
+        category: 'income',
+        source: 'ccp',
+        date: normalizeYMD(item.date) || getTodayStr(),
+        note: customNote || 'إيداع CCP (بريد الجزائر)',
+        smsRefId: item.id,
+        createdAt: Number(item.timestamp) || Date.now()
+      });
+    }
+  }
+
+  markAlgPostePendingResolved(item.id);
+  saveState();
+  closeModal('algPosteCreditModal');
+  evaluateCcpReconciliation(item);
+  populateMonths();
+  renderAll();
+  showToast(
+    mode === 'salary'
+      ? `💼 تم تحديث المدخول الشهري الصافي إلى ${fmtAlgPosteDzd(item.amount)}!`
+      : `💵 تم إضافة ${fmtAlgPosteDzd(item.amount)} إلى رصيد CCP كمدخول إضافي!`,
+    'ok'
+  );
+}
+
+function ignoreAlgPostePending(txId) {
+  markAlgPostePendingResolved(txId);
+  renderAlgPostePendingBanner();
+  showToast('تم تجاهل إشعار بريد الجزائر');
+}
+
+function renderAlgPostePendingBanner() {
+  const el = document.getElementById('homeAlgPostePendingBanner');
+  if (!el) return;
+  if (isKitchenMode()) {
+    el.style.display = 'none';
+    el.innerHTML = '';
+    return;
+  }
+  const pending = loadPendingSmsTransactions();
+  if (!pending.length) {
+    el.style.display = 'none';
+    el.innerHTML = '';
+    return;
+  }
+
+  el.style.display = 'block';
+  el.innerHTML = `
+    <div class="alg-sms-banner">
+      <div class="alg-sms-banner-hdr">
+        <span>📮 عمليات بريد الجزائر المعلّقة (${pending.length})</span>
+        <span class="muted" style="font-size:11px;font-weight:700;">ALG Poste</span>
+      </div>
+      ${pending.map(item => {
+        const safeId = esc(item.id).replace(/'/g, '&#39;');
+        const isDebit = item.type === 'DEBIT';
+        return `
+          <div class="alg-sms-item">
+            <div class="alg-sms-item-top">
+              <span class="alg-sms-amt ${isDebit ? 'debit' : 'credit'}">
+                ${isDebit ? '📤 خصم من CCP:' : '📥 إيداع في CCP:'} ${fmtAlgPosteDzd(item.amount)}
+              </span>
+              <span class="muted" style="font-size:11px;">${esc(item.date || '')}</span>
+            </div>
+            <div class="alg-sms-meta">الرصيد الجديد في الرسالة: <b>${fmtAlgPosteDzd(item.newBalance)}</b></div>
+            <div class="alg-sms-actions">
+              ${isDebit ? `
+                <button type="button" class="btn btn-primary btn-xs" onclick="resolveAlgPosteDebitToPocket('${safeId}')">💵 سحب للجيب</button>
+                <button type="button" class="btn btn-outline btn-xs" onclick="openAlgPosteExpenseModal('${safeId}')">🧾 مصروف / تحويل</button>
+                <button type="button" class="btn btn-soft btn-xs" onclick="ignoreAlgPostePending('${safeId}')">تجاهل</button>
+              ` : `
+                <button type="button" class="btn btn-primary btn-xs" onclick="openAlgPosteCreditModal('${safeId}')">✅ إضافة للـ CCP</button>
+                <button type="button" class="btn btn-soft btn-xs" onclick="ignoreAlgPostePending('${safeId}')">تجاهل</button>
+              `}
+            </div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+function loadCcpReconciliationOffer() {
+  try {
+    const raw = localStorage.getItem(ALG_POSTE_RECONCILE_STORAGE_KEY);
+    if (!raw) return null;
+    const obj = JSON.parse(raw);
+    if (!obj || typeof obj !== 'object' || !Number.isFinite(Number(obj.smsNewBalance))) return null;
+    return obj;
+  } catch (e) {
+    return null;
+  }
+}
+
+function saveCcpReconciliationOffer(offer) {
+  try {
+    if (!offer) {
+      localStorage.removeItem(ALG_POSTE_RECONCILE_STORAGE_KEY);
+    } else {
+      localStorage.setItem(ALG_POSTE_RECONCILE_STORAGE_KEY, JSON.stringify(offer));
+    }
+  } catch (e) {}
+}
+
+function evaluateCcpReconciliation(resolvedItem) {
+  if (!resolvedItem || !Number.isFinite(Number(resolvedItem.newBalance))) return;
+  const currentCycle = getFinancialCycle(new Date(), 0, getCycleStartDay());
+  const bal = computeCycleBalances(currentCycle, null, state);
+  const smsBal = Math.round(Number(resolvedItem.newBalance) * 100) / 100;
+  const appBal = Math.round(Number(bal.ccpBalance) * 100) / 100;
+  const diff = Math.round((appBal - smsBal) * 100) / 100;
+
+  if (Math.abs(diff) < 1) {
+    saveCcpReconciliationOffer(null);
+  } else {
+    saveCcpReconciliationOffer({
+      smsNewBalance: smsBal,
+      appCcpBalance: appBal,
+      diff,
+      smsTxId: resolvedItem.id || '',
+      timestamp: Date.now()
+    });
+  }
+  renderCcpReconciliationBanner();
+}
+
+function resolveBankFeesCategoryId() {
+  const cats = Array.isArray(state.categories) ? state.categories : [];
+  const bills = cats.find(c => c && isBillExpenseCategory(c.id, cats));
+  if (bills) return bills.id;
+  const other = cats.find(c => c && c.id === 'other');
+  if (other) return other.id;
+  return cats[0] ? cats[0].id : 'bills';
+}
+
+function renderCcpReconciliationBanner() {
+  const el = document.getElementById('homeCcpReconcileBanner');
+  if (!el) return;
+  if (isKitchenMode()) {
+    el.style.display = 'none';
+    el.innerHTML = '';
+    return;
+  }
+  const offer = loadCcpReconciliationOffer();
+  if (!offer) {
+    el.style.display = 'none';
+    el.innerHTML = '';
+    return;
+  }
+  const currentCycle = getFinancialCycle(new Date(), 0, getCycleStartDay());
+  const bal = computeCycleBalances(currentCycle, null, state);
+  const liveAppBal = Math.round(Number(bal.ccpBalance) * 100) / 100;
+  const smsBal = Math.round(Number(offer.smsNewBalance) * 100) / 100;
+  const liveDiff = Math.round((liveAppBal - smsBal) * 100) / 100;
+
+  if (Math.abs(liveDiff) < 1) {
+    saveCcpReconciliationOffer(null);
+    el.style.display = 'none';
+    el.innerHTML = '';
+    return;
+  }
+
+  const isFeeDiff = liveDiff > 0;
+  const absDiff = Math.abs(liveDiff);
+  const actionLabel = isFeeDiff
+    ? `🔄 مطابقة الرصيد (تسجيل ${fmtAlgPosteDzd(absDiff)} كعمولة بريد الجزائر)`
+    : `🔄 مطابقة الرصيد (+${fmtAlgPosteDzd(absDiff)} تسوية رصيد CCP)`;
+
+  el.style.display = 'block';
+  el.innerHTML = `
+    <div class="alg-sms-reconcile">
+      <div style="font-weight:900;font-size:13px;color:#92400e;margin-bottom:4px;">⚖️ فرق بسيط في رصيد CCP مع رسالة بريد الجزائر</div>
+      <div style="font-size:12px;color:#78350f;margin-bottom:8px;">
+        في التطبيق: <b>${fmtAlgPosteDzd(liveAppBal)}</b> • في رسالة بريد الجزائر: <b>${fmtAlgPosteDzd(smsBal)}</b>
+        (الفرق: <b>${fmtAlgPosteDzd(absDiff)}</b>)
+      </div>
+      <div class="alg-sms-actions">
+        <button type="button" class="btn btn-primary btn-xs" onclick="applyCcpReconciliationSync()">${actionLabel}</button>
+        <button type="button" class="btn btn-soft btn-xs" onclick="dismissCcpReconciliation()">تجاهل</button>
+      </div>
+    </div>
+  `;
+}
+
+function applyCcpReconciliationSync() {
+  const offer = loadCcpReconciliationOffer();
+  if (!offer) return;
+  const currentCycle = getFinancialCycle(new Date(), 0, getCycleStartDay());
+  const bal = computeCycleBalances(currentCycle, null, state);
+  const liveAppBal = Math.round(Number(bal.ccpBalance) * 100) / 100;
+  const smsBal = Math.round(Number(offer.smsNewBalance) * 100) / 100;
+  const diff = Math.round((liveAppBal - smsBal) * 100) / 100;
+
+  if (Math.abs(diff) < 1) {
+    saveCcpReconciliationOffer(null);
+    renderCcpReconciliationBanner();
+    return;
+  }
+
+  if (!Array.isArray(state.transactions)) state.transactions = [];
+  if (diff > 0) {
+    state.transactions.push({
+      id: uid('tx'),
+      type: 'expense',
+      amount: diff,
+      category: resolveBankFeesCategoryId(),
+      source: 'ccp',
+      date: getTodayStr(),
+      note: 'عمولة بريد الجزائر (مطابقة رصيد CCP)',
+      createdAt: Date.now()
+    });
+  } else {
+    state.transactions.push({
+      id: uid('tx'),
+      type: 'income',
+      amount: Math.abs(diff),
+      category: 'income',
+      source: 'ccp',
+      date: getTodayStr(),
+      note: 'تسوية مطابقة رصيد بريد الجزائر (CCP)',
+      createdAt: Date.now()
+    });
+  }
+
+  saveCcpReconciliationOffer(null);
+  saveState();
+  populateMonths();
+  renderAll();
+  showToast(`✅ تمت مطابقة رصيد CCP إلى ${fmtAlgPosteDzd(smsBal)} بنجاح!`, 'ok');
+}
+
+function dismissCcpReconciliation() {
+  saveCcpReconciliationOffer(null);
+  renderCcpReconciliationBanner();
+}
+
+function syncAlgPosteSmsFromNative() {
+  if (isKitchenMode()) return;
+  if (!hasNativeAlgPosteSmsBridge() || typeof window.MasroufiNative.getAlgPosteSmsSyncBundle !== 'function') {
+    renderAlgPostePendingBanner();
+    renderCcpReconciliationBanner();
+    return;
+  }
+
+  let bundle = null;
+  try {
+    bundle = JSON.parse(window.MasroufiNative.getAlgPosteSmsSyncBundle() || '{}');
+  } catch (e) {
+    return;
+  }
+  if (!bundle || typeof bundle !== 'object') return;
+
+  // Keep enabled flag synced
+  if (typeof bundle.enabled === 'boolean') {
+    state.settings.algPosteSms = { enabled: bundle.enabled };
+  }
+
+  // 1. Apply background actions executed from Android notification buttons while app was closed/backgrounded
+  const bgActions = Array.isArray(bundle.backgroundActions) ? bundle.backgroundActions : [];
+  const appliedIds = [];
+  const resolvedIdSet = new Set();
+  if (bgActions.length) {
+    let anyWithdrawAdded = false;
+    bgActions.forEach(act => {
+      if (!act || !act.id) return;
+      resolvedIdSet.add(act.id);
+      appliedIds.push(act.id);
+      if (act.action === 'withdraw_to_pocket' && act.tx) {
+        applyAlgPosteWithdrawToPocket(act.tx, true);
+        anyWithdrawAdded = true;
+      } else if (act.action === 'ignore') {
+        const list = loadPendingSmsTransactions().filter(x => x.id !== act.id);
+        savePendingSmsTransactions(list);
+      }
+    });
+    if (appliedIds.length && typeof window.MasroufiNative.ackAlgPosteBackgroundActions === 'function') {
+      try {
+        window.MasroufiNative.ackAlgPosteBackgroundActions(JSON.stringify(appliedIds));
+      } catch (e) {}
+    }
+    if (anyWithdrawAdded) {
+      showToast('💵 تم تطبيق سحب CCP إلى الجيب من إشعار بريد الجزائر!', 'ok');
+    }
+  }
+
+  // 2. Merge native pending_sms_transactions into local queue
+  const nativePending = Array.isArray(bundle.pending) ? bundle.pending : [];
+  const localPending = loadPendingSmsTransactions();
+  const localIds = new Set(localPending.map(x => x.id));
+  const alreadyRecordedIds = new Set([
+    ...(state.withdrawals || []).map(w => w && w.smsRefId).filter(Boolean),
+    ...(state.transactions || []).map(t => t && t.smsRefId).filter(Boolean)
+  ]);
+
+  let merged = localPending.filter(x => !resolvedIdSet.has(x.id) && !alreadyRecordedIds.has(x.id));
+  nativePending.forEach(item => {
+    if (!item || !item.id) return;
+    if (resolvedIdSet.has(item.id) || alreadyRecordedIds.has(item.id) || localIds.has(item.id)) return;
+    merged.unshift(item);
+    localIds.add(item.id);
+  });
+  savePendingSmsTransactions(merged);
+
+  renderAlgPostePendingBanner();
+  renderCcpReconciliationBanner();
+  renderAlgPosteSmsSettingsUI();
+
+  // 3. Handle notification action tap deep-links (OPEN_EXPENSE / OPEN_CREDIT / OPEN_PENDING)
+  const openIntent = bundle.openIntent && typeof bundle.openIntent === 'object' ? bundle.openIntent : null;
+  if (openIntent && openIntent.txId) {
+    if (typeof window.MasroufiNative.clearAlgPosteOpenIntent === 'function') {
+      try {
+        window.MasroufiNative.clearAlgPosteOpenIntent();
+      } catch (e) {}
+    }
+    if (openIntent.action === 'OPEN_EXPENSE') {
+      openAlgPosteExpenseModal(openIntent.txId);
+    } else if (openIntent.action === 'OPEN_CREDIT') {
+      openAlgPosteCreditModal(openIntent.txId);
+    } else {
+      switchTab('home');
+    }
+  }
+}
+
+window.__onMasroufiAlgPosteSmsEvent = function () {
+  syncAlgPosteSmsFromNative();
+};
+
+/* =========================
    15. BOOT & PWA SERVICE WORKER
    ========================= */
 function renderAll() {
@@ -22271,6 +23360,7 @@ document.addEventListener('visibilitychange', () => {
     flushPendingFamilyPushes();
   } else if (document.visibilityState === 'visible') {
     syncKitchenData('visibility');
+    syncAlgPosteSmsFromNative();
   }
 });
 
@@ -22297,6 +23387,7 @@ window.addEventListener('DOMContentLoaded', () => {
   refreshAllUnitSelects();
   populateMonths();
   renderAll();
+  syncAlgPosteSmsFromNative();
   syncKitchenData('startup');
   initAppStateListeners();
   initPushNotifications();

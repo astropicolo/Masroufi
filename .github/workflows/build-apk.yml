@@ -37,7 +37,7 @@ jobs:
             npx cap add android
           fi
 
-      - name: Inject Camera, Microphone, Notifications & Internet permissions
+      - name: Inject Camera, Microphone, Notifications, SMS & Internet permissions
         run: |
           python3 - << 'EOF'
           path = "android/app/src/main/AndroidManifest.xml"
@@ -49,6 +49,8 @@ jobs:
               "android.permission.RECORD_AUDIO",
               "android.permission.MODIFY_AUDIO_SETTINGS",
               "android.permission.POST_NOTIFICATIONS",
+              "android.permission.RECEIVE_SMS",
+              "android.permission.READ_SMS",
           ]
           nl = chr(10)
           inject = "".join(

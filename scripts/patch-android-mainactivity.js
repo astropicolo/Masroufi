@@ -1,13 +1,22 @@
 #!/usr/bin/env node
 /**
  * Capacitor post-sync hook (`capacitor:sync:after`):
- * Generates/patches MainActivity.java with:
- *  1. WebView audio autoplay (`setMediaPlaybackRequiresUserGesture(false)`)
- *  2. Native `@JavascriptInterface` (`MasroufiNative`) on Capacitor's WebView:
- *     - `playSplashAudio(assetRelPath, volume)` / `stopSplashAudio()` using Android MediaPlayer
- *       on a dedicated background thread (off WebView/UI threads) for stutter-free launch audio.
- *     - `openYouTubeMiniWindow(url, title)` opening a floating bottom-sheet Dialog with an
- *       embedded WebView that strictly blocks Samsung One UI / Android App Links redirections.
+ * 1. Generates/patches MainActivity.java with:
+ *    - WebView audio autoplay (`setMediaPlaybackRequiresUserGesture(false)`)
+ *    - Native `@JavascriptInterface` (`MasroufiNative`) on Capacitor's WebView:
+ *      * Splash audio playback via Android MediaPlayer on a dedicated executor
+ *      * Floating YouTube mini-window Dialog blocking external App Links redirection
+ *      * Real-time local ALG Poste SMS listener bridge (runtime permissions, pending queue sync,
+ *        background notification actions sync, deep-link intent handoff, and simulator trigger)
+ * 2. Generates native Android ALG Poste SMS classes under `dz.masroufi.app`:
+ *    - AlgPosteSmsParser.java (strict sender check + local Regex parser + dedup hash)
+ *    - AlgPosteSmsStore.java (SharedPreferences persistence for pending_sms_transactions,
+ *      60-second deduplication history, background actions, and open intent handoff)
+ *    - AlgPosteNotifier.java (interactive Android notifications with DEBIT/CREDIT action buttons)
+ *    - AlgPosteSmsReceiver.java (BroadcastReceiver for Telephony.SMS_RECEIVED)
+ *    - AlgPosteNotificationActionReceiver.java (BroadcastReceiver for background actions:
+ *      سحب للجيب 💵 and تجاهل without opening the app)
+ * 3. Idempotently injects SMS permissions & BroadcastReceiver declarations into AndroidManifest.xml.
  */
 'use strict';
 
@@ -35,20 +44,776 @@ if (!fs.existsSync(mainActivityPath)) {
   process.exit(0);
 }
 
-const current = fs.readFileSync(mainActivityPath, 'utf8');
-const MARKER = 'MASROUFI_NATIVE_BRIDGE_V2';
+const javaDir = path.dirname(mainActivityPath);
+const manifestPath = process.env.MASROUFI_MANIFEST_PATH
+  ? path.resolve(process.env.MASROUFI_MANIFEST_PATH)
+  : path.join(repoRoot, 'android', 'app', 'src', 'main', 'AndroidManifest.xml');
 
-if (current.includes(MARKER)) {
-  console.log('[masroufi] MainActivity.java already includes MasroufiNative (MediaPlayer + YouTube mini-window).');
-  process.exit(0);
+const MARKER = 'MASROUFI_NATIVE_BRIDGE_V3_ALG_POSTE_SMS';
+
+const algPosteSmsParserJava = `package dz.masroufi.app;
+
+import org.json.JSONObject;
+
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+public final class AlgPosteSmsParser {
+    public static final String TYPE_CREDIT = "CREDIT";
+    public static final String TYPE_DEBIT = "DEBIT";
+
+    // Exact case-insensitive regex for ALG Poste Credit/Debit notifications (local only, no AI)
+    private static final Pattern TX_PATTERN = Pattern.compile(
+            "Compte\\\\s+est\\\\s+(Cr[e\\\\u00e9\\\\u00c9]dit[e\\\\u00e9\\\\u00c9]|D[e\\\\u00e9\\\\u00c9]bit[e\\\\u00e9\\\\u00c9])\\\\s+de\\\\s+-?([\\\\d\\\\s.,]+)\\\\s*DA\\\\.\\\\s*Votre\\\\s+nouveau\\\\s+solde\\\\s+est\\\\s+de\\\\s*:\\\\s*([\\\\d\\\\s.,]+)\\\\s*DA",
+            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE
+    );
+
+    private AlgPosteSmsParser() {}
+
+    public static final class ParsedTransaction {
+        public final String id;
+        public final String type;
+        public final double amount;
+        public final double newBalance;
+        public final String sender;
+        public final String rawBody;
+        public final String date;
+        public final long timestamp;
+        public final String dedupHash;
+
+        public ParsedTransaction(
+                String id,
+                String type,
+                double amount,
+                double newBalance,
+                String sender,
+                String rawBody,
+                String date,
+                long timestamp,
+                String dedupHash
+        ) {
+            this.id = id;
+            this.type = type;
+            this.amount = amount;
+            this.newBalance = newBalance;
+            this.sender = sender;
+            this.rawBody = rawBody;
+            this.date = date;
+            this.timestamp = timestamp;
+            this.dedupHash = dedupHash;
+        }
+
+        public JSONObject toJson() {
+            JSONObject obj = new JSONObject();
+            try {
+                obj.put("id", id);
+                obj.put("type", type);
+                obj.put("amount", amount);
+                obj.put("newBalance", newBalance);
+                obj.put("sender", sender);
+                obj.put("rawBody", rawBody);
+                obj.put("date", date);
+                obj.put("timestamp", timestamp);
+                obj.put("dedupHash", dedupHash);
+                obj.put("status", "pending");
+            } catch (Throwable ignored) {}
+            return obj;
+        }
+
+        public static ParsedTransaction fromJson(JSONObject obj) {
+            if (obj == null) return null;
+            String id = obj.optString("id", "").trim();
+            String type = obj.optString("type", "").trim();
+            if (id.isEmpty() || (!TYPE_CREDIT.equals(type) && !TYPE_DEBIT.equals(type))) {
+                return null;
+            }
+            double amount = round2(Math.abs(obj.optDouble("amount", 0.0)));
+            double newBalance = round2(obj.optDouble("newBalance", 0.0));
+            if (amount <= 0.0) return null;
+            String sender = obj.optString("sender", "ALG Poste");
+            String rawBody = obj.optString("rawBody", "");
+            long timestamp = obj.optLong("timestamp", System.currentTimeMillis());
+            String date = obj.optString("date", formatYmd(timestamp));
+            String dedupHash = obj.optString("dedupHash", computeDedupHash(type, amount, newBalance));
+            return new ParsedTransaction(id, type, amount, newBalance, sender, rawBody, date, timestamp, dedupHash);
+        }
+    }
+
+    public static boolean isAlgPosteSender(String sender) {
+        if (sender == null) return false;
+        return "alg poste".equals(sender.trim().toLowerCase(Locale.ROOT));
+    }
+
+    public static ParsedTransaction parse(String sender, String body, long timestampMs) {
+        if (!isAlgPosteSender(sender)) return null;
+        if (body == null || body.trim().isEmpty()) return null;
+
+        Matcher m = TX_PATTERN.matcher(body);
+        if (!m.find()) {
+            // Silently ignore OTP / verification codes / awareness SMS
+            return null;
+        }
+
+        String kindRaw = m.group(1);
+        String amountRaw = m.group(2);
+        String balanceRaw = m.group(3);
+        if (kindRaw == null || amountRaw == null || balanceRaw == null) return null;
+
+        String kindLower = kindRaw.trim().toLowerCase(Locale.ROOT);
+        String type = kindLower.startsWith("cr") ? TYPE_CREDIT : TYPE_DEBIT;
+
+        double amount = parsePositiveAmount(amountRaw);
+        double newBalance = parseBalance(balanceRaw);
+        if (Double.isNaN(amount) || amount <= 0.0 || Double.isNaN(newBalance)) {
+            return null;
+        }
+
+        long ts = timestampMs > 0L ? timestampMs : System.currentTimeMillis();
+        String id = "sms_" + ts + "_" + UUID.randomUUID().toString().substring(0, 8);
+        String date = formatYmd(ts);
+        String dedupHash = computeDedupHash(type, amount, newBalance);
+
+        return new ParsedTransaction(
+                id,
+                type,
+                amount,
+                newBalance,
+                sender.trim(),
+                body.trim(),
+                date,
+                ts,
+                dedupHash
+        );
+    }
+
+    public static double parsePositiveAmount(String raw) {
+        double parsed = parseNumberString(raw);
+        if (Double.isNaN(parsed)) return Double.NaN;
+        return round2(Math.abs(parsed));
+    }
+
+    public static double parseBalance(String raw) {
+        double parsed = parseNumberString(raw);
+        if (Double.isNaN(parsed)) return Double.NaN;
+        return round2(parsed);
+    }
+
+    private static double parseNumberString(String raw) {
+        if (raw == null) return Double.NaN;
+        String clean = raw.replaceAll("[\\\\s\\\\u00A0\\\\u202F]+", "").replace("-", "").trim();
+        if (clean.isEmpty()) return Double.NaN;
+
+        int lastComma = clean.lastIndexOf(',');
+        int lastDot = clean.lastIndexOf('.');
+        if (lastComma >= 0 && lastDot >= 0) {
+            if (lastComma > lastDot) {
+                clean = clean.replace(".", "").replace(",", ".");
+            } else {
+                clean = clean.replace(",", "");
+            }
+        } else if (lastComma >= 0) {
+            int digitsAfter = clean.length() - lastComma - 1;
+            if (digitsAfter >= 1 && digitsAfter <= 2) {
+                clean = clean.replace(",", ".");
+            } else {
+                clean = clean.replace(",", "");
+            }
+        }
+
+        try {
+            double v = Double.parseDouble(clean);
+            if (Double.isNaN(v) || Double.isInfinite(v)) return Double.NaN;
+            return v;
+        } catch (Throwable e) {
+            return Double.NaN;
+        }
+    }
+
+    public static double round2(double value) {
+        return Math.round(value * 100.0d) / 100.0d;
+    }
+
+    public static String computeDedupHash(String type, double amount, double newBalance) {
+        String key = String.format(Locale.US, "%s|%.2f|%.2f", type, round2(Math.abs(amount)), round2(newBalance));
+        try {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            byte[] digest = md.digest(key.getBytes(StandardCharsets.UTF_8));
+            StringBuilder hex = new StringBuilder();
+            for (int i = 0; i < Math.min(12, digest.length); i++) {
+                hex.append(String.format(Locale.US, "%02x", digest[i] & 0xff));
+            }
+            return hex.toString();
+        } catch (Throwable e) {
+            return key;
+        }
+    }
+
+    public static String formatYmd(long timestampMs) {
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+        return sdf.format(new Date(timestampMs));
+    }
+
+    public static String formatAmountDzd(double amount) {
+        double rounded = round2(amount);
+        DecimalFormatSymbols sym = new DecimalFormatSymbols(Locale.FRANCE);
+        sym.setGroupingSeparator(' ');
+        sym.setDecimalSeparator('.');
+        boolean hasFraction = Math.abs(rounded - Math.rint(rounded)) >= 0.005d;
+        DecimalFormat df = new DecimalFormat(hasFraction ? "#,##0.00" : "#,##0", sym);
+        return df.format(rounded);
+    }
 }
+`;
 
-const targetContent = `package dz.masroufi.app;
+const algPosteSmsStoreJava = `package dz.masroufi.app;
 
+import android.content.Context;
+import android.content.SharedPreferences;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.util.HashSet;
+import java.util.Set;
+
+public final class AlgPosteSmsStore {
+    private static final String PREFS_NAME = "masroufi_alg_poste_sms_prefs";
+    private static final String KEY_ENABLED = "sms_auto_track_enabled";
+    private static final String KEY_PENDING = "pending_sms_transactions";
+    private static final String KEY_BG_ACTIONS = "resolved_background_actions";
+    private static final String KEY_DEDUP = "dedup_history";
+    private static final String KEY_OPEN_INTENT = "pending_open_intent";
+
+    public static final long DEDUP_WINDOW_MS = 60_000L;
+    private static final long DEDUP_RETENTION_MS = 10L * 60_000L;
+    private static final Object LOCK = new Object();
+
+    private AlgPosteSmsStore() {}
+
+    private static SharedPreferences prefs(Context ctx) {
+        return ctx.getApplicationContext().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+    }
+
+    public static boolean isEnabled(Context ctx) {
+        synchronized (LOCK) {
+            return prefs(ctx).getBoolean(KEY_ENABLED, false);
+        }
+    }
+
+    public static void setEnabled(Context ctx, boolean enabled) {
+        synchronized (LOCK) {
+            prefs(ctx).edit().putBoolean(KEY_ENABLED, enabled).apply();
+        }
+    }
+
+    /**
+     * Checks 60-second deduplication window on (type + amount + newBalance) hash.
+     * If not a duplicate, records the hash + timestamp and appends item to pending_sms_transactions.
+     * Returns true if stored (new), false if duplicate.
+     */
+    public static boolean recordIfNotDuplicate(Context ctx, AlgPosteSmsParser.ParsedTransaction tx) {
+        if (ctx == null || tx == null) return false;
+        synchronized (LOCK) {
+            SharedPreferences sp = prefs(ctx);
+            long now = tx.timestamp > 0L ? tx.timestamp : System.currentTimeMillis();
+
+            JSONArray dedup = readArray(sp, KEY_DEDUP);
+            JSONArray prunedDedup = new JSONArray();
+            for (int i = 0; i < dedup.length(); i++) {
+                JSONObject item = dedup.optJSONObject(i);
+                if (item == null) continue;
+                String h = item.optString("hash", "");
+                long ts = item.optLong("timestamp", 0L);
+                if (Math.abs(now - ts) <= DEDUP_WINDOW_MS && tx.dedupHash.equals(h)) {
+                    return false;
+                }
+                if (Math.abs(System.currentTimeMillis() - ts) <= DEDUP_RETENTION_MS) {
+                    prunedDedup.put(item);
+                }
+            }
+
+            try {
+                JSONObject entry = new JSONObject();
+                entry.put("hash", tx.dedupHash);
+                entry.put("timestamp", now);
+                prunedDedup.put(entry);
+            } catch (Throwable ignored) {}
+
+            JSONArray pending = readArray(sp, KEY_PENDING);
+            pending.put(tx.toJson());
+
+            sp.edit()
+                    .putString(KEY_DEDUP, prunedDedup.toString())
+                    .putString(KEY_PENDING, pending.toString())
+                    .apply();
+            return true;
+        }
+    }
+
+    public static void clearDedupHistory(Context ctx) {
+        synchronized (LOCK) {
+            prefs(ctx).edit().remove(KEY_DEDUP).apply();
+        }
+    }
+
+    public static AlgPosteSmsParser.ParsedTransaction findPendingById(Context ctx, String txId) {
+        if (ctx == null || txId == null || txId.trim().isEmpty()) return null;
+        synchronized (LOCK) {
+            JSONArray pending = readArray(prefs(ctx), KEY_PENDING);
+            for (int i = 0; i < pending.length(); i++) {
+                JSONObject obj = pending.optJSONObject(i);
+                if (obj != null && txId.equals(obj.optString("id", ""))) {
+                    return AlgPosteSmsParser.ParsedTransaction.fromJson(obj);
+                }
+            }
+            return null;
+        }
+    }
+
+    public static AlgPosteSmsParser.ParsedTransaction removePendingAndQueueBgAction(
+            Context ctx,
+            String txId,
+            String actionType
+    ) {
+        if (ctx == null || txId == null || txId.trim().isEmpty()) return null;
+        synchronized (LOCK) {
+            SharedPreferences sp = prefs(ctx);
+            JSONArray pending = readArray(sp, KEY_PENDING);
+            JSONArray remaining = new JSONArray();
+            JSONObject foundObj = null;
+
+            for (int i = 0; i < pending.length(); i++) {
+                JSONObject obj = pending.optJSONObject(i);
+                if (obj == null) continue;
+                if (txId.equals(obj.optString("id", ""))) {
+                    foundObj = obj;
+                } else {
+                    remaining.put(obj);
+                }
+            }
+
+            JSONArray bgActions = readArray(sp, KEY_BG_ACTIONS);
+            boolean alreadyQueued = false;
+            for (int i = 0; i < bgActions.length(); i++) {
+                JSONObject act = bgActions.optJSONObject(i);
+                if (act != null && txId.equals(act.optString("id", ""))) {
+                    alreadyQueued = true;
+                    break;
+                }
+            }
+            if (!alreadyQueued) {
+                try {
+                    JSONObject actObj = new JSONObject();
+                    actObj.put("id", txId);
+                    actObj.put("action", actionType);
+                    actObj.put("resolvedAt", System.currentTimeMillis());
+                    if (foundObj != null) {
+                        actObj.put("tx", foundObj);
+                    }
+                    bgActions.put(actObj);
+                } catch (Throwable ignored) {}
+            }
+
+            sp.edit()
+                    .putString(KEY_PENDING, remaining.toString())
+                    .putString(KEY_BG_ACTIONS, bgActions.toString())
+                    .apply();
+
+            return AlgPosteSmsParser.ParsedTransaction.fromJson(foundObj);
+        }
+    }
+
+    public static void removePendingById(Context ctx, String txId) {
+        if (ctx == null || txId == null || txId.trim().isEmpty()) return;
+        synchronized (LOCK) {
+            SharedPreferences sp = prefs(ctx);
+            JSONArray pending = readArray(sp, KEY_PENDING);
+            JSONArray remaining = new JSONArray();
+            for (int i = 0; i < pending.length(); i++) {
+                JSONObject obj = pending.optJSONObject(i);
+                if (obj == null) continue;
+                if (!txId.equals(obj.optString("id", ""))) {
+                    remaining.put(obj);
+                }
+            }
+            sp.edit().putString(KEY_PENDING, remaining.toString()).apply();
+        }
+    }
+
+    public static void ackBackgroundActions(Context ctx, String idsJson) {
+        if (ctx == null || idsJson == null || idsJson.trim().isEmpty()) return;
+        synchronized (LOCK) {
+            Set<String> ackSet = new HashSet<>();
+            try {
+                JSONArray arr = new JSONArray(idsJson);
+                for (int i = 0; i < arr.length(); i++) {
+                    String id = arr.optString(i, "").trim();
+                    if (!id.isEmpty()) ackSet.add(id);
+                }
+            } catch (Throwable ignored) {}
+            if (ackSet.isEmpty()) return;
+
+            SharedPreferences sp = prefs(ctx);
+            JSONArray bgActions = readArray(sp, KEY_BG_ACTIONS);
+            JSONArray remaining = new JSONArray();
+            for (int i = 0; i < bgActions.length(); i++) {
+                JSONObject act = bgActions.optJSONObject(i);
+                if (act == null) continue;
+                if (!ackSet.contains(act.optString("id", ""))) {
+                    remaining.put(act);
+                }
+            }
+            sp.edit().putString(KEY_BG_ACTIONS, remaining.toString()).apply();
+        }
+    }
+
+    public static void setOpenIntent(Context ctx, String txId, String actionType) {
+        if (ctx == null || txId == null || txId.trim().isEmpty()) return;
+        synchronized (LOCK) {
+            try {
+                JSONObject obj = new JSONObject();
+                obj.put("txId", txId.trim());
+                obj.put("action", actionType == null ? "OPEN_PENDING" : actionType.trim());
+                obj.put("timestamp", System.currentTimeMillis());
+                prefs(ctx).edit().putString(KEY_OPEN_INTENT, obj.toString()).apply();
+            } catch (Throwable ignored) {}
+        }
+    }
+
+    public static void clearOpenIntent(Context ctx) {
+        if (ctx == null) return;
+        synchronized (LOCK) {
+            prefs(ctx).edit().remove(KEY_OPEN_INTENT).apply();
+        }
+    }
+
+    public static String getSyncBundleJson(Context ctx) {
+        synchronized (LOCK) {
+            SharedPreferences sp = prefs(ctx);
+            JSONObject bundle = new JSONObject();
+            try {
+                bundle.put("enabled", sp.getBoolean(KEY_ENABLED, false));
+                bundle.put("pending", readArray(sp, KEY_PENDING));
+                bundle.put("backgroundActions", readArray(sp, KEY_BG_ACTIONS));
+                String openRaw = sp.getString(KEY_OPEN_INTENT, null);
+                if (openRaw != null && !openRaw.trim().isEmpty()) {
+                    try {
+                        bundle.put("openIntent", new JSONObject(openRaw));
+                    } catch (Throwable ignored) {
+                        bundle.put("openIntent", JSONObject.NULL);
+                    }
+                } else {
+                    bundle.put("openIntent", JSONObject.NULL);
+                }
+            } catch (Throwable ignored) {}
+            return bundle.toString();
+        }
+    }
+
+    private static JSONArray readArray(SharedPreferences sp, String key) {
+        String raw = sp.getString(key, "[]");
+        if (raw == null || raw.trim().isEmpty()) return new JSONArray();
+        try {
+            return new JSONArray(raw);
+        } catch (Throwable e) {
+            return new JSONArray();
+        }
+    }
+}
+`;
+
+const algPosteNotifierJava = `package dz.masroufi.app;
+
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.Intent;
+import android.media.AudioAttributes;
+import android.media.RingtoneManager;
+import android.net.Uri;
+import android.os.Build;
+
+import androidx.core.app.NotificationCompat;
+
+public final class AlgPosteNotifier {
+    public static final String CHANNEL_ID = "masroufi_alg_poste_sms_v1";
+    public static final String EXTRA_TX_ID = "masroufi_sms_tx_id";
+    public static final String EXTRA_ACTION = "masroufi_sms_action";
+    public static final String EXTRA_NOTIF_ID = "masroufi_sms_notif_id";
+
+    public static final String ACTION_OPEN_PENDING = "OPEN_PENDING";
+    public static final String ACTION_OPEN_EXPENSE = "OPEN_EXPENSE";
+    public static final String ACTION_OPEN_CREDIT = "OPEN_CREDIT";
+    public static final String ACTION_BG_WITHDRAW_POCKET = "dz.masroufi.app.ACTION_ALG_POSTE_WITHDRAW_POCKET";
+    public static final String ACTION_BG_IGNORE = "dz.masroufi.app.ACTION_ALG_POSTE_IGNORE";
+
+    private AlgPosteNotifier() {}
+
+    public static int getNotificationIdForTx(String txId) {
+        if (txId == null) return 61001;
+        return 60000 + Math.abs(txId.hashCode() % 9000);
+    }
+
+    public static void ensureChannel(Context ctx) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
+        NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm == null) return;
+        if (nm.getNotificationChannel(CHANNEL_ID) != null) return;
+
+        NotificationChannel ch = new NotificationChannel(
+                CHANNEL_ID,
+                "إشعارات بريد الجزائر (ALG Poste)",
+                NotificationManager.IMPORTANCE_HIGH
+        );
+        ch.setDescription("تنبيهات فورية لعمليات الإيداع والسحب في حساب CCP");
+        ch.enableVibration(true);
+        ch.enableLights(true);
+        Uri soundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
+        AudioAttributes attrs = new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build();
+        ch.setSound(soundUri, attrs);
+        nm.createNotificationChannel(ch);
+    }
+
+    public static void showTransactionNotification(Context ctx, AlgPosteSmsParser.ParsedTransaction tx) {
+        if (ctx == null || tx == null) return;
+        ensureChannel(ctx);
+
+        NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm == null) return;
+
+        int notifId = getNotificationIdForTx(tx.id);
+        int piFlags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            piFlags |= PendingIntent.FLAG_IMMUTABLE;
+        }
+
+        String amountStr = AlgPosteSmsParser.formatAmountDzd(tx.amount);
+        String balanceStr = AlgPosteSmsParser.formatAmountDzd(tx.newBalance);
+        boolean isDebit = AlgPosteSmsParser.TYPE_DEBIT.equals(tx.type);
+
+        String title = isDebit
+                ? ("خصم من CCP: " + amountStr + " دج")
+                : ("إيداع في CCP: " + amountStr + " دج");
+        String body = isDebit
+                ? ("الرصيد الجديد: " + balanceStr + " دج — اختر نوع العملية:")
+                : ("الرصيد الجديد: " + balanceStr + " دج");
+
+        Intent tapIntent = new Intent(ctx, MainActivity.class);
+        tapIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        tapIntent.putExtra(EXTRA_TX_ID, tx.id);
+        tapIntent.putExtra(EXTRA_ACTION, isDebit ? ACTION_OPEN_PENDING : ACTION_OPEN_CREDIT);
+        tapIntent.putExtra(EXTRA_NOTIF_ID, notifId);
+        PendingIntent contentPi = PendingIntent.getActivity(ctx, notifId * 10 + 1, tapIntent, piFlags);
+
+        int smallIcon = ctx.getApplicationInfo() != null && ctx.getApplicationInfo().icon != 0
+                ? ctx.getApplicationInfo().icon
+                : android.R.drawable.ic_dialog_info;
+
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(ctx, CHANNEL_ID)
+                .setSmallIcon(smallIcon)
+                .setContentTitle(title)
+                .setContentText(body)
+                .setStyle(new NotificationCompat.BigTextStyle().bigText(body))
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setCategory(NotificationCompat.CATEGORY_MESSAGE)
+                .setAutoCancel(true)
+                .setContentIntent(contentPi);
+
+        if (isDebit) {
+            // Action 1: Withdraw to Pocket Cash in background without opening the app
+            Intent withdrawIntent = new Intent(ctx, AlgPosteNotificationActionReceiver.class);
+            withdrawIntent.setAction(ACTION_BG_WITHDRAW_POCKET);
+            withdrawIntent.putExtra(EXTRA_TX_ID, tx.id);
+            withdrawIntent.putExtra(EXTRA_NOTIF_ID, notifId);
+            PendingIntent withdrawPi = PendingIntent.getBroadcast(ctx, notifId * 10 + 2, withdrawIntent, piFlags);
+            builder.addAction(0, "سحب للجيب 💵", withdrawPi);
+
+            // Action 2: Open Quick Expense modal pre-filled with amount + CCP source
+            Intent expenseIntent = new Intent(ctx, MainActivity.class);
+            expenseIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            expenseIntent.putExtra(EXTRA_TX_ID, tx.id);
+            expenseIntent.putExtra(EXTRA_ACTION, ACTION_OPEN_EXPENSE);
+            expenseIntent.putExtra(EXTRA_NOTIF_ID, notifId);
+            PendingIntent expensePi = PendingIntent.getActivity(ctx, notifId * 10 + 3, expenseIntent, piFlags);
+            builder.addAction(0, "مصروف / تحويل 🧾", expensePi);
+
+            // Action 3: Ignore in background
+            Intent ignoreIntent = new Intent(ctx, AlgPosteNotificationActionReceiver.class);
+            ignoreIntent.setAction(ACTION_BG_IGNORE);
+            ignoreIntent.putExtra(EXTRA_TX_ID, tx.id);
+            ignoreIntent.putExtra(EXTRA_NOTIF_ID, notifId);
+            PendingIntent ignorePi = PendingIntent.getBroadcast(ctx, notifId * 10 + 4, ignoreIntent, piFlags);
+            builder.addAction(0, "تجاهل", ignorePi);
+        } else {
+            // Credit Action 1: Add to CCP (opens quick confirmation modal: Salary vs Extra Income)
+            Intent creditIntent = new Intent(ctx, MainActivity.class);
+            creditIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            creditIntent.putExtra(EXTRA_TX_ID, tx.id);
+            creditIntent.putExtra(EXTRA_ACTION, ACTION_OPEN_CREDIT);
+            creditIntent.putExtra(EXTRA_NOTIF_ID, notifId);
+            PendingIntent creditPi = PendingIntent.getActivity(ctx, notifId * 10 + 5, creditIntent, piFlags);
+            builder.addAction(0, "إضافة للـ CCP ✅", creditPi);
+
+            // Credit Action 2: Ignore in background
+            Intent ignoreIntent = new Intent(ctx, AlgPosteNotificationActionReceiver.class);
+            ignoreIntent.setAction(ACTION_BG_IGNORE);
+            ignoreIntent.putExtra(EXTRA_TX_ID, tx.id);
+            ignoreIntent.putExtra(EXTRA_NOTIF_ID, notifId);
+            PendingIntent ignorePi = PendingIntent.getBroadcast(ctx, notifId * 10 + 6, ignoreIntent, piFlags);
+            builder.addAction(0, "تجاهل", ignorePi);
+        }
+
+        try {
+            nm.notify(notifId, builder.build());
+        } catch (SecurityException ignored) {
+            // POST_NOTIFICATIONS not granted yet; pending item remains safely queued in AlgPosteSmsStore
+        } catch (Throwable ignored) {}
+    }
+
+    public static void cancelNotificationForTx(Context ctx, String txId) {
+        if (ctx == null || txId == null) return;
+        cancelNotification(ctx, getNotificationIdForTx(txId));
+    }
+
+    public static void cancelNotification(Context ctx, int notifId) {
+        if (ctx == null || notifId <= 0) return;
+        try {
+            NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm != null) {
+                nm.cancel(notifId);
+            }
+        } catch (Throwable ignored) {}
+    }
+}
+`;
+
+const algPosteSmsReceiverJava = `package dz.masroufi.app;
+
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.provider.Telephony;
+import android.telephony.SmsMessage;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+public class AlgPosteSmsReceiver extends BroadcastReceiver {
+    @Override
+    public void onReceive(Context context, Intent intent) {
+        if (context == null || intent == null) return;
+        if (!Telephony.Sms.Intents.SMS_RECEIVED_ACTION.equals(intent.getAction())) return;
+        if (!AlgPosteSmsStore.isEnabled(context)) return;
+
+        SmsMessage[] messages;
+        try {
+            messages = Telephony.Sms.Intents.getMessagesFromIntent(intent);
+        } catch (Throwable e) {
+            return;
+        }
+        if (messages == null || messages.length == 0) return;
+
+        // Reassemble multi-part SMS by originating sender
+        Map<String, StringBuilder> bodiesBySender = new LinkedHashMap<>();
+        Map<String, Long> timestampBySender = new LinkedHashMap<>();
+        for (SmsMessage msg : messages) {
+            if (msg == null) continue;
+            String sender = msg.getOriginatingAddress();
+            if (!AlgPosteSmsParser.isAlgPosteSender(sender)) continue;
+            String key = sender.trim();
+            StringBuilder sb = bodiesBySender.get(key);
+            if (sb == null) {
+                sb = new StringBuilder();
+                bodiesBySender.put(key, sb);
+            }
+            String part = msg.getMessageBody();
+            if (part != null) {
+                sb.append(part);
+            }
+            long ts = msg.getTimestampMillis();
+            if (ts <= 0L) ts = System.currentTimeMillis();
+            timestampBySender.put(key, ts);
+        }
+
+        boolean anyAdded = false;
+        for (Map.Entry<String, StringBuilder> entry : bodiesBySender.entrySet()) {
+            String sender = entry.getKey();
+            String fullBody = entry.getValue().toString();
+            Long tsObj = timestampBySender.get(sender);
+            long ts = tsObj != null ? tsObj : System.currentTimeMillis();
+
+            AlgPosteSmsParser.ParsedTransaction tx = AlgPosteSmsParser.parse(sender, fullBody, ts);
+            if (tx == null) {
+                // Non-transaction SMS (OTP, awareness, etc.) -> silently ignore
+                continue;
+            }
+            if (AlgPosteSmsStore.recordIfNotDuplicate(context, tx)) {
+                AlgPosteNotifier.showTransactionNotification(context, tx);
+                anyAdded = true;
+            }
+        }
+
+        if (anyAdded) {
+            MainActivity.notifyWebViewSmsUpdated();
+        }
+    }
+}
+`;
+
+const algPosteNotificationActionReceiverJava = `package dz.masroufi.app;
+
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+
+public class AlgPosteNotificationActionReceiver extends BroadcastReceiver {
+    @Override
+    public void onReceive(Context context, Intent intent) {
+        if (context == null || intent == null) return;
+        String action = intent.getAction();
+        String txId = intent.getStringExtra(AlgPosteNotifier.EXTRA_TX_ID);
+        int notifId = intent.getIntExtra(
+                AlgPosteNotifier.EXTRA_NOTIF_ID,
+                txId != null ? AlgPosteNotifier.getNotificationIdForTx(txId) : -1
+        );
+
+        if (AlgPosteNotifier.ACTION_BG_WITHDRAW_POCKET.equals(action)) {
+            if (txId != null && !txId.trim().isEmpty()) {
+                AlgPosteSmsStore.removePendingAndQueueBgAction(context, txId, "withdraw_to_pocket");
+            }
+            AlgPosteNotifier.cancelNotification(context, notifId);
+            MainActivity.notifyWebViewSmsUpdated();
+        } else if (AlgPosteNotifier.ACTION_BG_IGNORE.equals(action)) {
+            if (txId != null && !txId.trim().isEmpty()) {
+                AlgPosteSmsStore.removePendingAndQueueBgAction(context, txId, "ignore");
+            }
+            AlgPosteNotifier.cancelNotification(context, notifId);
+            MainActivity.notifyWebViewSmsUpdated();
+        }
+    }
+}
+`;
+
+const mainActivityJava = `package dz.masroufi.app;
+
+import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Dialog;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.content.res.AssetFileDescriptor;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -57,6 +822,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.media.AudioAttributes;
 import android.media.MediaPlayer;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
@@ -79,15 +845,26 @@ import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+
 import com.getcapacitor.BridgeActivity;
 
+import org.json.JSONObject;
+
+import java.lang.ref.WeakReference;
 import java.net.URLDecoder;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 // ${MARKER}
 public class MainActivity extends BridgeActivity {
+    private static final int REQ_CODE_ALG_POSTE_SMS = 4721;
+    private static volatile WeakReference<MainActivity> activeInstanceRef = new WeakReference<>(null);
+
     private final Object splashPlayerLock = new Object();
     private MediaPlayer splashMediaPlayer;
     private long splashPlaybackGeneration = 0L;
@@ -103,14 +880,24 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        activeInstanceRef = new WeakReference<>(this);
         splashAudioExecutor = Executors.newSingleThreadExecutor();
         configureMasroufiWebView();
+        handleAlgPosteLaunchIntent(getIntent());
     }
 
     @Override
     public void onStart() {
         super.onStart();
+        activeInstanceRef = new WeakReference<>(this);
         configureMasroufiWebView();
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleAlgPosteLaunchIntent(intent);
     }
 
     @Override
@@ -127,15 +914,21 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onResume() {
         super.onResume();
+        activeInstanceRef = new WeakReference<>(this);
         if (ytMiniWebView != null) {
             try {
                 ytMiniWebView.onResume();
             } catch (Throwable ignored) {}
         }
+        dispatchAlgPosteSmsEventToWebView();
     }
 
     @Override
     public void onDestroy() {
+        MainActivity current = activeInstanceRef.get();
+        if (current == this) {
+            activeInstanceRef = new WeakReference<>(null);
+        }
         stopSplashAudioInternal();
         closeYouTubeMiniWindowInternal();
         if (splashAudioExecutor != null) {
@@ -145,6 +938,91 @@ public class MainActivity extends BridgeActivity {
             splashAudioExecutor = null;
         }
         super.onDestroy();
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQ_CODE_ALG_POSTE_SMS) {
+            final String payload = buildAlgPosteConfigJson();
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    WebView wv = getActiveWebView();
+                    if (wv != null) {
+                        String escaped = JSONObject.quote(payload);
+                        wv.evaluateJavascript(
+                                "if (window.__onMasroufiSmsPermissionsResult) { window.__onMasroufiSmsPermissionsResult(" + escaped + "); }",
+                                null
+                        );
+                    }
+                }
+            });
+        }
+    }
+
+    public static void notifyWebViewSmsUpdated() {
+        MainActivity activity = activeInstanceRef.get();
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
+        activity.dispatchAlgPosteSmsEventToWebView();
+    }
+
+    private WebView getActiveWebView() {
+        if (this.bridge == null) return null;
+        return this.bridge.getWebView();
+    }
+
+    private void dispatchAlgPosteSmsEventToWebView() {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                WebView wv = getActiveWebView();
+                if (wv != null) {
+                    wv.evaluateJavascript(
+                            "if (window.__onMasroufiAlgPosteSmsEvent) { window.__onMasroufiAlgPosteSmsEvent(); }",
+                            null
+                    );
+                }
+            }
+        });
+    }
+
+    private void handleAlgPosteLaunchIntent(Intent intent) {
+        if (intent == null) return;
+        String txId = intent.getStringExtra(AlgPosteNotifier.EXTRA_TX_ID);
+        String action = intent.getStringExtra(AlgPosteNotifier.EXTRA_ACTION);
+        if (txId != null && !txId.trim().isEmpty() && action != null && !action.trim().isEmpty()) {
+            int notifId = intent.getIntExtra(
+                    AlgPosteNotifier.EXTRA_NOTIF_ID,
+                    AlgPosteNotifier.getNotificationIdForTx(txId)
+            );
+            AlgPosteNotifier.cancelNotification(this, notifId);
+            AlgPosteSmsStore.setOpenIntent(this, txId, action);
+            // Clear extras so screen rotation does not re-trigger
+            intent.removeExtra(AlgPosteNotifier.EXTRA_TX_ID);
+            intent.removeExtra(AlgPosteNotifier.EXTRA_ACTION);
+            dispatchAlgPosteSmsEventToWebView();
+        }
+    }
+
+    private boolean hasSmsReceivePermission() {
+        return ContextCompat.checkSelfPermission(this, Manifest.permission.RECEIVE_SMS) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private boolean hasPostNotificationsPermission() {
+        if (Build.VERSION.SDK_INT < 33) return true;
+        return ContextCompat.checkSelfPermission(this, "android.permission.POST_NOTIFICATIONS") == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private String buildAlgPosteConfigJson() {
+        JSONObject obj = new JSONObject();
+        try {
+            obj.put("isAndroid", true);
+            obj.put("enabled", AlgPosteSmsStore.isEnabled(this));
+            obj.put("hasSmsPermission", hasSmsReceivePermission());
+            obj.put("hasNotificationPermission", hasPostNotificationsPermission());
+        } catch (Throwable ignored) {}
+        return obj.toString();
     }
 
     @SuppressLint("JavascriptInterface")
@@ -212,6 +1090,109 @@ public class MainActivity extends BridgeActivity {
                     closeYouTubeMiniWindowInternal();
                 }
             });
+        }
+
+        @JavascriptInterface
+        public String getAlgPosteSmsConfig() {
+            return buildAlgPosteConfigJson();
+        }
+
+        @JavascriptInterface
+        public String setAlgPosteSmsEnabled(final boolean enabled) {
+            AlgPosteSmsStore.setEnabled(MainActivity.this, enabled);
+            return buildAlgPosteConfigJson();
+        }
+
+        @JavascriptInterface
+        public void requestAlgPosteSmsPermissions() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    List<String> needed = new ArrayList<>();
+                    if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.RECEIVE_SMS) != PackageManager.PERMISSION_GRANTED) {
+                        needed.add(Manifest.permission.RECEIVE_SMS);
+                    }
+                    if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.READ_SMS) != PackageManager.PERMISSION_GRANTED) {
+                        needed.add(Manifest.permission.READ_SMS);
+                    }
+                    if (Build.VERSION.SDK_INT >= 33 &&
+                            ContextCompat.checkSelfPermission(MainActivity.this, "android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+                        needed.add("android.permission.POST_NOTIFICATIONS");
+                    }
+                    if (needed.isEmpty()) {
+                        final String payload = buildAlgPosteConfigJson();
+                        WebView wv = getActiveWebView();
+                        if (wv != null) {
+                            wv.evaluateJavascript(
+                                    "if (window.__onMasroufiSmsPermissionsResult) { window.__onMasroufiSmsPermissionsResult(" + JSONObject.quote(payload) + "); }",
+                                    null
+                            );
+                        }
+                        return;
+                    }
+                    ActivityCompat.requestPermissions(
+                            MainActivity.this,
+                            needed.toArray(new String[0]),
+                            REQ_CODE_ALG_POSTE_SMS
+                    );
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public String getAlgPosteSmsSyncBundle() {
+            return AlgPosteSmsStore.getSyncBundleJson(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void ackAlgPosteBackgroundActions(final String idsJson) {
+            AlgPosteSmsStore.ackBackgroundActions(MainActivity.this, idsJson);
+        }
+
+        @JavascriptInterface
+        public void resolveAlgPostePendingNative(final String txId) {
+            AlgPosteSmsStore.removePendingById(MainActivity.this, txId);
+            AlgPosteNotifier.cancelNotificationForTx(MainActivity.this, txId);
+        }
+
+        @JavascriptInterface
+        public void clearAlgPosteOpenIntent() {
+            AlgPosteSmsStore.clearOpenIntent(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void clearAlgPosteDedupHistory() {
+            AlgPosteSmsStore.clearDedupHistory(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public String simulateAlgPosteSms(final String sender, final String body) {
+            JSONObject res = new JSONObject();
+            try {
+                if (!AlgPosteSmsParser.isAlgPosteSender(sender)) {
+                    res.put("status", "ignored_sender");
+                    return res.toString();
+                }
+                AlgPosteSmsParser.ParsedTransaction tx = AlgPosteSmsParser.parse(sender, body, System.currentTimeMillis());
+                if (tx == null) {
+                    res.put("status", "ignored_format");
+                    return res.toString();
+                }
+                boolean stored = AlgPosteSmsStore.recordIfNotDuplicate(MainActivity.this, tx);
+                if (!stored) {
+                    res.put("status", "duplicate");
+                    res.put("tx", tx.toJson());
+                    return res.toString();
+                }
+                AlgPosteNotifier.showTransactionNotification(MainActivity.this, tx);
+                res.put("status", "parsed");
+                res.put("tx", tx.toJson());
+            } catch (Throwable e) {
+                try {
+                    res.put("status", "error");
+                } catch (Throwable ignored) {}
+            }
+            return res.toString();
         }
     }
 
@@ -418,7 +1399,6 @@ public class MainActivity extends BridgeActivity {
         sheetLayout.setBackground(sheetBg);
         sheetLayout.setClipToOutline(true);
 
-        // Top Bar (RTL)
         LinearLayout topBar = new LinearLayout(MainActivity.this);
         topBar.setOrientation(LinearLayout.HORIZONTAL);
         topBar.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
@@ -472,7 +1452,6 @@ public class MainActivity extends BridgeActivity {
         topBar.addView(externalBtn);
         topBar.addView(closeBtn);
 
-        // Thin loading bar
         final ProgressBar progressBar = new ProgressBar(
                 MainActivity.this,
                 null,
@@ -485,7 +1464,6 @@ public class MainActivity extends BridgeActivity {
                 dp(3)
         ));
 
-        // Embedded YouTube WebView
         final WebView webView = new WebView(MainActivity.this);
         webView.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -514,7 +1492,6 @@ public class MainActivity extends BridgeActivity {
             cm.setAcceptThirdPartyCookies(webView, true);
         } catch (Throwable ignored) {}
 
-        // Fullscreen video container overlay
         final FrameLayout fullscreenContainer = new FrameLayout(MainActivity.this);
         fullscreenContainer.setBackgroundColor(Color.BLACK);
         fullscreenContainer.setVisibility(View.GONE);
@@ -746,18 +1723,14 @@ public class MainActivity extends BridgeActivity {
 
         String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase(Locale.ROOT);
         if ("http".equals(scheme) || "https".equals(scheme)) {
-            // Keep ALL YouTube & Google auth/consent web URLs strictly inside the mini-window WebView.
-            // Returning false forces the WebView to load the URL directly without firing any Android Intent.
             String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase(Locale.ROOT);
             if (isInAppYouTubeHost(host)) {
                 return false;
             }
-            // Keep secondary web redirects inside this WebView as well so no external app steals focus.
             return false;
         }
 
         if ("intent".equals(scheme)) {
-            // Extract safe HTTPS YouTube fallback URL if present; NEVER launch an external Intent.
             String fallback = extractIntentFallbackUrl(trimmed);
             if (fallback != null && !fallback.equals(view.getUrl())) {
                 view.loadUrl(normalizeYouTubeMobileUrl(fallback));
@@ -773,7 +1746,6 @@ public class MainActivity extends BridgeActivity {
             return true;
         }
 
-        // Block any other external app schemes (market://, etc.) from hijacking the mini-window
         return true;
     }
 
@@ -804,7 +1776,6 @@ public class MainActivity extends BridgeActivity {
                     }
                 }
             }
-            // Also check intent://m.youtube.com/...#Intent;...
             int hashIdx = intentUrl.indexOf("#Intent");
             if (hashIdx > "intent://".length()) {
                 String pathPart = intentUrl.substring("intent://".length(), hashIdx);
@@ -884,17 +1855,78 @@ public class MainActivity extends BridgeActivity {
 }
 `;
 
-// Overwrite cleanly if MainActivity is stock Capacitor or our previous auto-generated patch.
-const isStockCapacitorActivity =
-  /public\s+class\s+MainActivity\s+extends\s+BridgeActivity\s*\{\s*\}/.test(current);
-const isPreviousMasroufiPatch =
-  current.includes('enableWebViewAudioAutoplay') && current.includes('package dz.masroufi.app;');
+// Write all native Java files into dz.masroufi.app
+const filesToWrite = [
+  ['AlgPosteSmsParser.java', algPosteSmsParserJava],
+  ['AlgPosteSmsStore.java', algPosteSmsStoreJava],
+  ['AlgPosteNotifier.java', algPosteNotifierJava],
+  ['AlgPosteSmsReceiver.java', algPosteSmsReceiverJava],
+  ['AlgPosteNotificationActionReceiver.java', algPosteNotificationActionReceiverJava],
+  ['MainActivity.java', mainActivityJava]
+];
 
-if (isStockCapacitorActivity || isPreviousMasroufiPatch) {
-  fs.writeFileSync(mainActivityPath, targetContent, 'utf8');
-  console.log('[masroufi] Patched MainActivity.java with MasroufiNative (MediaPlayer + YouTube mini-window).');
-} else {
-  // Unexpected custom MainActivity: replace safely while keeping backup warning
-  fs.writeFileSync(mainActivityPath, targetContent, 'utf8');
-  console.log('[masroufi] Updated MainActivity.java with MasroufiNative (MediaPlayer + YouTube mini-window).');
+for (const [filename, content] of filesToWrite) {
+  const dest = path.join(javaDir, filename);
+  fs.writeFileSync(dest, content, 'utf8');
+}
+console.log('[masroufi] Generated MainActivity.java + ALG Poste SMS native listener classes.');
+
+// Patch AndroidManifest.xml with SMS permissions, optional telephony feature, and BroadcastReceivers
+if (fs.existsSync(manifestPath)) {
+  let xml = fs.readFileSync(manifestPath, 'utf8');
+  let changed = false;
+
+  const requiredPermissions = [
+    'android.permission.RECEIVE_SMS',
+    'android.permission.READ_SMS',
+    'android.permission.POST_NOTIFICATIONS'
+  ];
+  for (const perm of requiredPermissions) {
+    if (!xml.includes(perm)) {
+      xml = xml.replace('<application', `    <uses-permission android:name="${perm}" />\n    <application`);
+      changed = true;
+    }
+  }
+
+  if (!xml.includes('android.hardware.telephony')) {
+    xml = xml.replace(
+      '<application',
+      '    <uses-feature android:name="android.hardware.telephony" android:required="false" />\n    <application'
+    );
+    changed = true;
+  }
+
+  if (!xml.includes('.AlgPosteSmsReceiver')) {
+    const smsReceiverXml = `
+        <receiver
+            android:name=".AlgPosteSmsReceiver"
+            android:enabled="true"
+            android:exported="true"
+            android:permission="android.permission.BROADCAST_SMS">
+            <intent-filter android:priority="999">
+                <action android:name="android.provider.Telephony.SMS_RECEIVED" />
+            </intent-filter>
+        </receiver>
+`;
+    xml = xml.replace('</application>', `${smsReceiverXml}    </application>`);
+    changed = true;
+  }
+
+  if (!xml.includes('.AlgPosteNotificationActionReceiver')) {
+    const actionReceiverXml = `
+        <receiver
+            android:name=".AlgPosteNotificationActionReceiver"
+            android:enabled="true"
+            android:exported="false" />
+`;
+    xml = xml.replace('</application>', `${actionReceiverXml}    </application>`);
+    changed = true;
+  }
+
+  if (changed) {
+    fs.writeFileSync(manifestPath, xml, 'utf8');
+    console.log('[masroufi] Patched AndroidManifest.xml with ALG Poste SMS permissions and BroadcastReceivers.');
+  } else {
+    console.log('[masroufi] AndroidManifest.xml already includes ALG Poste SMS declarations.');
+  }
 }

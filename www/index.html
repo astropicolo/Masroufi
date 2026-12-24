@@ -366,6 +366,7 @@
     .tx-amt.expense { color: var(--danger); }
     .tx-amt.income { color: var(--primary); }
     .tx-amt.save { color: #2563eb; }
+    .tx-amt.piggy_withdraw { color: #0369a1; }
     .tx-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed #e2e8f0; }
 
     /* Donut Chart Layout */
@@ -3375,9 +3376,10 @@
       <h3 id="piggyModalTitle">🏦 عملية في الحصّالة</h3>
       <button class="close-btn" onclick="closeModal('piggyModal')">✕</button>
     </div>
+    <div id="piggyWithdrawPreview" class="withdraw-preview-box" style="display:none;"></div>
     <div class="field">
       <label>المبلغ (دج)</label>
-      <input id="piggyAmt" class="input" type="number" inputmode="decimal" placeholder="0" />
+      <input id="piggyAmt" class="input" type="number" inputmode="decimal" placeholder="0" oninput="updatePiggyWithdrawPreview()" />
     </div>
     <div id="piggySourceSection" class="field">
       <label>التخبية من حساب</label>
@@ -3386,11 +3388,14 @@
         <button type="button" class="sec-btn" id="piggySource-ccp" onclick="setPiggySource('ccp')">📮 حساب CCP</button>
       </div>
     </div>
+    <div id="piggyTransferHint" class="alert alert-info" style="display:none;margin:0 0 12px;font-size:12.5px;">
+      💵 سيتم تحويل هذا المبلغ تلقائياً إلى <b>رصيد الجيب (كاش)</b> للشهر الحالي كـ «تحويل من الحصّالة» دون التأثير على المدخول الشهري الصافي.
+    </div>
     <div class="field">
       <label>السبب / الملاحظة</label>
       <input id="piggyNote" class="input" placeholder="مثلاً: تخبية الشهرية / مصروف طارئ" />
     </div>
-    <button class="btn btn-primary btn-block" onclick="confirmPiggyAction()">✅ تأكيد</button>
+    <button id="piggyConfirmBtn" class="btn btn-primary btn-block" onclick="confirmPiggyAction()">✅ تأكيد</button>
   </div>
 </div>
 
@@ -4918,6 +4923,7 @@ function isBillExpenseCategory(catId, categoriesList = null) {
 const CASH_KEYWORD_RE = /(?:cash|esp[eè]ces?|pocket|كاش|الجيب|فالجيب|جيب|نقد|نقدا|نقداً|يد)/i;
 
 function getDefaultSourceForTx(type, categoryId = '', categoriesList = null, note = '') {
+  if (type === 'piggy_withdraw') return 'cash';
   if (type === 'income') {
     if (note && CASH_KEYWORD_RE.test(String(note)) && !detectCcpKeywords(note)) return 'cash';
     return 'ccp';
@@ -4927,6 +4933,7 @@ function getDefaultSourceForTx(type, categoryId = '', categoriesList = null, not
 }
 
 function normalizeTxSource(source, type = 'expense', categoryId = '', categoriesList = null, note = '') {
+  if (type === 'piggy_withdraw') return 'cash';
   const s = String(source || '').trim().toLowerCase();
   if (s === 'ccp') return 'ccp';
   if (s === 'cash' || s === 'pocket' || s === 'كاش' || s === 'جيب' || s === 'الجيب') return 'cash';
@@ -5015,6 +5022,7 @@ function computeCycleBalances(cycle = null, overrides = null, targetState = null
         spentCcp: 0,
         savedCcp: 0,
         extraCash: 0,
+        piggyWithdrawCash: 0,
         spentCash: 0,
         savedCash: 0,
         withdrawals: 0
@@ -5027,6 +5035,7 @@ function computeCycleBalances(cycle = null, overrides = null, targetState = null
   // 2. Activity strictly inside activeCyc (startStr .. endStr)
   let extraIncomeCcp = 0;
   let extraIncomeCash = 0;
+  let piggyWithdrawCash = 0;
   let spentCcp = 0;
   let spentCash = 0;
   let savedCcp = 0;
@@ -5044,7 +5053,10 @@ function computeCycleBalances(cycle = null, overrides = null, targetState = null
       const ck = getCycleKeyForDate(ymd, startDay);
       if (!ck) return;
       const b = getOrCreatePriorBucket(ck);
-      if (src === 'ccp') {
+      if (t.type === 'piggy_withdraw') {
+        b.hasCashTx = true;
+        b.piggyWithdrawCash += amt;
+      } else if (src === 'ccp') {
         b.hasCcpTx = true;
         if (t.type === 'income') b.extraCcp += amt;
         else if (t.type === 'expense') b.spentCcp += amt;
@@ -5056,7 +5068,9 @@ function computeCycleBalances(cycle = null, overrides = null, targetState = null
         else if (t.type === 'save') b.savedCash += amt;
       }
     } else if (ymd <= activeCyc.endStr) {
-      if (t.type === 'income') {
+      if (t.type === 'piggy_withdraw') {
+        piggyWithdrawCash += amt;
+      } else if (t.type === 'income') {
         if (src === 'cash') extraIncomeCash += amt;
         else extraIncomeCcp += amt;
       } else if (t.type === 'expense') {
@@ -5090,11 +5104,11 @@ function computeCycleBalances(cycle = null, overrides = null, targetState = null
   // closing balance chronologically:
   // - Standard split-account period:
   //     CCP delta  = Salary + CCP Extra Incomes - CCP Expenses - CCP Savings - CCP Withdrawals
-  //     Cash delta = CCP Withdrawals + Cash Extra Incomes - Cash Expenses - Cash Savings
+  //     Cash delta = CCP Withdrawals + Cash Extra Incomes + Piggy Bank Transfers - Cash Expenses - Cash Savings
   //     (one-time initialCashOnHand seeds the earliest non-legacy tracked period;
-  //      Cash Extra Incomes NEVER touch CCP!)
+  //      Cash Extra Incomes and Piggy Bank Transfers NEVER touch CCP!)
   // - Legacy pre-split period (before any split cash history existed, initialCash === 0,
-  //   withdrawals === 0, Cash Extra Incomes === 0, and daily expenses/savings > 0):
+  //   withdrawals === 0, Cash Extra Incomes === 0, Piggy Bank Transfers === 0, and daily expenses/savings > 0):
   //     CCP delta  = Salary + CCP Extra Incomes - CCP Expenses - CCP Savings - Cash Expenses - Cash Savings
   //     Cash delta = 0 (historical pre-split expenses were deducted from the single monthly budget)
   const sortedPriorKeys = Array.from(priorCyclesMap.keys()).sort();
@@ -5108,7 +5122,7 @@ function computeCycleBalances(cycle = null, overrides = null, targetState = null
   sortedPriorKeys.forEach(ck => {
     const c = priorCyclesMap.get(ck);
     const hasCcpActivity = c.hasCcpTx || c.withdrawals > 0;
-    const hasCashInflow = c.withdrawals > 0 || c.extraCash > 0;
+    const hasCashInflow = c.withdrawals > 0 || c.extraCash > 0 || c.piggyWithdrawCash > 0;
     const hasCashOutflow = (c.spentCash + c.savedCash) > 0;
     const isLegacyPreSplit = !hasSplitCashHistory && initialCash === 0 && !hasCashInflow && hasCashOutflow;
 
@@ -5131,7 +5145,7 @@ function computeCycleBalances(cycle = null, overrides = null, targetState = null
       if (hasCashInflow || (hasSplitCashHistory && (c.hasCashTx || hasCashOutflow))) {
         hasSplitCashHistory = true;
         priorCashCyclesCount += 1;
-        carryoverCash += c.withdrawals + c.extraCash - c.spentCash - c.savedCash;
+        carryoverCash += c.withdrawals + c.extraCash + c.piggyWithdrawCash - c.spentCash - c.savedCash;
       }
     }
   });
@@ -5154,8 +5168,8 @@ function computeCycleBalances(cycle = null, overrides = null, targetState = null
 
   // 1. CCP Account Balance = Carryover + Fixed Monthly Salary + CCP Extra Incomes - CCP Expenses/Savings - CCP Withdrawals
   const ccpBalance = carryoverCcp + baseIncome + extraIncomeCcp - spentCcp - savedCcp - withdrawalsTotal;
-  // 2. Cash (Jib) Account Balance = Initial Pocket Cash (carried over automatically or first-period initial) + CCP Withdrawals + Cash Extra Incomes - Cash Expenses/Savings
-  const cashBalance = periodInitialCash + withdrawalsTotal + extraIncomeCash - spentCash - savedCash;
+  // 2. Cash (Jib) Account Balance = Initial Pocket Cash (carried over automatically or first-period initial) + CCP Withdrawals + Cash Extra Incomes + Piggy Bank Transfers - Cash Expenses/Savings
+  const cashBalance = periodInitialCash + withdrawalsTotal + extraIncomeCash + piggyWithdrawCash - spentCash - savedCash;
   const totalRemaining = ccpBalance + cashBalance;
 
   return {
@@ -5174,6 +5188,7 @@ function computeCycleBalances(cycle = null, overrides = null, targetState = null
     extraIncome,
     extraIncomeCcp,
     extraIncomeCash,
+    piggyWithdrawCash,
     totalIncome,
     totalSpent,
     spentCcp,
@@ -6278,10 +6293,14 @@ function renderHome() {
   }
   const cashSubEl = document.getElementById('homeCashSub');
   if (cashSubEl) {
-    if (bal.extraIncomeCash > 0 && bal.spentCash > 0) {
+    if (bal.piggyWithdrawCash > 0 && bal.spentCash > 0) {
+      cashSubEl.textContent = `من الحصّالة: +${fmt(bal.piggyWithdrawCash)} • صرف: ${fmt(bal.spentCash)}`;
+    } else if (bal.extraIncomeCash > 0 && bal.spentCash > 0) {
       cashSubEl.textContent = `إضافي: ${fmt(bal.extraIncomeCash)} • صرف: ${fmt(bal.spentCash)}`;
     } else if (bal.spentCash > 0) {
       cashSubEl.textContent = `صرف الجيب: ${fmt(bal.spentCash)}`;
+    } else if (bal.piggyWithdrawCash > 0) {
+      cashSubEl.textContent = `تحويل من الحصّالة: +${fmt(bal.piggyWithdrawCash)}`;
     } else if (bal.extraIncomeCash > 0) {
       cashSubEl.textContent = `مدخول كاش: +${fmt(bal.extraIncomeCash)}`;
     } else if (bal.withdrawalsTotal > 0) {
@@ -6729,13 +6748,17 @@ function renderExpenses() {
   else if (expFilter !== 'all') list = list.filter(t => t.category === expFilter);
 
   if (q) {
+    const qNorm = q.replace(/\u0651/g, '');
     list = list.filter(t => {
-      const catName = getCat(t.category).name.toLowerCase();
+      const catName = getTxDisplayMeta(t).name.toLowerCase();
+      const catNameNorm = catName.replace(/\u0651/g, '');
       const note = (t.note || '').toLowerCase();
+      const noteNorm = note.replace(/\u0651/g, '');
       const pdfName = (t.pdfAttachment && t.pdfAttachment.name ? t.pdfAttachment.name : '').toLowerCase();
       const itemsText = (t.items || []).map(i => i.name).join(' ').toLowerCase();
       const srcText = getTxSource(t) === 'ccp' ? 'ccp بريدي موب' : 'كاش الجيب cash';
-      return catName.includes(q) || note.includes(q) || pdfName.includes(q) || itemsText.includes(q) || srcText.includes(q);
+      const transferText = t.type === 'piggy_withdraw' ? 'تحويل من الحصالة الحصّالة سحب piggy transfer' : '';
+      return catName.includes(q) || catNameNorm.includes(qNorm) || note.includes(q) || noteNorm.includes(qNorm) || pdfName.includes(q) || itemsText.includes(q) || srcText.includes(q) || transferText.includes(qNorm);
     });
   }
 
@@ -6744,6 +6767,14 @@ function renderExpenses() {
     return;
   }
   container.innerHTML = list.map(t => renderTxCardHTML(t, false)).join('');
+}
+
+function getTxDisplayMeta(t) {
+  if (!t || typeof t !== 'object') return { name: 'عملية', icon: '📌', color: '#64748b' };
+  if (t.type === 'expense') return getCat(t.category);
+  if (t.type === 'income') return { name: 'مدخول إضافي', icon: '💵', color: '#059669' };
+  if (t.type === 'piggy_withdraw') return { name: 'تحويل من الحصّالة', icon: '🔄', color: '#0369a1' };
+  return { name: 'تخبية فالحصّالة', icon: '🏦', color: '#2563eb' };
 }
 
 function getTxItemLineTotal(it) {
@@ -6780,9 +6811,14 @@ function getTxItemExpenseCategoryId(it, parentTxCat = '') {
 function renderTxCardHTML(t, compact) {
   const scope = compact ? 'home' : 'exp';
   const isExp = t.type === 'expense';
-  const cat = isExp ? getCat(t.category) : (t.type === 'income' ? { name: 'مدخول إضافي', icon: '💵', color: '#059669' } : { name: 'تخبية فالحصّالة', icon: '🏦', color: '#2563eb' });
+  const isPiggyWithdraw = t.type === 'piggy_withdraw';
+  const cat = getTxDisplayMeta(t);
   const sign = isExp ? '-' : '+';
   const txSource = getTxSource(t);
+  const sourceBadgeHtml = isPiggyWithdraw
+    ? '<span class="source-badge transfer">الحصّالة ← الجيب</span>'
+    : getSourceLabelHTML(txSource);
+  const displayNote = (isPiggyWithdraw && (t.note === 'تحويل من الحصّالة' || t.note === 'تحويل من الحصالة')) ? '' : (t.note || '');
   const hasPdf = !!(t.pdfAttachment && t.pdfAttachment.id);
   const itemEntries = Array.isArray(t.items)
     ? t.items.map((it, idx) => ({ it, idx })).filter(x => x.it && typeof x.it === 'object')
@@ -6834,9 +6870,9 @@ function renderTxCardHTML(t, compact) {
         <div style="min-width:0;">
           <div class="tx-name" style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
             <span>${esc(cat.name)}</span>
-            ${getSourceLabelHTML(txSource)}
+            ${sourceBadgeHtml}
           </div>
-          <div class="tx-meta">${esc(t.date || '')}${t.note ? ' • ' + esc(t.note) : ''}</div>
+          <div class="tx-meta">${esc(t.date || '')}${displayNote ? ' • ' + esc(displayNote) : ''}</div>
         </div>
       </div>
       <div class="tx-amt ${t.type}">${sign}${fmt(t.amount)}</div>
@@ -7450,21 +7486,29 @@ async function deleteActivePdfAttachment() {
 }
 
 async function deleteTx(id) {
-  if (!confirm('تحذف هاد العملية؟')) return;
   const tx = state.transactions.find(t => t.id === id);
+  const isPiggyWithdraw = !!(tx && tx.type === 'piggy_withdraw' && tx.piggyRefId);
+  const isPiggySave = !!(tx && tx.type === 'save' && tx.piggyRefId);
+  const confirmMsg = isPiggyWithdraw
+    ? `تحذف تحويل الحصّالة (${fmt(tx.amount)})؟ سيتم أيضاً إرجاع المبلغ لرصيد الحصّالة وإنقاصه من الجيب.`
+    : (isPiggySave
+        ? `تحذف عملية التخبية (${fmt(tx.amount)})؟ سيتم أيضاً حذفها من سجل الحصّالة.`
+        : 'تحذف هاد العملية؟');
+  if (!confirm(confirmMsg)) return;
   if (tx) {
     if (tx.photoId) await deleteMediaBlob(tx.photoId);
     if (tx.audioId) await deleteMediaBlob(tx.audioId);
     if (tx.pdfAttachment && tx.pdfAttachment.id) await deletePdfAttachment(tx.pdfAttachment.id);
-    if (tx.type === 'save' && tx.piggyRefId) {
+    if ((tx.type === 'save' || tx.type === 'piggy_withdraw') && tx.piggyRefId) {
       state.piggyLog = state.piggyLog.filter(p => p.id !== tx.piggyRefId);
     }
   }
   state.transactions = state.transactions.filter(t => t.id !== id);
   saveState();
+  populateMonths();
   renderAll();
   renderPdfAttachmentsStats();
-  showToast('تم حذف العملية');
+  showToast(isPiggyWithdraw ? '🗑️ تم حذف التحويل وإرجاع المبلغ للحصّالة' : 'تم حذف العملية');
 }
 
 /* =========================
@@ -7473,17 +7517,25 @@ async function deleteTx(id) {
 function updateTxSourceUI() {
   const cashBtn = document.getElementById('txSource-cash');
   const ccpBtn = document.getElementById('txSource-ccp');
+  const isPiggyWithdraw = txType === 'piggy_withdraw';
+  if (isPiggyWithdraw) selectedTxSource = 'cash';
   if (cashBtn) cashBtn.classList.toggle('active', selectedTxSource === 'cash');
-  if (ccpBtn) ccpBtn.classList.toggle('active', selectedTxSource === 'ccp');
+  if (ccpBtn) {
+    ccpBtn.style.display = isPiggyWithdraw ? 'none' : '';
+    ccpBtn.classList.toggle('active', !isPiggyWithdraw && selectedTxSource === 'ccp');
+  }
   const lblEl = document.getElementById('txSourceLabel');
   const hintEl = document.getElementById('txSourceHint');
   if (lblEl) {
     if (txType === 'income') lblEl.textContent = 'الحساب المستلم للمدخول';
+    else if (isPiggyWithdraw) lblEl.textContent = 'الحساب المستلم للتحويل';
     else if (txType === 'save') lblEl.textContent = 'التخبية من حساب';
     else lblEl.textContent = 'مصدر الدفع';
   }
   if (hintEl) {
-    if (txType === 'income') {
+    if (isPiggyWithdraw) {
+      hintEl.textContent = '💵 يُضاف تلقائياً لحساب الجيب (كاش) كتحويل من الحصّالة ولا يؤثر على المدخول الشهري الصافي';
+    } else if (txType === 'income') {
       hintEl.textContent = selectedTxSource === 'cash'
         ? '💵 يُضاف لحساب الجيب (كاش) فقط — المتبقي من الشهر السابق يُرحَّل تلقائياً فلا داعي لإدخاله هنا'
         : '📮 يُضاف لحساب CCP فقط — المتبقي من الشهر السابق يُرحَّل تلقائياً فلا داعي لإدخاله هنا';
@@ -7502,6 +7554,11 @@ function updateTxSourceUI() {
 }
 
 function setTxSource(src, isManual = false) {
+  if (txType === 'piggy_withdraw') {
+    selectedTxSource = 'cash';
+    updateTxSourceUI();
+    return;
+  }
   selectedTxSource = src === 'ccp' ? 'ccp' : 'cash';
   if (isManual) txSourceManual = true;
   updateTxSourceUI();
@@ -7556,7 +7613,9 @@ function openEditTxModal(txId) {
   if (titleEl) {
     titleEl.textContent = txType === 'income'
       ? '✏️ تعديل المدخول الإضافي'
-      : (txType === 'save' ? '✏️ تعديل التخبية فالحصّالة' : '✏️ تعديل المصروف');
+      : (txType === 'save'
+          ? '✏️ تعديل التخبية فالحصّالة'
+          : (txType === 'piggy_withdraw' ? '✏️ تعديل التحويل من الحصّالة' : '✏️ تعديل المصروف'));
   }
   const tabsEl = document.getElementById('txTypeTabs');
   if (tabsEl) tabsEl.style.display = 'none';
@@ -7956,13 +8015,18 @@ async function saveEditedTx() {
   tx.note = (document.getElementById('txNote').value || '').trim();
   if (stockCatSynced) scheduleKitchenSync('editTxCategory');
 
-  if (tx.type === 'save' && tx.piggyRefId) {
+  if ((tx.type === 'save' || tx.type === 'piggy_withdraw') && tx.piggyRefId) {
     const pg = (state.piggyLog || []).find(p => p && p.id === tx.piggyRefId);
     if (pg) {
       pg.amount = amt;
       pg.date = tx.date;
-      pg.note = tx.note || 'تخبية فالحصّالة';
-      pg.source = tx.source;
+      pg.note = tx.note || (tx.type === 'save' ? 'تخبية فالحصّالة' : 'تحويل من الحصّالة');
+      if (tx.type === 'save') {
+        pg.source = tx.source;
+      } else {
+        pg.destination = 'cash';
+        pg.transferredToCash = true;
+      }
     }
   }
 
@@ -15926,6 +15990,7 @@ function computeCycleAnalytics(cycle) {
     spentCash: bal.spentCash,
     spentCcp: bal.spentCcp,
     withdrawalsTotal: bal.withdrawalsTotal,
+    piggyWithdrawCash: bal.piggyWithdrawCash,
     carryoverCcp: bal.carryoverCcp,
     carryoverCash: bal.carryoverCash,
     carryoverTotal: bal.carryoverTotal,
@@ -18048,32 +18113,83 @@ function setPiggySource(src) {
   if (ccpBtn) ccpBtn.classList.toggle('active', piggySource === 'ccp');
 }
 
+function updatePiggyWithdrawPreview() {
+  const box = document.getElementById('piggyWithdrawPreview');
+  if (!box) return;
+  if (piggyActionType !== 'out') {
+    box.style.display = 'none';
+    box.innerHTML = '';
+    return;
+  }
+  const currentCycle = getFinancialCycle(new Date(), 0, getCycleStartDay());
+  const bal = computeCycleBalances(currentCycle, null, state);
+  const basePiggy = getPiggyBalance();
+  const baseCash = bal.cashBalance;
+  const entered = Math.max(0, Number(document.getElementById('piggyAmt')?.value) || 0);
+  const afterPiggy = basePiggy - entered;
+  const afterCash = baseCash + entered;
+  const overPiggy = entered > 0 && afterPiggy < 0;
+
+  box.style.display = 'block';
+  box.innerHTML = `
+    <div class="withdraw-preview-grid">
+      <div class="withdraw-preview-col">
+        <div class="lbl">🏦 الحصّالة</div>
+        <div class="val">${fmt(basePiggy)}</div>
+        ${entered > 0 ? `<div class="after" style="color:${overPiggy ? '#dc2626' : '#2563eb'};">← ${fmt(afterPiggy)}</div>` : ''}
+      </div>
+      <div style="font-size:18px;font-weight:900;color:var(--primary);">⬅️</div>
+      <div class="withdraw-preview-col">
+        <div class="lbl">💵 في الجيب (كاش)</div>
+        <div class="val">${fmt(baseCash)}</div>
+        ${entered > 0 ? `<div class="after" style="color:#059669;">← ${fmt(afterCash)}</div>` : ''}
+      </div>
+    </div>
+    ${overPiggy ? `<div style="margin-top:8px;font-size:11.5px;font-weight:700;color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:6px 8px;">⚠️ تنبيه: المبلغ المسحوب أكبر من الرصيد الحالي في الحصّالة (${fmt(basePiggy)}).</div>` : ''}
+  `;
+}
+
 function openPiggyModal(type) {
   piggyActionType = type;
-  document.getElementById('piggyModalTitle').textContent = type === 'in' ? '➕ خبي فالحصّالة' : '➖ جبد للضرورة';
+  const isOut = type === 'out';
+  document.getElementById('piggyModalTitle').textContent = isOut ? '➖ سحب من الحصّالة ← الجيب' : '➕ خبي فالحصّالة';
   document.getElementById('piggyAmt').value = '';
   document.getElementById('piggyNote').value = '';
   const srcSec = document.getElementById('piggySourceSection');
-  if (srcSec) srcSec.style.display = type === 'in' ? 'block' : 'none';
+  if (srcSec) srcSec.style.display = isOut ? 'none' : 'block';
+  const transferHint = document.getElementById('piggyTransferHint');
+  if (transferHint) transferHint.style.display = isOut ? 'block' : 'none';
+  const confirmBtn = document.getElementById('piggyConfirmBtn');
+  if (confirmBtn) confirmBtn.textContent = isOut ? '✅ تأكيد السحب والتحويل للجيب' : '✅ تأكيد';
   setPiggySource('cash');
+  updatePiggyWithdrawPreview();
   document.getElementById('piggyModal').classList.add('open');
 }
 
 function confirmPiggyAction() {
   const amt = Number(document.getElementById('piggyAmt').value);
-  if (!amt || amt <= 0) return showToast('دخل مبلغ صحيح');
+  if (!Number.isFinite(amt) || amt <= 0) return showToast('دخل مبلغ صحيح');
   const note = (document.getElementById('piggyNote').value || '').trim();
   const date = getTodayStr();
   const pgId = uid('pg');
+  const now = Date.now();
   const src = piggySource === 'ccp' ? 'ccp' : 'cash';
+  const isOut = piggyActionType === 'out';
+  const resolvedNote = note || (isOut ? 'تحويل من الحصّالة' : 'تخبية فالحصّالة');
+
+  if (!Array.isArray(state.piggyLog)) state.piggyLog = [];
+  if (!Array.isArray(state.transactions)) state.transactions = [];
+
   state.piggyLog.push({
     id: pgId,
     type: piggyActionType,
     amount: amt,
-    source: piggyActionType === 'in' ? src : undefined,
+    source: !isOut ? src : undefined,
+    destination: isOut ? 'cash' : undefined,
+    transferredToCash: isOut ? true : undefined,
     date,
-    note: note || (piggyActionType === 'in' ? 'تخبية فالحصّالة' : 'سحب للضرورة'),
-    createdAt: Date.now()
+    note: resolvedNote,
+    createdAt: now
   });
   if (piggyActionType === 'in') {
     state.transactions.push({
@@ -18083,24 +18199,46 @@ function confirmPiggyAction() {
       category: 'save',
       source: src,
       date,
-      note: note || 'تخبية فالحصّالة',
+      note: resolvedNote,
       piggyRefId: pgId,
-      createdAt: Date.now()
+      createdAt: now
+    });
+  } else if (isOut) {
+    state.transactions.push({
+      id: uid('tx'),
+      type: 'piggy_withdraw',
+      amount: amt,
+      category: 'piggy_withdraw',
+      source: 'cash',
+      date,
+      note: resolvedNote,
+      piggyRefId: pgId,
+      createdAt: now
     });
   }
   saveState();
   closeModal('piggyModal');
   populateMonths();
   renderAll();
-  showToast(piggyActionType === 'in' ? '✅ تزيدت فالحصّالة!' : '⚠️ تم السحب من الحصّالة');
+  showToast(isOut ? `💵 تم سحب ${fmt(amt)} من الحصّالة وتحويلها للجيب!` : '✅ تزيدت فالحصّالة!', isOut ? 'ok' : '');
 }
 
 function deletePiggyEntry(id) {
-  if (!confirm('تحذف هاد العملية من سجل الحصّالة؟')) return;
-  state.piggyLog = state.piggyLog.filter(p => p.id !== id);
-  state.transactions = state.transactions.filter(t => t.piggyRefId !== id);
+  const entry = (state.piggyLog || []).find(p => p && p.id === id);
+  const hasLinkedTransfer = !!(entry && entry.type === 'out' && (state.transactions || []).some(t => t && t.piggyRefId === id && t.type === 'piggy_withdraw'));
+  const hasLinkedSave = !!(entry && entry.type === 'in' && (state.transactions || []).some(t => t && t.piggyRefId === id && t.type === 'save'));
+  const confirmMsg = hasLinkedTransfer
+    ? `تحذف عملية السحب (${fmt(entry.amount)}) من سجل الحصّالة؟ سيتم أيضاً عكس التحويل وإنقاص المبلغ من رصيد الجيب.`
+    : (hasLinkedSave
+        ? `تحذف عملية التخبية (${fmt(entry.amount)}) من سجل الحصّالة؟ سيتم أيضاً إرجاع المبلغ لحسابه.`
+        : 'تحذف هاد العملية من سجل الحصّالة؟');
+  if (!confirm(confirmMsg)) return;
+  state.piggyLog = (state.piggyLog || []).filter(p => p && p.id !== id);
+  state.transactions = (state.transactions || []).filter(t => !(t && t.piggyRefId === id));
   saveState();
+  populateMonths();
   renderAll();
+  showToast(hasLinkedTransfer ? '🗑️ تم حذف السحب وعكس التحويل من رصيد الجيب' : '🗑️ تم حذف العملية من سجل الحصّالة');
 }
 
 function renderPiggy() {
@@ -18133,23 +18271,35 @@ function renderPiggy() {
     `;
   }
 
+  const linkedCashTxIds = new Set(
+    (state.transactions || [])
+      .filter(t => t && t.type === 'piggy_withdraw' && t.piggyRefId)
+      .map(t => t.piggyRefId)
+  );
   const logEl = document.getElementById('piggyLogList');
-  const sorted = state.piggyLog.slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  const sorted = (state.piggyLog || []).slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
   if (!sorted.length) {
     logEl.innerHTML = `<div class="muted" style="text-align:center;padding:8px;">مازال ما خبيت والو فالحصّالة. ابدا ولو بمبلغ صغير!</div>`;
   } else {
-    logEl.innerHTML = sorted.map(p => `
+    logEl.innerHTML = sorted.map(p => {
+      const safeId = esc(p.id).replace(/'/g, '&#39;');
+      const isTransferredToCash = p.type === 'out' && (p.transferredToCash || p.destination === 'cash' || linkedCashTxIds.has(p.id));
+      return `
       <div class="cart-row">
         <div>
-          <b>${p.type === 'in' ? '➕' : '➖'} ${esc(p.note)}</b>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <b>${p.type === 'in' ? '➕' : '➖'} ${esc(p.note)}</b>
+            ${isTransferredToCash ? '<span class="source-badge transfer">← الجيب</span>' : ''}
+          </div>
           <div class="muted">${esc(p.date)}</div>
         </div>
         <div style="display:flex;align-items:center;gap:8px;">
           <b style="color:${p.type==='in'?'#059669':'#dc2626'}">${p.type==='in'?'+':'-'}${fmt(p.amount)}</b>
-          <button class="btn btn-xs btn-soft" onclick="deletePiggyEntry('${p.id}')">🗑️</button>
+          <button class="btn btn-xs btn-soft" onclick="deletePiggyEntry('${safeId}')">🗑️</button>
         </div>
       </div>
-    `).join('');
+    `;
+    }).join('');
   }
 }
 

@@ -1975,6 +1975,99 @@
     .alg-sms-perm-pill.ok { background: #dcfce7; color: #166534; }
     .alg-sms-perm-pill.warn { background: #fef3c7; color: #92400e; }
     .alg-sms-perm-pill.info { background: #e0f2fe; color: #075985; }
+    .alg-sms-auto-banner {
+      background: linear-gradient(135deg, #ecfdf5, #f0fdf4);
+      border: 1.5px solid #6ee7b7;
+      border-radius: 14px;
+      padding: 11px 12px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 10px rgba(5, 150, 105, 0.08);
+    }
+    .alg-sms-safeguard-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .alg-sms-safeguard-pill.salary { background: #dcfce7; color: #166534; }
+    .alg-sms-safeguard-pill.extra { background: #fef3c7; color: #92400e; }
+    .alg-sms-safeguard-box {
+      border-radius: 11px;
+      padding: 9px 10px;
+      font-size: 12px;
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+    .alg-sms-safeguard-box.salary {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+    }
+    .alg-sms-safeguard-box.extra {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+    }
+    .cycle-income-default-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+    }
+    .cycle-income-default-toggle input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .cycle-income-history {
+      margin-top: 10px;
+      padding: 9px 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .cycle-income-history-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #475569;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .cycle-income-history-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 0;
+      border-top: 1px dashed #e2e8f0;
+      font-size: 12px;
+    }
+    .cycle-income-history-row:first-of-type { border-top: none; padding-top: 2px; }
+    .cycle-income-history-amt { font-weight: 900; color: #0f172a; white-space: nowrap; }
+    .cycle-income-src-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+      white-space: nowrap;
+    }
+    .cycle-income-src-tag.sms { background: #dcfce7; color: #166534; }
+    .cycle-income-src-tag.manual { background: #dbeafe; color: #1e40af; }
 
     /* =========================
        UX 1: MINIMALIST SETTINGS LIST + BOTTOM SHEETS
@@ -2650,6 +2743,7 @@
       </div>
     </div>
 
+    <div id="homeAlgPosteAutoSalaryBanner" style="display:none;"></div>
     <div id="homeAlgPostePendingBanner" style="display:none;"></div>
     <div id="homeCcpReconcileBanner" style="display:none;"></div>
 
@@ -3509,16 +3603,21 @@
       <h3>📥 تصنيف إيداع بريد الجزائر (CCP)</h3>
       <button type="button" class="close-btn" onclick="closeModal('algPosteCreditModal')">✕</button>
     </div>
-    <div id="algPosteCreditSummary" class="withdraw-preview-box" style="margin-bottom:12px;"></div>
-    <div class="field" style="margin-bottom:12px;">
+    <div id="algPosteCreditSummary" class="withdraw-preview-box" style="margin-bottom:10px;"></div>
+    <div id="algPosteCreditSafeguardBox" style="display:none;"></div>
+    <div class="field" style="margin-bottom:10px;">
       <label for="algPosteCreditNote">ملاحظة (اختياري)</label>
       <input id="algPosteCreditNote" class="input" type="text" placeholder="مثلاً: الشهرية / تحويل عائلي / منحة..." />
     </div>
-    <div style="display:flex;flex-direction:column;gap:8px;">
-      <button type="button" class="btn btn-primary btn-block" onclick="confirmAlgPosteCredit('salary')">
-        💼 تسجيله كـ المدخول الشهري الصافي (الشهرية)
+    <label class="cycle-income-default-toggle" style="margin:0 0 12px;">
+      <input id="algPosteCreditAsDefault" type="checkbox" />
+      <span>حفظه أيضاً كقيمة افتراضية للدورات القادمة (لا يمس الدورات السابقة أبداً)</span>
+    </label>
+    <div id="algPosteCreditActionsWrap" style="display:flex;flex-direction:column;gap:8px;">
+      <button type="button" id="algPosteCreditSalaryBtn" class="btn btn-primary btn-block" onclick="confirmAlgPosteCredit('salary')">
+        💼 تسجيله كـ مدخول الدورة الحالية فقط (الشهرية)
       </button>
-      <button type="button" class="btn btn-outline btn-block" onclick="confirmAlgPosteCredit('extra')">
+      <button type="button" id="algPosteCreditExtraBtn" class="btn btn-outline btn-block" onclick="confirmAlgPosteCredit('extra')">
         💵 إضافته كـ مدخول إضافي في حساب CCP
       </button>
       <button type="button" class="btn btn-soft btn-block" onclick="closeModal('algPosteCreditModal')">لاحقاً</button>
@@ -3868,8 +3967,14 @@
       <div class="card">
         <div class="card-title"><span>💼 المدخول وهدف التخبية</span></div>
         <div class="field">
-          <label for="setIncome">المدخول الشهري الصافي — يُضاف لحساب CCP (دج)</label>
+          <label for="setIncome">المدخول الشهري للدورة الحالية — يُضاف لحساب CCP (دج)</label>
           <div class="ltr-input-group" dir="ltr"><input id="setIncome" class="input ltr-num-input" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" placeholder="0" oninput="updateSettingsCalc()" /><span class="ltr-input-suffix" aria-hidden="true">DA</span></div>
+          <div id="setIncomeCycleScopeBanner" class="cycle-preview-pill"></div>
+          <label class="cycle-income-default-toggle">
+            <input id="setIncomeAsDefault" type="checkbox" checked />
+            <span>اعتماده كمدخول افتراضي للدورات القادمة (الدورات السابقة تبقى محفوظة كما هي)</span>
+          </label>
+          <div id="cycleIncomeHistoryBox" class="cycle-income-history" style="display:none;"></div>
         </div>
         <div class="field">
           <label for="setInitialCash">💵 رصيد الكاش الأولي في الجيب (اختياري — دج)</label>
@@ -4034,6 +4139,13 @@
           </div>
           <input id="setAlgPosteSmsEnabled" type="checkbox" class="switch" onchange="onAlgPosteSmsToggleChange()" />
         </div>
+        <div class="switch-row" style="margin-bottom:8px;padding-top:8px;border-top:1px dashed var(--border);">
+          <div>
+            <div style="font-weight:700;font-size:13px;">💼 تعبئة مدخول الدورة الحالية تلقائياً عند إيداع الراتب</div>
+            <div class="muted" style="font-size:11.5px;">عند وصول إيداع بحجم الراتب قرب يوم بداية الشهرية، يُضبط تلقائياً كمدخول الدورة الحالية فقط (مع حماية ذكية ضد التحويلات الصغيرة والدورات السابقة).</div>
+          </div>
+          <input id="setAlgPosteAutoFillSalary" type="checkbox" class="switch" checked onchange="onAlgPosteAutoFillToggleChange()" />
+        </div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
           <div id="algPosteSmsPermStatus" class="alg-sms-perm-pill info">🌐 وضع المتصفح — يمكنك التجربة بالمحاكي أدناه</div>
           <button type="button" id="algPosteSmsPermBtn" class="btn btn-xs btn-soft" style="display:none;" onclick="requestAlgPosteSmsPermissionsFromUI()">🔐 منح إذن الرسائل</button>
@@ -4045,9 +4157,10 @@
             <span style="font-weight:800;font-size:12.5px;color:#0f172a;">🧪 محاكي اختبار رسائل ALG Poste (Test SMS Parser)</span>
             <button type="button" class="btn btn-xs btn-soft" onclick="clearAlgPosteDedupFromUI()" title="مسح ذاكرة منع التكرار لإعادة اختبار نفس الرسالة">🔄 مسح التكرار</button>
           </div>
-          <div class="row" style="gap:6px;margin-bottom:8px;">
-            <button type="button" class="btn btn-xs btn-outline" style="flex:1;" onclick="fillAndRunAlgPosteSample('credit')">📥 عيّنة إيداع (Credit)</button>
-            <button type="button" class="btn btn-xs btn-outline" style="flex:1;" onclick="fillAndRunAlgPosteSample('debit')">📤 عيّنة خصم (Debit)</button>
+          <div class="row" style="gap:6px;margin-bottom:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-xs btn-outline" style="flex:1;" onclick="fillAndRunAlgPosteSample('credit')">📥 إيداع راتب (Credit)</button>
+            <button type="button" class="btn btn-xs btn-outline" style="flex:1;" onclick="fillAndRunAlgPosteSample('small_credit')">💸 تحويل صغير</button>
+            <button type="button" class="btn btn-xs btn-outline" style="flex:1;" onclick="fillAndRunAlgPosteSample('debit')">📤 خصم (Debit)</button>
           </div>
           <div class="field" style="margin-bottom:6px;">
             <label for="algPosteSimSender" style="font-size:11.5px;">المرسل (Sender)</label>
@@ -5561,7 +5674,8 @@ function createFreshState() {
         backupReminder: true
       },
       algPosteSms: {
-        enabled: false // Local only — NEVER sent in kitchen_sync
+        enabled: false,       // Local only — NEVER sent in kitchen_sync
+        autoFillSalary: true  // Auto-fill current cycle income on salary-sized credit near cycle start (with smart safeguard)
       },
       splashIntroEnabled: true,   // Local only — NEVER sent in kitchen_sync
       splashSoundEnabled: true,   // Local only — NEVER sent in kitchen_sync
@@ -5571,6 +5685,7 @@ function createFreshState() {
       units: DEFAULT_UNITS.slice(),
       unitsUpdatedAt: 0
     },
+    cycleIncomes: {},   // Per-cycle frozen monthly income snapshots keyed by cycle key (Admin-only, NEVER sent in kitchen_sync)
     categories: DEFAULT_CATEGORIES.map(c => ({ ...c })),
     transactions: [],
     withdrawals: [],    // Internal transfers CCP -> Pocket (الجيب): { id, amount, date, note, createdAt, updatedAt }
@@ -5923,20 +6038,312 @@ function getCycleWithdrawals(cycle = null, targetState = null) {
   return (st.withdrawals || []).filter(w => w && isDateInCycle(w.date, activeCyc));
 }
 
-function computeCycleBalances(cycle = null, overrides = null, targetState = null) {
+/* =========================
+   1C. CYCLE-SCOPED MONTHLY INCOME SNAPSHOTS
+   Each monthly cycle owns its own frozen income snapshot so editing the current
+   cycle's income (manually or via Algérie Poste SMS) NEVER alters historical cycles.
+   ========================= */
+function roundIncomeAmount(val) {
+  const n = Number(val);
+  if (!Number.isFinite(n) || n <= 0) return 0;
+  return Math.round(n * 100) / 100;
+}
+
+function getCycleStartMonthKey(objOrKey) {
+  if (!objOrKey) return '';
+  if (typeof objOrKey === 'string') {
+    const m = objOrKey.trim().match(/^(\d{4}-\d{2})/);
+    return m ? m[1] : '';
+  }
+  const s = String(objOrKey.startStr || objOrKey.cycleKey || objOrKey.key || '').trim();
+  const m = s.match(/^(\d{4}-\d{2})/);
+  return m ? m[1] : '';
+}
+
+function getCycleObjectFromKey(cycleKey, startDay = 1) {
+  const day = normalizeCycleStartDay(startDay);
+  const raw = String(cycleKey || '').trim();
+  const fullMatch = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (fullMatch) {
+    const y = parseInt(fullMatch[1], 10);
+    const m = parseInt(fullMatch[2], 10) - 1;
+    const d = parseInt(fullMatch[3], 10);
+    return getFinancialCycle(new Date(y, m, d), 0, day);
+  }
+  const ymMatch = raw.match(/^(\d{4})-(\d{2})$/);
+  if (ymMatch) {
+    const y = parseInt(ymMatch[1], 10);
+    const m = parseInt(ymMatch[2], 10) - 1;
+    const clamped = clampDayInMonth(y, m, day);
+    return getFinancialCycle(new Date(y, m, clamped), 0, day);
+  }
+  return getFinancialCycle(new Date(), 0, day);
+}
+
+function normalizeCycleIncomeEntry(raw, fallbackKey = '') {
+  if (raw === null || raw === undefined) return null;
+  if (typeof raw === 'number' || typeof raw === 'string') {
+    const num = Number(raw);
+    if (!Number.isFinite(num) || num < 0) return null;
+    const key = String(fallbackKey || '').trim();
+    if (!key) return null;
+    return {
+      cycleKey: key,
+      startStr: '',
+      endStr: '',
+      cycleStartDay: null,
+      amount: roundIncomeAmount(num),
+      source: 'manual',
+      smsRefId: '',
+      note: '',
+      updatedAt: 1
+    };
+  }
+  if (typeof raw !== 'object') return null;
+  const key = String(raw.cycleKey || fallbackKey || '').trim();
+  if (!key) return null;
+  const amtNum = Number(raw.amount);
+  if (!Number.isFinite(amtNum) || amtNum < 0) return null;
+  const srcRaw = String(raw.source || '').trim();
+  const source = (srcRaw === 'manual' || srcRaw === 'sms' || srcRaw === 'auto_default' || srcRaw === 'migrated')
+    ? srcRaw
+    : 'manual';
+  return {
+    cycleKey: key,
+    startStr: raw.startStr ? normalizeYMD(raw.startStr) : '',
+    endStr: raw.endStr ? normalizeYMD(raw.endStr) : '',
+    cycleStartDay: raw.cycleStartDay ? normalizeCycleStartDay(raw.cycleStartDay) : null,
+    amount: roundIncomeAmount(amtNum),
+    source,
+    smsRefId: raw.smsRefId ? String(raw.smsRefId).trim() : '',
+    note: String(raw.note || '').trim(),
+    updatedAt: Number(raw.updatedAt) || 1
+  };
+}
+
+function normalizeCycleIncomesMap(rawMap) {
+  const out = {};
+  if (!rawMap || typeof rawMap !== 'object' || Array.isArray(rawMap)) return out;
+  Object.keys(rawMap).forEach(k => {
+    const entry = normalizeCycleIncomeEntry(rawMap[k], k);
+    if (entry && entry.cycleKey) {
+      out[entry.cycleKey] = entry;
+    }
+  });
+  return out;
+}
+
+function findCycleIncomeSnapshot(cycle, targetState = null) {
+  const st = targetState || (typeof state !== 'undefined' ? state : null);
+  const map = st && st.cycleIncomes && typeof st.cycleIncomes === 'object' ? st.cycleIncomes : null;
+  if (!map || !cycle) return null;
+
+  // 1. Exact cycle key match
+  if (cycle.key && map[cycle.key] && typeof map[cycle.key] === 'object' && Number.isFinite(Number(map[cycle.key].amount))) {
+    return map[cycle.key];
+  }
+
+  const entries = Object.values(map).filter(e => e && typeof e === 'object' && Number.isFinite(Number(e.amount)));
+  if (!entries.length) return null;
+
+  // 2. Exact startStr + endStr match
+  if (cycle.startStr && cycle.endStr) {
+    const exactSpan = entries.find(e => e.startStr === cycle.startStr && e.endStr === cycle.endStr);
+    if (exactSpan) return exactSpan;
+  }
+
+  // 3. Cross-cycleStartDay 1-to-1 preservation match by starting YYYY-MM month
+  const targetYm = getCycleStartMonthKey(cycle);
+  if (targetYm) {
+    const sameMonth = entries
+      .filter(e => getCycleStartMonthKey(e) === targetYm)
+      .sort((a, b) => (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0));
+    if (sameMonth.length) return sameMonth[0];
+  }
+
+  return null;
+}
+
+function resolveCycleIncomeInfo(cycle, targetState = null, nowDate = new Date()) {
   const st = targetState || (typeof state !== 'undefined' ? state : null);
   const startDay = normalizeCycleStartDay(st && st.settings ? st.settings.cycleStartDay : 1);
-  const activeCyc = cycle || (targetState ? getFinancialCycle(new Date(), 0, startDay) : getActiveCycle());
-  const cats = st && Array.isArray(st.categories) ? st.categories : DEFAULT_CATEGORIES;
-  const allTxs = st && Array.isArray(st.transactions) ? st.transactions : [];
-  const allWds = st && Array.isArray(st.withdrawals) ? st.withdrawals : [];
+  const targetCyc = cycle || getFinancialCycle(nowDate, 0, startDay);
+  const todayCycle = getFinancialCycle(nowDate, 0, startDay);
+  const isPast = !!(targetCyc && todayCycle && targetCyc.endStr < todayCycle.startStr);
+  const isFuture = !!(targetCyc && todayCycle && targetCyc.startStr > todayCycle.endStr);
+  const isCurrent = !isPast && !isFuture;
 
+  const snap = findCycleIncomeSnapshot(targetCyc, st);
+  if (snap) {
+    return {
+      amount: roundIncomeAmount(snap.amount),
+      isSnapshot: true,
+      source: snap.source || 'manual',
+      snapshot: snap,
+      cycleKey: targetCyc.key,
+      isPast,
+      isCurrent,
+      isFuture
+    };
+  }
+
+  // Historical cycles without a recorded snapshot MUST NOT inherit current global monthlyIncome
+  if (isPast) {
+    return {
+      amount: 0,
+      isSnapshot: false,
+      source: 'none',
+      snapshot: null,
+      cycleKey: targetCyc.key,
+      isPast: true,
+      isCurrent: false,
+      isFuture: false
+    };
+  }
+
+  // Current or future cycle without a snapshot yet uses default fallback (settings.monthlyIncome)
+  const fallback = roundIncomeAmount(st && st.settings ? st.settings.monthlyIncome : 0);
+  return {
+    amount: fallback,
+    isSnapshot: false,
+    source: fallback > 0 ? 'default_fallback' : 'none',
+    snapshot: null,
+    cycleKey: targetCyc.key,
+    isPast: false,
+    isCurrent,
+    isFuture
+  };
+}
+
+function getCurrentCycleIncomeInfo(targetState = null, overrideStartDay = null, nowDate = new Date()) {
+  const st = targetState || (typeof state !== 'undefined' ? state : null);
+  const startDay = overrideStartDay !== null
+    ? normalizeCycleStartDay(overrideStartDay)
+    : normalizeCycleStartDay(st && st.settings ? st.settings.cycleStartDay : 1);
+  const currentCycle = getFinancialCycle(nowDate, 0, startDay);
+  const info = resolveCycleIncomeInfo(currentCycle, st, nowDate);
+  return { ...info, cycle: currentCycle };
+}
+
+function setCycleIncomeSnapshot(cycle, amount, options = {}, targetState = null) {
+  const st = targetState || (typeof state !== 'undefined' ? state : null);
+  if (!st || !cycle || !cycle.key) return null;
+  if (!st.cycleIncomes || typeof st.cycleIncomes !== 'object' || Array.isArray(st.cycleIncomes)) {
+    st.cycleIncomes = {};
+  }
+
+  const startDay = normalizeCycleStartDay(
+    options.cycleStartDay !== undefined
+      ? options.cycleStartDay
+      : (st.settings ? st.settings.cycleStartDay : 1)
+  );
+  const rounded = roundIncomeAmount(amount);
+  const targetYm = getCycleStartMonthKey(cycle);
+
+  // Replace any superseded key for THIS EXACT cycle month (e.g. after changing cycleStartDay),
+  // without ever touching any previous or other cycle.
+  if (targetYm) {
+    Object.keys(st.cycleIncomes).forEach(existingKey => {
+      if (existingKey !== cycle.key && getCycleStartMonthKey(st.cycleIncomes[existingKey] || existingKey) === targetYm) {
+        delete st.cycleIncomes[existingKey];
+      }
+    });
+  }
+
+  const entry = {
+    cycleKey: cycle.key,
+    startStr: normalizeYMD(cycle.startStr || ''),
+    endStr: normalizeYMD(cycle.endStr || ''),
+    cycleStartDay: startDay,
+    amount: rounded,
+    source: (options.source === 'manual' || options.source === 'sms' || options.source === 'auto_default' || options.source === 'migrated')
+      ? options.source
+      : 'manual',
+    smsRefId: options.smsRefId ? String(options.smsRefId).trim() : '',
+    note: String(options.note || '').trim(),
+    updatedAt: Number(options.updatedAt) || Date.now()
+  };
+
+  st.cycleIncomes[cycle.key] = entry;
+
+  if (options.updateDefault === true && st.settings) {
+    st.settings.monthlyIncome = rounded;
+  }
+  return entry;
+}
+
+function ensureCurrentCycleIncomeSnapshot(targetState = null, nowDate = new Date()) {
+  const st = targetState || (typeof state !== 'undefined' ? state : null);
+  if (!st || !st.settings) return false;
+  if (!st.cycleIncomes || typeof st.cycleIncomes !== 'object' || Array.isArray(st.cycleIncomes)) {
+    st.cycleIncomes = {};
+  }
+  const defaultIncome = roundIncomeAmount(st.settings.monthlyIncome);
+  if (defaultIncome <= 0) return false;
+  const startDay = normalizeCycleStartDay(st.settings.cycleStartDay);
+  const currentCycle = getFinancialCycle(nowDate, 0, startDay);
+  const existing = findCycleIncomeSnapshot(currentCycle, st);
+  if (existing) return false;
+
+  setCycleIncomeSnapshot(currentCycle, defaultIncome, {
+    source: 'auto_default',
+    cycleStartDay: startDay,
+    updateDefault: false
+  }, st);
+  return true;
+}
+
+function getReferenceSalaryForSafeguard(targetState = null, excludeCycleKey = '') {
+  const st = targetState || (typeof state !== 'undefined' ? state : null);
+  if (!st) return 0;
+  const defaultIncome = roundIncomeAmount(st.settings ? st.settings.monthlyIncome : 0);
+  if (defaultIncome > 0) return defaultIncome;
+  const map = st.cycleIncomes && typeof st.cycleIncomes === 'object' ? st.cycleIncomes : {};
+  const candidates = Object.values(map)
+    .filter(e => e && e.cycleKey !== excludeCycleKey && roundIncomeAmount(e.amount) > 0)
+    .sort((a, b) => String(b.startStr || b.cycleKey).localeCompare(String(a.startStr || a.cycleKey)));
+  return candidates.length ? roundIncomeAmount(candidates[0].amount) : 0;
+}
+
+function getIncomeSourceLabel(source) {
+  if (source === 'sms') return '📮 بريد الجزائر (SMS)';
+  if (source === 'manual') return '✏️ تعديل يدوي';
+  if (source === 'auto_default') return '⚙️ القيمة الافتراضية للدورة';
+  if (source === 'migrated') return '🗂️ محفوظ من السجل السابق';
+  if (source === 'default_fallback') return '⚙️ القيمة الافتراضية';
+  return '— غير محدد';
+}
+
+function getSortedCycleIncomeHistory(targetState = null) {
+  const st = targetState || (typeof state !== 'undefined' ? state : null);
+  const map = st && st.cycleIncomes && typeof st.cycleIncomes === 'object' ? st.cycleIncomes : {};
+  return Object.values(map)
+    .filter(e => e && typeof e === 'object' && Number.isFinite(Number(e.amount)))
+    .sort((a, b) => String(b.startStr || b.cycleKey).localeCompare(String(a.startStr || a.cycleKey)));
+}
+
+function computeCycleBalances(cycle = null, overrides = null, targetState = null) {
+  const st = targetState || (typeof state !== 'undefined' ? state : null);
+  const startDay = normalizeCycleStartDay(
+    overrides && overrides.cycleStartDay !== undefined
+      ? overrides.cycleStartDay
+      : (st && st.settings ? st.settings.cycleStartDay : 1)
+  );
+  const effectiveState = (st && overrides && overrides.cycleStartDay !== undefined && startDay !== normalizeCycleStartDay(st.settings ? st.settings.cycleStartDay : 1))
+    ? { ...st, settings: { ...st.settings, cycleStartDay: startDay } }
+    : st;
+  const activeCyc = cycle || (targetState ? getFinancialCycle(new Date(), 0, startDay) : getActiveCycle());
+  const cats = effectiveState && Array.isArray(effectiveState.categories) ? effectiveState.categories : DEFAULT_CATEGORIES;
+  const allTxs = effectiveState && Array.isArray(effectiveState.transactions) ? effectiveState.transactions : [];
+  const allWds = effectiveState && Array.isArray(effectiveState.withdrawals) ? effectiveState.withdrawals : [];
+
+  const activeIncomeInfo = resolveCycleIncomeInfo(activeCyc, effectiveState);
   const baseIncome = overrides && overrides.monthlyIncome !== undefined
     ? Math.max(0, Number(overrides.monthlyIncome) || 0)
-    : Math.max(0, Number(st && st.settings ? st.settings.monthlyIncome : 0) || 0);
+    : activeIncomeInfo.amount;
   const initialCash = overrides && overrides.initialCashOnHand !== undefined
     ? Math.max(0, Number(overrides.initialCashOnHand) || 0)
-    : Math.max(0, Number(st && st.settings ? st.settings.initialCashOnHand : 0) || 0);
+    : Math.max(0, Number(effectiveState && effectiveState.settings ? effectiveState.settings.initialCashOnHand : 0) || 0);
 
   // 1. Group all historical activity strictly before activeCyc.startStr by cycle key (chronological carryover)
   const priorCyclesMap = new Map();
@@ -5946,6 +6353,7 @@ function computeCycleBalances(cycle = null, overrides = null, targetState = null
       b = {
         hasCcpTx: false,
         hasCashTx: false,
+        hasRecordedIncome: false,
         extraCcp: 0,
         spentCcp: 0,
         savedCcp: 0,
@@ -5959,6 +6367,24 @@ function computeCycleBalances(cycle = null, overrides = null, targetState = null
     }
     return b;
   };
+
+  // Include prior cycles that have an explicit recorded income snapshot (> 0) even if no txs/withdrawals occurred in that cycle
+  const rawCycleIncomes = effectiveState && effectiveState.cycleIncomes && typeof effectiveState.cycleIncomes === 'object'
+    ? effectiveState.cycleIncomes
+    : null;
+  if (rawCycleIncomes) {
+    const activeStartYm = getCycleStartMonthKey(activeCyc);
+    Object.values(rawCycleIncomes).forEach(entry => {
+      if (!entry || roundIncomeAmount(entry.amount) <= 0) return;
+      const entryYm = getCycleStartMonthKey(entry);
+      if (!entryYm || entryYm === activeStartYm) return;
+      const mappedPriorCyc = getCycleObjectFromKey(entryYm, startDay);
+      if (mappedPriorCyc && mappedPriorCyc.startStr < activeCyc.startStr) {
+        const b = getOrCreatePriorBucket(mappedPriorCyc.key);
+        b.hasRecordedIncome = true;
+      }
+    });
+  }
 
   // 2. Activity strictly inside activeCyc (startStr .. endStr)
   let extraIncomeCcp = 0;
@@ -6029,15 +6455,15 @@ function computeCycleBalances(cycle = null, overrides = null, targetState = null
   });
 
   // Compute automatic opening CCP & Pocket Cash carryovers by rolling forward each prior period's
-  // closing balance chronologically:
+  // closing balance chronologically using EACH prior period's OWN frozen income snapshot (NEVER activeCyc's baseIncome!):
   // - Standard split-account period:
-  //     CCP delta  = Salary + CCP Extra Incomes - CCP Expenses - CCP Savings - CCP Withdrawals
+  //     CCP delta  = PriorCycleIncome + CCP Extra Incomes - CCP Expenses - CCP Savings - CCP Withdrawals
   //     Cash delta = CCP Withdrawals + Cash Extra Incomes + Piggy Bank Transfers - Cash Expenses - Cash Savings
   //     (one-time initialCashOnHand seeds the earliest non-legacy tracked period;
   //      Cash Extra Incomes and Piggy Bank Transfers NEVER touch CCP!)
   // - Legacy pre-split period (before any split cash history existed, initialCash === 0,
   //   withdrawals === 0, Cash Extra Incomes === 0, Piggy Bank Transfers === 0, and daily expenses/savings > 0):
-  //     CCP delta  = Salary + CCP Extra Incomes - CCP Expenses - CCP Savings - Cash Expenses - Cash Savings
+  //     CCP delta  = PriorCycleIncome + CCP Extra Incomes - CCP Expenses - CCP Savings - Cash Expenses - Cash Savings
   //     Cash delta = 0 (historical pre-split expenses were deducted from the single monthly budget)
   const sortedPriorKeys = Array.from(priorCyclesMap.keys()).sort();
   let carryoverCcp = 0;
@@ -6049,14 +6475,17 @@ function computeCycleBalances(cycle = null, overrides = null, targetState = null
 
   sortedPriorKeys.forEach(ck => {
     const c = priorCyclesMap.get(ck);
-    const hasCcpActivity = c.hasCcpTx || c.withdrawals > 0;
+    const priorCyc = getCycleObjectFromKey(ck, startDay);
+    const priorIncomeInfo = resolveCycleIncomeInfo(priorCyc, effectiveState);
+    const priorBaseIncome = priorIncomeInfo.amount;
+    const hasCcpActivity = c.hasCcpTx || c.withdrawals > 0 || (c.hasRecordedIncome && priorBaseIncome > 0);
     const hasCashInflow = c.withdrawals > 0 || c.extraCash > 0 || c.piggyWithdrawCash > 0;
     const hasCashOutflow = (c.spentCash + c.savedCash) > 0;
     const isLegacyPreSplit = !hasSplitCashHistory && initialCash === 0 && !hasCashInflow && hasCashOutflow;
 
     if (isLegacyPreSplit) {
       priorActiveCyclesCount += 1;
-      carryoverCcp += baseIncome + c.extraCcp - c.spentCcp - c.savedCcp - c.spentCash - c.savedCash;
+      carryoverCcp += priorBaseIncome + c.extraCcp - c.spentCcp - c.savedCcp - c.spentCash - c.savedCash;
     } else {
       if (!initialCashAppliedToHistory && initialCash > 0) {
         carryoverCash += initialCash;
@@ -6067,7 +6496,7 @@ function computeCycleBalances(cycle = null, overrides = null, targetState = null
 
       if (hasCcpActivity || priorActiveCyclesCount > 0) {
         priorActiveCyclesCount += 1;
-        carryoverCcp += baseIncome + c.extraCcp - c.spentCcp - c.savedCcp - c.withdrawals;
+        carryoverCcp += priorBaseIncome + c.extraCcp - c.spentCcp - c.savedCcp - c.withdrawals;
       }
 
       if (hasCashInflow || (hasSplitCashHistory && (c.hasCashTx || hasCashOutflow))) {
@@ -6094,7 +6523,7 @@ function computeCycleBalances(cycle = null, overrides = null, targetState = null
   const totalSpent = spentCcp + spentCash;
   const totalSaved = savedCcp + savedCash;
 
-  // 1. CCP Account Balance = Carryover + Fixed Monthly Salary + CCP Extra Incomes - CCP Expenses/Savings - CCP Withdrawals
+  // 1. CCP Account Balance = Carryover + Cycle Monthly Salary + CCP Extra Incomes - CCP Expenses/Savings - CCP Withdrawals
   const ccpBalance = carryoverCcp + baseIncome + extraIncomeCcp - spentCcp - savedCcp - withdrawalsTotal;
   // 2. Cash (Jib) Account Balance = Initial Pocket Cash (carried over automatically or first-period initial) + CCP Withdrawals + Cash Extra Incomes + Piggy Bank Transfers - Cash Expenses/Savings
   const cashBalance = periodInitialCash + withdrawalsTotal + extraIncomeCash + piggyWithdrawCash - spentCash - savedCash;
@@ -6103,6 +6532,9 @@ function computeCycleBalances(cycle = null, overrides = null, targetState = null
   return {
     cycle: activeCyc,
     baseIncome,
+    baseIncomeSource: activeIncomeInfo.source,
+    baseIncomeIsSnapshot: activeIncomeInfo.isSnapshot,
+    baseIncomeSnapshot: activeIncomeInfo.snapshot,
     initialCash,
     periodInitialCash,
     hasPriorData,
@@ -6137,6 +6569,7 @@ function syncCurrentCycleBalancesToState(targetState = null) {
   const st = targetState || (typeof state !== 'undefined' ? state : null);
   if (!st || typeof st !== 'object') return;
   try {
+    ensureCurrentCycleIncomeSnapshot(st);
     const startDay = normalizeCycleStartDay(st.settings ? st.settings.cycleStartDay : 1);
     const currentCycle = getFinancialCycle(new Date(), 0, startDay);
     const bal = computeCycleBalances(currentCycle, null, st);
@@ -6187,16 +6620,63 @@ function migrateStateObject(parsed) {
     stock
   );
 
+  const migratedStartDay = normalizeCycleStartDay(parsedSettings.cycleStartDay);
+  const legacyMonthlyIncome = roundIncomeAmount(parsedSettings.monthlyIncome);
+  const hasExistingCycleIncomes = !!(parsed.cycleIncomes && typeof parsed.cycleIncomes === 'object' && !Array.isArray(parsed.cycleIncomes));
+  const migratedCycleIncomes = hasExistingCycleIncomes ? normalizeCycleIncomesMap(parsed.cycleIncomes) : {};
+
+  // One-time backfill for legacy states that only stored a global settings.monthlyIncome:
+  // freeze snapshots for every historical cycle with activity + the current cycle so future edits never mutate past months.
+  if (!hasExistingCycleIncomes && legacyMonthlyIncome > 0) {
+    const keysToFreeze = new Set();
+    migratedTransactions.forEach(t => {
+      const ymd = normalizeYMD(t && t.date);
+      if (ymd && ymd.length >= 10) {
+        const ck = getCycleKeyForDate(ymd, migratedStartDay);
+        if (ck) keysToFreeze.add(ck);
+      }
+    });
+    migratedWithdrawals.forEach(w => {
+      const ymd = normalizeYMD(w && w.date);
+      if (ymd && ymd.length >= 10) {
+        const ck = getCycleKeyForDate(ymd, migratedStartDay);
+        if (ck) keysToFreeze.add(ck);
+      }
+    });
+    const todayCycle = getFinancialCycle(new Date(), 0, migratedStartDay);
+    if (todayCycle && todayCycle.key) keysToFreeze.add(todayCycle.key);
+
+    keysToFreeze.forEach(ck => {
+      const cyc = getCycleObjectFromKey(ck, migratedStartDay);
+      migratedCycleIncomes[cyc.key] = {
+        cycleKey: cyc.key,
+        startStr: cyc.startStr,
+        endStr: cyc.endStr,
+        cycleStartDay: migratedStartDay,
+        amount: legacyMonthlyIncome,
+        source: 'migrated',
+        smsRefId: '',
+        note: '',
+        updatedAt: now
+      };
+    });
+  }
+
+  const parsedAlgSms = parsedSettings.algPosteSms && typeof parsedSettings.algPosteSms === 'object'
+    ? parsedSettings.algPosteSms
+    : {};
+
   const migrated = {
     settings: {
       ...fresh.settings,
       ...parsedSettings,
+      monthlyIncome: legacyMonthlyIncome,
       initialCashOnHand: Math.max(0, Math.round(Number(parsedSettings.initialCashOnHand) || 0)),
       monthlySavingsGoal: Math.max(0, Math.round(Number(parsedSettings.monthlySavingsGoal) || 0)),
       fixedBillsReserve: Math.max(0, Math.round(Number(parsedSettings.fixedBillsReserve) || 0)),
       syncedWeeklyGroceryCap: Math.max(0, Math.round(Number(parsedSettings.syncedWeeklyGroceryCap) || 0)),
       syncedWeeklyGroceryCapUpdatedAt: Number(parsedSettings.syncedWeeklyGroceryCapUpdatedAt) || 0,
-      cycleStartDay: normalizeCycleStartDay(parsedSettings.cycleStartDay),
+      cycleStartDay: migratedStartDay,
       household: normalizeHousehold(parsedSettings.household),
       primaryAiProvider: normalizePrimaryAiProvider(parsedSettings.primaryAiProvider),
       aiModel: normalizeAiModel(parsedSettings.aiModel || parsedSettings.geminiModel),
@@ -6232,7 +6712,8 @@ function migrateStateObject(parsed) {
         backupReminder: typeof parsedNotifs.backupReminder === 'boolean' ? parsedNotifs.backupReminder : true
       },
       algPosteSms: {
-        enabled: !!(parsedSettings.algPosteSms && parsedSettings.algPosteSms.enabled)
+        enabled: !!parsedAlgSms.enabled,
+        autoFillSalary: typeof parsedAlgSms.autoFillSalary === 'boolean' ? parsedAlgSms.autoFillSalary : true
       },
       splashIntroEnabled: typeof parsedSettings.splashIntroEnabled === 'boolean' ? parsedSettings.splashIntroEnabled : true,
       splashSoundEnabled: typeof parsedSettings.splashSoundEnabled === 'boolean' ? parsedSettings.splashSoundEnabled : true,
@@ -6242,6 +6723,7 @@ function migrateStateObject(parsed) {
       units: normalizeUnitsList(parsedSettings.units),
       unitsUpdatedAt: Number(parsedSettings.unitsUpdatedAt) || 0
     },
+    cycleIncomes: migratedCycleIncomes,
     categories: migratedCategories,
     transactions: migratedTransactions,
     withdrawals: migratedWithdrawals,
@@ -6370,6 +6852,8 @@ function loadState() {
   try {
     const migrated = migrateStateObject(parsed);
     const needsInPlacePersist = loadedFromLegacyKey ||
+      !parsed.cycleIncomes ||
+      typeof parsed.cycleIncomes !== 'object' ||
       !Array.isArray(parsed.withdrawals) ||
       typeof parsed.ccpBalance !== 'number' ||
       typeof parsed.cashBalance !== 'number' ||
@@ -6399,6 +6883,7 @@ function loadState() {
         ...fresh.settings,
         ...(parsed.settings && typeof parsed.settings === 'object' ? parsed.settings : {})
       },
+      cycleIncomes: parsed.cycleIncomes && typeof parsed.cycleIncomes === 'object' && !Array.isArray(parsed.cycleIncomes) ? parsed.cycleIncomes : {},
       categories: fallbackCategories,
       transactions: fallbackTransactions,
       withdrawals: Array.isArray(parsed.withdrawals) ? parsed.withdrawals : [],
@@ -6450,7 +6935,10 @@ function getActiveWasteLog() {
 }
 
 function getBudgetGuardStats(overrides = null) {
-  const currentCycle = getFinancialCycle(new Date(), 0, getCycleStartDay());
+  const startDay = overrides && overrides.cycleStartDay !== undefined
+    ? normalizeCycleStartDay(overrides.cycleStartDay)
+    : getCycleStartDay();
+  const currentCycle = getFinancialCycle(new Date(), 0, startDay);
   const bal = computeCycleBalances(currentCycle, overrides, state);
   const totalIncome = bal.totalIncome;
   const totalSpent = bal.totalSpent;
@@ -7315,25 +7803,30 @@ function renderHome() {
   document.getElementById('homeSaved').textContent = fmt(totalSaved);
   document.getElementById('homeRateBadge').textContent = `نسبة التخبية: ${saveRate}%`;
 
+  if (typeof renderAlgPosteAutoSalaryBanner === 'function') renderAlgPosteAutoSalaryBanner();
   renderAlgPostePendingBanner();
   renderCcpReconciliationBanner();
 
-  // Cap vs Savings summary alert
+  // Cap vs Savings summary alert (uses THIS cycle's frozen baseIncome, never global settings)
   const capAlertEl = document.getElementById('homeCapAlert');
-  const baseIncome = Number(state.settings.monthlyIncome || 0);
+  const baseIncome = Number(bal.baseIncome || 0);
   const totalCaps = state.categories.reduce((a, c) => a + Number(c.cap || 0), 0);
   const targetPct = Number(state.settings.savingsTargetPct || 0);
   if (baseIncome === 0) {
-    capAlertEl.innerHTML = `<div class="alert alert-info">👋 مرحبا بك! ابدأ بضبط <b>شهريتك والأسقف تاعك</b> في صفحة <b>الإعدادات</b> باش التطبيق يحسبلك رصيد CCP ونسبة التسقيف والتخبية أوتوماتيكياً.</div>`;
+    if (activeCycle.isCurrent) {
+      capAlertEl.innerHTML = `<div class="alert alert-info">👋 مرحبا بك! ابدأ بضبط <b>شهريتك والأسقف تاعك</b> في صفحة <b>الإعدادات</b> (أو فعّل تتبع رسائل بريد الجزائر) باش التطبيق يحسبلك رصيد CCP ونسبة التسقيف والتخبية أوتوماتيكياً.</div>`;
+    } else {
+      capAlertEl.innerHTML = `<div class="alert alert-info">🗂️ لا يوجد مدخول شهري مسجّل للدورة السابقة <b>(${esc(activeCycle.label)})</b>.</div>`;
+    }
   } else {
     const capPct = Math.round((totalCaps / baseIncome) * 100);
     const maxAllowedPct = 100 - targetPct;
     if (totalCaps > baseIncome) {
-      capAlertEl.innerHTML = `<div class="alert alert-danger">🚨 <b>رد بالك!</b> مجموع الأسقف تاعك (${capPct}%) راهو فايت شهريتك! راجع الإعدادات.</div>`;
+      capAlertEl.innerHTML = `<div class="alert alert-danger">🚨 <b>رد بالك!</b> مجموع الأسقف تاعك (${capPct}%) راهو فايت مدخول هذه الدورة (${fmt(baseIncome)})! راجع الإعدادات.</div>`;
     } else if (capPct > maxAllowedPct) {
-      capAlertEl.innerHTML = `<div class="alert alert-warn">⚠️ <b>تنبيه التسقيف:</b> الأسقف راهم ياكلو <b>${capPct}%</b> من شهريتك، بقى للتخبية غير <b>${100 - capPct}%</b> (أقل من هدفك ${targetPct}%).</div>`;
+      capAlertEl.innerHTML = `<div class="alert alert-warn">⚠️ <b>تنبيه التسقيف:</b> الأسقف راهم ياكلو <b>${capPct}%</b> من مدخول الدورة (${fmt(baseIncome)})، بقى للتخبية غير <b>${100 - capPct}%</b> (أقل من هدفك ${targetPct}%).</div>`;
     } else {
-      capAlertEl.innerHTML = `<div class="alert alert-ok">✅ <b>راك في الأمان:</b> التسقيف ${capPct}% وهدف التخبية ${targetPct}% راهم متوازنين!</div>`;
+      capAlertEl.innerHTML = `<div class="alert alert-ok">✅ <b>راك في الأمان:</b> التسقيف ${capPct}% وهدف التخبية ${targetPct}% راهم متوازنين مع مدخول الدورة (${fmt(baseIncome)})!</div>`;
     }
   }
 
@@ -19316,30 +19809,85 @@ function toggleBaseInitialCashEdit(editBase) {
   }
 }
 
+function renderSettingsCycleIncomeMeta(previewStartDay = null) {
+  const day = previewStartDay !== null ? normalizeCycleStartDay(previewStartDay) : getCycleStartDay();
+  const info = getCurrentCycleIncomeInfo(state, day);
+  const scopeEl = document.getElementById('setIncomeCycleScopeBanner');
+  if (scopeEl && info && info.cycle) {
+    const srcLbl = getIncomeSourceLabel(info.source);
+    scopeEl.textContent = `📅 الدورة الحالية فقط: ${info.cycle.label} • المصدر: ${srcLbl}`;
+  }
+  const histEl = document.getElementById('cycleIncomeHistoryBox');
+  if (histEl) {
+    const allSnaps = getSortedCycleIncomeHistory(state);
+    const currYm = info && info.cycle ? getCycleStartMonthKey(info.cycle) : '';
+    const pastSnaps = allSnaps.filter(e => {
+      const ym = getCycleStartMonthKey(e);
+      return ym && ym !== currYm;
+    });
+    if (!pastSnaps.length) {
+      histEl.style.display = 'none';
+      histEl.innerHTML = '';
+    } else {
+      histEl.style.display = 'block';
+      const rows = pastSnaps.slice(0, 6).map(e => {
+        const cycLabel = e.startStr && e.endStr
+          ? `${e.startStr} ← ${e.endStr}`
+          : e.cycleKey;
+        const srcCls = e.source === 'sms' ? 'sms' : (e.source === 'manual' ? 'manual' : '');
+        const srcText = e.source === 'sms' ? '📮 SMS' : (e.source === 'manual' ? '✏️ يدوي' : (e.source === 'auto_default' ? '⚙️ افتراضي' : '🗂️ محفوظ'));
+        return `<div class="cycle-income-history-row">
+          <div style="min-width:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span style="font-weight:700;color:#334155;" dir="ltr">${esc(cycLabel)}</span>
+            <span class="cycle-income-src-tag ${srcCls}">${srcText}</span>
+          </div>
+          <span class="cycle-income-history-amt">${fmt(e.amount)}</span>
+        </div>`;
+      }).join('');
+      histEl.innerHTML = `
+        <div class="cycle-income-history-title">
+          <span>🔒 سجل مدخول الدورات السابقة (محفوظ ولا يتأثر بالتعديل)</span>
+          <span>${pastSnaps.length}</span>
+        </div>
+        ${rows}
+      `;
+    }
+  }
+}
+
 function updateCycleStartPreview() {
   const sel = document.getElementById('setCycleStartDay');
   const prevEl = document.getElementById('setCycleStartPreview');
-  if (!prevEl) return;
   const day = normalizeCycleStartDay(sel ? sel.value : getCycleStartDay());
   const previewCycle = getFinancialCycle(new Date(), 0, day);
-  prevEl.textContent = `الشهر الحالي: ${previewCycle.label}`;
+  if (prevEl) {
+    prevEl.textContent = `📅 الدورة الحالية: ${previewCycle.label} (${previewCycle.startStr} ← ${previewCycle.endStr})`;
+  }
+  renderSettingsCycleIncomeMeta(day);
   const setInitCashEl = document.getElementById('setInitialCash');
   if (setInitCashEl && setInitCashEl.dataset.autoCarryover === '1') {
     renderSettingsInitialCashField(false, day);
+  }
+  if (typeof updateBudgetGuardPreview === 'function') {
+    updateBudgetGuardPreview();
   }
 }
 
 function renderSettings() {
   if (!isKitchenMode()) {
-    document.getElementById('setIncome').value = state.settings.monthlyIncome || 0;
-    renderSettingsInitialCashField(false, getCycleStartDay());
+    const startDay = getCycleStartDay();
+    const currIncInfo = getCurrentCycleIncomeInfo(state, startDay);
+    document.getElementById('setIncome').value = currIncInfo.amount || 0;
+    const setIncDefEl = document.getElementById('setIncomeAsDefault');
+    if (setIncDefEl) setIncDefEl.checked = true;
+    renderSettingsInitialCashField(false, startDay);
     document.getElementById('setSavePct').value = state.settings.savingsTargetPct ?? 30;
     document.getElementById('setEmergencyGoal').value = state.settings.emergencyGoal || 0;
     const setMsgEl = document.getElementById('setMonthlySavingsGoal');
     const setFbrEl = document.getElementById('setFixedBillsReserve');
     if (setMsgEl) setMsgEl.value = state.settings.monthlySavingsGoal || 0;
     if (setFbrEl) setFbrEl.value = state.settings.fixedBillsReserve || 0;
-    populateCycleStartDaySelect(getCycleStartDay());
+    populateCycleStartDaySelect(startDay);
     updateCycleStartPreview();
     renderHouseholdForm('admin');
     const setPrimaryAiEl = document.getElementById('setPrimaryAiProvider');
@@ -20451,10 +20999,14 @@ function updateBudgetGuardPreview() {
   const initCashEl = document.getElementById('setInitialCash');
   const msgEl = document.getElementById('setMonthlySavingsGoal');
   const fbrEl = document.getElementById('setFixedBillsReserve');
+  const startDayEl = document.getElementById('setCycleStartDay');
+  const previewStartDay = startDayEl ? normalizeCycleStartDay(startDayEl.value) : getCycleStartDay();
+  const currIncInfo = getCurrentCycleIncomeInfo(state, previewStartDay);
 
   const isAutoCarryoverCash = !!(initCashEl && initCashEl.dataset.autoCarryover === '1');
   const stats = getBudgetGuardStats({
-    monthlyIncome: incEl ? Number(incEl.value) || 0 : state.settings.monthlyIncome,
+    cycleStartDay: previewStartDay,
+    monthlyIncome: incEl ? Number(incEl.value) || 0 : currIncInfo.amount,
     initialCashOnHand: isAutoCarryoverCash
       ? state.settings.initialCashOnHand
       : (initCashEl ? Math.max(0, Number(initCashEl.value) || 0) : state.settings.initialCashOnHand),
@@ -20866,7 +21418,11 @@ function saveAllSettings() {
   const prevCycleStartDay = getCycleStartDay();
   const nextCycleStartDay = normalizeCycleStartDay(document.getElementById('setCycleStartDay')?.value);
 
-  state.settings.monthlyIncome = Number(document.getElementById('setIncome').value) || 0;
+  const prevCurrIncInfo = getCurrentCycleIncomeInfo(state, prevCycleStartDay);
+  const enteredIncome = roundIncomeAmount(document.getElementById('setIncome')?.value);
+  const setIncDefEl = document.getElementById('setIncomeAsDefault');
+  const useAsDefault = setIncDefEl ? !!setIncDefEl.checked : true;
+
   const setInitCashEl = document.getElementById('setInitialCash');
   const isAutoCarryoverCash = !!(setInitCashEl && setInitCashEl.dataset.autoCarryover === '1');
   if (!isAutoCarryoverCash) {
@@ -20877,6 +21433,21 @@ function saveAllSettings() {
   state.settings.monthlySavingsGoal = Math.max(0, Math.round(Number(document.getElementById('setMonthlySavingsGoal')?.value) || 0));
   state.settings.fixedBillsReserve = Math.max(0, Math.round(Number(document.getElementById('setFixedBillsReserve')?.value) || 0));
   state.settings.cycleStartDay = nextCycleStartDay;
+
+  // Update ONLY the current active monthly cycle snapshot (all previous cycles stay untouched!)
+  const targetCurrentCycle = getFinancialCycle(new Date(), 0, nextCycleStartDay);
+  const incomeValueChanged = enteredIncome !== prevCurrIncInfo.amount;
+  const shouldWriteSnapshot = incomeValueChanged || enteredIncome > 0 || prevCurrIncInfo.isSnapshot;
+  if (shouldWriteSnapshot) {
+    const preserveSmsMeta = !incomeValueChanged && prevCurrIncInfo.isSnapshot && prevCurrIncInfo.source === 'sms' && prevCurrIncInfo.snapshot;
+    setCycleIncomeSnapshot(targetCurrentCycle, enteredIncome, {
+      cycleStartDay: nextCycleStartDay,
+      source: preserveSmsMeta ? 'sms' : 'manual',
+      smsRefId: preserveSmsMeta ? (prevCurrIncInfo.snapshot.smsRefId || '') : '',
+      note: preserveSmsMeta ? (prevCurrIncInfo.snapshot.note || '') : '',
+      updateDefault: useAsDefault
+    }, state);
+  }
 
   const prevHh = normalizeHousehold(state.settings.household);
   const nextHh = readHouseholdForm('admin');
@@ -20924,9 +21495,15 @@ function saveAllSettings() {
     backupReminder: document.getElementById('setNotifBackup') ? document.getElementById('setNotifBackup').checked : true
   };
   const algSmsEl = document.getElementById('setAlgPosteSmsEnabled');
-  if (algSmsEl) {
-    state.settings.algPosteSms = { enabled: !!algSmsEl.checked };
-    if (hasNativeAlgPosteSmsBridge()) {
+  const algAutoFillEl = document.getElementById('setAlgPosteAutoFillSalary');
+  if (algSmsEl || algAutoFillEl) {
+    const prevAlgSms = state.settings.algPosteSms || {};
+    state.settings.algPosteSms = {
+      ...prevAlgSms,
+      enabled: algSmsEl ? !!algSmsEl.checked : !!prevAlgSms.enabled,
+      autoFillSalary: algAutoFillEl ? !!algAutoFillEl.checked : (prevAlgSms.autoFillSalary !== false)
+    };
+    if (algSmsEl && hasNativeAlgPosteSmsBridge()) {
       try {
         window.MasroufiNative.setAlgPosteSmsEnabled(!!algSmsEl.checked);
       } catch (e) {}
@@ -22851,6 +23428,8 @@ async function resetAllData() {
   try { localStorage.removeItem(GLOBAL_ANALYSIS_CACHE_KEY); } catch (e) {}
   try { localStorage.removeItem(BUDGET_ALERTS_STORAGE_KEY); } catch (e) {}
   try { localStorage.removeItem(BACKUP_REMINDER_AT_KEY); } catch (e) {}
+  try { localStorage.removeItem(ALG_POSTE_AUTO_SALARY_BANNER_KEY); } catch (e) {}
+  try { localStorage.removeItem(ALG_POSTE_RECONCILE_STORAGE_KEY); } catch (e) {}
   await clearAllPdfAttachments();
   saveState();
   activeTab = 'home';
@@ -23182,12 +23761,17 @@ document.addEventListener('keydown', (ev) => {
 const PENDING_SMS_STORAGE_KEY = 'pending_sms_transactions';
 const ALG_POSTE_DEDUP_STORAGE_KEY = 'alg_poste_sms_dedup_v1';
 const ALG_POSTE_RECONCILE_STORAGE_KEY = 'alg_poste_ccp_reconcile_v1';
+const ALG_POSTE_AUTO_SALARY_BANNER_KEY = 'alg_poste_auto_salary_banner_v1';
 const ALG_POSTE_DEDUP_WINDOW_MS = 60000;
+const ALG_POSTE_PAYDAY_WINDOW_DAYS = 5;
+const ALG_POSTE_MIN_FIRST_SALARY_DZD = 20000;
 
-const ALG_POSTE_SMS_REGEX = /Compte\s+est\s+(Cr[eé]dit[eé]|D[eé]bit[eé])\s+de\s+-?([\d\s.,]+)\s*DA\.\s*Votre\s+nouveau\s+solde\s+est\s+de\s*:\s*([\d\s.,]+)\s*DA/i;
+const ALG_POSTE_SMS_REGEX = /Compte(?:\s+CCP)?\s+(?:est|a\s+[eé]t[eé])\s+(Cr[eé]dit[eé]|D[eé]bit[eé])\s+(?:d['’]un\s+virement\s+)?de\s+[+-]?([\d\s.,]+)\s*(?:DA|DZD)\.?(?:\s*Votre\s+nouveau\s+solde\s+est\s+de\s*:\s*([\d\s.,]+)\s*(?:DA|DZD))?/i;
+const ALG_POSTE_VIREMENT_REGEX = /Virement(?:\s+(?:re[cç]u|CCP|de\s+salaire))?\s+de\s+[+-]?([\d\s.,]+)\s*(?:DA|DZD)(?:[\s\S]*?nouveau\s+solde\s+est\s+de\s*:\s*([\d\s.,]+)\s*(?:DA|DZD))?/i;
 
 const ALG_POSTE_SAMPLES = {
   credit: 'Cher client, votre Compte est Crédité de 160082.99 DA. Votre nouveau solde est de : 230337.11 DA.',
+  small_credit: 'Cher client, votre Compte est Crédité de 5000.00 DA. Votre nouveau solde est de : 235337.11 DA.',
   debit: 'Cher client, votre Compte est Débité de -50000.00 DA. Votre nouveau solde est de : 195337.11 DA.',
   otp: 'Cher client, votre code OTP ALG Poste est 482910. Ne le partagez avec personne.'
 };
@@ -23202,6 +23786,10 @@ function hasNativeAlgPosteSmsBridge() {
     window.MasroufiNative &&
     typeof window.MasroufiNative.getAlgPosteSmsConfig === 'function'
   );
+}
+
+function hasValidAlgPosteBalance(item) {
+  return !!(item && item.newBalance !== null && item.newBalance !== undefined && Number.isFinite(Number(item.newBalance)) && Number(item.newBalance) >= 0);
 }
 
 function fmtAlgPosteDzd(amount) {
@@ -23221,7 +23809,7 @@ function isAlgPosteSender(sender) {
 
 function parseAlgPosteNumber(raw) {
   if (raw === null || raw === undefined) return NaN;
-  let clean = String(raw).replace(/[\s\u00A0\u202F]+/g, '').replace(/-/g, '').trim();
+  let clean = String(raw).replace(/[\s\u00A0\u202F]+/g, '').replace(/[+-]/g, '').trim();
   if (!clean) return NaN;
   const lastComma = clean.lastIndexOf(',');
   const lastDot = clean.lastIndexOf('.');
@@ -23246,7 +23834,8 @@ function parseAlgPosteNumber(raw) {
 
 function computeAlgPosteDedupHash(type, amount, newBalance) {
   const normAmt = Math.round(Math.abs(Number(amount) || 0) * 100) / 100;
-  const normBal = Math.round((Number(newBalance) || 0) * 100) / 100;
+  const hasBal = newBalance !== null && newBalance !== undefined && Number.isFinite(Number(newBalance)) && Number(newBalance) >= 0;
+  const normBal = hasBal ? (Math.round(Number(newBalance) * 100) / 100) : -1;
   const key = `${String(type || '').toUpperCase()}|${normAmt.toFixed(2)}|${normBal.toFixed(2)}`;
   let h1 = 0x811c9dc5;
   let h2 = 0x9e3779b9;
@@ -23265,17 +23854,34 @@ function parseAlgPosteSmsBody(sender, body, timestampMs = Date.now()) {
   const text = String(body || '').trim();
   if (!text) return null;
 
+  let type = '';
+  let amount = NaN;
+  let newBalance = null;
+
   const match = text.match(ALG_POSTE_SMS_REGEX);
-  if (!match) {
-    // Silently ignore OTP / verification codes / awareness messages
-    return null;
+  if (match) {
+    const kindRaw = String(match[1] || '').trim().toLowerCase();
+    type = kindRaw.startsWith('cr') ? 'CREDIT' : 'DEBIT';
+    amount = Math.abs(parseAlgPosteNumber(match[2]));
+    if (match[3]) {
+      const parsedBal = parseAlgPosteNumber(match[3]);
+      if (Number.isFinite(parsedBal) && parsedBal >= 0) newBalance = parsedBal;
+    }
+  } else {
+    const virMatch = text.match(ALG_POSTE_VIREMENT_REGEX);
+    if (!virMatch) {
+      // Silently ignore OTP / verification codes / awareness messages
+      return null;
+    }
+    type = 'CREDIT';
+    amount = Math.abs(parseAlgPosteNumber(virMatch[1]));
+    if (virMatch[2]) {
+      const parsedBal = parseAlgPosteNumber(virMatch[2]);
+      if (Number.isFinite(parsedBal) && parsedBal >= 0) newBalance = parsedBal;
+    }
   }
 
-  const kindRaw = String(match[1] || '').trim().toLowerCase();
-  const type = kindRaw.startsWith('cr') ? 'CREDIT' : 'DEBIT';
-  const amount = Math.abs(parseAlgPosteNumber(match[2]));
-  const newBalance = parseAlgPosteNumber(match[3]);
-  if (!Number.isFinite(amount) || amount <= 0 || !Number.isFinite(newBalance)) {
+  if (!Number.isFinite(amount) || amount <= 0) {
     return null;
   }
 
@@ -23295,6 +23901,246 @@ function parseAlgPosteSmsBody(sender, body, timestampMs = Date.now()) {
     dedupHash,
     status: 'pending'
   };
+}
+
+function parseLocalYmdToDate(ymdStr) {
+  const m = normalizeYMD(ymdStr).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return null;
+  return new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10));
+}
+
+function analyzeAlgPosteCreditCandidate(item, targetState = null, nowDate = new Date()) {
+  const st = targetState || (typeof state !== 'undefined' ? state : null);
+  const startDay = normalizeCycleStartDay(st && st.settings ? st.settings.cycleStartDay : 1);
+  const currentCycle = getFinancialCycle(nowDate, 0, startDay);
+  const currIncomeInfo = resolveCycleIncomeInfo(currentCycle, st, nowDate);
+  const currCycleAmount = roundIncomeAmount(currIncomeInfo.amount);
+  const hasConfirmedSalaryThisCycle = !!(
+    currIncomeInfo.isSnapshot &&
+    currCycleAmount > 0 &&
+    (currIncomeInfo.source === 'sms' || currIncomeInfo.source === 'manual')
+  );
+
+  const refFromHistory = getReferenceSalaryForSafeguard(st, currentCycle.key);
+  const refSalary = refFromHistory > 0 ? refFromHistory : currCycleAmount;
+  const amount = roundIncomeAmount(item && item.amount);
+
+  const smsDateObj = (item && item.date ? parseLocalYmdToDate(item.date) : null) ||
+    new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate());
+  const daysSinceCycleStart = Math.round(
+    (Date.UTC(smsDateObj.getFullYear(), smsDateObj.getMonth(), smsDateObj.getDate()) -
+      Date.UTC(currentCycle.startDate.getFullYear(), currentCycle.startDate.getMonth(), currentCycle.startDate.getDate())) /
+      86400000
+  );
+  const isNearCycleStart = daysSinceCycleStart >= 0 && daysSinceCycleStart <= ALG_POSTE_PAYDAY_WINDOW_DAYS;
+
+  const isLikelySmallTransfer = refSalary > 0
+    ? amount < (refSalary * 0.55)
+    : amount < ALG_POSTE_MIN_FIRST_SALARY_DZD;
+  const isSalarySized = refSalary > 0
+    ? (amount >= refSalary * 0.60 && amount <= refSalary * 1.80)
+    : (amount >= ALG_POSTE_MIN_FIRST_SALARY_DZD);
+
+  const autoFillEnabled = !(st && st.settings && st.settings.algPosteSms && st.settings.algPosteSms.autoFillSalary === false);
+  const canAutoFill = !!(
+    autoFillEnabled &&
+    item &&
+    item.type === 'CREDIT' &&
+    amount > 0 &&
+    isNearCycleStart &&
+    !hasConfirmedSalaryThisCycle &&
+    !isLikelySmallTransfer &&
+    isSalarySized
+  );
+
+  let recommendation = 'extra_income';
+  let reasonCode = 'general_transfer';
+  let reasonText = 'اختر ما إذا كان هذا الإيداع هو راتب الدورة الحالية أو مدخولاً إضافياً في CCP.';
+
+  if (isLikelySmallTransfer) {
+    recommendation = 'extra_income';
+    reasonCode = 'small_transfer';
+    reasonText = refSalary > 0
+      ? `حماية الشهرية: المبلغ (${fmtAlgPosteDzd(amount)}) صغير مقارنة بمدخولك المعتاد (${fmt(refSalary)}) — يُنصح بإضافته كمدخول إضافي حتى لا يستبدل شهريتك.`
+      : `حماية الشهرية: المبلغ (${fmtAlgPosteDzd(amount)}) يبدو كتحويل صغير — يُنصح بتسجيله كمدخول إضافي في CCP.`;
+  } else if (hasConfirmedSalaryThisCycle) {
+    recommendation = 'extra_income';
+    reasonCode = 'salary_already_set';
+    reasonText = `حماية الشهرية: مدخول الدورة الحالية (${currentCycle.label}) مسجّل مسبقاً (${fmt(currCycleAmount)}) — يُنصح بإضافة هذا الإيداع كمدخول إضافي في CCP.`;
+  } else if (isNearCycleStart && isSalarySized) {
+    recommendation = 'salary_candidate';
+    reasonCode = 'payday_salary_match';
+    reasonText = `وصل هذا الإيداع قرب بداية الدورة (${currentCycle.label}) وبحجم راتب شهري — يُنصح بتسجيله كمدخول للدورة الحالية فقط (الدورات السابقة تبقى محفوظة).`;
+  } else if (isSalarySized) {
+    recommendation = 'salary_candidate';
+    reasonCode = 'salary_sized_unconfirmed';
+    reasonText = `لم يتم تأكيد راتب الدورة الحالية (${currentCycle.label}) بعد — يمكنك تسجيل هذا الإيداع كمدخول للدورة الحالية أو كمدخول إضافي.`;
+  }
+
+  return {
+    currentCycle,
+    currIncomeInfo,
+    currCycleAmount,
+    hasConfirmedSalaryThisCycle,
+    refSalary,
+    amount,
+    daysSinceCycleStart,
+    isNearCycleStart,
+    isLikelySmallTransfer,
+    isSalarySized,
+    autoFillEnabled,
+    canAutoFill,
+    recommendation,
+    needsReplaceConfirm: isLikelySmallTransfer || hasConfirmedSalaryThisCycle,
+    reasonCode,
+    reasonText
+  };
+}
+
+function loadAlgPosteAutoSalaryBanner() {
+  try {
+    const raw = localStorage.getItem(ALG_POSTE_AUTO_SALARY_BANNER_KEY);
+    if (!raw) return null;
+    const obj = JSON.parse(raw);
+    if (!obj || typeof obj !== 'object' || !obj.cycleKey || !(Number(obj.amount) > 0)) return null;
+    return obj;
+  } catch (e) {
+    return null;
+  }
+}
+
+function saveAlgPosteAutoSalaryBanner(record) {
+  try {
+    if (!record) {
+      localStorage.removeItem(ALG_POSTE_AUTO_SALARY_BANNER_KEY);
+    } else {
+      localStorage.setItem(ALG_POSTE_AUTO_SALARY_BANNER_KEY, JSON.stringify(record));
+    }
+  } catch (e) {}
+}
+
+function maybeAutoApplyAlgPosteCreditSalary(item, targetState = null, nowDate = new Date()) {
+  const st = targetState || (typeof state !== 'undefined' ? state : null);
+  if (!st || !item || item.type !== 'CREDIT' || !item.id) {
+    return { autoApplied: false, analysis: null };
+  }
+  const analysis = analyzeAlgPosteCreditCandidate(item, st, nowDate);
+  if (!analysis.canAutoFill) {
+    return { autoApplied: false, analysis };
+  }
+
+  const targetCycle = analysis.currentCycle;
+  const prevSnapshot = (st.cycleIncomes && st.cycleIncomes[targetCycle.key])
+    ? { ...st.cycleIncomes[targetCycle.key] }
+    : null;
+  const prevDefaultIncome = roundIncomeAmount(st.settings ? st.settings.monthlyIncome : 0);
+  const shouldSeedDefault = prevDefaultIncome <= 0;
+
+  setCycleIncomeSnapshot(targetCycle, item.amount, {
+    cycleStartDay: normalizeCycleStartDay(st.settings ? st.settings.cycleStartDay : 1),
+    source: 'sms',
+    smsRefId: item.id,
+    note: 'شهرية CCP (تعبئة تلقائية من بريد الجزائر)',
+    updateDefault: shouldSeedDefault
+  }, st);
+
+  if (st === state) {
+    markAlgPostePendingResolved(item.id);
+    saveAlgPosteAutoSalaryBanner({
+      smsItem: { ...item },
+      cycleKey: targetCycle.key,
+      cycleLabel: targetCycle.label,
+      amount: roundIncomeAmount(item.amount),
+      prevSnapshot,
+      prevDefaultIncome,
+      timestamp: Date.now()
+    });
+    saveState();
+    evaluateCcpReconciliation(item);
+    populateMonths();
+    renderAll();
+    showToast(`💼 تم تعبئة مدخول الدورة الحالية تلقائياً من بريد الجزائر: ${fmtAlgPosteDzd(item.amount)}`, 'ok');
+  }
+
+  return { autoApplied: true, analysis, cycle: targetCycle };
+}
+
+function renderAlgPosteAutoSalaryBanner() {
+  const el = document.getElementById('homeAlgPosteAutoSalaryBanner');
+  if (!el) return;
+  if (isKitchenMode()) {
+    el.style.display = 'none';
+    el.innerHTML = '';
+    return;
+  }
+  const rec = loadAlgPosteAutoSalaryBanner();
+  if (!rec) {
+    el.style.display = 'none';
+    el.innerHTML = '';
+    return;
+  }
+  el.style.display = 'block';
+  el.innerHTML = `
+    <div class="alg-sms-auto-banner">
+      <div style="font-weight:900;font-size:13px;color:#065f46;margin-bottom:4px;">
+        💼 تم تحديث مدخول الدورة الحالية تلقائياً من بريد الجزائر
+      </div>
+      <div style="font-size:12px;color:#047857;margin-bottom:8px;">
+        الدورة: <b>${esc(rec.cycleLabel || rec.cycleKey)}</b> • المبلغ: <b>${fmtAlgPosteDzd(rec.amount)}</b><br/>
+        <span style="font-size:11.5px;color:#065f46;">🔒 كل الدورات السابقة محفوظة ولم تتأثر.</span>
+      </div>
+      <div class="alg-sms-actions">
+        <button type="button" class="btn btn-primary btn-xs" onclick="dismissAlgPosteAutoSalaryBanner()">👍 تأكيد وإخفاء</button>
+        <button type="button" class="btn btn-outline btn-xs" onclick="revertAlgPosteAutoSalaryToExtra()">↩️ ليس الراتب — سجّله كمدخول إضافي</button>
+      </div>
+    </div>
+  `;
+}
+
+function dismissAlgPosteAutoSalaryBanner() {
+  saveAlgPosteAutoSalaryBanner(null);
+  renderAlgPosteAutoSalaryBanner();
+}
+
+function revertAlgPosteAutoSalaryToExtra() {
+  const rec = loadAlgPosteAutoSalaryBanner();
+  if (!rec) return;
+  if (!state.cycleIncomes || typeof state.cycleIncomes !== 'object') state.cycleIncomes = {};
+
+  if (rec.prevSnapshot && typeof rec.prevSnapshot === 'object') {
+    state.cycleIncomes[rec.cycleKey] = rec.prevSnapshot;
+  } else {
+    delete state.cycleIncomes[rec.cycleKey];
+  }
+  if (typeof rec.prevDefaultIncome === 'number' && Number.isFinite(rec.prevDefaultIncome)) {
+    state.settings.monthlyIncome = rec.prevDefaultIncome;
+  }
+
+  const item = rec.smsItem;
+  if (item && Number(item.amount) > 0) {
+    if (!Array.isArray(state.transactions)) state.transactions = [];
+    const exists = state.transactions.some(t => t && t.smsRefId === item.id);
+    if (!exists) {
+      state.transactions.push({
+        id: uid('tx'),
+        type: 'income',
+        amount: roundIncomeAmount(item.amount),
+        category: 'income',
+        source: 'ccp',
+        date: normalizeYMD(item.date) || getTodayStr(),
+        note: 'إيداع CCP (بريد الجزائر)',
+        smsRefId: item.id,
+        createdAt: Number(item.timestamp) || Date.now()
+      });
+    }
+  }
+
+  saveAlgPosteAutoSalaryBanner(null);
+  saveState();
+  if (item) evaluateCcpReconciliation(item);
+  populateMonths();
+  renderAll();
+  showToast('↩️ تم استرجاع مدخول الدورة وتسجيل الإيداع كمدخول إضافي في CCP', 'ok');
 }
 
 function loadPendingSmsTransactions() {
@@ -23406,9 +24252,10 @@ function getAlgPosteNativeConfigSafe() {
 
 function renderAlgPosteSmsSettingsUI() {
   const toggleEl = document.getElementById('setAlgPosteSmsEnabled');
+  const autoFillEl = document.getElementById('setAlgPosteAutoFillSalary');
   const statusEl = document.getElementById('algPosteSmsPermStatus');
   const permBtn = document.getElementById('algPosteSmsPermBtn');
-  if (!toggleEl && !statusEl) return;
+  if (!toggleEl && !statusEl && !autoFillEl) return;
 
   const cfg = getAlgPosteNativeConfigSafe();
   const isEnabled = cfg.isAndroid
@@ -23416,6 +24263,9 @@ function renderAlgPosteSmsSettingsUI() {
     : !!(state && state.settings && state.settings.algPosteSms && state.settings.algPosteSms.enabled);
 
   if (toggleEl) toggleEl.checked = isEnabled;
+  if (autoFillEl) {
+    autoFillEl.checked = !(state && state.settings && state.settings.algPosteSms && state.settings.algPosteSms.autoFillSalary === false);
+  }
 
   if (statusEl) {
     statusEl.classList.remove('ok', 'warn', 'info');
@@ -23444,11 +24294,27 @@ function renderAlgPosteSmsSettingsUI() {
   if (typeof updateSettingsListMeta === 'function') updateSettingsListMeta();
 }
 
+function onAlgPosteAutoFillToggleChange() {
+  if (isKitchenMode()) return;
+  const el = document.getElementById('setAlgPosteAutoFillSalary');
+  const wantAuto = !!(el && el.checked);
+  const prev = state.settings.algPosteSms || {};
+  state.settings.algPosteSms = { ...prev, autoFillSalary: wantAuto };
+  saveState();
+  showToast(
+    wantAuto
+      ? '✅ تم تفعيل التعبئة التلقائية لراتب الدورة الحالية (مع الحماية الذكية)'
+      : 'ℹ️ تم إيقاف التعبئة التلقائية — سيطلب التطبيق تأكيدك عند كل إيداع',
+    wantAuto ? 'ok' : ''
+  );
+}
+
 function onAlgPosteSmsToggleChange() {
   if (isKitchenMode()) return;
   const toggleEl = document.getElementById('setAlgPosteSmsEnabled');
   const wantEnabled = !!(toggleEl && toggleEl.checked);
-  state.settings.algPosteSms = { enabled: wantEnabled };
+  const prev = state.settings.algPosteSms || {};
+  state.settings.algPosteSms = { ...prev, enabled: wantEnabled };
 
   if (hasNativeAlgPosteSmsBridge()) {
     try {
@@ -23496,8 +24362,9 @@ window.__onMasroufiSmsPermissionsResult = function (jsonStr) {
 
   if (algPostePermissionRequestPendingToggle) {
     algPostePermissionRequestPendingToggle = false;
+    const prev = state.settings.algPosteSms || {};
     if (!cfg.hasSmsPermission) {
-      state.settings.algPosteSms = { enabled: false };
+      state.settings.algPosteSms = { ...prev, enabled: false };
       try {
         window.MasroufiNative.setAlgPosteSmsEnabled(false);
       } catch (e) {}
@@ -23506,7 +24373,7 @@ window.__onMasroufiSmsPermissionsResult = function (jsonStr) {
       showToast('⚠️ لم يتم منح إذن قراءة الرسائل (SMS) — يرجى تفعيله من إعدادات الهاتف', 'err');
       return;
     }
-    state.settings.algPosteSms = { enabled: true };
+    state.settings.algPosteSms = { ...prev, enabled: true };
     try {
       window.MasroufiNative.setAlgPosteSmsEnabled(true);
     } catch (e) {}
@@ -23540,6 +24407,7 @@ function fillAndRunAlgPosteSample(kind) {
   if (senderEl) senderEl.value = 'ALG Poste';
   if (bodyEl) {
     if (kind === 'credit') bodyEl.value = ALG_POSTE_SAMPLES.credit;
+    else if (kind === 'small_credit') bodyEl.value = ALG_POSTE_SAMPLES.small_credit;
     else if (kind === 'debit') bodyEl.value = ALG_POSTE_SAMPLES.debit;
     else bodyEl.value = ALG_POSTE_SAMPLES.otp;
   }
@@ -23552,9 +24420,10 @@ function triggerWebPreviewNotificationForAlgPoste(tx) {
   const title = isDebit
     ? `خصم من CCP: ${fmtAlgPosteDzd(tx.amount)}`
     : `إيداع في CCP: ${fmtAlgPosteDzd(tx.amount)}`;
+  const balPart = hasValidAlgPosteBalance(tx) ? `الرصيد الجديد: ${fmtAlgPosteDzd(tx.newBalance)}` : 'رسالة بريد الجزائر';
   const body = isDebit
-    ? `الرصيد الجديد: ${fmtAlgPosteDzd(tx.newBalance)} — اختر نوع العملية من الرئيسية`
-    : `الرصيد الجديد: ${fmtAlgPosteDzd(tx.newBalance)}`;
+    ? `${balPart} — اختر نوع العملية من الرئيسية`
+    : balPart;
 
   playMasroufiBeep();
   showPushForegroundToast(title, body);
@@ -23579,11 +24448,18 @@ function runAlgPosteSmsSimulator() {
   }
 
   let outcome = null;
+  let autoSalaryResult = null;
   if (hasNativeAlgPosteSmsBridge() && typeof window.MasroufiNative.simulateAlgPosteSms === 'function') {
     try {
       const raw = window.MasroufiNative.simulateAlgPosteSms(sender, body);
       outcome = JSON.parse(raw || '{}');
       syncAlgPosteSmsFromNative();
+      if (outcome.status === 'parsed' && outcome.tx && outcome.tx.type === 'CREDIT') {
+        const autoBanner = loadAlgPosteAutoSalaryBanner();
+        if (autoBanner && autoBanner.smsItem && autoBanner.smsItem.id === outcome.tx.id) {
+          autoSalaryResult = { autoApplied: true, cycle: { label: autoBanner.cycleLabel } };
+        }
+      }
     } catch (e) {
       outcome = recordAlgPosteSmsLocal(sender, body);
     }
@@ -23591,9 +24467,13 @@ function runAlgPosteSmsSimulator() {
     outcome = recordAlgPosteSmsLocal(sender, body);
     if (outcome.status === 'parsed' && outcome.tx) {
       triggerWebPreviewNotificationForAlgPoste(outcome.tx);
+      if (outcome.tx.type === 'CREDIT') {
+        autoSalaryResult = maybeAutoApplyAlgPosteCreditSalary(outcome.tx, state);
+      }
     }
   }
 
+  renderAlgPosteAutoSalaryBanner();
   renderAlgPostePendingBanner();
 
   if (resEl) {
@@ -23601,12 +24481,20 @@ function runAlgPosteSmsSimulator() {
     if (outcome.status === 'parsed' && outcome.tx) {
       const tx = outcome.tx;
       const typeLabel = tx.type === 'CREDIT' ? '📥 إيداع (CREDIT)' : '📤 خصم (DEBIT)';
+      const balInfo = hasValidAlgPosteBalance(tx) ? ` • الرصيد الجديد: <b>${fmtAlgPosteDzd(tx.newBalance)}</b>` : '';
+      let extraLine = `<span class="muted">يمكنك تصنيفها من الإشعار أو من الشريط المعلّق في الصفحة الرئيسية.</span>`;
+      if (autoSalaryResult && autoSalaryResult.autoApplied) {
+        extraLine = `<span style="color:#065f46;font-weight:700;">💼 تمت التعبئة التلقائية كمدخول للدورة الحالية فقط (${esc(autoSalaryResult.cycle?.label || '')}) دون المساس بالدورات السابقة (مع إمكانية التراجع من الرئيسية).</span>`;
+      } else if (tx.type === 'CREDIT') {
+        const analysis = analyzeAlgPosteCreditCandidate(tx, state);
+        extraLine = `<span class="muted">${esc(analysis.reasonText)}</span>`;
+      }
       resEl.innerHTML = `<div class="alert alert-ok" style="margin:0;padding:8px 10px;">
-        <b>✅ تم تحليل الرسالة وإضافتها لقائمة الانتظار:</b><br/>
-        النوع: <b>${typeLabel}</b> • المبلغ: <b>${fmtAlgPosteDzd(tx.amount)}</b> • الرصيد الجديد: <b>${fmtAlgPosteDzd(tx.newBalance)}</b><br/>
-        <span class="muted">يمكنك تصنيفها من الإشعار أو من الشريط المعلّق في الصفحة الرئيسية.</span>
+        <b>✅ تم تحليل الرسالة بنجاح:</b><br/>
+        النوع: <b>${typeLabel}</b> • المبلغ: <b>${fmtAlgPosteDzd(tx.amount)}</b>${balInfo}<br/>
+        ${extraLine}
         <div style="margin-top:6px;">
-          <button type="button" class="btn btn-xs btn-primary" onclick="switchTab('home')">🏠 عرض في الرئيسية</button>
+          <button type="button" class="btn btn-xs btn-primary" onclick="closeSettingsSheet();switchTab('home');">🏠 عرض في الرئيسية</button>
         </div>
       </div>`;
     } else if (outcome.status === 'duplicate') {
@@ -23681,7 +24569,8 @@ function openAlgPosteExpenseModal(txId) {
   const bannerEl = document.getElementById('txAlgPosteBanner');
   if (bannerEl) {
     bannerEl.style.display = 'block';
-    bannerEl.innerHTML = `📮 <b>خصم بريد الجزائر:</b> ${fmtAlgPosteDzd(item.amount)} • الرصيد الجديد: <b>${fmtAlgPosteDzd(item.newBalance)}</b><br/><span style="font-size:11.5px;">اختر نوع المصروف (عائلة، فواتير، سكن...) — يُخصم من CCP فقط ولا يُضاف للجيب.</span>`;
+    const balTxt = hasValidAlgPosteBalance(item) ? ` • الرصيد الجديد: <b>${fmtAlgPosteDzd(item.newBalance)}</b>` : '';
+    bannerEl.innerHTML = `📮 <b>خصم بريد الجزائر:</b> ${fmtAlgPosteDzd(item.amount)}${balTxt}<br/><span style="font-size:11.5px;">اختر نوع المصروف (عائلة، فواتير، سكن...) — يُخصم من CCP فقط ولا يُضاف للجيب.</span>`;
   }
 
   document.getElementById('txAmount').value = String(item.amount);
@@ -23706,26 +24595,97 @@ function openAlgPosteCreditModal(txId) {
     return;
   }
   activeAlgPosteCreditTxId = item.id;
+  const analysis = analyzeAlgPosteCreditCandidate(item, state);
   const summaryEl = document.getElementById('algPosteCreditSummary');
+  const safeguardEl = document.getElementById('algPosteCreditSafeguardBox');
   const noteEl = document.getElementById('algPosteCreditNote');
+  const asDefaultEl = document.getElementById('algPosteCreditAsDefault');
+  const salaryBtn = document.getElementById('algPosteCreditSalaryBtn');
+  const extraBtn = document.getElementById('algPosteCreditExtraBtn');
+  const actionsWrap = document.getElementById('algPosteCreditActionsWrap');
+
   if (noteEl) noteEl.value = '';
+  if (asDefaultEl) {
+    asDefaultEl.checked = analysis.recommendation === 'salary_candidate' && (Number(state.settings.monthlyIncome) || 0) <= 0;
+  }
+
   if (summaryEl) {
-    const currSalary = Number(state.settings && state.settings.monthlyIncome) || 0;
+    const balTxt = hasValidAlgPosteBalance(item)
+      ? `الرصيد الجديد في الرسالة: <b>${fmtAlgPosteDzd(item.newBalance)}</b> • `
+      : '';
     summaryEl.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
         <span style="font-size:12.5px;font-weight:800;color:#065f46;">📥 مبلغ الإيداع في CCP</span>
         <b style="font-size:16px;color:#059669;">+${fmtAlgPosteDzd(item.amount)}</b>
       </div>
       <div class="muted" style="font-size:12px;">
-        الرصيد الجديد في الرسالة: <b>${fmtAlgPosteDzd(item.newBalance)}</b> • التاريخ: ${esc(item.date || getTodayStr())}
+        ${balTxt}التاريخ: ${esc(item.date || getTodayStr())}
       </div>
       <div class="muted" style="font-size:11.5px;margin-top:5px;">
-        المدخول الشهري الصافي الحالي في الإعدادات: <b>${fmt(currSalary)}</b>
+        مدخول الدورة الحالية <b>(${esc(analysis.currentCycle.label)})</b>: <b>${fmt(analysis.currCycleAmount)}</b>
+        <span style="opacity:0.85;">(${esc(getIncomeSourceLabel(analysis.currIncomeInfo.source))})</span>
       </div>
     `;
   }
+
+  if (safeguardEl) {
+    const isSalaryRec = analysis.recommendation === 'salary_candidate';
+    safeguardEl.style.display = 'block';
+    safeguardEl.className = `alg-sms-safeguard-box ${isSalaryRec ? 'salary' : 'extra'}`;
+    safeguardEl.innerHTML = `${isSalaryRec ? '💼' : '🛡️'} <b>${isSalaryRec ? 'اقتراح ذكي:' : 'حماية ذكية للشهرية:'}</b> ${esc(analysis.reasonText)}`;
+  }
+
+  if (salaryBtn && extraBtn) {
+    const isExtraRec = analysis.recommendation === 'extra_income';
+    salaryBtn.textContent = analysis.hasConfirmedSalaryThisCycle
+      ? `💼 استبدال مدخول الدورة الحالية فقط (${analysis.currentCycle.label})`
+      : `💼 تسجيله كـ مدخول الدورة الحالية فقط (${analysis.currentCycle.label})`;
+    extraBtn.textContent = '💵 إضافته كـ مدخول إضافي في حساب CCP (الموصى به للتحويلات)';
+    if (!isExtraRec) {
+      extraBtn.textContent = '💵 إضافته كـ مدخول إضافي في حساب CCP';
+    }
+    salaryBtn.classList.toggle('btn-primary', !isExtraRec);
+    salaryBtn.classList.toggle('btn-outline', isExtraRec);
+    extraBtn.classList.toggle('btn-primary', isExtraRec);
+    extraBtn.classList.toggle('btn-outline', !isExtraRec);
+    if (actionsWrap) {
+      if (isExtraRec) {
+        actionsWrap.insertBefore(extraBtn, salaryBtn);
+      } else {
+        actionsWrap.insertBefore(salaryBtn, extraBtn);
+      }
+    }
+  }
+
   const modal = document.getElementById('algPosteCreditModal');
   if (modal) modal.classList.add('open');
+}
+
+function quickApplyAlgPosteCreditExtra(txId) {
+  const pending = loadPendingSmsTransactions();
+  const item = pending.find(x => x.id === txId);
+  if (!item) return;
+  if (!Array.isArray(state.transactions)) state.transactions = [];
+  const exists = state.transactions.some(t => t && t.smsRefId === item.id);
+  if (!exists) {
+    state.transactions.push({
+      id: uid('tx'),
+      type: 'income',
+      amount: roundIncomeAmount(item.amount),
+      category: 'income',
+      source: 'ccp',
+      date: normalizeYMD(item.date) || getTodayStr(),
+      note: 'إيداع CCP (بريد الجزائر)',
+      smsRefId: item.id,
+      createdAt: Number(item.timestamp) || Date.now()
+    });
+  }
+  markAlgPostePendingResolved(item.id);
+  saveState();
+  evaluateCcpReconciliation(item);
+  populateMonths();
+  renderAll();
+  showToast(`💵 تم إضافة ${fmtAlgPosteDzd(item.amount)} كمدخول إضافي في CCP دون تغيير الشهرية!`, 'ok');
 }
 
 function confirmAlgPosteCredit(mode) {
@@ -23737,9 +24697,30 @@ function confirmAlgPosteCredit(mode) {
     return;
   }
   const customNote = (document.getElementById('algPosteCreditNote')?.value || '').trim();
+  const analysis = analyzeAlgPosteCreditCandidate(item, state);
 
   if (mode === 'salary') {
-    state.settings.monthlyIncome = Math.round(Number(item.amount) * 100) / 100;
+    if (analysis.needsReplaceConfirm) {
+      const warnMsg = analysis.isLikelySmallTransfer
+        ? `⚠️ تنبيه حماية الشهرية:\nالمبلغ (${fmtAlgPosteDzd(item.amount)}) أصغر بكثير من مدخولك المعتاد (${fmt(analysis.refSalary)}).\n\nهل تريد فعلاً تعيينه كمدخول للدورة الحالية (${analysis.currentCycle.label}) بدلاً من إضافته كمدخول إضافي؟\n(الدورات السابقة لن تتأثر)`
+        : `⚠️ مدخول الدورة الحالية (${analysis.currentCycle.label}) مسجّل مسبقاً بـ ${fmt(analysis.currCycleAmount)}.\n\nهل تريد فعلاً استبداله بـ ${fmtAlgPosteDzd(item.amount)} لهذه الدورة فقط؟\n(الدورات السابقة لن تتأثر)`;
+      if (typeof confirm === 'function' && !confirm(warnMsg)) {
+        return;
+      }
+    }
+
+    const asDefaultEl = document.getElementById('algPosteCreditAsDefault');
+    const updateDefault = asDefaultEl ? !!asDefaultEl.checked : false;
+    const startDay = getCycleStartDay();
+    const targetCycle = getFinancialCycle(new Date(), 0, startDay);
+    setCycleIncomeSnapshot(targetCycle, item.amount, {
+      cycleStartDay: startDay,
+      source: 'sms',
+      smsRefId: item.id,
+      note: customNote || 'شهرية CCP (بريد الجزائر)',
+      updateDefault
+    }, state);
+    saveAlgPosteAutoSalaryBanner(null);
   } else {
     if (!Array.isArray(state.transactions)) state.transactions = [];
     const exists = state.transactions.some(t => t && t.smsRefId === item.id);
@@ -23747,7 +24728,7 @@ function confirmAlgPosteCredit(mode) {
       state.transactions.push({
         id: uid('tx'),
         type: 'income',
-        amount: Math.round(Number(item.amount) * 100) / 100,
+        amount: roundIncomeAmount(item.amount),
         category: 'income',
         source: 'ccp',
         date: normalizeYMD(item.date) || getTodayStr(),
@@ -23766,7 +24747,7 @@ function confirmAlgPosteCredit(mode) {
   renderAll();
   showToast(
     mode === 'salary'
-      ? `💼 تم تحديث المدخول الشهري الصافي إلى ${fmtAlgPosteDzd(item.amount)}!`
+      ? `💼 تم تحديث مدخول الدورة الحالية (${analysis.currentCycle.label}) إلى ${fmtAlgPosteDzd(item.amount)} (الدورات السابقة محفوظة)!`
       : `💵 تم إضافة ${fmtAlgPosteDzd(item.amount)} إلى رصيد CCP كمدخول إضافي!`,
     'ok'
   );
@@ -23803,6 +24784,29 @@ function renderAlgPostePendingBanner() {
       ${pending.map(item => {
         const safeId = esc(item.id).replace(/'/g, '&#39;');
         const isDebit = item.type === 'DEBIT';
+        const balHtml = hasValidAlgPosteBalance(item)
+          ? `<div class="alg-sms-meta">الرصيد الجديد في الرسالة: <b>${fmtAlgPosteDzd(item.newBalance)}</b></div>`
+          : '';
+        let creditPillHtml = '';
+        let creditActionsHtml = '';
+        if (!isDebit) {
+          const analysis = analyzeAlgPosteCreditCandidate(item, state);
+          if (analysis.recommendation === 'salary_candidate') {
+            creditPillHtml = `<div class="alg-sms-safeguard-pill salary">💼 يُرجّح أنه شهرية الدورة الحالية (${esc(analysis.currentCycle.label)})</div>`;
+            creditActionsHtml = `
+              <button type="button" class="btn btn-primary btn-xs" onclick="openAlgPosteCreditModal('${safeId}')">💼 تسجيل كشهرية الدورة</button>
+              <button type="button" class="btn btn-outline btn-xs" onclick="quickApplyAlgPosteCreditExtra('${safeId}')">💵 مدخول إضافي</button>
+              <button type="button" class="btn btn-soft btn-xs" onclick="ignoreAlgPostePending('${safeId}')">تجاهل</button>
+            `;
+          } else {
+            creditPillHtml = `<div class="alg-sms-safeguard-pill extra">🛡️ حماية الشهرية: تحويل جانبي محتمل — لن يستبدل راتبك</div>`;
+            creditActionsHtml = `
+              <button type="button" class="btn btn-primary btn-xs" onclick="quickApplyAlgPosteCreditExtra('${safeId}')">💵 إضافة كمدخول إضافي</button>
+              <button type="button" class="btn btn-outline btn-xs" onclick="openAlgPosteCreditModal('${safeId}')">⚙️ خيارات</button>
+              <button type="button" class="btn btn-soft btn-xs" onclick="ignoreAlgPostePending('${safeId}')">تجاهل</button>
+            `;
+          }
+        }
         return `
           <div class="alg-sms-item">
             <div class="alg-sms-item-top">
@@ -23811,16 +24815,14 @@ function renderAlgPostePendingBanner() {
               </span>
               <span class="muted" style="font-size:11px;">${esc(item.date || '')}</span>
             </div>
-            <div class="alg-sms-meta">الرصيد الجديد في الرسالة: <b>${fmtAlgPosteDzd(item.newBalance)}</b></div>
+            ${balHtml}
+            ${creditPillHtml}
             <div class="alg-sms-actions">
               ${isDebit ? `
                 <button type="button" class="btn btn-primary btn-xs" onclick="resolveAlgPosteDebitToPocket('${safeId}')">💵 سحب للجيب</button>
                 <button type="button" class="btn btn-outline btn-xs" onclick="openAlgPosteExpenseModal('${safeId}')">🧾 مصروف / تحويل</button>
                 <button type="button" class="btn btn-soft btn-xs" onclick="ignoreAlgPostePending('${safeId}')">تجاهل</button>
-              ` : `
-                <button type="button" class="btn btn-primary btn-xs" onclick="openAlgPosteCreditModal('${safeId}')">✅ إضافة للـ CCP</button>
-                <button type="button" class="btn btn-soft btn-xs" onclick="ignoreAlgPostePending('${safeId}')">تجاهل</button>
-              `}
+              ` : creditActionsHtml}
             </div>
           </div>
         `;
@@ -23834,7 +24836,7 @@ function loadCcpReconciliationOffer() {
     const raw = localStorage.getItem(ALG_POSTE_RECONCILE_STORAGE_KEY);
     if (!raw) return null;
     const obj = JSON.parse(raw);
-    if (!obj || typeof obj !== 'object' || !Number.isFinite(Number(obj.smsNewBalance))) return null;
+    if (!obj || typeof obj !== 'object' || !Number.isFinite(Number(obj.smsNewBalance)) || Number(obj.smsNewBalance) < 0) return null;
     return obj;
   } catch (e) {
     return null;
@@ -23852,7 +24854,7 @@ function saveCcpReconciliationOffer(offer) {
 }
 
 function evaluateCcpReconciliation(resolvedItem) {
-  if (!resolvedItem || !Number.isFinite(Number(resolvedItem.newBalance))) return;
+  if (!hasValidAlgPosteBalance(resolvedItem)) return;
   const currentCycle = getFinancialCycle(new Date(), 0, getCycleStartDay());
   const bal = computeCycleBalances(currentCycle, null, state);
   const smsBal = Math.round(Number(resolvedItem.newBalance) * 100) / 100;
@@ -23986,6 +24988,7 @@ function dismissCcpReconciliation() {
 function syncAlgPosteSmsFromNative() {
   if (isKitchenMode()) return;
   if (!hasNativeAlgPosteSmsBridge() || typeof window.MasroufiNative.getAlgPosteSmsSyncBundle !== 'function') {
+    renderAlgPosteAutoSalaryBanner();
     renderAlgPostePendingBanner();
     renderCcpReconciliationBanner();
     return;
@@ -23999,9 +25002,10 @@ function syncAlgPosteSmsFromNative() {
   }
   if (!bundle || typeof bundle !== 'object') return;
 
-  // Keep enabled flag synced
+  // Keep enabled flag synced while preserving autoFillSalary preference
   if (typeof bundle.enabled === 'boolean') {
-    state.settings.algPosteSms = { enabled: bundle.enabled };
+    const prev = state.settings.algPosteSms || {};
+    state.settings.algPosteSms = { ...prev, enabled: bundle.enabled };
   }
 
   // 1. Apply background actions executed from Android notification buttons while app was closed/backgrounded
@@ -24038,24 +25042,39 @@ function syncAlgPosteSmsFromNative() {
   const localIds = new Set(localPending.map(x => x.id));
   const alreadyRecordedIds = new Set([
     ...(state.withdrawals || []).map(w => w && w.smsRefId).filter(Boolean),
-    ...(state.transactions || []).map(t => t && t.smsRefId).filter(Boolean)
+    ...(state.transactions || []).map(t => t && t.smsRefId).filter(Boolean),
+    ...Object.values(state.cycleIncomes || {}).map(ci => ci && ci.smsRefId).filter(Boolean)
   ]);
 
   let merged = localPending.filter(x => !resolvedIdSet.has(x.id) && !alreadyRecordedIds.has(x.id));
+  const newlyAddedCredits = [];
   nativePending.forEach(item => {
     if (!item || !item.id) return;
     if (resolvedIdSet.has(item.id) || alreadyRecordedIds.has(item.id) || localIds.has(item.id)) return;
     merged.unshift(item);
     localIds.add(item.id);
+    if (item.type === 'CREDIT') newlyAddedCredits.push(item);
   });
   savePendingSmsTransactions(merged);
 
+  // 2b. Evaluate smart salary auto-fill ONLY for newly arrived credit SMS (if user didn't explicitly tap OPEN_CREDIT)
+  const openIntent = bundle.openIntent && typeof bundle.openIntent === 'object' ? bundle.openIntent : null;
+  if (newlyAddedCredits.length) {
+    newlyAddedCredits.forEach(creditItem => {
+      if (openIntent && openIntent.action === 'OPEN_CREDIT' && openIntent.txId === creditItem.id) {
+        // User tapped the notification directly -> let the modal open so they see & confirm directly
+        return;
+      }
+      maybeAutoApplyAlgPosteCreditSalary(creditItem, state);
+    });
+  }
+
+  renderAlgPosteAutoSalaryBanner();
   renderAlgPostePendingBanner();
   renderCcpReconciliationBanner();
   renderAlgPosteSmsSettingsUI();
 
   // 3. Handle notification action tap deep-links (OPEN_EXPENSE / OPEN_CREDIT / OPEN_PENDING)
-  const openIntent = bundle.openIntent && typeof bundle.openIntent === 'object' ? bundle.openIntent : null;
   if (openIntent && openIntent.txId) {
     if (typeof window.MasroufiNative.clearAlgPosteOpenIntent === 'function') {
       try {
@@ -24236,10 +25255,11 @@ function updateSettingsListMeta() {
 
   const budgetSub = document.getElementById('settingsSub-budget');
   if (budgetSub) {
-    const inc = Number(s.monthlyIncome) || 0;
     const day = getCycleStartDay();
+    const currInfo = getCurrentCycleIncomeInfo(state, day);
+    const inc = Number(currInfo && currInfo.amount) || 0;
     budgetSub.textContent = inc > 0
-      ? `المدخول: ${fmt(inc)} • بداية الشهر: يوم ${day}`
+      ? `مدخول الدورة: ${fmt(inc)} • بداية الشهر: يوم ${day}`
       : `لم يُحدد المدخول • بداية الشهر: يوم ${day}`;
   }
 

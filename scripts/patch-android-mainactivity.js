@@ -72,7 +72,11 @@ public final class AlgPosteSmsParser {
 
     // Exact case-insensitive regex for ALG Poste Credit/Debit notifications (local only, no AI)
     private static final Pattern TX_PATTERN = Pattern.compile(
-            "Compte\\\\s+est\\\\s+(Cr[e\\\\u00e9\\\\u00c9]dit[e\\\\u00e9\\\\u00c9]|D[e\\\\u00e9\\\\u00c9]bit[e\\\\u00e9\\\\u00c9])\\\\s+de\\\\s+-?([\\\\d\\\\s.,]+)\\\\s*DA\\\\.\\\\s*Votre\\\\s+nouveau\\\\s+solde\\\\s+est\\\\s+de\\\\s*:\\\\s*([\\\\d\\\\s.,]+)\\\\s*DA",
+            "Compte(?:\\\\s+CCP)?\\\\s+(?:est|a\\\\s+[e\\\\u00e9\\\\u00c9]t[e\\\\u00e9\\\\u00c9])\\\\s+(Cr[e\\\\u00e9\\\\u00c9]dit[e\\\\u00e9\\\\u00c9]|D[e\\\\u00e9\\\\u00c9]bit[e\\\\u00e9\\\\u00c9])\\\\s+(?:d['\\\\u2019]un\\\\s+virement\\\\s+)?de\\\\s+[+-]?([\\\\d\\\\s.,]+)\\\\s*(?:DA|DZD)\\\\.?(?:\\\\s*Votre\\\\s+nouveau\\\\s+solde\\\\s+est\\\\s+de\\\\s*:\\\\s*([\\\\d\\\\s.,]+)\\\\s*(?:DA|DZD))?",
+            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE
+    );
+    private static final Pattern VIREMENT_CREDIT_PATTERN = Pattern.compile(
+            "Virement(?:\\\\s+(?:re[c\\\\u00e7\\\\u00c7]u|CCP|de\\\\s+salaire))?\\\\s+de\\\\s+[+-]?([\\\\d\\\\s.,]+)\\\\s*(?:DA|DZD)(?:[\\\\s\\\\S]*?nouveau\\\\s+solde\\\\s+est\\\\s+de\\\\s*:\\\\s*([\\\\d\\\\s.,]+)\\\\s*(?:DA|DZD))?",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE
     );
 
@@ -82,7 +86,7 @@ public final class AlgPosteSmsParser {
         public final String id;
         public final String type;
         public final double amount;
-        public final double newBalance;
+        public final double newBalance; // < 0 means balance was omitted in SMS
         public final String sender;
         public final String rawBody;
         public final String date;
@@ -111,13 +115,21 @@ public final class AlgPosteSmsParser {
             this.dedupHash = dedupHash;
         }
 
+        public boolean hasBalance() {
+            return !Double.isNaN(newBalance) && newBalance >= 0.0d;
+        }
+
         public JSONObject toJson() {
             JSONObject obj = new JSONObject();
             try {
                 obj.put("id", id);
                 obj.put("type", type);
                 obj.put("amount", amount);
-                obj.put("newBalance", newBalance);
+                if (hasBalance()) {
+                    obj.put("newBalance", newBalance);
+                } else {
+                    obj.put("newBalance", JSONObject.NULL);
+                }
                 obj.put("sender", sender);
                 obj.put("rawBody", rawBody);
                 obj.put("date", date);
@@ -136,7 +148,8 @@ public final class AlgPosteSmsParser {
                 return null;
             }
             double amount = round2(Math.abs(obj.optDouble("amount", 0.0)));
-            double newBalance = round2(obj.optDouble("newBalance", 0.0));
+            double rawBal = obj.isNull("newBalance") ? -1.0d : obj.optDouble("newBalance", -1.0d);
+            double newBalance = (!Double.isNaN(rawBal) && rawBal >= 0.0d) ? round2(rawBal) : -1.0d;
             if (amount <= 0.0) return null;
             String sender = obj.optString("sender", "ALG Poste");
             String rawBody = obj.optString("rawBody", "");
@@ -156,23 +169,46 @@ public final class AlgPosteSmsParser {
         if (!isAlgPosteSender(sender)) return null;
         if (body == null || body.trim().isEmpty()) return null;
 
+        String type;
+        double amount;
+        double newBalance = -1.0d;
+
         Matcher m = TX_PATTERN.matcher(body);
-        if (!m.find()) {
-            // Silently ignore OTP / verification codes / awareness SMS
-            return null;
+        if (m.find()) {
+            String kindRaw = m.group(1);
+            String amountRaw = m.group(2);
+            String balanceRaw = m.group(3);
+            if (kindRaw == null || amountRaw == null) return null;
+
+            String kindLower = kindRaw.trim().toLowerCase(Locale.ROOT);
+            type = kindLower.startsWith("cr") ? TYPE_CREDIT : TYPE_DEBIT;
+            amount = parsePositiveAmount(amountRaw);
+            if (balanceRaw != null && !balanceRaw.trim().isEmpty()) {
+                double parsedBal = parseBalance(balanceRaw);
+                if (!Double.isNaN(parsedBal) && parsedBal >= 0.0d) {
+                    newBalance = parsedBal;
+                }
+            }
+        } else {
+            Matcher vm = VIREMENT_CREDIT_PATTERN.matcher(body);
+            if (!vm.find()) {
+                // Silently ignore OTP / verification codes / awareness SMS
+                return null;
+            }
+            String amountRaw = vm.group(1);
+            String balanceRaw = vm.group(2);
+            if (amountRaw == null) return null;
+            type = TYPE_CREDIT;
+            amount = parsePositiveAmount(amountRaw);
+            if (balanceRaw != null && !balanceRaw.trim().isEmpty()) {
+                double parsedBal = parseBalance(balanceRaw);
+                if (!Double.isNaN(parsedBal) && parsedBal >= 0.0d) {
+                    newBalance = parsedBal;
+                }
+            }
         }
 
-        String kindRaw = m.group(1);
-        String amountRaw = m.group(2);
-        String balanceRaw = m.group(3);
-        if (kindRaw == null || amountRaw == null || balanceRaw == null) return null;
-
-        String kindLower = kindRaw.trim().toLowerCase(Locale.ROOT);
-        String type = kindLower.startsWith("cr") ? TYPE_CREDIT : TYPE_DEBIT;
-
-        double amount = parsePositiveAmount(amountRaw);
-        double newBalance = parseBalance(balanceRaw);
-        if (Double.isNaN(amount) || amount <= 0.0 || Double.isNaN(newBalance)) {
+        if (Double.isNaN(amount) || amount <= 0.0) {
             return null;
         }
 
@@ -208,7 +244,7 @@ public final class AlgPosteSmsParser {
 
     private static double parseNumberString(String raw) {
         if (raw == null) return Double.NaN;
-        String clean = raw.replaceAll("[\\\\s\\\\u00A0\\\\u202F]+", "").replace("-", "").trim();
+        String clean = raw.replaceAll("[\\\\s\\\\u00A0\\\\u202F]+", "").replace("+", "").replace("-", "").trim();
         if (clean.isEmpty()) return Double.NaN;
 
         int lastComma = clean.lastIndexOf(',');
@@ -242,7 +278,8 @@ public final class AlgPosteSmsParser {
     }
 
     public static String computeDedupHash(String type, double amount, double newBalance) {
-        String key = String.format(Locale.US, "%s|%.2f|%.2f", type, round2(Math.abs(amount)), round2(newBalance));
+        double normBal = (!Double.isNaN(newBalance) && newBalance >= 0.0d) ? round2(newBalance) : -1.0d;
+        String key = String.format(Locale.US, "%s|%.2f|%.2f", type, round2(Math.abs(amount)), normBal);
         try {
             MessageDigest md = MessageDigest.getInstance("SHA-256");
             byte[] digest = md.digest(key.getBytes(StandardCharsets.UTF_8));
@@ -600,15 +637,17 @@ public final class AlgPosteNotifier {
         }
 
         String amountStr = AlgPosteSmsParser.formatAmountDzd(tx.amount);
-        String balanceStr = AlgPosteSmsParser.formatAmountDzd(tx.newBalance);
+        String balPrefix = tx.hasBalance()
+                ? ("الرصيد الجديد: " + AlgPosteSmsParser.formatAmountDzd(tx.newBalance) + " دج")
+                : "إشعار بريد الجزائر (CCP)";
         boolean isDebit = AlgPosteSmsParser.TYPE_DEBIT.equals(tx.type);
 
         String title = isDebit
                 ? ("خصم من CCP: " + amountStr + " دج")
                 : ("إيداع في CCP: " + amountStr + " دج");
         String body = isDebit
-                ? ("الرصيد الجديد: " + balanceStr + " دج — اختر نوع العملية:")
-                : ("الرصيد الجديد: " + balanceStr + " دج");
+                ? (balPrefix + " — اختر نوع العملية:")
+                : balPrefix;
 
         Intent tapIntent = new Intent(ctx, MainActivity.class);
         tapIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);

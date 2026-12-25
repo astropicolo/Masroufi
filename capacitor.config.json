@@ -4,13 +4,5 @@
   "webDir": "www",
   "server": {
     "androidScheme": "https"
-  },
-  "plugins": {
-    "SplashScreen": {
-      "backgroundColor": "#000000",
-      "launchAutoHide": true,
-      "launchShowDuration": 250,
-      "showSpinner": false
-    }
   }
 }

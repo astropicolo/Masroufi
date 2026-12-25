@@ -24,7 +24,7 @@ for p in [
 with open(path, "w", encoding="utf-8") as f:
     f.write(xml)
 EOF
-python3 -c 'import shutil; shutil.copytree("assets/android-res", "android/app/src/main/res", dirs_exist_ok=True)'
+python3 -c 'import glob, os, shutil; shutil.copytree("assets/android-res", "android/app/src/main/res", dirs_exist_ok=True); [os.remove(p) for p in glob.glob("android/app/src/main/res/drawable*/splash.png")]'
 npx cap sync android
 node scripts/patch-android-mainactivity.js
 cd android

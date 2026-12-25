@@ -1,11 +1,10 @@
-const CACHE_NAME = 'masroufi-v2.16.8';
+const CACHE_NAME = 'masroufi-v2.16.9';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
-  './assets/splash-coin.mp4',
   './assets/header-coin-10da-64.png',
   './assets/header-coin-10da-96.png',
   './assets/header-coin-10da-128.png'

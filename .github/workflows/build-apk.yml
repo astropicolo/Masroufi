@@ -65,7 +65,7 @@ jobs:
 
       - name: Apply Masroufi App Icon
         run: |
-          python3 -c 'import shutil; shutil.copytree("assets/android-res", "android/app/src/main/res", dirs_exist_ok=True)'
+          python3 -c 'import glob, os, shutil; shutil.copytree("assets/android-res", "android/app/src/main/res", dirs_exist_ok=True); [os.remove(p) for p in glob.glob("android/app/src/main/res/drawable*/splash.png")]'
 
       - name: Sync Capacitor web assets and plugins
         run: npx cap sync android

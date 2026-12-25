@@ -1769,19 +1769,18 @@
     }
     .need-item-inputs .input { padding: 6px 8px; font-size: 13px; }
 
-    /* Monochrome Ligne Claire Animated Splash Overlay */
+    /* 10 DZD Coin Video Launch Splash Overlay */
     #masroufi-splash-overlay {
       position: fixed;
       inset: 0;
       z-index: 99999;
-      background: #FAFAF7;
+      background: #000000;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 24px 20px env(safe-area-inset-bottom, 20px);
+      margin: 0;
+      padding: 0;
       overflow: hidden;
-      cursor: pointer;
       user-select: none;
       -webkit-user-select: none;
       -webkit-tap-highlight-color: transparent;
@@ -1795,213 +1794,27 @@
       opacity: 0;
       pointer-events: none;
     }
-    .splash-stage {
-      position: relative;
-      width: 292px;
-      height: 274px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 10px;
-    }
-    .splash-hero-wrap {
-      position: relative;
-      z-index: 3;
-      width: 248px;
-      height: 248px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      will-change: transform;
-    }
-    #masroufi-splash-overlay.splash-playing .splash-hero-wrap {
-      animation: splashRunBounce 0.62s ease-in-out infinite;
-    }
-    .splash-hero-img {
-      width: 246px;
-      height: 246px;
-      max-width: 72vw;
-      max-height: 72vw;
-      object-fit: contain;
-      display: block;
-      pointer-events: none;
-      filter: contrast(1.04);
-    }
-    .splash-ground-shadow {
-      position: absolute;
-      bottom: 8px;
-      left: 50%;
-      width: 144px;
-      height: 14px;
-      transform: translateX(-50%);
-      border-radius: 999px;
-      background: radial-gradient(ellipse at center, rgba(31, 41, 55, 0.14) 0%, rgba(31, 41, 55, 0.04) 60%, transparent 100%);
-      z-index: 1;
-    }
-    #masroufi-splash-overlay.splash-playing .splash-ground-shadow {
-      animation: splashShadowPulse 0.62s ease-in-out infinite;
-    }
-    .splash-coin {
-      position: absolute;
-      z-index: 4;
-      pointer-events: none;
-      opacity: 0;
-      will-change: transform, opacity;
-    }
-    .splash-coin svg {
-      display: block;
+    .splash-video {
       width: 100%;
       height: 100%;
-    }
-    .splash-coin-1 { width: 24px; height: 24px; left: 48px; top: 138px; }
-    .splash-coin-2 { width: 20px; height: 20px; left: 72px; top: 148px; }
-    .splash-coin-3 { width: 22px; height: 22px; right: 56px; top: 126px; }
-    .splash-coin-4 { width: 18px; height: 18px; right: 36px; top: 164px; }
-    .splash-coin-5 { width: 16px; height: 16px; left: 26px; top: 164px; }
-
-    #masroufi-splash-overlay.splash-playing .splash-coin-1 {
-      animation: splashCoinArc1 1.45s cubic-bezier(0.22, 0.72, 0.36, 1) 0.05s infinite;
-    }
-    #masroufi-splash-overlay.splash-playing .splash-coin-2 {
-      animation: splashCoinArc2 1.55s cubic-bezier(0.22, 0.72, 0.36, 1) 0.28s infinite;
-    }
-    #masroufi-splash-overlay.splash-playing .splash-coin-3 {
-      animation: splashCoinArc3 1.4s cubic-bezier(0.22, 0.72, 0.36, 1) 0.14s infinite;
-    }
-    #masroufi-splash-overlay.splash-playing .splash-coin-4 {
-      animation: splashCoinArc4 1.6s cubic-bezier(0.22, 0.72, 0.36, 1) 0.42s infinite;
-    }
-    #masroufi-splash-overlay.splash-playing .splash-coin-5 {
-      animation: splashCoinArc5 1.5s cubic-bezier(0.22, 0.72, 0.36, 1) 0.6s infinite;
-    }
-
-    .splash-dust {
-      position: absolute;
-      z-index: 2;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      object-position: center;
+      display: block;
+      background: #000000;
+      border: 0;
+      outline: none;
       pointer-events: none;
-      opacity: 0;
-      will-change: transform, opacity;
     }
-    .splash-dust-1 { width: 34px; height: 22px; left: 20px; bottom: 34px; }
-    .splash-dust-2 { width: 26px; height: 18px; left: 46px; bottom: 20px; }
-
-    #masroufi-splash-overlay.splash-playing .splash-dust-1 {
-      animation: splashDustDrift 1.1s ease-out 0.1s infinite;
-    }
-    #masroufi-splash-overlay.splash-playing .splash-dust-2 {
-      animation: splashDustDrift 1.1s ease-out 0.55s infinite;
-    }
-
-    .splash-copy {
-      text-align: center;
-      margin-top: 2px;
-      opacity: 0;
-      transform: translateY(10px);
-    }
-    #masroufi-splash-overlay.splash-playing .splash-copy {
-      animation: splashTextFade 0.55s ease-out 0.18s forwards;
-    }
-    .splash-title {
-      margin: 0;
-      font-size: 30px;
-      font-weight: 900;
-      color: #111827;
-      letter-spacing: -0.3px;
-      line-height: 1.2;
-    }
-    .splash-subtitle {
-      margin: 6px 0 0;
-      font-size: 15.5px;
-      font-weight: 700;
-      color: #374151;
-      line-height: 1.45;
-    }
-    .splash-tap-hint {
-      position: absolute;
-      bottom: calc(18px + env(safe-area-inset-bottom, 0px));
-      left: 50%;
-      transform: translateX(-50%);
-      font-size: 11.5px;
-      font-weight: 600;
-      color: #9CA3AF;
-      white-space: nowrap;
-      opacity: 0;
-    }
-    #masroufi-splash-overlay.splash-playing .splash-tap-hint {
-      animation: splashHintFade 0.5s ease 0.75s forwards;
-    }
-
-    @keyframes splashRunBounce {
-      0%, 100% { transform: translateY(0px) rotate(-1.4deg) scale(1, 1); }
-      25%      { transform: translateY(-9px) rotate(1.8deg) scale(0.99, 1.015); }
-      50%      { transform: translateY(1px) rotate(-0.8deg) scale(1.015, 0.985); }
-      75%      { transform: translateY(-7px) rotate(1.4deg) scale(0.995, 1.01); }
-    }
-    @keyframes splashShadowPulse {
-      0%, 100% { transform: translateX(-50%) scaleX(1); opacity: 0.9; }
-      25%, 75% { transform: translateX(-50%) scaleX(0.82); opacity: 0.52; }
-      50%      { transform: translateX(-50%) scaleX(1.05); opacity: 1; }
-    }
-    @keyframes splashCoinArc1 {
-      0%   { opacity: 0; transform: translate(18px, 6px) rotate(0deg) scale(0.72); }
-      14%  { opacity: 1; }
-      48%  { opacity: 1; transform: translate(-22px, -36px) rotate(-130deg) scale(1); }
-      82%  { opacity: 0.95; transform: translate(-44px, 34px) rotate(-255deg) scale(0.94); }
-      100% { opacity: 0; transform: translate(-54px, 56px) rotate(-310deg) scale(0.75); }
-    }
-    @keyframes splashCoinArc2 {
-      0%   { opacity: 0; transform: translate(12px, 0px) rotate(0deg) scale(0.7); }
-      15%  { opacity: 1; }
-      45%  { opacity: 1; transform: translate(-18px, -24px) rotate(-110deg) scale(0.98); }
-      80%  { opacity: 0.9; transform: translate(-34px, 46px) rotate(-230deg) scale(0.9); }
-      100% { opacity: 0; transform: translate(-42px, 62px) rotate(-280deg) scale(0.7); }
-    }
-    @keyframes splashCoinArc3 {
-      0%   { opacity: 0; transform: translate(-18px, 4px) rotate(0deg) scale(0.72); }
-      16%  { opacity: 1; }
-      46%  { opacity: 1; transform: translate(20px, -34px) rotate(125deg) scale(1); }
-      82%  { opacity: 0.95; transform: translate(38px, 42px) rotate(250deg) scale(0.92); }
-      100% { opacity: 0; transform: translate(48px, 62px) rotate(310deg) scale(0.75); }
-    }
-    @keyframes splashCoinArc4 {
-      0%   { opacity: 0; transform: translate(-10px, -8px) rotate(0deg) scale(0.7); }
-      15%  { opacity: 1; }
-      50%  { opacity: 1; transform: translate(18px, -22px) rotate(140deg) scale(0.95); }
-      84%  { opacity: 0.85; transform: translate(30px, 36px) rotate(270deg) scale(0.88); }
-      100% { opacity: 0; transform: translate(38px, 50px) rotate(320deg) scale(0.7); }
-    }
-    @keyframes splashCoinArc5 {
-      0%   { opacity: 0; transform: translate(22px, -10px) rotate(0deg) scale(0.65); }
-      18%  { opacity: 1; }
-      52%  { opacity: 1; transform: translate(-12px, -30px) rotate(-145deg) scale(0.95); }
-      85%  { opacity: 0.85; transform: translate(-24px, 28px) rotate(-260deg) scale(0.85); }
-      100% { opacity: 0; transform: translate(-32px, 44px) rotate(-320deg) scale(0.68); }
-    }
-    @keyframes splashDustDrift {
-      0%   { opacity: 0; transform: translate(12px, 4px) scale(0.55); }
-      28%  { opacity: 0.72; transform: translate(-4px, -2px) scale(0.92); }
-      100% { opacity: 0; transform: translate(-28px, -12px) scale(1.22); }
-    }
-    @keyframes splashTextFade {
-      from { opacity: 0; transform: translateY(10px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes splashHintFade {
-      from { opacity: 0; }
-      to   { opacity: 0.85; }
+    .splash-video::-webkit-media-controls,
+    .splash-video::-webkit-media-controls-enclosure,
+    .splash-video::-webkit-media-controls-panel,
+    .splash-video::-webkit-media-controls-start-playback-button {
+      display: none !important;
+      -webkit-appearance: none;
     }
     @media (prefers-reduced-motion: reduce) {
-      #masroufi-splash-overlay.splash-playing .splash-hero-wrap,
-      #masroufi-splash-overlay.splash-playing .splash-ground-shadow,
-      #masroufi-splash-overlay.splash-playing .splash-coin,
-      #masroufi-splash-overlay.splash-playing .splash-dust {
-        animation: none !important;
-      }
-      #masroufi-splash-overlay.splash-playing .splash-copy {
-        opacity: 1;
-        transform: none;
-        animation: none;
-      }
       .topbar-coin-shine::before {
         animation: none !important;
         opacity: 0 !important;
@@ -2647,111 +2460,26 @@
   </style>
 </head>
 <body>
-<!-- Monochrome Ligne Claire Launch Splash Overlay -->
-<div id="masroufi-splash-overlay" role="dialog" aria-label="شاشة بداية مصروفي" onclick="dismissMasroufiSplash(true)">
-  <div class="splash-stage" aria-hidden="true">
-    <div class="splash-ground-shadow"></div>
-    <!-- Monochrome dust puffs -->
-    <span class="splash-dust splash-dust-1">
-      <svg viewBox="0 0 38 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M9 18.5C5.7 18.5 3.5 16.4 3.5 13.7C3.5 11.4 5.2 9.5 7.5 9.1C8.3 6.2 11 4.2 14.2 4.2C17.2 4.2 19.8 6 20.8 8.6C21.5 8.3 22.3 8.1 23.1 8.1C26.2 8.1 28.6 10.4 28.6 13.3C28.6 16.2 26.2 18.5 23.1 18.5H9Z" fill="#FFFFFF" stroke="#1F2937" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M29.5 12H35.5M30.5 16H34.5" stroke="#9CA3AF" stroke-width="1.4" stroke-linecap="round"/>
-      </svg>
-    </span>
-    <span class="splash-dust splash-dust-2">
-      <svg viewBox="0 0 30 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M7.5 15.5C5 15.5 3 13.8 3 11.5C3 9.5 4.5 7.9 6.5 7.6C7.3 5.4 9.5 4 12 4C14.8 4 17.1 5.9 17.6 8.5C19.8 8.7 21.5 10.3 21.5 12.2C21.5 14.1 19.9 15.5 17.8 15.5H7.5Z" fill="#F3F4F6" stroke="#6B7280" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-    </span>
-    <!-- 5 Golden Ligne Claire animated coins -->
-    <span class="splash-coin splash-coin-1">
-      <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="splashGoldGrad1" x1="4" y1="3" x2="24" y2="25" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#FFE066"/>
-            <stop offset="52%" stop-color="#F4C430"/>
-            <stop offset="100%" stop-color="#D9A31E"/>
-          </linearGradient>
-        </defs>
-        <circle cx="14" cy="14" r="11.5" fill="url(#splashGoldGrad1)" stroke="#1F2937" stroke-width="1.85"/>
-        <circle cx="14" cy="14" r="8.2" stroke="#8A6112" stroke-width="1.15" stroke-dasharray="2.5 2"/>
-        <path d="M9.4 8.7C10.9 7.3 13 6.7 15.1 7.1" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" opacity="0.82"/>
-        <path d="M11 10.6C12.2 9.6 14.2 9.3 15.8 10M11.5 17.6H16.5" stroke="#1F2937" stroke-width="1.35" stroke-linecap="round"/>
-      </svg>
-    </span>
-    <span class="splash-coin splash-coin-2">
-      <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="splashGoldGrad2" x1="4" y1="5" x2="24" y2="23" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#FFE066"/>
-            <stop offset="55%" stop-color="#F4C430"/>
-            <stop offset="100%" stop-color="#D9A31E"/>
-          </linearGradient>
-        </defs>
-        <ellipse cx="14" cy="14" rx="11" ry="9" fill="url(#splashGoldGrad2)" stroke="#1F2937" stroke-width="1.85"/>
-        <ellipse cx="14" cy="14" rx="7.6" ry="5.8" stroke="#8A6112" stroke-width="1.15"/>
-        <path d="M8.8 10.3C10.5 9.2 12.6 8.8 14.8 9" stroke="#FFFFFF" stroke-width="1.45" stroke-linecap="round" opacity="0.8"/>
-        <path d="M10.8 14H17.2" stroke="#1F2937" stroke-width="1.35" stroke-linecap="round"/>
-      </svg>
-    </span>
-    <span class="splash-coin splash-coin-3">
-      <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="splashGoldGrad3" x1="5" y1="3" x2="23" y2="25" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#FFE066"/>
-            <stop offset="50%" stop-color="#F4C430"/>
-            <stop offset="100%" stop-color="#D9A31E"/>
-          </linearGradient>
-        </defs>
-        <circle cx="14" cy="14" r="11.2" fill="url(#splashGoldGrad3)" stroke="#1F2937" stroke-width="1.85"/>
-        <circle cx="14" cy="14" r="7.8" stroke="#8A6112" stroke-width="1.15"/>
-        <path d="M9.6 8.6C11.1 7.4 13.1 6.9 15 7.3" stroke="#FFFFFF" stroke-width="1.55" stroke-linecap="round" opacity="0.82"/>
-        <path d="M14 9.5V18.5M11.2 12.2H16.8" stroke="#1F2937" stroke-width="1.35" stroke-linecap="round"/>
-      </svg>
-    </span>
-    <span class="splash-coin splash-coin-4">
-      <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="splashGoldGrad4" x1="6" y1="3" x2="22" y2="25" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#FFE066"/>
-            <stop offset="55%" stop-color="#F4C430"/>
-            <stop offset="100%" stop-color="#D9A31E"/>
-          </linearGradient>
-        </defs>
-        <ellipse cx="14" cy="14" rx="9.5" ry="11" fill="url(#splashGoldGrad4)" stroke="#1F2937" stroke-width="1.85"/>
-        <ellipse cx="14" cy="14" rx="6.2" ry="7.6" stroke="#8A6112" stroke-width="1.05"/>
-        <path d="M10.4 8.5C11.5 7.3 13 6.8 14.6 7" stroke="#FFFFFF" stroke-width="1.45" stroke-linecap="round" opacity="0.8"/>
-        <path d="M14 8.8V19.2" stroke="#1F2937" stroke-width="1.3" stroke-linecap="round"/>
-      </svg>
-    </span>
-    <span class="splash-coin splash-coin-5">
-      <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="splashGoldGrad5" x1="5" y1="4" x2="23" y2="24" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#FFE066"/>
-            <stop offset="52%" stop-color="#F4C430"/>
-            <stop offset="100%" stop-color="#D9A31E"/>
-          </linearGradient>
-        </defs>
-        <circle cx="14" cy="14" r="10.5" fill="url(#splashGoldGrad5)" stroke="#1F2937" stroke-width="1.85"/>
-        <path d="M9.6 8.8C11.2 7.6 13.3 7.3 15.1 7.8" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity="0.82"/>
-        <path d="M10.5 12C12.2 10.7 15.5 10.7 17.2 12.2" stroke="#1F2937" stroke-width="1.35" stroke-linecap="round"/>
-      </svg>
-    </span>
-    <!-- Ligne Claire running character -->
-    <div class="splash-hero-wrap">
-      <img src="assets/splash-pocket.png" alt="مصروفي" class="splash-hero-img" width="246" height="246" decoding="async" />
-    </div>
-  </div>
-  <div class="splash-copy">
-    <h1 class="splash-title">مصروفي</h1>
-    <p class="splash-subtitle">باش تحافظ على جيبك 😉</p>
-  </div>
-  <div class="splash-tap-hint">اضغط في أي مكان للمتابعة</div>
+<!-- 10 DZD Coin Video Launch Splash Overlay -->
+<div id="masroufi-splash-overlay" role="dialog" aria-label="شاشة بداية مصروفي">
+  <video
+    id="masroufi-splash-video"
+    class="splash-video"
+    src="assets/splash-coin.mp4"
+    autoplay
+    playsinline
+    webkit-playsinline
+    muted
+    preload="auto"
+    disablepictureinpicture
+    disableremoteplayback
+    aria-hidden="true"
+  ></video>
 </div>
 <script>
   (function () {
     var el = document.getElementById('masroufi-splash-overlay');
+    var vid = document.getElementById('masroufi-splash-video');
     if (!el) return;
     try {
       var alreadyShown = sessionStorage.getItem('masroufi_splash_shown') === '1';
@@ -2765,16 +2493,32 @@
       }
       if (alreadyShown || !introEnabled) {
         el.classList.add('splash-hidden');
+        if (vid) {
+          try { vid.pause(); } catch (e) {}
+          vid.removeAttribute('autoplay');
+          vid.removeAttribute('src');
+          try { vid.load(); } catch (e) {}
+        }
         return;
+      }
+      if (vid) {
+        vid.controls = false;
+        vid.loop = false;
+        vid.muted = true;
+        vid.defaultMuted = true;
+        vid.playsInline = true;
       }
       el.classList.add('splash-playing');
       // Early fail-safe anti-block timer (cleared once main splash controller takes over)
       window.__masroufiSplashEarlyFailSafe = setTimeout(function () {
         if (el && !el.classList.contains('splash-hidden')) {
           el.classList.add('splash-fade-out');
-          setTimeout(function () { el.classList.add('splash-hidden'); }, 360);
+          setTimeout(function () {
+            if (vid) { try { vid.pause(); } catch (e) {} }
+            el.classList.add('splash-hidden');
+          }, 360);
         }
-      }, 4200);
+      }, 2200);
     } catch (e) {
       el.classList.add('splash-hidden');
     }
@@ -3216,8 +2960,8 @@
           <button type="button" class="settings-row" onclick="openSettingsSheet('splash')">
             <span class="settings-row-ico ico-slate">🎬</span>
             <span class="settings-row-body">
-              <span class="settings-row-title" style="display:block;">شاشة البداية والصوت</span>
-              <span class="settings-row-sub" id="settingsSub-splash" style="display:block;">المشهد الكوميدي المتحرك عند الفتح</span>
+              <span class="settings-row-title" style="display:block;">شاشة البداية</span>
+              <span class="settings-row-sub" id="settingsSub-splash" style="display:block;">فيديو عملة 10 دج عند الفتح</span>
             </span>
             <span class="settings-row-trail">
               <span id="settingsStatus-splash" class="settings-status-pill on">مفعّل</span>
@@ -3288,8 +3032,8 @@
           <button type="button" class="settings-row" onclick="openSettingsSheet('ksplash')">
             <span class="settings-row-ico ico-slate">🎬</span>
             <span class="settings-row-body">
-              <span class="settings-row-title" style="display:block;">شاشة البداية والصوت</span>
-              <span class="settings-row-sub" id="settingsSub-ksplash" style="display:block;">المشهد الكوميدي عند الفتح</span>
+              <span class="settings-row-title" style="display:block;">شاشة البداية</span>
+              <span class="settings-row-sub" id="settingsSub-ksplash" style="display:block;">فيديو عملة 10 دج عند الفتح</span>
             </span>
             <span class="settings-row-trail">
               <span id="settingsStatus-ksplash" class="settings-status-pill on">مفعّل</span>
@@ -4545,21 +4289,14 @@
       <div id="settingsPane-splash" class="settings-sheet-pane">
       <!-- Splash Intro Settings (Local only, never synced) -->
       <div class="card">
-        <div class="card-title"><span>🎬 شاشة البداية المتحركة</span></div>
-        <div class="muted" style="margin-bottom:10px;">إعدادات محلية على هذا الهاتف فقط لمشهد البداية الكوميدي بالأبيض والأسود.</div>
-        <div class="switch-row" style="margin-bottom:10px;">
-          <div>
-            <div style="font-weight:700;font-size:13.5px;">🎬 مشهد البداية المتحرك</div>
-            <div class="muted">عرض الرسوم المتحركة مرة واحدة عند فتح التطبيق</div>
-          </div>
-          <input id="setSplashIntroEnabled" type="checkbox" class="switch" checked onchange="onSplashSettingToggleChange('admin')" />
-        </div>
+        <div class="card-title"><span>🎬 شاشة البداية</span></div>
+        <div class="muted" style="margin-bottom:10px;">إعدادات محلية على هذا الهاتف فقط لفيديو البداية (عملة 10 دج).</div>
         <div class="switch-row" style="margin-bottom:12px;">
           <div>
-            <div style="font-weight:700;font-size:13.5px;">🎵 صوت البداية الكوميدي</div>
-            <div class="muted">تشغيل المقطع الصوتي الكوميدي الخفيف مع مشهد البداية</div>
+            <div style="font-weight:700;font-size:13.5px;">🎬 عرض شاشة البداية</div>
+            <div class="muted">تشغيل فيديو عملة 10 دج مرة واحدة عند فتح التطبيق</div>
           </div>
-          <input id="setSplashSoundEnabled" type="checkbox" class="switch" checked onchange="onSplashSettingToggleChange('admin')" />
+          <input id="setSplashIntroEnabled" type="checkbox" class="switch" checked onchange="onSplashSettingToggleChange('admin')" />
         </div>
         <button type="button" class="btn btn-outline btn-sm btn-block" onclick="previewMasroufiSplash()">▶️ معاينة</button>
       </div>
@@ -4802,20 +4539,13 @@
       </div>
       <div id="settingsPane-ksplash" class="settings-sheet-pane">
       <div class="card">
-        <div class="card-title"><span>🎬 شاشة البداية المتحركة</span></div>
-        <div class="switch-row" style="margin-bottom:10px;">
-          <div>
-            <div style="font-weight:700;font-size:13px;">🎬 مشهد البداية المتحرك</div>
-            <div class="muted" style="font-size:11.5px;">عرض المشهد عند فتح التطبيق في هذا الهاتف</div>
-          </div>
-          <input id="kitchenSplashIntroEnabled" type="checkbox" class="switch" checked onchange="onSplashSettingToggleChange('kitchen')" />
-        </div>
+        <div class="card-title"><span>🎬 شاشة البداية</span></div>
         <div class="switch-row" style="margin-bottom:12px;">
           <div>
-            <div style="font-weight:700;font-size:13px;">🎵 صوت البداية الكوميدي</div>
-            <div class="muted" style="font-size:11.5px;">تشغيل الصوت الكوميدي مع شاشة البداية</div>
+            <div style="font-weight:700;font-size:13px;">🎬 عرض شاشة البداية</div>
+            <div class="muted" style="font-size:11.5px;">تشغيل فيديو عملة 10 دج عند فتح التطبيق في هذا الهاتف</div>
           </div>
-          <input id="kitchenSplashSoundEnabled" type="checkbox" class="switch" checked onchange="onSplashSettingToggleChange('kitchen')" />
+          <input id="kitchenSplashIntroEnabled" type="checkbox" class="switch" checked onchange="onSplashSettingToggleChange('kitchen')" />
         </div>
         <button type="button" class="btn btn-outline btn-sm btn-block" onclick="previewMasroufiSplash()">▶️ معاينة</button>
       </div>
@@ -5831,7 +5561,6 @@ function createFreshState() {
         enabled: false // Local only — NEVER sent in kitchen_sync
       },
       splashIntroEnabled: true,   // Local only — NEVER sent in kitchen_sync
-      splashSoundEnabled: true,   // Local only — NEVER sent in kitchen_sync
       stockVisibleCategories: ['supermarket', 'produce', 'meat'],
       stockVisibleCategoriesUpdatedAt: 0,
       categoriesUpdatedAt: 0,
@@ -6868,7 +6597,6 @@ function migrateStateObject(parsed) {
         enabled: !!parsedAlgSms.enabled
       },
       splashIntroEnabled: typeof parsedSettings.splashIntroEnabled === 'boolean' ? parsedSettings.splashIntroEnabled : true,
-      splashSoundEnabled: typeof parsedSettings.splashSoundEnabled === 'boolean' ? parsedSettings.splashSoundEnabled : true,
       stockVisibleCategories: migratedStockVisibleCategories,
       stockVisibleCategoriesUpdatedAt: Number(parsedSettings.stockVisibleCategoriesUpdatedAt) || 0,
       categoriesUpdatedAt: Number(parsedSettings.categoriesUpdatedAt) || 0,
@@ -20114,9 +19842,7 @@ function renderSettings() {
     renderAlgPosteSmsSettingsUI();
 
     const spIntroEl = document.getElementById('setSplashIntroEnabled');
-    const spSoundEl = document.getElementById('setSplashSoundEnabled');
     if (spIntroEl) spIntroEl.checked = state.settings.splashIntroEnabled !== false;
-    if (spSoundEl) spSoundEl.checked = state.settings.splashSoundEnabled !== false;
 
     const listEl = document.getElementById('settingsCatsList');
     const canDelete = state.categories.length > 1;
@@ -20186,9 +19912,7 @@ function renderSettings() {
     if (kYtKeyToggle) kYtKeyToggle.textContent = '👁️';
 
     const kSpIntroEl = document.getElementById('kitchenSplashIntroEnabled');
-    const kSpSoundEl = document.getElementById('kitchenSplashSoundEnabled');
     if (kSpIntroEl) kSpIntroEl.checked = state.settings.splashIntroEnabled !== false;
-    if (kSpSoundEl) kSpSoundEl.checked = state.settings.splashSoundEnabled !== false;
   }
   updateSyncUI();
   if (typeof updateSettingsListMeta === 'function') updateSettingsListMeta();
@@ -21671,9 +21395,7 @@ function saveAllSettings() {
     }
   }
   const spIntroEl = document.getElementById('setSplashIntroEnabled');
-  const spSoundEl = document.getElementById('setSplashSoundEnabled');
   if (spIntroEl) state.settings.splashIntroEnabled = !!spIntroEl.checked;
-  if (spSoundEl) state.settings.splashSoundEnabled = !!spSoundEl.checked;
 
   document.querySelectorAll('.cap-input').forEach(inp => {
     const cid = inp.getAttribute('data-cat-id');
@@ -23603,35 +23325,24 @@ async function resetAllData() {
 }
 
 /* =========================
-   14b. MONOCHROME LAUNCH SPLASH CONTROLLER
+   14b. 10 DZD COIN VIDEO LAUNCH SPLASH CONTROLLER
    ========================= */
 const SPLASH_SESSION_KEY = 'masroufi_splash_shown';
-const SPLASH_AUDIO_SRC = 'assets/splash-jingle.mp3';
-const SPLASH_AUDIO_VOLUME = 0.8;
-const SPLASH_AUDIO_DURATION_MS = 2534; // Exact duration of www/assets/splash-jingle.mp3
-const SPLASH_MARGIN_MS = 250;
-const SPLASH_MIN_MS = SPLASH_AUDIO_DURATION_MS;
-const SPLASH_DEFAULT_MS = SPLASH_AUDIO_DURATION_MS + SPLASH_MARGIN_MS; // ~2784ms
-const SPLASH_MAX_MS = 3400;
+const SPLASH_VIDEO_SRC = 'assets/splash-coin.mp4';
+const SPLASH_FALLBACK_MS = 2200; // Safety fallback if video fails to load or play
+const SPLASH_FADE_MS = 360;
 
-let masroufiSplashAudio = null;
-let masroufiSplashAudioCtx = null;
-let masroufiSplashAudioSource = null;
-let masroufiSplashDecodedBuf = null;
 let masroufiSplashRunToken = 0;
-let masroufiSplashCloseTimer = null;
 let masroufiSplashSafetyTimer = null;
 let masroufiSplashHideTimer = null;
 let masroufiSplashActive = false;
+let masroufiSplashDismissed = false;
+let masroufiSplashCleanupVideo = null;
 
 function clearMasroufiSplashTimers() {
   if (window.__masroufiSplashEarlyFailSafe) {
     clearTimeout(window.__masroufiSplashEarlyFailSafe);
     window.__masroufiSplashEarlyFailSafe = null;
-  }
-  if (masroufiSplashCloseTimer) {
-    clearTimeout(masroufiSplashCloseTimer);
-    masroufiSplashCloseTimer = null;
   }
   if (masroufiSplashSafetyTimer) {
     clearTimeout(masroufiSplashSafetyTimer);
@@ -23643,49 +23354,44 @@ function clearMasroufiSplashTimers() {
   }
 }
 
-function stopMasroufiSplashAudio() {
-  masroufiSplashRunToken++;
-
-  // Stop native Android MediaPlayer if present
-  try {
-    if (window.MasroufiNative && typeof window.MasroufiNative.stopSplashAudio === 'function') {
-      window.MasroufiNative.stopSplashAudio();
-    }
-  } catch (e) {}
-
-  // Stop Web Audio API source if playing
-  const src = masroufiSplashAudioSource;
-  masroufiSplashAudioSource = null;
-  if (src) {
-    try {
-      src.onended = null;
-      src.stop(0);
-      src.disconnect();
-    } catch (e) {}
+function detachMasroufiSplashVideoListeners() {
+  if (typeof masroufiSplashCleanupVideo === 'function') {
+    masroufiSplashCleanupVideo();
+    masroufiSplashCleanupVideo = null;
   }
+}
 
-  // Stop HTMLAudioElement fallback if playing
-  const audio = masroufiSplashAudio;
-  masroufiSplashAudio = null;
-  if (audio) {
+function stopMasroufiSplashVideo(releaseSource = false) {
+  const video = document.getElementById('masroufi-splash-video');
+  if (!video) return;
+  try {
+    video.pause();
+  } catch (e) {}
+  if (releaseSource) {
     try {
-      audio.onloadedmetadata = null;
-      audio.onended = null;
-      audio.onerror = null;
-      audio.pause();
-      audio.currentTime = 0;
+      video.removeAttribute('autoplay');
+      video.removeAttribute('src');
+      video.load();
     } catch (e) {}
   }
 }
 
-function dismissMasroufiSplash(immediate = false) {
+function dismissMasroufiSplash(immediate = false, releaseSource = false) {
   const overlay = document.getElementById('masroufi-splash-overlay');
+  if (!immediate && masroufiSplashDismissed) return;
+  masroufiSplashDismissed = true;
+  masroufiSplashRunToken++;
   clearMasroufiSplashTimers();
-  stopMasroufiSplashAudio();
+  detachMasroufiSplashVideoListeners();
   masroufiSplashActive = false;
-  if (!overlay || overlay.classList.contains('splash-hidden')) return;
+
+  if (!overlay || overlay.classList.contains('splash-hidden')) {
+    stopMasroufiSplashVideo(releaseSource);
+    return;
+  }
 
   if (immediate) {
+    stopMasroufiSplashVideo(releaseSource);
     overlay.classList.remove('splash-playing', 'splash-fade-out');
     overlay.classList.add('splash-hidden');
     return;
@@ -23694,9 +23400,10 @@ function dismissMasroufiSplash(immediate = false) {
   overlay.classList.add('splash-fade-out');
   masroufiSplashHideTimer = setTimeout(() => {
     masroufiSplashHideTimer = null;
+    stopMasroufiSplashVideo(releaseSource);
     overlay.classList.remove('splash-playing', 'splash-fade-out');
     overlay.classList.add('splash-hidden');
-  }, 360);
+  }, SPLASH_FADE_MS);
 }
 
 function hideNativeCapacitorSplashSafely() {
@@ -23708,119 +23415,10 @@ function hideNativeCapacitorSplashSafely() {
   } catch (e) {}
 }
 
-function playSplashWebHtmlAudioFallback(runToken, startedAt, scheduleGracefulClose) {
-  try {
-    if (runToken !== masroufiSplashRunToken || !masroufiSplashActive) return;
-    const audio = new Audio(SPLASH_AUDIO_SRC);
-    audio.preload = 'auto';
-    audio.volume = SPLASH_AUDIO_VOLUME;
-    masroufiSplashAudio = audio;
-
-    audio.onloadedmetadata = () => {
-      if (masroufiSplashAudio !== audio || runToken !== masroufiSplashRunToken || !masroufiSplashActive) return;
-      if (Number.isFinite(audio.duration) && audio.duration > 0.2) {
-        const targetTotal = Math.max(
-          SPLASH_MIN_MS,
-          Math.min(SPLASH_MAX_MS, Math.round(audio.duration * 1000) + SPLASH_MARGIN_MS)
-        );
-        const remaining = Math.max(0, targetTotal - (Date.now() - startedAt));
-        scheduleGracefulClose(remaining);
-      }
-    };
-
-    audio.onended = () => {
-      if (masroufiSplashAudio !== audio || runToken !== masroufiSplashRunToken || !masroufiSplashActive) return;
-      const elapsed = Date.now() - startedAt;
-      if (elapsed >= SPLASH_MIN_MS) {
-        scheduleGracefulClose(Math.min(SPLASH_MARGIN_MS, Math.max(0, SPLASH_MAX_MS - elapsed)));
-      } else {
-        scheduleGracefulClose(SPLASH_MIN_MS - elapsed);
-      }
-    };
-
-    audio.onerror = () => {
-      if (masroufiSplashAudio === audio) {
-        masroufiSplashAudio = null;
-      }
-    };
-
-    const playPromise = audio.play();
-    if (playPromise && typeof playPromise.catch === 'function') {
-      playPromise.catch(() => {});
-    }
-  } catch (e) {}
-}
-
-function playSplashWebAudioOrHtmlFallback(runToken, startedAt, scheduleGracefulClose) {
-  const AudioCtx = window.AudioContext || window.webkitAudioContext;
-  if (!AudioCtx || typeof fetch !== 'function' || location.protocol === 'file:') {
-    playSplashWebHtmlAudioFallback(runToken, startedAt, scheduleGracefulClose);
-    return;
-  }
-
-  (async () => {
-    try {
-      if (!masroufiSplashAudioCtx || masroufiSplashAudioCtx.state === 'closed') {
-        masroufiSplashAudioCtx = new AudioCtx();
-      }
-      const ctx = masroufiSplashAudioCtx;
-      if (ctx.state === 'suspended') {
-        await ctx.resume().catch(() => {});
-      }
-      if (runToken !== masroufiSplashRunToken || !masroufiSplashActive) return;
-
-      let buffer = masroufiSplashDecodedBuf;
-      if (!buffer) {
-        const resp = await fetch(SPLASH_AUDIO_SRC);
-        if (!resp.ok) throw new Error('Splash audio fetch failed');
-        const arrBuf = await resp.arrayBuffer();
-        if (runToken !== masroufiSplashRunToken || !masroufiSplashActive) return;
-        buffer = await ctx.decodeAudioData(arrBuf.slice(0));
-        masroufiSplashDecodedBuf = buffer;
-      }
-
-      if (runToken !== masroufiSplashRunToken || !masroufiSplashActive) return;
-      if (ctx.state !== 'running') {
-        playSplashWebHtmlAudioFallback(runToken, startedAt, scheduleGracefulClose);
-        return;
-      }
-
-      const source = ctx.createBufferSource();
-      const gain = ctx.createGain();
-      gain.gain.value = SPLASH_AUDIO_VOLUME;
-      source.buffer = buffer;
-      source.connect(gain);
-      gain.connect(ctx.destination);
-      masroufiSplashAudioSource = source;
-
-      if (Number.isFinite(buffer.duration) && buffer.duration > 0.2) {
-        const targetTotal = Math.max(
-          SPLASH_MIN_MS,
-          Math.min(SPLASH_MAX_MS, Math.round(buffer.duration * 1000) + SPLASH_MARGIN_MS)
-        );
-        const remaining = Math.max(0, targetTotal - (Date.now() - startedAt));
-        scheduleGracefulClose(remaining);
-      }
-
-      source.onended = () => {
-        if (masroufiSplashAudioSource === source) {
-          masroufiSplashAudioSource = null;
-        }
-        if (runToken !== masroufiSplashRunToken || !masroufiSplashActive) return;
-        const elapsed = Date.now() - startedAt;
-        scheduleGracefulClose(Math.min(SPLASH_MARGIN_MS, Math.max(0, SPLASH_MAX_MS - elapsed)));
-      };
-
-      source.start(0);
-    } catch (e) {
-      playSplashWebHtmlAudioFallback(runToken, startedAt, scheduleGracefulClose);
-    }
-  })();
-}
-
 function playMasroufiSplash(options = {}) {
   const isPreview = !!(options && options.preview);
   const overlay = document.getElementById('masroufi-splash-overlay');
+  const video = document.getElementById('masroufi-splash-video');
   if (!overlay) return;
 
   if (!isPreview) {
@@ -23829,7 +23427,7 @@ function playMasroufiSplash(options = {}) {
       alreadyShown = sessionStorage.getItem(SPLASH_SESSION_KEY) === '1';
     } catch (e) {}
     if (alreadyShown || state.settings.splashIntroEnabled === false) {
-      dismissMasroufiSplash(true);
+      dismissMasroufiSplash(true, true);
       hideNativeCapacitorSplashSafely();
       return;
     }
@@ -23839,46 +23437,86 @@ function playMasroufiSplash(options = {}) {
   }
 
   clearMasroufiSplashTimers();
-  stopMasroufiSplashAudio();
-  const runToken = masroufiSplashRunToken;
+  detachMasroufiSplashVideoListeners();
+  masroufiSplashDismissed = false;
+  const runToken = ++masroufiSplashRunToken;
   masroufiSplashActive = true;
 
-  // Reset & restart CSS animations cleanly (essential for preview replay)
   overlay.classList.remove('splash-hidden', 'splash-fade-out', 'splash-playing');
   void overlay.offsetWidth;
   overlay.classList.add('splash-playing');
   hideNativeCapacitorSplashSafely();
 
-  const startedAt = Date.now();
-  const scheduleGracefulClose = (delayMs) => {
-    if (masroufiSplashCloseTimer) clearTimeout(masroufiSplashCloseTimer);
-    const bounded = Math.max(0, Math.min(SPLASH_MAX_MS, delayMs));
-    masroufiSplashCloseTimer = setTimeout(() => {
-      dismissMasroufiSplash(false);
-    }, bounded);
+  // Safety fallback timer so the dashboard always loads even if video playback fails or stalls
+  masroufiSplashSafetyTimer = setTimeout(() => {
+    if (runToken === masroufiSplashRunToken && masroufiSplashActive) {
+      dismissMasroufiSplash(false, false);
+    }
+  }, SPLASH_FALLBACK_MS);
+
+  if (!video) {
+    dismissMasroufiSplash(false, false);
+    return;
+  }
+
+  video.controls = false;
+  video.loop = false;
+  video.muted = true;
+  video.defaultMuted = true;
+  video.playsInline = true;
+  video.setAttribute('playsinline', '');
+  video.setAttribute('webkit-playsinline', '');
+  video.setAttribute('muted', '');
+  video.setAttribute('autoplay', '');
+
+  const finish = () => {
+    if (runToken !== masroufiSplashRunToken || !masroufiSplashActive) return;
+    dismissMasroufiSplash(false, false);
   };
 
-  // Calibrated to actual splash-jingle.mp3 duration (~2.53s) + 250ms margin, with guaranteed anti-block cap
-  scheduleGracefulClose(SPLASH_DEFAULT_MS);
-  masroufiSplashSafetyTimer = setTimeout(() => {
-    dismissMasroufiSplash(false);
-  }, SPLASH_MAX_MS);
+  video.addEventListener('ended', finish, { once: true });
+  video.addEventListener('error', finish, { once: true });
+  masroufiSplashCleanupVideo = () => {
+    video.removeEventListener('ended', finish);
+    video.removeEventListener('error', finish);
+  };
 
-  if (state.settings.splashSoundEnabled !== false) {
-    // 1) Native Android MediaPlayer (off WebView thread -> zero stutter on cold boot)
-    let playedNatively = false;
+  const currentSrc = video.getAttribute('src');
+  const needsLoad = !currentSrc || currentSrc !== SPLASH_VIDEO_SRC;
+  if (needsLoad) {
+    video.setAttribute('src', SPLASH_VIDEO_SRC);
     try {
-      if (window.MasroufiNative && typeof window.MasroufiNative.playSplashAudio === 'function') {
-        const res = window.MasroufiNative.playSplashAudio(SPLASH_AUDIO_SRC, SPLASH_AUDIO_VOLUME);
-        playedNatively = res !== false;
+      video.load();
+    } catch (e) {}
+  }
+
+  if (video.error) {
+    finish();
+    return;
+  }
+
+  if (isPreview) {
+    try {
+      video.currentTime = 0;
+    } catch (e) {}
+  } else if (video.ended) {
+    finish();
+    return;
+  }
+
+  if (isPreview || video.paused || needsLoad) {
+    try {
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch((err) => {
+          if (runToken !== masroufiSplashRunToken || !masroufiSplashActive) return;
+          if (err && err.name === 'NotAllowedError') {
+            finish();
+          }
+        });
       }
     } catch (e) {
-      playedNatively = false;
-    }
-
-    // 2) Web / Desktop fallback (AudioContext decodeAudioData -> HTMLAudioElement)
-    if (!playedNatively) {
-      playSplashWebAudioOrHtmlFallback(runToken, startedAt, scheduleGracefulClose);
+      finish();
     }
   }
 }
@@ -23890,15 +23528,11 @@ function initMasroufiSplashOnLaunch() {
 function onSplashSettingToggleChange(scope) {
   const isKitchenScope = scope === 'kitchen';
   const introEl = document.getElementById(isKitchenScope ? 'kitchenSplashIntroEnabled' : 'setSplashIntroEnabled');
-  const soundEl = document.getElementById(isKitchenScope ? 'kitchenSplashSoundEnabled' : 'setSplashSoundEnabled');
   if (introEl) state.settings.splashIntroEnabled = !!introEl.checked;
-  if (soundEl) state.settings.splashSoundEnabled = !!soundEl.checked;
 
   // Mirror across admin & kitchen switches if present
   const otherIntroEl = document.getElementById(isKitchenScope ? 'setSplashIntroEnabled' : 'kitchenSplashIntroEnabled');
-  const otherSoundEl = document.getElementById(isKitchenScope ? 'setSplashSoundEnabled' : 'kitchenSplashSoundEnabled');
   if (otherIntroEl) otherIntroEl.checked = state.settings.splashIntroEnabled !== false;
-  if (otherSoundEl) otherSoundEl.checked = state.settings.splashSoundEnabled !== false;
 
   saveState();
   if (typeof updateSettingsListMeta === 'function') updateSettingsListMeta();
@@ -23907,13 +23541,6 @@ function onSplashSettingToggleChange(scope) {
 function previewMasroufiSplash() {
   playMasroufiSplash({ preview: true });
 }
-
-document.addEventListener('keydown', (ev) => {
-  if (masroufiSplashActive && (ev.key === 'Escape' || ev.key === ' ' || ev.key === 'Enter')) {
-    ev.preventDefault();
-    dismissMasroufiSplash(true);
-  }
-});
 
 /* =========================
    14C. ALG POSTE LOCAL SMS LISTENER, REGEX PARSER, PENDING QUEUE & CCP RECONCILIATION
@@ -25132,8 +24759,8 @@ const SETTINGS_SHEET_META = {
   },
   splash: {
     ico: '🎬', icoClass: 'ico-slate',
-    title: 'شاشة البداية والصوت',
-    sub: 'المشهد المتحرك والصوت الكوميدي',
+    title: 'شاشة البداية',
+    sub: 'فيديو عملة 10 دج عند الفتح',
     hasSaveBtn: false
   },
   backup: {
@@ -25168,7 +24795,7 @@ const SETTINGS_SHEET_META = {
   },
   ksplash: {
     ico: '🎬', icoClass: 'ico-slate',
-    title: 'شاشة البداية والصوت',
+    title: 'شاشة البداية',
     sub: 'إعدادات محلية على هذا الهاتف فقط',
     hasSaveBtn: false
   },

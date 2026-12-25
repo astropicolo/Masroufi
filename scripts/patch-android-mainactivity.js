@@ -2,9 +2,8 @@
 /**
  * Capacitor post-sync hook (`capacitor:sync:after`):
  * 1. Generates/patches MainActivity.java with:
- *    - WebView audio autoplay (`setMediaPlaybackRequiresUserGesture(false)`)
+ *    - WebView media autoplay (`setMediaPlaybackRequiresUserGesture(false)`)
  *    - Native `@JavascriptInterface` (`MasroufiNative`) on Capacitor's WebView:
- *      * Splash audio playback via Android MediaPlayer on a dedicated executor
  *      * Floating YouTube mini-window Dialog blocking external App Links redirection
  *      * Real-time local ALG Poste SMS listener bridge (runtime permissions, pending queue sync,
  *        background notification actions sync, deep-link intent handoff, and simulator trigger)
@@ -853,13 +852,10 @@ import android.app.Dialog;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
-import android.content.res.AssetFileDescriptor;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
-import android.media.AudioAttributes;
-import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -896,18 +892,11 @@ import java.net.URLDecoder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 // ${MARKER}
 public class MainActivity extends BridgeActivity {
     private static final int REQ_CODE_ALG_POSTE_SMS = 4721;
     private static volatile WeakReference<MainActivity> activeInstanceRef = new WeakReference<>(null);
-
-    private final Object splashPlayerLock = new Object();
-    private MediaPlayer splashMediaPlayer;
-    private long splashPlaybackGeneration = 0L;
-    private ExecutorService splashAudioExecutor;
 
     private WebView boundBridgeWebView;
 
@@ -920,7 +909,6 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         activeInstanceRef = new WeakReference<>(this);
-        splashAudioExecutor = Executors.newSingleThreadExecutor();
         configureMasroufiWebView();
         handleAlgPosteLaunchIntent(getIntent());
     }
@@ -941,7 +929,6 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     public void onPause() {
-        stopSplashAudioInternal();
         if (ytMiniWebView != null) {
             try {
                 ytMiniWebView.onPause();
@@ -968,14 +955,7 @@ public class MainActivity extends BridgeActivity {
         if (current == this) {
             activeInstanceRef = new WeakReference<>(null);
         }
-        stopSplashAudioInternal();
         closeYouTubeMiniWindowInternal();
-        if (splashAudioExecutor != null) {
-            try {
-                splashAudioExecutor.shutdownNow();
-            } catch (Throwable ignored) {}
-            splashAudioExecutor = null;
-        }
         super.onDestroy();
     }
 
@@ -1082,35 +1062,6 @@ public class MainActivity extends BridgeActivity {
     }
 
     private final class MasroufiNativeBridge {
-        @JavascriptInterface
-        public boolean playSplashAudio(final String assetRelPath, final float volume) {
-            final String fullAssetPath = normalizePublicAssetPath(assetRelPath);
-            final float safeVol = clampVolume(volume);
-            final long generation;
-            synchronized (splashPlayerLock) {
-                splashPlaybackGeneration++;
-                generation = splashPlaybackGeneration;
-            }
-
-            ExecutorService executor = splashAudioExecutor;
-            if (executor == null || executor.isShutdown()) {
-                return false;
-            }
-
-            executor.execute(new Runnable() {
-                @Override
-                public void run() {
-                    startSplashMediaPlayer(fullAssetPath, safeVol, generation);
-                }
-            });
-            return true;
-        }
-
-        @JavascriptInterface
-        public void stopSplashAudio() {
-            stopSplashAudioInternal();
-        }
-
         @JavascriptInterface
         public void openYouTubeMiniWindow(final String url, final String title) {
             runOnUiThread(new Runnable() {
@@ -1233,139 +1184,6 @@ public class MainActivity extends BridgeActivity {
             }
             return res.toString();
         }
-    }
-
-    private String normalizePublicAssetPath(String rawPath) {
-        String p = rawPath == null ? "" : rawPath.trim();
-        while (p.startsWith("/")) {
-            p = p.substring(1);
-        }
-        while (p.startsWith("./")) {
-            p = p.substring(2);
-        }
-        if (p.isEmpty() || p.contains("..") || p.contains("\\\\")) {
-            p = "assets/splash-jingle.mp3";
-        }
-        if (!p.startsWith("public/")) {
-            p = "public/" + p;
-        }
-        return p;
-    }
-
-    private float clampVolume(float vol) {
-        if (Float.isNaN(vol) || Float.isInfinite(vol)) return 0.8f;
-        if (vol < 0f) return 0f;
-        if (vol > 1f) return 1f;
-        return vol;
-    }
-
-    private void startSplashMediaPlayer(String fullAssetPath, float volume, final long generation) {
-        releaseSplashPlayerOnly();
-
-        MediaPlayer mp = null;
-        AssetFileDescriptor afd = null;
-        try {
-            afd = getAssets().openFd(fullAssetPath);
-            mp = new MediaPlayer();
-            AudioAttributes attrs = new AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_MEDIA)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                    .build();
-            mp.setAudioAttributes(attrs);
-            mp.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
-            try {
-                afd.close();
-            } catch (Throwable ignored) {}
-            afd = null;
-
-            mp.setVolume(volume, volume);
-
-            final MediaPlayer currentMp = mp;
-            mp.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
-                @Override
-                public void onCompletion(MediaPlayer player) {
-                    releaseIfActive(currentMp);
-                }
-            });
-            mp.setOnErrorListener(new MediaPlayer.OnErrorListener() {
-                @Override
-                public boolean onError(MediaPlayer player, int what, int extra) {
-                    releaseIfActive(currentMp);
-                    return true;
-                }
-            });
-
-            mp.prepare();
-
-            synchronized (splashPlayerLock) {
-                if (generation != splashPlaybackGeneration || isFinishing() || isDestroyed()) {
-                    safeReleasePlayer(mp);
-                    return;
-                }
-                if (splashMediaPlayer != null) {
-                    safeReleasePlayer(splashMediaPlayer);
-                }
-                splashMediaPlayer = mp;
-            }
-
-            mp.start();
-        } catch (Throwable ignored) {
-            if (afd != null) {
-                try {
-                    afd.close();
-                } catch (Throwable ignoredClose) {}
-            }
-            if (mp != null) {
-                safeReleasePlayer(mp);
-            }
-        }
-    }
-
-    private void stopSplashAudioInternal() {
-        MediaPlayer toRelease;
-        synchronized (splashPlayerLock) {
-            splashPlaybackGeneration++;
-            toRelease = splashMediaPlayer;
-            splashMediaPlayer = null;
-        }
-        if (toRelease != null) {
-            safeReleasePlayer(toRelease);
-        }
-    }
-
-    private void releaseSplashPlayerOnly() {
-        MediaPlayer toRelease;
-        synchronized (splashPlayerLock) {
-            toRelease = splashMediaPlayer;
-            splashMediaPlayer = null;
-        }
-        if (toRelease != null) {
-            safeReleasePlayer(toRelease);
-        }
-    }
-
-    private void releaseIfActive(MediaPlayer target) {
-        synchronized (splashPlayerLock) {
-            if (splashMediaPlayer == target) {
-                splashMediaPlayer = null;
-            }
-        }
-        safeReleasePlayer(target);
-    }
-
-    private void safeReleasePlayer(MediaPlayer player) {
-        if (player == null) return;
-        try {
-            if (player.isPlaying()) {
-                player.stop();
-            }
-        } catch (Throwable ignored) {}
-        try {
-            player.reset();
-        } catch (Throwable ignored) {}
-        try {
-            player.release();
-        } catch (Throwable ignored) {}
     }
 
     private int dp(int value) {

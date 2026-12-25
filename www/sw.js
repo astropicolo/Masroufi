@@ -1,12 +1,11 @@
-const CACHE_NAME = 'masroufi-v2.16.7';
+const CACHE_NAME = 'masroufi-v2.16.8';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
-  './assets/splash-pocket.png',
-  './assets/splash-jingle.mp3',
+  './assets/splash-coin.mp4',
   './assets/header-coin-10da-64.png',
   './assets/header-coin-10da-96.png',
   './assets/header-coin-10da-128.png'
@@ -29,6 +28,7 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
+  if (event.request.headers.get('range')) return;
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;

@@ -1975,6 +1975,462 @@
     .alg-sms-perm-pill.ok { background: #dcfce7; color: #166534; }
     .alg-sms-perm-pill.warn { background: #fef3c7; color: #92400e; }
     .alg-sms-perm-pill.info { background: #e0f2fe; color: #075985; }
+
+    /* =========================
+       UX 1: MINIMALIST SETTINGS LIST + BOTTOM SHEETS
+       ========================= */
+    .settings-group {
+      margin-bottom: 12px;
+    }
+    .settings-group:last-child {
+      margin-bottom: 4px;
+    }
+    .settings-group-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--muted);
+      padding: 0 6px 5px;
+      letter-spacing: 0.01em;
+    }
+    .settings-list {
+      background: var(--card);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .settings-row {
+      width: 100%;
+      border: none;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 11px 13px;
+      text-align: right;
+      font-family: inherit;
+      cursor: pointer;
+      position: relative;
+      transition: background 0.14s ease;
+    }
+    .settings-row + .settings-row::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 60px;
+      left: 13px;
+      height: 1px;
+      background: #eef2f6;
+    }
+    .settings-row:active {
+      background: #f8fafc;
+    }
+    .settings-row-ico {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+      background: #f1f5f9;
+    }
+    .settings-row-ico.ico-emerald { background: #ecfdf5; color: #059669; }
+    .settings-row-ico.ico-blue { background: #eff6ff; color: #2563eb; }
+    .settings-row-ico.ico-amber { background: #fffbeb; color: #d97706; }
+    .settings-row-ico.ico-violet { background: #f5f3ff; color: #7c3aed; }
+    .settings-row-ico.ico-sky { background: #f0f9ff; color: #0284c7; }
+    .settings-row-ico.ico-rose { background: #fff1f2; color: #e11d48; }
+    .settings-row-ico.ico-slate { background: #f1f5f9; color: #334155; }
+    .settings-row-body {
+      flex: 1;
+      min-width: 0;
+    }
+    .settings-row-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .settings-row-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .settings-row-trail {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .settings-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .settings-status-pill.on {
+      background: #dcfce7;
+      color: #166534;
+    }
+    .settings-status-pill.off {
+      background: #f1f5f9;
+      color: #64748b;
+    }
+    .settings-status-pill.warn {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .settings-status-pill::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.85;
+    }
+    .settings-chevron {
+      width: 16px;
+      height: 16px;
+      color: #94a3b8;
+      flex-shrink: 0;
+    }
+
+    /* Modern Animated Bottom Sheet (Settings & Quick Add) */
+    .bottom-sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      visibility: hidden;
+      transition: opacity 0.24s ease, visibility 0.24s ease;
+    }
+    .bottom-sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+      visibility: visible;
+    }
+    .bottom-sheet-panel {
+      background: #f8fafc;
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      border-radius: 24px 24px 0 0;
+      box-shadow: 0 -10px 36px rgba(15, 23, 42, 0.22);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateY(100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+    .bottom-sheet-backdrop.open .bottom-sheet-panel {
+      transform: translateY(0);
+    }
+    .bottom-sheet-panel.dragging {
+      transition: none !important;
+    }
+    .sheet-drag-zone {
+      background: #fff;
+      padding: 8px 16px 12px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      touch-action: none;
+      cursor: grab;
+      user-select: none;
+    }
+    .sheet-drag-handle {
+      display: flex;
+      justify-content: center;
+      padding: 2px 0 10px;
+    }
+    .sheet-drag-handle span {
+      width: 40px;
+      height: 4.5px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      display: block;
+    }
+    .sheet-head-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .sheet-head-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .sheet-head-ico {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      background: #ecfdf5;
+      flex-shrink: 0;
+    }
+    .sheet-head-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+    }
+    .sheet-head-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+    .settings-sheet-body {
+      flex: 1;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 14px 14px 18px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .settings-sheet-body .card:last-child {
+      margin-bottom: 2px;
+    }
+    .settings-sheet-pane {
+      display: none;
+    }
+    .settings-sheet-pane.active {
+      display: block;
+    }
+    .settings-sheet-foot {
+      background: #fff;
+      border-top: 1px solid var(--border);
+      padding: 10px 14px calc(12px + var(--safe-bottom));
+      flex-shrink: 0;
+      display: flex;
+      gap: 8px;
+    }
+
+    /* =========================
+       UX 2: LTR PRICE & NUMERIC INPUTS
+       ========================= */
+    .ltr-input-group {
+      display: flex;
+      align-items: stretch;
+      direction: ltr;
+      width: 100%;
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      overflow: hidden;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .ltr-input-group:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.12);
+    }
+    .ltr-input-group.is-readonly {
+      background: #f0fdf4;
+      border-color: #86efac;
+    }
+    .ltr-input-group.is-readonly-neg {
+      background: #fef2f2;
+      border-color: #fca5a5;
+    }
+    .ltr-input-group .input.ltr-num-input {
+      border: none !important;
+      border-radius: 0 !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      flex: 1;
+      min-width: 0;
+      padding: 10px 10px 10px 12px;
+    }
+    .ltr-input-suffix {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 11px;
+      background: #f8fafc;
+      border-left: 1px solid #e2e8f0;
+      color: #475569;
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      user-select: none;
+      -webkit-user-select: none;
+      pointer-events: none;
+      flex-shrink: 0;
+      direction: ltr;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+    .ltr-input-group.compact {
+      border-radius: 9px;
+    }
+    .ltr-input-group.compact .input.ltr-num-input {
+      padding: 5px 6px 5px 8px;
+      font-size: 13px;
+    }
+    .ltr-input-group.compact .ltr-input-suffix {
+      padding: 0 7px;
+      font-size: 11px;
+    }
+    .ltr-num-input {
+      direction: ltr !important;
+      text-align: left !important;
+      unicode-bidi: isolate;
+      font-variant-numeric: tabular-nums;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+    .ltr-num-input::placeholder {
+      direction: ltr;
+      text-align: left;
+      color: #94a3b8;
+      opacity: 0.85;
+    }
+    .ltr-num-input.ltr-amount-lg {
+      font-size: 19px;
+      font-weight: 800;
+    }
+
+    /* =========================
+       UX 3: FAB VISIBILITY & HOME SPEED DIAL
+       ========================= */
+    .fab {
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, box-shadow 0.2s ease;
+    }
+    .fab-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .fab.speed-dial-open {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.36);
+    }
+    .fab.speed-dial-open .fab-icon {
+      transform: rotate(45deg);
+    }
+    .fab-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 52;
+      background: rgba(15, 23, 42, 0.38);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+      opacity: 0;
+      pointer-events: none;
+      visibility: hidden;
+      transition: opacity 0.22s ease, visibility 0.22s ease;
+    }
+    .fab-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+      visibility: visible;
+    }
+    .fab-speed-dial {
+      position: fixed;
+      left: 18px;
+      bottom: calc(148px + var(--safe-bottom));
+      z-index: 56;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      direction: ltr;
+      gap: 10px;
+      pointer-events: none;
+      visibility: hidden;
+    }
+    @media (min-width: 540px) {
+      .fab-speed-dial {
+        left: calc(50% - 242px);
+      }
+    }
+    .fab-speed-dial.open {
+      pointer-events: auto;
+      visibility: visible;
+    }
+    .fab-dial-btn {
+      border: none;
+      background: transparent;
+      padding: 0 0 0 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-direction: row;
+      cursor: pointer;
+      font-family: inherit;
+      opacity: 0;
+      transform: translateY(14px) scale(0.92);
+      transition: opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1), transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .fab-speed-dial.open .fab-dial-btn {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .fab-speed-dial.open .fab-dial-btn:nth-child(1) {
+      transition-delay: 0.04s;
+    }
+    .fab-speed-dial.open .fab-dial-btn:nth-child(2) {
+      transition-delay: 0s;
+    }
+    .fab-dial-btn:active .fab-dial-ico,
+    .fab-dial-btn:active .fab-dial-label {
+      transform: scale(0.96);
+    }
+    .fab-dial-ico {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.22);
+      transition: transform 0.12s ease;
+      flex-shrink: 0;
+    }
+    .fab-dial-ico.dial-expense {
+      background: linear-gradient(135deg, #059669, #047857);
+    }
+    .fab-dial-ico.dial-shop {
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+    }
+    .fab-dial-label {
+      background: #ffffff;
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 800;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.16);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      white-space: nowrap;
+      transition: transform 0.12s ease;
+    }
   </style>
 </head>
 <body>
@@ -2241,7 +2697,7 @@
     <div class="card">
       <div class="card-title">
         <span>🎯 متابعة الأسقف الشهرية</span>
-        <button class="btn btn-xs btn-soft" onclick="switchTab('settings')">تعديل الأسقف</button>
+        <button class="btn btn-xs btn-soft" onclick="openSettingsCategoryDirect('categories')">تعديل الأسقف</button>
       </div>
       <div id="homeCapsList"></div>
     </div>
@@ -2310,7 +2766,7 @@
         <div class="row" style="margin-bottom:8px;">
           <div>
             <label style="font-size:11.5px;font-weight:700;color:#475569;">الكمية</label>
-            <input id="shopAddQty" class="input" type="number" inputmode="decimal" step="0.1" value="1" />
+            <input id="shopAddQty" class="input ltr-num-input" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" value="1" placeholder="1" />
           </div>
           <div>
             <label style="font-size:11.5px;font-weight:700;color:#475569;">الوحدة</label>
@@ -2318,7 +2774,7 @@
           </div>
           <div id="shopAddPriceWrap">
             <label style="font-size:11.5px;font-weight:700;color:#475569;">السعر التقديري (دج)</label>
-            <input id="shopAddPrice" class="input" type="number" inputmode="decimal" placeholder="0" oninput="onShopAddPriceInput()" />
+            <div class="ltr-input-group compact" dir="ltr"><input id="shopAddPrice" class="input ltr-num-input" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" placeholder="0" oninput="onShopAddPriceInput()" /><span class="ltr-input-suffix" aria-hidden="true">DA</span></div>
           </div>
         </div>
         <div class="row" style="margin-bottom:10px;align-items:center;">
@@ -2433,666 +2889,181 @@
   <!-- PAGE 5: SETTINGS -->
   <section id="page-settings" class="page">
     <div id="adminSettingsSection">
-      <div class="card">
-        <div class="card-title"><span>💼 المدخول وهدف التخبية</span></div>
-        <div class="field">
-          <label for="setIncome">المدخول الشهري الصافي — يُضاف لحساب CCP (دج)</label>
-          <input id="setIncome" class="input" type="number" inputmode="decimal" placeholder="0" oninput="updateSettingsCalc()" />
-        </div>
-        <div class="field">
-          <label for="setInitialCash">💵 رصيد الكاش الأولي في الجيب (اختياري — دج)</label>
-          <input id="setInitialCash" class="input" type="number" inputmode="decimal" min="0" placeholder="0" oninput="updateSettingsCalc()" />
-          <div id="setInitialCashAutoBanner" class="cycle-preview-pill" style="display:none;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;"></div>
-          <div id="setInitialCashHint" class="muted" style="margin-top:3px;font-size:11.5px;">المدخول الشهري يدخل أوتوماتيكياً في حساب CCP. أدخل رصيد الكاش الأولي في الجيب هنا عند البداية، ومع كل شهر جديد يُرحَّل المتبقي في الجيب تلقائياً مثل CCP.</div>
-        </div>
-        <div class="row">
-          <div class="field">
-            <label>نسبة التخبية المستهدفة (%)</label>
-            <input id="setSavePct" class="input" type="number" inputmode="decimal" min="0" max="90" placeholder="30" oninput="updateSettingsCalc()" />
-          </div>
-          <div class="field">
-            <label>هدف صندوق الطوارئ (دج)</label>
-            <input id="setEmergencyGoal" class="input" type="number" inputmode="decimal" placeholder="0" oninput="updateSettingsCalc()" />
-          </div>
-        </div>
-        <div class="field" style="margin-bottom:0;">
-          <label for="setCycleStartDay">📅 يوم بداية الشهرية (1 – 31)</label>
-          <select id="setCycleStartDay" class="input" onchange="updateCycleStartPreview()"></select>
-          <div id="setCycleStartPreview" class="cycle-preview-pill"></div>
-        </div>
-      </div>
-
-      <!-- Live Cap vs Savings Calculator -->
-      <div class="card" id="settingsCalcCard">
-        <div class="card-title"><span>🧮 حاسبة نسبة التسقيف مقابل التخبية</span></div>
-        <div id="settingsCalcBody"></div>
-      </div>
-
-      <!-- Savings Goal & Budget Guard (Admin Only) -->
-      <div class="card" id="budgetGuardCard">
-        <div class="card-title"><span>🎯 هدف الادخار وحارس الميزانية</span></div>
-        <div class="muted" style="margin-bottom:10px;">🔒 خاص بوضع الأدمن فقط (ما يتبعثش لـ Supabase) — يحسبلك تلقائياً السقف الآمن للقضيان كل أسبوع باش تحافظ على هدف الادخار.</div>
-        <div class="row">
-          <div class="field" style="margin-bottom:8px;">
-            <label for="setMonthlySavingsGoal">هدف الادخار الشهري (دج)</label>
-            <input id="setMonthlySavingsGoal" class="input" type="number" inputmode="decimal" min="0" placeholder="0" oninput="updateBudgetGuardPreview()" />
-          </div>
-          <div class="field" style="margin-bottom:8px;">
-            <label for="setFixedBillsReserve">احتياطي الفواتير الثابتة المتبقية (دج)</label>
-            <input id="setFixedBillsReserve" class="input" type="number" inputmode="decimal" min="0" placeholder="0" oninput="updateBudgetGuardPreview()" />
-          </div>
-        </div>
-        <div class="muted" style="font-size:11.5px;margin-bottom:6px;">احتياطي الفواتير والالتزامات الثابتة المتبقية في الشهر (كراء، كهرباء، ماء، أنترنت... اختياري).</div>
-        <div id="budgetGuardPreviewBox"></div>
-      </div>
-
-      <!-- Household Card (Synced with Kitchen Mode) -->
-      <div class="card" id="adminHouseholdCard">
-        <div class="card-title"><span>👨‍👩‍👧‍👦 تركيبة العائلة (للأطباق والكميات)</span></div>
-        <div class="muted" style="margin-bottom:8px;">تتزامن مع وضع الكوزينة باش يتضبطو اقتراحات الأطباق وكميات القضيان حسب أفراد داركم.</div>
-        <div class="hh-row">
-          <div>
-            <div class="hh-label">👤 الكبار</div>
-            <div class="hh-sub">18 سنة فما فوق (1 – 20)</div>
-          </div>
-          <div class="hh-stepper">
-            <button type="button" class="hh-step-btn" onclick="stepHouseholdCount('admin','adults',-1)" aria-label="نقص الكبار">−</button>
-            <span id="adminHhAdultsVal" class="hh-step-val">2</span>
-            <button type="button" class="hh-step-btn" onclick="stepHouseholdCount('admin','adults',1)" aria-label="زيد الكبار">+</button>
-          </div>
-        </div>
-        <div class="hh-row">
-          <div>
-            <div class="hh-label">👶 رضّع وصغار</div>
-            <div class="hh-sub">6 أشهر – 3 سنوات (0 – 10)</div>
-          </div>
-          <div class="hh-stepper">
-            <button type="button" class="hh-step-btn" onclick="stepHouseholdCount('admin','toddlers',-1)" aria-label="نقص الرضع">−</button>
-            <span id="adminHhToddlersVal" class="hh-step-val">0</span>
-            <button type="button" class="hh-step-btn" onclick="stepHouseholdCount('admin','toddlers',1)" aria-label="زيد الرضع">+</button>
-          </div>
-        </div>
-        <div class="hh-row">
-          <div>
-            <div class="hh-label">🧒 أطفال</div>
-            <div class="hh-sub">4 – 12 سنة (0 – 10)</div>
-          </div>
-          <div class="hh-stepper">
-            <button type="button" class="hh-step-btn" onclick="stepHouseholdCount('admin','kids',-1)" aria-label="نقص الأطفال">−</button>
-            <span id="adminHhKidsVal" class="hh-step-val">0</span>
-            <button type="button" class="hh-step-btn" onclick="stepHouseholdCount('admin','kids',1)" aria-label="زيد الأطفال">+</button>
-          </div>
-        </div>
-        <div class="hh-row">
-          <div>
-            <div class="hh-label">🧑 مراهقين</div>
-            <div class="hh-sub">13 – 17 سنة (0 – 10)</div>
-          </div>
-          <div class="hh-stepper">
-            <button type="button" class="hh-step-btn" onclick="stepHouseholdCount('admin','teens',-1)" aria-label="نقص المراهقين">−</button>
-            <span id="adminHhTeensVal" class="hh-step-val">0</span>
-            <button type="button" class="hh-step-btn" onclick="stepHouseholdCount('admin','teens',1)" aria-label="زيد المراهقين">+</button>
-          </div>
-        </div>
-        <div class="field" style="margin-top:10px;margin-bottom:8px;">
-          <label for="adminHhMealsPerDay">🍽️ عدد الوجبات اليومية</label>
-          <select id="adminHhMealsPerDay" class="input" onchange="updateHouseholdSummaryPill('admin')">
-            <option value="two">فطور + عشاء</option>
-            <option value="one">وجبة رئيسية واحدة</option>
-          </select>
-        </div>
-        <div class="field" style="margin-bottom:0;">
-          <label for="adminHhNotes">📝 تفضيلات أو ملاحظات غذائية (اختياري)</label>
-          <input id="adminHhNotes" class="input" type="text" maxlength="240" placeholder="مثلاً: بدون حار، قليل القلي..." autocomplete="off" />
-        </div>
-        <div class="cuisine-section-box">
-          <div style="font-size:13px;font-weight:800;color:var(--text);">🍲 ذوق الدار والطبخ الجهوي</div>
-          <div class="muted" style="font-size:11.5px;margin-top:2px;">اختر ذوق واحد أو أكثر باش يطابقو اقتراحات الأطباق والمخطط ذوق داركم</div>
-          <div id="adminHhCuisineChips" class="cuisine-chips-grid"></div>
-          <label class="hh-friday-toggle">
-            <input id="adminHhFridayTraditional" type="checkbox" checked onchange="updateHouseholdSummaryPill('admin')" />
-            <span>🗓️ طبق تقليدي نهار الجمعة (كسكس، رشتة، شخشوخة، بركوكس...)</span>
-          </label>
-        </div>
-        <div id="adminHhSummaryPill" class="hh-summary-pill"></div>
-      </div>
-
-      <!-- Category Caps Management -->
-      <div class="card">
-        <div class="card-title">
-          <span>📂 أنواع المصاريف والأسقف الشهرية</span>
-          <button class="btn btn-xs btn-outline" onclick="openAddCategoryModal('settings')">➕ زيد نوع جديد</button>
-        </div>
-        <div class="muted" style="margin-bottom:10px;">عمّر الأسقف تاعك براحتك حتى تكملهم كاع، ومن بعد اضغط على زر الحفظ لتحت.</div>
-        <div id="settingsCatsList"></div>
-      </div>
-
-      <!-- Measurement Units Management -->
-      <div class="card">
-        <div class="card-title" style="flex-wrap:wrap;gap:6px;">
-          <span>⚖️ وحدات القياس</span>
-          <div class="card-title-actions">
-            <button type="button" class="btn btn-xs btn-soft" onclick="resetDefaultUnits()" title="استرجاع الوحدات الافتراضية">↺ الافتراضية</button>
-            <button type="button" class="btn btn-xs btn-outline" onclick="openAddUnitModal()">➕ زيد وحدة</button>
-          </div>
-        </div>
-        <div class="muted" style="margin-bottom:10px;">وحدات موحدة تُعرض وتُحدَّث تلقائياً في الليستة، الستوك، وتعديل السلع.</div>
-        <div id="settingsUnitsList" class="unit-manage-list"></div>
-      </div>
-
-      <!-- AI Receipt Scanner & Gemini Settings -->
-      <div class="card">
-        <div class="card-title"><span>🤖 الذكاء الاصطناعي (Gemini / DeepSeek / Groq)</span></div>
-        <div class="field" style="padding-bottom:10px;border-bottom:1px dashed var(--border);">
-          <label for="setPrimaryAiProvider">🎯 المزود الرئيسي للذكاء الاصطناعي</label>
-          <select id="setPrimaryAiProvider" class="input">
-            <option value="gemini">Gemini (رئيسي — صور + صوت + نصوص)</option>
-            <option value="deepseek">DeepSeek (ذكي واقتصادي للنصوص)</option>
-            <option value="groq">Groq (سريع + احتياطي صور وصوت)</option>
-          </select>
-          <div class="muted" style="margin-top:4px;">الترتيب الافتراضي للنصوص: Gemini ← DeepSeek ← Groq، ولسكان التيكي: Gemini ← Groq Vision تلقائياً بدون توقف.</div>
-        </div>
-        <div class="switch-row" style="margin-bottom:10px;">
-          <div>
-            <div style="font-weight:700;font-size:14px;">تفعيل سكان التيكي أوتوماتيكياً</div>
-            <div class="muted">يقرأ سلع وأسعار التيكي بالأنترنت (باقي التطبيق 100% أوفلاين)</div>
-          </div>
-          <input id="setAiEnabled" type="checkbox" class="switch" />
-        </div>
-        <div class="field">
-          <label>مفتاح Gemini API (مجاني من aistudio.google.com)</label>
-          <input id="setAiKey" class="input" type="password" placeholder="AIza..." autocomplete="off" />
-          <div class="muted" style="margin-top:4px;">🔒 المفتاح يتخزّن محلياً في تلفونك وحدك وما يروح لحتى سرفر آخر.</div>
-        </div>
-        <div class="field">
-          <label for="setAiModel">🤖 موديل الذكاء الاصطناعي (Gemini Model)</label>
-          <input id="setAiModel" class="input mono-input" type="text" placeholder="gemini-2.5-flash" value="gemini-2.5-flash" autocomplete="off" autocapitalize="off" spellcheck="false" />
-          <select id="setAiModelSelect" class="input mono-input" style="display:none;margin-top:6px;" onchange="onAiModelSelectChange('admin','gemini')" aria-label="اختر موديل Gemini"></select>
-          <div class="muted" style="margin-top:4px;">يتحدّث تلقائياً إذا انتهت صلاحية الموديل (Auto-Heal)، ولا بدّلو من القائمة بعد الجلب.</div>
-        </div>
-        <div class="switch-row" style="margin-bottom:10px;padding-top:8px;border-top:1px dashed var(--border);">
-          <div>
-            <div style="font-weight:700;font-size:13.5px;">⚡ وضع توفير الكوطة الذكي (توزيع تلقائي بين الموديل السريع والقوي)</div>
-            <div class="muted">يستعمل الموديل السريع للمهام الخفيفة والقوي للمخطط والتحليل لتفادي نفاد الكوطة</div>
-          </div>
-          <input id="setAiSmartQuota" type="checkbox" class="switch" checked />
-        </div>
-        <div class="row" style="margin-bottom:6px;">
-          <button type="button" id="adminTestGeminiBtn" class="btn btn-outline btn-sm" onclick="testGeminiAi('admin')">🧪 اختبار Gemini</button>
-          <button type="button" id="adminRefreshModelsBtn" class="btn btn-soft btn-sm" onclick="discoverAndApplyAiModels('admin')">🔄 جلب أحدث الموديلات الشغّالة تلقائياً</button>
-        </div>
-        <div id="adminTestGeminiResult" style="margin-top:6px;"></div>
-      </div>
-
-      <!-- DeepSeek AI Provider Settings -->
-      <div class="card">
-        <div class="card-title"><span>🧠 مزود DeepSeek API (الاحتياطي الأول للنصوص)</span></div>
-        <div class="muted" style="margin-bottom:10px;">يشتغل تلقائياً كاحتياطي أول للنصوص («واش نطيبو اليوم؟»، التخطيط والتحليل) عند تعذر Gemini — المفتاح يتخزّن محلياً في تلفونك وما يتبعثش لـ Supabase.</div>
-        <div class="field">
-          <label for="setDeepSeekKey">🔑 مفتاح DeepSeek API (DEEPSEEK_API_KEY)</label>
-          <div class="key-input-wrap">
-            <input id="setDeepSeekKey" class="input mono-input" type="password" placeholder="sk-..." autocomplete="off" />
-            <button type="button" id="setDeepSeekKeyToggleBtn" class="btn btn-soft btn-sm" style="flex:0 0 auto;" onclick="togglePasswordField('setDeepSeekKey', 'setDeepSeekKeyToggleBtn')" aria-label="إظهار أو إخفاء المفتاح">👁️</button>
-          </div>
-        </div>
-        <div class="field">
-          <label for="setDeepSeekModel">🤖 موديل DeepSeek</label>
-          <select id="setDeepSeekModel" class="input mono-input">
-            <option value="deepseek-chat">deepseek-chat (الأسرع والأفضل للتخطيط — موصى به)</option>
-            <option value="deepseek-reasoner">deepseek-reasoner (تحليل عميق)</option>
-          </select>
-        </div>
-        <button type="button" id="adminTestDeepSeekBtn" class="btn btn-outline btn-sm btn-block" onclick="testDeepSeekAi('admin')">🧪 اختبار DeepSeek</button>
-        <div id="adminTestDeepSeekResult" style="margin-top:8px;"></div>
-      </div>
-
-      <!-- AI Fallback Provider Settings -->
-      <div class="card">
-        <div class="card-title"><span>⚡ مزود الذكاء الاصطناعي الاحتياطي (Groq / Vision Fallback)</span></div>
-        <div class="muted" style="margin-bottom:10px;">يشتغل تلقائياً كاحتياطي ثانٍ للنصوص وكبديل لقراءة صور التيكي (Groq Vision) والصوت إذا تبلوكا Gemini — المفتاح يتخزّن محلياً في تلفونك وما يتبعثش لـ Supabase.</div>
-        <div class="ai-preset-row">
-          <button type="button" class="ai-preset-btn" data-preset-scope="admin" data-preset="groq" onclick="applyFallbackPreset('groq', 'admin')">⚡ Groq (موصى به)</button>
-          <button type="button" class="ai-preset-btn" data-preset-scope="admin" data-preset="openrouter" onclick="applyFallbackPreset('openrouter', 'admin')">🔀 OpenRouter</button>
-          <button type="button" class="ai-preset-btn" data-preset-scope="admin" data-preset="mistral" onclick="applyFallbackPreset('mistral', 'admin')">🌊 Mistral</button>
-        </div>
-        <div class="field">
-          <label for="setAiFallbackKey">🔑 مفتاح الـ API الاحتياطي</label>
-          <div class="key-input-wrap">
-            <input id="setAiFallbackKey" class="input mono-input" type="password" placeholder="gsk_... أو sk-or-..." autocomplete="off" />
-            <button type="button" id="setAiFallbackKeyToggleBtn" class="btn btn-soft btn-sm" style="flex:0 0 auto;" onclick="togglePasswordField('setAiFallbackKey', 'setAiFallbackKeyToggleBtn')" aria-label="إظهار أو إخفاء المفتاح">👁️</button>
-          </div>
-        </div>
-        <div class="field">
-          <label for="setAiFallbackUrl">🌐 رابط الـ Endpoint</label>
-          <input id="setAiFallbackUrl" class="input mono-input" type="url" placeholder="https://api.groq.com/openai/v1/chat/completions" value="https://api.groq.com/openai/v1/chat/completions" autocomplete="off" autocapitalize="off" spellcheck="false" oninput="syncFallbackPresetHighlight('admin')" />
-        </div>
-        <div class="field">
-          <label for="setAiFallbackModel">🤖 اسم الموديل الاحتياطي</label>
-          <input id="setAiFallbackModel" class="input mono-input" type="text" placeholder="llama-3.3-70b-versatile" value="llama-3.3-70b-versatile" autocomplete="off" autocapitalize="off" spellcheck="false" />
-          <select id="setAiFallbackModelSelect" class="input mono-input" style="display:none;margin-top:6px;" onchange="onAiModelSelectChange('admin','fallback')" aria-label="اختر الموديل الاحتياطي"></select>
-        </div>
-        <button type="button" id="adminTestFallbackBtn" class="btn btn-outline btn-sm btn-block" onclick="testFallbackAi('admin')">🧪 اختبار الاحتياطي</button>
-        <div id="adminTestFallbackResult" style="margin-top:8px;"></div>
-
-        <div class="field" style="margin-top:12px;padding-top:12px;border-top:1px dashed var(--border);margin-bottom:0;">
-          <label for="setYoutubeApiKey">▶️ مفتاح YouTube API (اختياري لمشاهدة الفيديو داخل التطبيق)</label>
-          <div class="key-input-wrap">
-            <input id="setYoutubeApiKey" class="input mono-input" type="password" placeholder="AIza..." autocomplete="off" />
-            <button type="button" id="setYoutubeApiKeyToggleBtn" class="btn btn-soft btn-sm" style="flex:0 0 auto;" onclick="togglePasswordField('setYoutubeApiKey', 'setYoutubeApiKeyToggleBtn')" aria-label="إظهار أو إخفاء المفتاح">👁️</button>
-          </div>
-          <div class="muted" style="margin-top:4px;">🔒 اختياري — يتخزّن محلياً في تلفونك وما يتبعثش لـ Supabase. إذا بقى فارغ، يتفتح بحث يوتيوب تلقائياً.</div>
+      <div class="settings-group">
+        <div class="settings-group-title">المالية والعائلة</div>
+        <div class="settings-list">
+          <button type="button" class="settings-row" onclick="openSettingsSheet('budget')">
+            <span class="settings-row-ico ico-emerald">💼</span>
+            <span class="settings-row-body">
+              <span class="settings-row-title" style="display:block;">المدخول والميزانية</span>
+              <span class="settings-row-sub" id="settingsSub-budget" style="display:block;">الشهرية، الجيب، هدف الادخار وبداية الدورة</span>
+            </span>
+            <span class="settings-row-trail"><svg class="settings-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg></span>
+          </button>
+          <button type="button" class="settings-row" onclick="openSettingsSheet('categories')">
+            <span class="settings-row-ico ico-blue">📂</span>
+            <span class="settings-row-body">
+              <span class="settings-row-title" style="display:block;">الفئات، الأسقف والوحدات</span>
+              <span class="settings-row-sub" id="settingsSub-categories" style="display:block;">أنواع المصاريف، الأسقف الشهرية ووحدات القياس</span>
+            </span>
+            <span class="settings-row-trail"><svg class="settings-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg></span>
+          </button>
+          <button type="button" class="settings-row" onclick="openSettingsSheet('household')">
+            <span class="settings-row-ico ico-amber">👨‍👩‍👧‍👦</span>
+            <span class="settings-row-body">
+              <span class="settings-row-title" style="display:block;">العائلة وذوق الطبخ</span>
+              <span class="settings-row-sub" id="settingsSub-household" style="display:block;">أفراد الدار، الوجبات والطبخ الجهوي</span>
+            </span>
+            <span class="settings-row-trail"><svg class="settings-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg></span>
+          </button>
         </div>
       </div>
 
-      <!-- Supabase Kitchen Sync Settings -->
-      <div class="card">
-        <div class="card-title"><span>☁️ مزامنة الكوزينة (Supabase)</span></div>
-        <div class="muted" style="margin-bottom:10px;">🔒 يتزامن الستوك، القاموس، ليستة القضيان، بطاقة العائلة وسجل التبذير (كل واحد منفصل). مصاريفك، شهريتك، هدف الادخار، احتياطي الفواتير، الحصّالة ومفاتيح الذكاء الاصطناعي يبقو 100% محليين في تلفونك.</div>
-        <div class="field">
-          <label>Supabase Project URL</label>
-          <input id="setSyncUrl" class="input mono-input" type="url" placeholder="https://xxxx.supabase.co" autocomplete="off" />
-        </div>
-        <div class="field">
-          <label>Supabase Publishable Key (sb_publishable_...)</label>
-          <input id="setSyncKey" class="input mono-input" type="password" placeholder="sb_publishable_..." autocomplete="off" />
-          <div class="muted" style="margin-top:4px;">⚠️ استعمل مفتاح Publishable (أو anon القديم eyJ...) فقط — ممنوع استعمال مفتاح sb_secret أو service_role.</div>
-        </div>
-        <div class="field">
-          <label>المفتاح العائلي (Family Key — 16 حرف على الأقل)</label>
-          <div class="row">
-            <input id="setSyncFamilyKey" class="input mono-input" type="text" placeholder="msr_..." autocomplete="off" style="flex:1.6;" />
-            <button type="button" class="btn btn-soft btn-sm" style="flex:0 0 auto;" onclick="generateFamilyKey()">🎲 توليد مفتاح عشوائي</button>
-          </div>
-        </div>
-        <div class="switch-row" style="margin-bottom:10px;">
-          <div>
-            <div style="font-weight:700;font-size:14px;">تفعيل المزامنة الأوتوماتيكية</div>
-            <div class="muted">تزامن أوتوماتيكي للستوك والليستة مع هاتف الزوجة</div>
-          </div>
-          <input id="setSyncEnabled" type="checkbox" class="switch" />
-        </div>
-        <div class="switch-row" style="margin-bottom:10px;">
-          <div>
-            <div style="font-weight:700;font-size:14px;">إخفاء الأسعار في وضع الكوزينة</div>
-            <div class="muted">يخفي كل الأسعار والمبالغ وزر لاكاس في هاتف الزوجة</div>
-          </div>
-          <input id="setHidePricesKitchen" type="checkbox" class="switch" />
-        </div>
-        <div class="field">
-          <label>كود سري للخروج من وضع الكوزينة (اختياري — 4 أرقام)</label>
-          <input id="setKitchenPin" class="input mono-input" type="password" inputmode="numeric" maxlength="4" placeholder="مثلاً: 1234 (خليه فارغ بلا كود)" autocomplete="off" />
-        </div>
-        <div class="switch-row" style="margin-bottom:10px;">
-          <div>
-            <div style="font-weight:700;font-size:13.5px;">تضمين مفاتيح الذكاء الاصطناعي في كود الربط</div>
-            <div class="muted">يشمل Gemini، DeepSeek، المزود الاحتياطي ومفتاح YouTube (إن وُجد) باش تخدم "🍳 واش نطيبو اليوم؟" في هاتف الزوجة (ما يتبعثوش لـ Supabase)</div>
-          </div>
-          <input id="setIncludeAiKeyPairing" type="checkbox" class="switch" checked />
-        </div>
-        <div id="adminSyncStatusBox" style="margin-bottom:10px;"></div>
-        <div style="display:flex;flex-direction:column;gap:8px;">
-          <button type="button" class="btn btn-outline btn-sm btn-block" onclick="syncKitchenData('manual')">🔄 مزامنة الآن</button>
-          <button type="button" class="btn btn-dark btn-sm btn-block" onclick="copyKitchenPairingCode()">📋 نسخ كود ربط هاتف الزوجة (وضع الكوزينة)</button>
-        </div>
-        <div id="pairingCodeFallbackBox" style="display:none;margin-top:8px;">
-          <label style="font-size:12px;font-weight:700;color:#334155;">انسخ هاد الكود وابعتو لهاتف الزوجة:</label>
-          <textarea id="pairingCodeFallbackText" class="input mono-input" rows="3" readonly onclick="this.select()"></textarea>
+      <div class="settings-group">
+        <div class="settings-group-title">التتبع الذكي والمزامنة</div>
+        <div class="settings-list">
+          <button type="button" class="settings-row" onclick="openSettingsSheet('sms')">
+            <span class="settings-row-ico ico-amber">📮</span>
+            <span class="settings-row-body">
+              <span class="settings-row-title" style="display:block;">تتبع بريد الجزائر</span>
+              <span class="settings-row-sub" id="settingsSub-sms" style="display:block;">رسائل ALG Poste / BaridiMob أوفلاين</span>
+            </span>
+            <span class="settings-row-trail">
+              <span id="settingsStatus-sms" class="settings-status-pill off">معطّل</span>
+              <svg class="settings-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </span>
+          </button>
+          <button type="button" class="settings-row" onclick="openSettingsSheet('ai')">
+            <span class="settings-row-ico ico-violet">🤖</span>
+            <span class="settings-row-body">
+              <span class="settings-row-title" style="display:block;">الذكاء الاصطناعي و API</span>
+              <span class="settings-row-sub" id="settingsSub-ai" style="display:block;">Gemini • DeepSeek • Groq</span>
+            </span>
+            <span class="settings-row-trail">
+              <span id="settingsStatus-ai" class="settings-status-pill off">معطّل</span>
+              <svg class="settings-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </span>
+          </button>
+          <button type="button" class="settings-row" onclick="openSettingsSheet('sync')">
+            <span class="settings-row-ico ico-sky">☁️</span>
+            <span class="settings-row-body">
+              <span class="settings-row-title" style="display:block;">مزامنة الكوزينة</span>
+              <span class="settings-row-sub" id="settingsSub-sync" style="display:block;">Supabase وربط هاتف الزوجة</span>
+            </span>
+            <span class="settings-row-trail">
+              <span id="settingsStatus-sync" class="settings-status-pill off">معطّل</span>
+              <svg class="settings-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </span>
+          </button>
         </div>
       </div>
 
-      <!-- Local Notifications Settings (Admin Only, 100% Offline) -->
-      <div class="card">
-        <div class="card-title"><span>🔔 إعدادات التنبيهات</span></div>
-        <div class="muted" style="margin-bottom:10px;">تنبيهات محلية 100% أوفلاين على هاتفك فقط لمتابعة الأسقف وتذكيرك بالتسجيل والنسخ الاحتياطي.</div>
-        <div class="switch-row" style="margin-bottom:10px;">
-          <div>
-            <div style="font-weight:700;font-size:13.5px;">⚠️ تنبيه تجاوز السقف الشهري (80% و 100%)</div>
-            <div class="muted">ينبهك مرة واحدة لكل فئة عند بلوغ 80% أو 100% من سقفها الشهري</div>
-          </div>
-          <input id="setNotifBudget" type="checkbox" class="switch" checked onchange="onNotificationToggleChange()" />
+      <div class="settings-group">
+        <div class="settings-group-title">التنبيهات والتطبيق</div>
+        <div class="settings-list">
+          <button type="button" class="settings-row" onclick="openSettingsSheet('notifications')">
+            <span class="settings-row-ico ico-rose">🔔</span>
+            <span class="settings-row-body">
+              <span class="settings-row-title" style="display:block;">التنبيهات والتذكيرات</span>
+              <span class="settings-row-sub" id="settingsSub-notifications" style="display:block;">الأسقف، المساء والنسخ الاحتياطي</span>
+            </span>
+            <span class="settings-row-trail">
+              <span id="settingsStatus-notifications" class="settings-status-pill on">مفعّل</span>
+              <svg class="settings-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </span>
+          </button>
+          <button type="button" class="settings-row" onclick="openSettingsSheet('splash')">
+            <span class="settings-row-ico ico-slate">🎬</span>
+            <span class="settings-row-body">
+              <span class="settings-row-title" style="display:block;">شاشة البداية والصوت</span>
+              <span class="settings-row-sub" id="settingsSub-splash" style="display:block;">المشهد الكوميدي المتحرك عند الفتح</span>
+            </span>
+            <span class="settings-row-trail">
+              <span id="settingsStatus-splash" class="settings-status-pill on">مفعّل</span>
+              <svg class="settings-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </span>
+          </button>
+          <button type="button" class="settings-row" onclick="openSettingsSheet('backup')">
+            <span class="settings-row-ico ico-emerald">💾</span>
+            <span class="settings-row-body">
+              <span class="settings-row-title" style="display:block;">النسخ الاحتياطي والبيانات</span>
+              <span class="settings-row-sub" id="settingsSub-backup" style="display:block;">تصدير، استرجاع، ملفات PDF وتصفير</span>
+            </span>
+            <span class="settings-row-trail"><svg class="settings-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg></span>
+          </button>
         </div>
-        <div class="switch-row" style="margin-bottom:10px;">
-          <div>
-            <div style="font-weight:700;font-size:13.5px;">🌙 تذكير مسائي لتسجيل المصاريف (21:00)</div>
-            <div class="muted">تذكير يومي كل ليلة على الساعة التاسعة مساءً</div>
-          </div>
-          <input id="setNotifEvening" type="checkbox" class="switch" onchange="onNotificationToggleChange()" />
-        </div>
-        <div class="switch-row" style="margin-bottom:12px;">
-          <div>
-            <div style="font-weight:700;font-size:13.5px;">💾 تذكير بالنسخة الاحتياطية (كل 15 يوم)</div>
-            <div class="muted">يتجدد تلقائياً بعد كل حفظ لنسخة احتياطية</div>
-          </div>
-          <input id="setNotifBackup" type="checkbox" class="switch" checked onchange="onNotificationToggleChange()" />
-        </div>
-        <button type="button" class="btn btn-outline btn-sm btn-block" onclick="testLocalNotification()">🧪 اختبار التنبيه المحلي</button>
-      </div>
-
-      <!-- ALG Poste Local SMS Listener Settings (Admin Only, 100% Offline Regex, No AI) -->
-      <div class="card" id="algPosteSmsSettingsCard">
-        <div class="card-title"><span>📮 تتبع رسائل بريد الجزائر (ALG Poste)</span></div>
-        <div class="muted" style="margin-bottom:10px;">
-          قراءة محلية 100% أوفلاين (Regex فقط بدون AI وبدون إنترنت) لرسائل إيداع وسحب CCP من المرسل <b>ALG Poste</b> فقط — يتم تجاهل رموز OTP والرسائل الإخبارية تلقائياً.
-        </div>
-        <div class="switch-row" style="margin-bottom:8px;">
-          <div>
-            <div style="font-weight:700;font-size:13.5px;">📲 تتبع رسائل بريد الجزائر تلقائياً</div>
-            <div class="muted">استقبال إشعار تفاعلي فوري عند كل خصم أو إيداع في CCP لتصنيفه بنقرة واحدة</div>
-          </div>
-          <input id="setAlgPosteSmsEnabled" type="checkbox" class="switch" onchange="onAlgPosteSmsToggleChange()" />
-        </div>
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-          <div id="algPosteSmsPermStatus" class="alg-sms-perm-pill info">🌐 وضع المتصفح — يمكنك التجربة بالمحاكي أدناه</div>
-          <button type="button" id="algPosteSmsPermBtn" class="btn btn-xs btn-soft" style="display:none;" onclick="requestAlgPosteSmsPermissionsFromUI()">🔐 منح إذن الرسائل</button>
-        </div>
-
-        <!-- Built-in Test SMS Parser Simulator -->
-        <div class="alg-sms-sim-box">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
-            <span style="font-weight:800;font-size:12.5px;color:#0f172a;">🧪 محاكي اختبار رسائل ALG Poste (Test SMS Parser)</span>
-            <button type="button" class="btn btn-xs btn-soft" onclick="clearAlgPosteDedupFromUI()" title="مسح ذاكرة منع التكرار لإعادة اختبار نفس الرسالة">🔄 مسح التكرار</button>
-          </div>
-          <div class="row" style="gap:6px;margin-bottom:8px;">
-            <button type="button" class="btn btn-xs btn-outline" style="flex:1;" onclick="fillAndRunAlgPosteSample('credit')">📥 عيّنة إيداع (Credit)</button>
-            <button type="button" class="btn btn-xs btn-outline" style="flex:1;" onclick="fillAndRunAlgPosteSample('debit')">📤 عيّنة خصم (Debit)</button>
-          </div>
-          <div class="field" style="margin-bottom:6px;">
-            <label for="algPosteSimSender" style="font-size:11.5px;">المرسل (Sender)</label>
-            <input id="algPosteSimSender" class="input" type="text" value="ALG Poste" placeholder="ALG Poste" style="padding:7px 10px;font-size:12.5px;" />
-          </div>
-          <div class="field" style="margin-bottom:8px;">
-            <label for="algPosteSimBody" style="font-size:11.5px;">نص الرسالة (SMS Body)</label>
-            <textarea id="algPosteSimBody" class="input" rows="2" dir="ltr" style="font-size:12px;text-align:left;" placeholder="Cher client, votre Compte est Débité de -50000.00 DA. Votre nouveau solde est de : 195337.11 DA."></textarea>
-          </div>
-          <div class="row" style="gap:6px;">
-            <button type="button" class="btn btn-primary btn-xs" style="flex:1.5;" onclick="runAlgPosteSmsSimulator()">▶️ تحليل الرسالة وإرسال إشعار</button>
-            <button type="button" class="btn btn-soft btn-xs" style="flex:0.9;" onclick="fillAndRunAlgPosteSample('otp')">🛡️ تجربة OTP</button>
-          </div>
-          <div id="algPosteSimResult" style="display:none;margin-top:8px;font-size:12px;"></div>
-        </div>
-      </div>
-
-      <!-- Splash Intro Settings (Local only, never synced) -->
-      <div class="card">
-        <div class="card-title"><span>🎬 شاشة البداية المتحركة</span></div>
-        <div class="muted" style="margin-bottom:10px;">إعدادات محلية على هذا الهاتف فقط لمشهد البداية الكوميدي بالأبيض والأسود.</div>
-        <div class="switch-row" style="margin-bottom:10px;">
-          <div>
-            <div style="font-weight:700;font-size:13.5px;">🎬 مشهد البداية المتحرك</div>
-            <div class="muted">عرض الرسوم المتحركة مرة واحدة عند فتح التطبيق</div>
-          </div>
-          <input id="setSplashIntroEnabled" type="checkbox" class="switch" checked onchange="onSplashSettingToggleChange('admin')" />
-        </div>
-        <div class="switch-row" style="margin-bottom:12px;">
-          <div>
-            <div style="font-weight:700;font-size:13.5px;">🎵 صوت البداية الكوميدي</div>
-            <div class="muted">تشغيل المقطع الصوتي الكوميدي الخفيف مع مشهد البداية</div>
-          </div>
-          <input id="setSplashSoundEnabled" type="checkbox" class="switch" checked onchange="onSplashSettingToggleChange('admin')" />
-        </div>
-        <button type="button" class="btn btn-outline btn-sm btn-block" onclick="previewMasroufiSplash()">▶️ معاينة</button>
-      </div>
-
-      <!-- Sticky Batch Save Button -->
-      <div class="sticky-save">
-        <button class="btn btn-primary btn-block" style="padding:14px;font-size:15.5px;box-shadow:0 4px 16px rgba(5,150,105,0.35);" onclick="saveAllSettings()">✅ تأكيد وحفظ كل الإعدادات</button>
-      </div>
-
-      <!-- Pair fresh phone into Kitchen Mode -->
-      <div class="card">
-        <div class="card-title"><span>📲 تفعيل وضع الكوزينة بكود الربط</span></div>
-        <div class="muted" style="margin-bottom:8px;">إذا كان هاد هاتف الزوجة، لصّق كود الربط اللي نسختو من هاتف الزوج هنا باش يتفعّل وضع الكوزينة والمزامنة في ثانية.</div>
-        <div class="field">
-          <textarea id="pairCodeInputAdmin" class="input mono-input" rows="3" placeholder="لصّق كود الربط هنا..."></textarea>
-        </div>
-        <button type="button" class="btn btn-primary btn-sm btn-block" onclick="activateKitchenWithPairingCode('pairCodeInputAdmin')">✅ ربط وتفعيل وضع الكوزينة</button>
-      </div>
-
-      <!-- Backup & Reset -->
-      <div class="card">
-        <div class="card-title"><span>💾 النسخ الاحتياطي والبيانات</span></div>
-        <button type="button" class="btn btn-soft btn-sm btn-block" style="margin-bottom:8px;" onclick="exportBackup()">⬇️ حفظ نسخة احتياطية</button>
-        <div class="row" style="margin-bottom:8px;">
-          <button type="button" class="btn btn-soft btn-sm" onclick="document.getElementById('importFile').click()">⬆️ استرجاع نسخة</button>
-          <button type="button" class="btn btn-soft btn-sm" onclick="openBackupImportModal()">📋 استرجاع بلصق النص</button>
-        </div>
-        <div id="settingsPdfStatsNote" class="pdf-stats-note">📎 ملفات PDF المحفوظة محلياً: جاري الحساب...</div>
-        <input type="file" id="importFile" accept=".json,application/json,text/plain,*/*" style="display:none;" onchange="importBackup(event)" />
-        <button type="button" class="btn btn-danger btn-sm btn-block" onclick="resetAllData()">🗑️ تصفير التطبيق والرجوع للزيرو</button>
       </div>
     </div>
 
-    <!-- Minimal Kitchen Mode Sync Settings -->
+    <!-- Minimal Kitchen Mode Settings List -->
     <div id="kitchenSettingsSection" style="display:none;">
-      <div class="card">
-        <div class="card-title"><span>☁️ حالة مزامنة الكوزينة</span></div>
-        <div id="kitchenSyncStatusBox" style="margin-bottom:10px;"></div>
-        <button type="button" class="btn btn-primary btn-block" onclick="syncKitchenData('manual')">🔄 مزامنة الآن</button>
+      <div class="settings-group">
+        <div class="settings-group-title">الكوزينة والمزامنة</div>
+        <div class="settings-list">
+          <button type="button" class="settings-row" onclick="openSettingsSheet('ksync')">
+            <span class="settings-row-ico ico-sky">☁️</span>
+            <span class="settings-row-body">
+              <span class="settings-row-title" style="display:block;">حالة المزامنة وكود الربط</span>
+              <span class="settings-row-sub" id="settingsSub-ksync" style="display:block;">تحديث ومزامنة الستوك والليستة</span>
+            </span>
+            <span class="settings-row-trail">
+              <span id="settingsStatus-ksync" class="settings-status-pill off">معطّل</span>
+              <svg class="settings-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </span>
+          </button>
+          <button type="button" class="settings-row" onclick="openSettingsSheet('khousehold')">
+            <span class="settings-row-ico ico-amber">👨‍👩‍👧‍👦</span>
+            <span class="settings-row-body">
+              <span class="settings-row-title" style="display:block;">العائلة وذوق الطبخ</span>
+              <span class="settings-row-sub" id="settingsSub-khousehold" style="display:block;">أفراد الدار، الوجبات والطبخ الجهوي</span>
+            </span>
+            <span class="settings-row-trail"><svg class="settings-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg></span>
+          </button>
+          <button type="button" class="settings-row" onclick="openSettingsSheet('kunits')">
+            <span class="settings-row-ico ico-blue">⚖️</span>
+            <span class="settings-row-body">
+              <span class="settings-row-title" style="display:block;">وحدات القياس</span>
+              <span class="settings-row-sub" id="settingsSub-kunits" style="display:block;">تخصيص الوحدات للستوك والليستة</span>
+            </span>
+            <span class="settings-row-trail"><svg class="settings-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg></span>
+          </button>
+        </div>
       </div>
 
-      <div class="card" id="kitchenHouseholdCard">
-        <div class="card-title"><span>👨‍👩‍👧‍👦 تركيبة العائلة (للأطباق والكميات)</span></div>
-        <div class="muted" style="margin-bottom:8px;">تستعملها ميزة «🍳 واش نطيبو اليوم؟» وتتزامن تلقائياً مع هاتف الأدمن.</div>
-        <div class="hh-row">
-          <div>
-            <div class="hh-label">👤 الكبار</div>
-            <div class="hh-sub">18 سنة فما فوق (1 – 20)</div>
-          </div>
-          <div class="hh-stepper">
-            <button type="button" class="hh-step-btn" onclick="stepHouseholdCount('kitchen','adults',-1)" aria-label="نقص الكبار">−</button>
-            <span id="kitchenHhAdultsVal" class="hh-step-val">2</span>
-            <button type="button" class="hh-step-btn" onclick="stepHouseholdCount('kitchen','adults',1)" aria-label="زيد الكبار">+</button>
-          </div>
+      <div class="settings-group">
+        <div class="settings-group-title">الذكاء والتطبيق</div>
+        <div class="settings-list">
+          <button type="button" class="settings-row" onclick="openSettingsSheet('kai')">
+            <span class="settings-row-ico ico-violet">🤖</span>
+            <span class="settings-row-body">
+              <span class="settings-row-title" style="display:block;">الذكاء الاصطناعي و API</span>
+              <span class="settings-row-sub" id="settingsSub-kai" style="display:block;">Gemini • DeepSeek • Groq • YouTube</span>
+            </span>
+            <span class="settings-row-trail">
+              <span id="settingsStatus-kai" class="settings-status-pill off">غير مُعدّ</span>
+              <svg class="settings-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </span>
+          </button>
+          <button type="button" class="settings-row" onclick="openSettingsSheet('ksplash')">
+            <span class="settings-row-ico ico-slate">🎬</span>
+            <span class="settings-row-body">
+              <span class="settings-row-title" style="display:block;">شاشة البداية والصوت</span>
+              <span class="settings-row-sub" id="settingsSub-ksplash" style="display:block;">المشهد الكوميدي عند الفتح</span>
+            </span>
+            <span class="settings-row-trail">
+              <span id="settingsStatus-ksplash" class="settings-status-pill on">مفعّل</span>
+              <svg class="settings-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </span>
+          </button>
+          <button type="button" class="settings-row" onclick="openSettingsSheet('kmode')">
+            <span class="settings-row-ico ico-rose">🔓</span>
+            <span class="settings-row-body">
+              <span class="settings-row-title" style="display:block;">إدارة الوضع</span>
+              <span class="settings-row-sub" style="display:block;">وضع الكوزينة — الرجوع للوضع الكامل</span>
+            </span>
+            <span class="settings-row-trail"><svg class="settings-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg></span>
+          </button>
         </div>
-        <div class="hh-row">
-          <div>
-            <div class="hh-label">👶 رضّع وصغار</div>
-            <div class="hh-sub">6 أشهر – 3 سنوات (0 – 10)</div>
-          </div>
-          <div class="hh-stepper">
-            <button type="button" class="hh-step-btn" onclick="stepHouseholdCount('kitchen','toddlers',-1)" aria-label="نقص الرضع">−</button>
-            <span id="kitchenHhToddlersVal" class="hh-step-val">0</span>
-            <button type="button" class="hh-step-btn" onclick="stepHouseholdCount('kitchen','toddlers',1)" aria-label="زيد الرضع">+</button>
-          </div>
-        </div>
-        <div class="hh-row">
-          <div>
-            <div class="hh-label">🧒 أطفال</div>
-            <div class="hh-sub">4 – 12 سنة (0 – 10)</div>
-          </div>
-          <div class="hh-stepper">
-            <button type="button" class="hh-step-btn" onclick="stepHouseholdCount('kitchen','kids',-1)" aria-label="نقص الأطفال">−</button>
-            <span id="kitchenHhKidsVal" class="hh-step-val">0</span>
-            <button type="button" class="hh-step-btn" onclick="stepHouseholdCount('kitchen','kids',1)" aria-label="زيد الأطفال">+</button>
-          </div>
-        </div>
-        <div class="hh-row">
-          <div>
-            <div class="hh-label">🧑 مراهقين</div>
-            <div class="hh-sub">13 – 17 سنة (0 – 10)</div>
-          </div>
-          <div class="hh-stepper">
-            <button type="button" class="hh-step-btn" onclick="stepHouseholdCount('kitchen','teens',-1)" aria-label="نقص المراهقين">−</button>
-            <span id="kitchenHhTeensVal" class="hh-step-val">0</span>
-            <button type="button" class="hh-step-btn" onclick="stepHouseholdCount('kitchen','teens',1)" aria-label="زيد المراهقين">+</button>
-          </div>
-        </div>
-        <div class="field" style="margin-top:10px;margin-bottom:8px;">
-          <label for="kitchenHhMealsPerDay">🍽️ عدد الوجبات اليومية</label>
-          <select id="kitchenHhMealsPerDay" class="input" onchange="updateHouseholdSummaryPill('kitchen')">
-            <option value="two">فطور + عشاء</option>
-            <option value="one">وجبة رئيسية واحدة</option>
-          </select>
-        </div>
-        <div class="field" style="margin-bottom:8px;">
-          <label for="kitchenHhNotes">📝 تفضيلات أو ملاحظات غذائية (اختياري)</label>
-          <input id="kitchenHhNotes" class="input" type="text" maxlength="240" placeholder="مثلاً: بدون حار، قليل القلي..." autocomplete="off" />
-        </div>
-        <div class="cuisine-section-box">
-          <div style="font-size:13px;font-weight:800;color:var(--text);">🍲 ذوق الدار والطبخ الجهوي</div>
-          <div class="muted" style="font-size:11.5px;margin-top:2px;">اختر ذوق واحد أو أكثر باش يطابقو اقتراحات الأطباق والمخطط ذوق داركم</div>
-          <div id="kitchenHhCuisineChips" class="cuisine-chips-grid"></div>
-          <label class="hh-friday-toggle">
-            <input id="kitchenHhFridayTraditional" type="checkbox" checked onchange="updateHouseholdSummaryPill('kitchen')" />
-            <span>🗓️ طبق تقليدي نهار الجمعة (كسكس، رشتة، شخشوخة، بركوكس...)</span>
-          </label>
-        </div>
-        <div id="kitchenHhSummaryPill" class="hh-summary-pill" style="margin-bottom:10px;"></div>
-        <button type="button" class="btn btn-primary btn-sm btn-block" onclick="saveKitchenHousehold()">💾 حفظ بطاقة العائلة</button>
-      </div>
-
-      <div class="card">
-        <div class="card-title"><span>🔑 الذكاء الاصطناعي (Gemini / DeepSeek / Groq)</span></div>
-        <div class="muted" style="margin-bottom:8px;">باش تخدم ميزة "🍳 واش نطيبو اليوم؟" — المفاتيح تتخزّن محلياً في هاد الهاتف فقط وما تتبعثش لـ Supabase.</div>
-        <div class="field" style="margin-bottom:10px;padding-bottom:10px;border-bottom:1px dashed var(--border);">
-          <label for="kitchenPrimaryAiProvider">🎯 المزود الرئيسي للذكاء الاصطناعي</label>
-          <select id="kitchenPrimaryAiProvider" class="input" onchange="saveKitchenPrimaryAiProvider()">
-            <option value="gemini">Gemini (مجاني + صوت)</option>
-            <option value="deepseek">DeepSeek (ذكي واقتصادي للنصوص)</option>
-            <option value="groq">Groq (سريع + احتياطي صوت)</option>
-          </select>
-        </div>
-        <div class="field" style="margin-bottom:8px;">
-          <label for="kitchenAiKeyInput">🔑 مفتاح Gemini API</label>
-          <div class="key-input-wrap">
-            <input id="kitchenAiKeyInput" class="input mono-input" type="password" placeholder="AIza..." autocomplete="off" />
-            <button type="button" id="kitchenAiKeyToggleBtn" class="btn btn-soft btn-sm" style="flex:0 0 auto;" onclick="toggleKitchenAiKeyVisibility()" aria-label="إظهار أو إخفاء المفتاح">👁️</button>
-          </div>
-        </div>
-        <div class="field" style="margin-bottom:8px;">
-          <label for="kitchenAiModelInput">🤖 موديل الذكاء الاصطناعي (Gemini Model)</label>
-          <input id="kitchenAiModelInput" class="input mono-input" type="text" placeholder="gemini-2.5-flash" value="gemini-2.5-flash" autocomplete="off" autocapitalize="off" spellcheck="false" />
-          <select id="kitchenAiModelSelect" class="input mono-input" style="display:none;margin-top:6px;" onchange="onAiModelSelectChange('kitchen','gemini')" aria-label="اختر موديل Gemini"></select>
-        </div>
-        <div class="switch-row" style="margin-bottom:10px;">
-          <div>
-            <div style="font-weight:700;font-size:13px;">⚡ وضع توفير الكوطة الذكي</div>
-            <div class="muted" style="font-size:11.5px;">توزيع تلقائي بين الموديل السريع والقوي</div>
-          </div>
-          <input id="kitchenAiSmartQuota" type="checkbox" class="switch" checked />
-        </div>
-        <button type="button" class="btn btn-primary btn-sm btn-block" style="margin-bottom:8px;" onclick="saveKitchenAiKey()">💾 حفظ</button>
-        <div class="row" style="margin-bottom:6px;">
-          <button type="button" id="kitchenTestGeminiBtn" class="btn btn-outline btn-sm" onclick="testGeminiAi('kitchen')">🧪 اختبار Gemini</button>
-          <button type="button" id="kitchenRefreshModelsBtn" class="btn btn-soft btn-sm" onclick="discoverAndApplyAiModels('kitchen')">🔄 جلب أحدث الموديلات الشغّالة تلقائياً</button>
-        </div>
-        <div id="kitchenTestGeminiResult" style="margin-top:6px;"></div>
-
-        <details class="fallback-details" id="kitchenDeepSeekDetails">
-          <summary>🧠 مزود DeepSeek API</summary>
-          <div class="fallback-details-body">
-            <div class="muted" style="margin-bottom:8px;">ذكي واقتصادي للنصوص والتخطيط — يتخزّن محلياً فقط وما يتبعثش لـ Supabase.</div>
-            <div class="field" style="margin-bottom:8px;">
-              <label for="kitchenDeepSeekKeyInput">🔑 مفتاح DeepSeek API</label>
-              <div class="key-input-wrap">
-                <input id="kitchenDeepSeekKeyInput" class="input mono-input" type="password" placeholder="sk-..." autocomplete="off" />
-                <button type="button" id="kitchenDeepSeekKeyToggleBtn" class="btn btn-soft btn-sm" style="flex:0 0 auto;" onclick="togglePasswordField('kitchenDeepSeekKeyInput', 'kitchenDeepSeekKeyToggleBtn')" aria-label="إظهار أو إخفاء المفتاح">👁️</button>
-              </div>
-            </div>
-            <div class="field" style="margin-bottom:8px;">
-              <label for="kitchenDeepSeekModelSelect">🤖 موديل DeepSeek</label>
-              <select id="kitchenDeepSeekModelSelect" class="input mono-input">
-                <option value="deepseek-chat">deepseek-chat (الأسرع والأفضل للتخطيط — موصى به)</option>
-                <option value="deepseek-reasoner">deepseek-reasoner (تحليل عميق)</option>
-              </select>
-            </div>
-            <div class="row">
-              <button type="button" class="btn btn-primary btn-sm" onclick="saveKitchenDeepSeekAi()">💾 حفظ DeepSeek</button>
-              <button type="button" id="kitchenTestDeepSeekBtn" class="btn btn-outline btn-sm" onclick="testDeepSeekAi('kitchen')">🧪 اختبار DeepSeek</button>
-            </div>
-            <div id="kitchenTestDeepSeekResult" style="margin-top:8px;"></div>
-          </div>
-        </details>
-
-        <details class="fallback-details" id="kitchenFallbackDetails">
-          <summary>⚡ مزود الذكاء الاصطناعي الاحتياطي (Fallback / Groq)</summary>
-          <div class="fallback-details-body">
-            <div class="muted" style="margin-bottom:8px;">يشتغل تلقائياً إذا تبلوكا Gemini — يتخزّن محلياً فقط وما يتبعثش لـ Supabase.</div>
-            <div class="ai-preset-row">
-              <button type="button" class="ai-preset-btn" data-preset-scope="kitchen" data-preset="groq" onclick="applyFallbackPreset('groq', 'kitchen')">⚡ Groq (موصى به)</button>
-              <button type="button" class="ai-preset-btn" data-preset-scope="kitchen" data-preset="openrouter" onclick="applyFallbackPreset('openrouter', 'kitchen')">🔀 OpenRouter</button>
-              <button type="button" class="ai-preset-btn" data-preset-scope="kitchen" data-preset="mistral" onclick="applyFallbackPreset('mistral', 'kitchen')">🌊 Mistral</button>
-            </div>
-            <div class="field" style="margin-bottom:8px;">
-              <label for="kitchenAiFallbackKeyInput">🔑 مفتاح الـ API الاحتياطي</label>
-              <div class="key-input-wrap">
-                <input id="kitchenAiFallbackKeyInput" class="input mono-input" type="password" placeholder="gsk_... أو sk-or-..." autocomplete="off" />
-                <button type="button" id="kitchenAiFallbackKeyToggleBtn" class="btn btn-soft btn-sm" style="flex:0 0 auto;" onclick="togglePasswordField('kitchenAiFallbackKeyInput', 'kitchenAiFallbackKeyToggleBtn')" aria-label="إظهار أو إخفاء المفتاح">👁️</button>
-              </div>
-            </div>
-            <div class="field" style="margin-bottom:8px;">
-              <label for="kitchenAiFallbackUrlInput">🌐 رابط الـ Endpoint</label>
-              <input id="kitchenAiFallbackUrlInput" class="input mono-input" type="url" placeholder="https://api.groq.com/openai/v1/chat/completions" value="https://api.groq.com/openai/v1/chat/completions" autocomplete="off" autocapitalize="off" spellcheck="false" oninput="syncFallbackPresetHighlight('kitchen')" />
-            </div>
-            <div class="field" style="margin-bottom:8px;">
-              <label for="kitchenAiFallbackModelInput">🤖 اسم الموديل الاحتياطي</label>
-              <input id="kitchenAiFallbackModelInput" class="input mono-input" type="text" placeholder="llama-3.3-70b-versatile" value="llama-3.3-70b-versatile" autocomplete="off" autocapitalize="off" spellcheck="false" />
-              <select id="kitchenAiFallbackModelSelect" class="input mono-input" style="display:none;margin-top:6px;" onchange="onAiModelSelectChange('kitchen','fallback')" aria-label="اختر الموديل الاحتياطي"></select>
-            </div>
-            <div class="row">
-              <button type="button" class="btn btn-primary btn-sm" onclick="saveKitchenFallbackAi()">💾 حفظ الاحتياطي</button>
-              <button type="button" id="kitchenTestFallbackBtn" class="btn btn-outline btn-sm" onclick="testFallbackAi('kitchen')">🧪 اختبار الاحتياطي</button>
-            </div>
-            <div id="kitchenTestFallbackResult" style="margin-top:8px;"></div>
-
-            <div class="field" style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--border);margin-bottom:8px;">
-              <label for="kitchenYoutubeApiKeyInput">▶️ مفتاح YouTube API (اختياري لمشاهدة الفيديو داخل التطبيق)</label>
-              <div class="key-input-wrap">
-                <input id="kitchenYoutubeApiKeyInput" class="input mono-input" type="password" placeholder="AIza..." autocomplete="off" />
-                <button type="button" id="kitchenYoutubeApiKeyToggleBtn" class="btn btn-soft btn-sm" style="flex:0 0 auto;" onclick="togglePasswordField('kitchenYoutubeApiKeyInput', 'kitchenYoutubeApiKeyToggleBtn')" aria-label="إظهار أو إخفاء المفتاح">👁️</button>
-              </div>
-              <div class="muted" style="margin-top:4px;">🔒 يتخزّن محلياً في هاد الهاتف فقط وما يتبعثش لـ Supabase.</div>
-            </div>
-            <button type="button" class="btn btn-soft btn-sm btn-block" onclick="saveKitchenYoutubeKey()">💾 حفظ مفتاح YouTube</button>
-          </div>
-        </details>
-      </div>
-
-      <!-- Measurement Units Management (Kitchen Mode) -->
-      <div class="card">
-        <div class="card-title" style="flex-wrap:wrap;gap:6px;">
-          <span>⚖️ وحدات القياس</span>
-          <div class="card-title-actions">
-            <button type="button" class="btn btn-xs btn-soft" onclick="resetDefaultUnits()" title="استرجاع الوحدات الافتراضية">↺ الافتراضية</button>
-            <button type="button" class="btn btn-xs btn-outline" onclick="openAddUnitModal()">➕ زيد وحدة</button>
-          </div>
-        </div>
-        <div class="muted" style="margin-bottom:10px;">وحدات موحدة ومتزامنة بين الليستة والستوك.</div>
-        <div id="kitchenUnitsList" class="unit-manage-list"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-title"><span>📲 تفعيل وضع الكوزينة بكود الربط</span></div>
-        <div class="muted" style="margin-bottom:8px;">لصّق كود ربط جديد إذا تبدّل المفتاح أو إعدادات المزامنة.</div>
-        <div class="field">
-          <textarea id="pairCodeInputKitchen" class="input mono-input" rows="3" placeholder="لصّق كود الربط هنا..."></textarea>
-        </div>
-        <button type="button" class="btn btn-outline btn-sm btn-block" onclick="activateKitchenWithPairingCode('pairCodeInputKitchen')">✅ ربط وتفعيل وضع الكوزينة</button>
-      </div>
-
-      <div class="card">
-        <div class="card-title"><span>🎬 شاشة البداية المتحركة</span></div>
-        <div class="switch-row" style="margin-bottom:10px;">
-          <div>
-            <div style="font-weight:700;font-size:13px;">🎬 مشهد البداية المتحرك</div>
-            <div class="muted" style="font-size:11.5px;">عرض المشهد عند فتح التطبيق في هذا الهاتف</div>
-          </div>
-          <input id="kitchenSplashIntroEnabled" type="checkbox" class="switch" checked onchange="onSplashSettingToggleChange('kitchen')" />
-        </div>
-        <div class="switch-row" style="margin-bottom:12px;">
-          <div>
-            <div style="font-weight:700;font-size:13px;">🎵 صوت البداية الكوميدي</div>
-            <div class="muted" style="font-size:11.5px;">تشغيل الصوت الكوميدي مع شاشة البداية</div>
-          </div>
-          <input id="kitchenSplashSoundEnabled" type="checkbox" class="switch" checked onchange="onSplashSettingToggleChange('kitchen')" />
-        </div>
-        <button type="button" class="btn btn-outline btn-sm btn-block" onclick="previewMasroufiSplash()">▶️ معاينة</button>
-      </div>
-
-      <div class="card">
-        <div class="card-title"><span>🔓 إدارة الوضع</span></div>
-        <div class="muted" style="margin-bottom:10px;">هاد الهاتف مضبوط حالياً على <b>وضع الكوزينة</b> (الستوك وليستة القضيان فقط).</div>
-        <button type="button" class="btn btn-soft btn-block" onclick="exitKitchenMode()">الرجوع للوضع الكامل</button>
       </div>
     </div>
   </section>
@@ -3119,8 +3090,19 @@
     </div>
   </section>
 
-  <!-- Floating + Button -->
-  <button id="fabBtn" class="fab" aria-label="إضافة عملية" onclick="openTxModal()">+</button>
+  <!-- Floating + Button & Home Speed Dial -->
+  <div id="fabSpeedDialBackdrop" class="fab-backdrop" onclick="closeFabSpeedDial()" aria-hidden="true"></div>
+  <div id="fabSpeedDialMenu" class="fab-speed-dial" role="menu" aria-label="إجراءات سريعة">
+    <button type="button" class="fab-dial-btn" role="menuitem" onclick="onSpeedDialAddExpense()">
+      <span class="fab-dial-ico dial-expense" aria-hidden="true">💸</span>
+      <span class="fab-dial-label" dir="rtl">إضافة مصروف</span>
+    </button>
+    <button type="button" class="fab-dial-btn" role="menuitem" onclick="onSpeedDialAddShop()">
+      <span class="fab-dial-ico dial-shop" aria-hidden="true">🛒</span>
+      <span class="fab-dial-label" dir="rtl">إضافة للقائمة</span>
+    </button>
+  </div>
+  <button id="fabBtn" type="button" class="fab" aria-label="إضافة عملية" aria-expanded="false" onclick="handleFabClick()"><span class="fab-icon">+</span></button>
 
   <!-- Bottom Nav (Admin Mode) -->
   <nav id="adminBottomNav" class="bottom-nav">
@@ -3160,7 +3142,7 @@
 
     <div class="field">
       <label>المبلغ (دج)</label>
-      <input id="txAmount" class="input" type="number" inputmode="decimal" placeholder="مثلاً: 1500" style="font-size:18px;font-weight:800;" />
+      <div class="ltr-input-group" dir="ltr"><input id="txAmount" class="input ltr-num-input ltr-amount-lg" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" placeholder="1500" /><span class="ltr-input-suffix" aria-hidden="true">DA</span></div>
     </div>
 
     <div id="txCatSection" class="field">
@@ -3256,7 +3238,7 @@
       </div>
       <div class="field">
         <label>السقف الشهري (دج)</label>
-        <input id="newCatCap" class="input" type="number" inputmode="decimal" value="0" />
+        <div class="ltr-input-group" dir="ltr"><input id="newCatCap" class="input ltr-num-input" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" value="0" placeholder="0" /><span class="ltr-input-suffix" aria-hidden="true">DA</span></div>
       </div>
     </div>
     <div class="field" style="margin-bottom:8px;">
@@ -3344,7 +3326,7 @@
     <div class="row" style="margin-bottom:8px;">
       <div>
         <label for="stockAddQty" style="font-size:11.5px;font-weight:700;color:#475569;">الكمية</label>
-        <input id="stockAddQty" class="input" type="number" inputmode="decimal" step="0.1" value="1" />
+        <input id="stockAddQty" class="input ltr-num-input" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" value="1" placeholder="1" />
       </div>
       <div>
         <label for="stockAddUnit" style="font-size:11.5px;font-weight:700;color:#475569;">الوحدة</label>
@@ -3380,7 +3362,7 @@
     <div class="row" style="margin-bottom:8px;">
       <div>
         <label for="stockEditQty" style="font-size:11.5px;font-weight:700;color:#475569;">الكمية</label>
-        <input id="stockEditQty" class="input" type="number" inputmode="decimal" step="0.1" value="1" />
+        <input id="stockEditQty" class="input ltr-num-input" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" value="1" placeholder="1" />
       </div>
       <div>
         <label for="stockEditUnit" style="font-size:11.5px;font-weight:700;color:#475569;">الوحدة</label>
@@ -3440,7 +3422,7 @@
     <div class="row" style="margin-bottom:8px;">
       <div>
         <label for="txItemEditQty" style="font-size:11.5px;font-weight:700;color:#475569;">الكمية</label>
-        <input id="txItemEditQty" class="input" type="number" inputmode="decimal" step="0.1" value="1" oninput="updateTxItemEditTotalPreview()" />
+        <input id="txItemEditQty" class="input ltr-num-input" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" value="1" placeholder="1" oninput="updateTxItemEditTotalPreview()" />
       </div>
       <div>
         <label for="txItemEditUnit" style="font-size:11.5px;font-weight:700;color:#475569;">الوحدة</label>
@@ -3448,7 +3430,7 @@
       </div>
       <div>
         <label for="txItemEditPrice" style="font-size:11.5px;font-weight:700;color:#475569;">سعر الوحدة (دج)</label>
-        <input id="txItemEditPrice" class="input" type="number" inputmode="decimal" step="1" placeholder="0" oninput="updateTxItemEditTotalPreview()" />
+        <div class="ltr-input-group compact" dir="ltr"><input id="txItemEditPrice" class="input ltr-num-input" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" placeholder="0" oninput="updateTxItemEditTotalPreview()" /><span class="ltr-input-suffix" aria-hidden="true">DA</span></div>
       </div>
     </div>
     <div class="tx-item-total-preview">
@@ -3500,7 +3482,7 @@
     <div id="piggyWithdrawPreview" class="withdraw-preview-box" style="display:none;"></div>
     <div class="field">
       <label>المبلغ (دج)</label>
-      <input id="piggyAmt" class="input" type="number" inputmode="decimal" placeholder="0" oninput="updatePiggyWithdrawPreview()" />
+      <div class="ltr-input-group" dir="ltr"><input id="piggyAmt" class="input ltr-num-input ltr-amount-lg" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" placeholder="0" oninput="updatePiggyWithdrawPreview()" /><span class="ltr-input-suffix" aria-hidden="true">DA</span></div>
     </div>
     <div id="piggySourceSection" class="field">
       <label>التخبية من حساب</label>
@@ -3556,7 +3538,7 @@
 
     <div class="field">
       <label for="withdrawAmount">المبلغ المسحوب (دج)</label>
-      <input id="withdrawAmount" class="input" type="number" inputmode="decimal" min="1" placeholder="مثلاً: 50000" style="font-size:18px;font-weight:800;" oninput="updateWithdrawPreview()" />
+      <div class="ltr-input-group" dir="ltr"><input id="withdrawAmount" class="input ltr-num-input ltr-amount-lg" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" placeholder="50000" oninput="updateWithdrawPreview()" /><span class="ltr-input-suffix" aria-hidden="true">DA</span></div>
     </div>
 
     <div class="withdraw-quick-chips" aria-label="مبالغ سريعة">
@@ -3750,7 +3732,7 @@
 
         <div class="field" style="margin-bottom:9px;">
           <label for="plannerBudgetCapInput">السقف المالي للنواقص (دج)</label>
-          <input id="plannerBudgetCapInput" class="input" type="number" inputmode="decimal" min="0" step="100" placeholder="سقف تقديري (اختياري)" oninput="onPlannerBudgetCapInput()" />
+          <div class="ltr-input-group" dir="ltr"><input id="plannerBudgetCapInput" class="input ltr-num-input" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" placeholder="0" oninput="onPlannerBudgetCapInput()" /><span class="ltr-input-suffix" aria-hidden="true">DA</span></div>
           <div id="plannerBudgetCapHint" class="muted" style="font-size:11.5px;margin-top:4px;"></div>
         </div>
 
@@ -3861,6 +3843,801 @@
     </div>
     <div id="basketCheckSummary"></div>
     <div id="basketCheckAiBox" style="margin-top:10px;"></div>
+  </div>
+</div>
+
+<!-- BOTTOM SHEET: SETTINGS CATEGORY DETAILS -->
+<div id="settingsSheetModal" class="bottom-sheet-backdrop" onclick="if(event.target===this) closeSettingsSheet()">
+  <div id="settingsSheetPanel" class="bottom-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="settingsSheetTitle">
+    <div id="settingsSheetDragZone" class="sheet-drag-zone">
+      <div class="sheet-drag-handle"><span></span></div>
+      <div class="sheet-head-row">
+        <div class="sheet-head-title-wrap">
+          <div id="settingsSheetIco" class="sheet-head-ico">⚙️</div>
+          <div style="min-width:0;">
+            <h3 id="settingsSheetTitle" class="sheet-head-title">الإعدادات</h3>
+            <div id="settingsSheetSub" class="sheet-head-sub"></div>
+          </div>
+        </div>
+        <button type="button" class="close-btn" onclick="closeSettingsSheet()" aria-label="إغلاق">✕</button>
+      </div>
+    </div>
+
+    <div id="settingsSheetBody" class="settings-sheet-body">
+      <div id="settingsPane-budget" class="settings-sheet-pane">
+      <div class="card">
+        <div class="card-title"><span>💼 المدخول وهدف التخبية</span></div>
+        <div class="field">
+          <label for="setIncome">المدخول الشهري الصافي — يُضاف لحساب CCP (دج)</label>
+          <div class="ltr-input-group" dir="ltr"><input id="setIncome" class="input ltr-num-input" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" placeholder="0" oninput="updateSettingsCalc()" /><span class="ltr-input-suffix" aria-hidden="true">DA</span></div>
+        </div>
+        <div class="field">
+          <label for="setInitialCash">💵 رصيد الكاش الأولي في الجيب (اختياري — دج)</label>
+          <div class="ltr-input-group" dir="ltr"><input id="setInitialCash" class="input ltr-num-input" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" placeholder="0" oninput="updateSettingsCalc()" /><span class="ltr-input-suffix" aria-hidden="true">DA</span></div>
+          <div id="setInitialCashAutoBanner" class="cycle-preview-pill" style="display:none;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;"></div>
+          <div id="setInitialCashHint" class="muted" style="margin-top:3px;font-size:11.5px;">المدخول الشهري يدخل أوتوماتيكياً في حساب CCP. أدخل رصيد الكاش الأولي في الجيب هنا عند البداية، ومع كل شهر جديد يُرحَّل المتبقي في الجيب تلقائياً مثل CCP.</div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label>نسبة التخبية المستهدفة (%)</label>
+            <div class="ltr-input-group" dir="ltr"><input id="setSavePct" class="input ltr-num-input" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" placeholder="30" oninput="updateSettingsCalc()" /><span class="ltr-input-suffix" aria-hidden="true">%</span></div>
+          </div>
+          <div class="field">
+            <label>هدف صندوق الطوارئ (دج)</label>
+            <div class="ltr-input-group" dir="ltr"><input id="setEmergencyGoal" class="input ltr-num-input" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" placeholder="0" oninput="updateSettingsCalc()" /><span class="ltr-input-suffix" aria-hidden="true">DA</span></div>
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label for="setCycleStartDay">📅 يوم بداية الشهرية (1 – 31)</label>
+          <select id="setCycleStartDay" class="input" onchange="updateCycleStartPreview()"></select>
+          <div id="setCycleStartPreview" class="cycle-preview-pill"></div>
+        </div>
+      </div>
+
+      <!-- Live Cap vs Savings Calculator -->
+      <div class="card" id="settingsCalcCard">
+        <div class="card-title"><span>🧮 حاسبة نسبة التسقيف مقابل التخبية</span></div>
+        <div id="settingsCalcBody"></div>
+      </div>
+
+      <!-- Savings Goal & Budget Guard (Admin Only) -->
+      <div class="card" id="budgetGuardCard">
+        <div class="card-title"><span>🎯 هدف الادخار وحارس الميزانية</span></div>
+        <div class="muted" style="margin-bottom:10px;">🔒 خاص بوضع الأدمن فقط (ما يتبعثش لـ Supabase) — يحسبلك تلقائياً السقف الآمن للقضيان كل أسبوع باش تحافظ على هدف الادخار.</div>
+        <div class="row">
+          <div class="field" style="margin-bottom:8px;">
+            <label for="setMonthlySavingsGoal">هدف الادخار الشهري (دج)</label>
+            <div class="ltr-input-group" dir="ltr"><input id="setMonthlySavingsGoal" class="input ltr-num-input" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" placeholder="0" oninput="updateBudgetGuardPreview()" /><span class="ltr-input-suffix" aria-hidden="true">DA</span></div>
+          </div>
+          <div class="field" style="margin-bottom:8px;">
+            <label for="setFixedBillsReserve">احتياطي الفواتير الثابتة المتبقية (دج)</label>
+            <div class="ltr-input-group" dir="ltr"><input id="setFixedBillsReserve" class="input ltr-num-input" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" placeholder="0" oninput="updateBudgetGuardPreview()" /><span class="ltr-input-suffix" aria-hidden="true">DA</span></div>
+          </div>
+        </div>
+        <div class="muted" style="font-size:11.5px;margin-bottom:6px;">احتياطي الفواتير والالتزامات الثابتة المتبقية في الشهر (كراء، كهرباء، ماء، أنترنت... اختياري).</div>
+        <div id="budgetGuardPreviewBox"></div>
+      </div>
+
+
+      </div>
+      <div id="settingsPane-categories" class="settings-sheet-pane">
+      <!-- Category Caps Management -->
+      <div class="card">
+        <div class="card-title">
+          <span>📂 أنواع المصاريف والأسقف الشهرية</span>
+          <button class="btn btn-xs btn-outline" onclick="openAddCategoryModal('settings')">➕ زيد نوع جديد</button>
+        </div>
+        <div class="muted" style="margin-bottom:10px;">عمّر الأسقف تاعك براحتك حتى تكملهم كاع، ومن بعد اضغط على زر الحفظ لتحت.</div>
+        <div id="settingsCatsList"></div>
+      </div>
+
+      <!-- Measurement Units Management -->
+      <div class="card">
+        <div class="card-title" style="flex-wrap:wrap;gap:6px;">
+          <span>⚖️ وحدات القياس</span>
+          <div class="card-title-actions">
+            <button type="button" class="btn btn-xs btn-soft" onclick="resetDefaultUnits()" title="استرجاع الوحدات الافتراضية">↺ الافتراضية</button>
+            <button type="button" class="btn btn-xs btn-outline" onclick="openAddUnitModal()">➕ زيد وحدة</button>
+          </div>
+        </div>
+        <div class="muted" style="margin-bottom:10px;">وحدات موحدة تُعرض وتُحدَّث تلقائياً في الليستة، الستوك، وتعديل السلع.</div>
+        <div id="settingsUnitsList" class="unit-manage-list"></div>
+      </div>
+
+
+      </div>
+      <div id="settingsPane-household" class="settings-sheet-pane">
+      <!-- Household Card (Synced with Kitchen Mode) -->
+      <div class="card" id="adminHouseholdCard">
+        <div class="card-title"><span>👨‍👩‍👧‍👦 تركيبة العائلة (للأطباق والكميات)</span></div>
+        <div class="muted" style="margin-bottom:8px;">تتزامن مع وضع الكوزينة باش يتضبطو اقتراحات الأطباق وكميات القضيان حسب أفراد داركم.</div>
+        <div class="hh-row">
+          <div>
+            <div class="hh-label">👤 الكبار</div>
+            <div class="hh-sub">18 سنة فما فوق (1 – 20)</div>
+          </div>
+          <div class="hh-stepper">
+            <button type="button" class="hh-step-btn" onclick="stepHouseholdCount('admin','adults',-1)" aria-label="نقص الكبار">−</button>
+            <span id="adminHhAdultsVal" class="hh-step-val">2</span>
+            <button type="button" class="hh-step-btn" onclick="stepHouseholdCount('admin','adults',1)" aria-label="زيد الكبار">+</button>
+          </div>
+        </div>
+        <div class="hh-row">
+          <div>
+            <div class="hh-label">👶 رضّع وصغار</div>
+            <div class="hh-sub">6 أشهر – 3 سنوات (0 – 10)</div>
+          </div>
+          <div class="hh-stepper">
+            <button type="button" class="hh-step-btn" onclick="stepHouseholdCount('admin','toddlers',-1)" aria-label="نقص الرضع">−</button>
+            <span id="adminHhToddlersVal" class="hh-step-val">0</span>
+            <button type="button" class="hh-step-btn" onclick="stepHouseholdCount('admin','toddlers',1)" aria-label="زيد الرضع">+</button>
+          </div>
+        </div>
+        <div class="hh-row">
+          <div>
+            <div class="hh-label">🧒 أطفال</div>
+            <div class="hh-sub">4 – 12 سنة (0 – 10)</div>
+          </div>
+          <div class="hh-stepper">
+            <button type="button" class="hh-step-btn" onclick="stepHouseholdCount('admin','kids',-1)" aria-label="نقص الأطفال">−</button>
+            <span id="adminHhKidsVal" class="hh-step-val">0</span>
+            <button type="button" class="hh-step-btn" onclick="stepHouseholdCount('admin','kids',1)" aria-label="زيد الأطفال">+</button>
+          </div>
+        </div>
+        <div class="hh-row">
+          <div>
+            <div class="hh-label">🧑 مراهقين</div>
+            <div class="hh-sub">13 – 17 سنة (0 – 10)</div>
+          </div>
+          <div class="hh-stepper">
+            <button type="button" class="hh-step-btn" onclick="stepHouseholdCount('admin','teens',-1)" aria-label="نقص المراهقين">−</button>
+            <span id="adminHhTeensVal" class="hh-step-val">0</span>
+            <button type="button" class="hh-step-btn" onclick="stepHouseholdCount('admin','teens',1)" aria-label="زيد المراهقين">+</button>
+          </div>
+        </div>
+        <div class="field" style="margin-top:10px;margin-bottom:8px;">
+          <label for="adminHhMealsPerDay">🍽️ عدد الوجبات اليومية</label>
+          <select id="adminHhMealsPerDay" class="input" onchange="updateHouseholdSummaryPill('admin')">
+            <option value="two">فطور + عشاء</option>
+            <option value="one">وجبة رئيسية واحدة</option>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label for="adminHhNotes">📝 تفضيلات أو ملاحظات غذائية (اختياري)</label>
+          <input id="adminHhNotes" class="input" type="text" maxlength="240" placeholder="مثلاً: بدون حار، قليل القلي..." autocomplete="off" />
+        </div>
+        <div class="cuisine-section-box">
+          <div style="font-size:13px;font-weight:800;color:var(--text);">🍲 ذوق الدار والطبخ الجهوي</div>
+          <div class="muted" style="font-size:11.5px;margin-top:2px;">اختر ذوق واحد أو أكثر باش يطابقو اقتراحات الأطباق والمخطط ذوق داركم</div>
+          <div id="adminHhCuisineChips" class="cuisine-chips-grid"></div>
+          <label class="hh-friday-toggle">
+            <input id="adminHhFridayTraditional" type="checkbox" checked onchange="updateHouseholdSummaryPill('admin')" />
+            <span>🗓️ طبق تقليدي نهار الجمعة (كسكس، رشتة، شخشوخة، بركوكس...)</span>
+          </label>
+        </div>
+        <div id="adminHhSummaryPill" class="hh-summary-pill"></div>
+      </div>
+
+
+      </div>
+      <div id="settingsPane-sms" class="settings-sheet-pane">
+      <!-- ALG Poste Local SMS Listener Settings (Admin Only, 100% Offline Regex, No AI) -->
+      <div class="card" id="algPosteSmsSettingsCard">
+        <div class="card-title"><span>📮 تتبع رسائل بريد الجزائر (ALG Poste)</span></div>
+        <div class="muted" style="margin-bottom:10px;">
+          قراءة محلية 100% أوفلاين (Regex فقط بدون AI وبدون إنترنت) لرسائل إيداع وسحب CCP من المرسل <b>ALG Poste</b> فقط — يتم تجاهل رموز OTP والرسائل الإخبارية تلقائياً.
+        </div>
+        <div class="switch-row" style="margin-bottom:8px;">
+          <div>
+            <div style="font-weight:700;font-size:13.5px;">📲 تتبع رسائل بريد الجزائر تلقائياً</div>
+            <div class="muted">استقبال إشعار تفاعلي فوري عند كل خصم أو إيداع في CCP لتصنيفه بنقرة واحدة</div>
+          </div>
+          <input id="setAlgPosteSmsEnabled" type="checkbox" class="switch" onchange="onAlgPosteSmsToggleChange()" />
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <div id="algPosteSmsPermStatus" class="alg-sms-perm-pill info">🌐 وضع المتصفح — يمكنك التجربة بالمحاكي أدناه</div>
+          <button type="button" id="algPosteSmsPermBtn" class="btn btn-xs btn-soft" style="display:none;" onclick="requestAlgPosteSmsPermissionsFromUI()">🔐 منح إذن الرسائل</button>
+        </div>
+
+        <!-- Built-in Test SMS Parser Simulator -->
+        <div class="alg-sms-sim-box">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
+            <span style="font-weight:800;font-size:12.5px;color:#0f172a;">🧪 محاكي اختبار رسائل ALG Poste (Test SMS Parser)</span>
+            <button type="button" class="btn btn-xs btn-soft" onclick="clearAlgPosteDedupFromUI()" title="مسح ذاكرة منع التكرار لإعادة اختبار نفس الرسالة">🔄 مسح التكرار</button>
+          </div>
+          <div class="row" style="gap:6px;margin-bottom:8px;">
+            <button type="button" class="btn btn-xs btn-outline" style="flex:1;" onclick="fillAndRunAlgPosteSample('credit')">📥 عيّنة إيداع (Credit)</button>
+            <button type="button" class="btn btn-xs btn-outline" style="flex:1;" onclick="fillAndRunAlgPosteSample('debit')">📤 عيّنة خصم (Debit)</button>
+          </div>
+          <div class="field" style="margin-bottom:6px;">
+            <label for="algPosteSimSender" style="font-size:11.5px;">المرسل (Sender)</label>
+            <input id="algPosteSimSender" class="input" type="text" value="ALG Poste" placeholder="ALG Poste" style="padding:7px 10px;font-size:12.5px;" />
+          </div>
+          <div class="field" style="margin-bottom:8px;">
+            <label for="algPosteSimBody" style="font-size:11.5px;">نص الرسالة (SMS Body)</label>
+            <textarea id="algPosteSimBody" class="input" rows="2" dir="ltr" style="font-size:12px;text-align:left;" placeholder="Cher client, votre Compte est Débité de -50000.00 DA. Votre nouveau solde est de : 195337.11 DA."></textarea>
+          </div>
+          <div class="row" style="gap:6px;">
+            <button type="button" class="btn btn-primary btn-xs" style="flex:1.5;" onclick="runAlgPosteSmsSimulator()">▶️ تحليل الرسالة وإرسال إشعار</button>
+            <button type="button" class="btn btn-soft btn-xs" style="flex:0.9;" onclick="fillAndRunAlgPosteSample('otp')">🛡️ تجربة OTP</button>
+          </div>
+          <div id="algPosteSimResult" style="display:none;margin-top:8px;font-size:12px;"></div>
+        </div>
+      </div>
+
+
+      </div>
+      <div id="settingsPane-ai" class="settings-sheet-pane">
+      <!-- AI Receipt Scanner & Gemini Settings -->
+      <div class="card">
+        <div class="card-title"><span>🤖 الذكاء الاصطناعي (Gemini / DeepSeek / Groq)</span></div>
+        <div class="field" style="padding-bottom:10px;border-bottom:1px dashed var(--border);">
+          <label for="setPrimaryAiProvider">🎯 المزود الرئيسي للذكاء الاصطناعي</label>
+          <select id="setPrimaryAiProvider" class="input">
+            <option value="gemini">Gemini (رئيسي — صور + صوت + نصوص)</option>
+            <option value="deepseek">DeepSeek (ذكي واقتصادي للنصوص)</option>
+            <option value="groq">Groq (سريع + احتياطي صور وصوت)</option>
+          </select>
+          <div class="muted" style="margin-top:4px;">الترتيب الافتراضي للنصوص: Gemini ← DeepSeek ← Groq، ولسكان التيكي: Gemini ← Groq Vision تلقائياً بدون توقف.</div>
+        </div>
+        <div class="switch-row" style="margin-bottom:10px;">
+          <div>
+            <div style="font-weight:700;font-size:14px;">تفعيل سكان التيكي أوتوماتيكياً</div>
+            <div class="muted">يقرأ سلع وأسعار التيكي بالأنترنت (باقي التطبيق 100% أوفلاين)</div>
+          </div>
+          <input id="setAiEnabled" type="checkbox" class="switch" />
+        </div>
+        <div class="field">
+          <label>مفتاح Gemini API (مجاني من aistudio.google.com)</label>
+          <input id="setAiKey" class="input" type="password" placeholder="AIza..." autocomplete="off" />
+          <div class="muted" style="margin-top:4px;">🔒 المفتاح يتخزّن محلياً في تلفونك وحدك وما يروح لحتى سرفر آخر.</div>
+        </div>
+        <div class="field">
+          <label for="setAiModel">🤖 موديل الذكاء الاصطناعي (Gemini Model)</label>
+          <input id="setAiModel" class="input mono-input" type="text" placeholder="gemini-2.5-flash" value="gemini-2.5-flash" autocomplete="off" autocapitalize="off" spellcheck="false" />
+          <select id="setAiModelSelect" class="input mono-input" style="display:none;margin-top:6px;" onchange="onAiModelSelectChange('admin','gemini')" aria-label="اختر موديل Gemini"></select>
+          <div class="muted" style="margin-top:4px;">يتحدّث تلقائياً إذا انتهت صلاحية الموديل (Auto-Heal)، ولا بدّلو من القائمة بعد الجلب.</div>
+        </div>
+        <div class="switch-row" style="margin-bottom:10px;padding-top:8px;border-top:1px dashed var(--border);">
+          <div>
+            <div style="font-weight:700;font-size:13.5px;">⚡ وضع توفير الكوطة الذكي (توزيع تلقائي بين الموديل السريع والقوي)</div>
+            <div class="muted">يستعمل الموديل السريع للمهام الخفيفة والقوي للمخطط والتحليل لتفادي نفاد الكوطة</div>
+          </div>
+          <input id="setAiSmartQuota" type="checkbox" class="switch" checked />
+        </div>
+        <div class="row" style="margin-bottom:6px;">
+          <button type="button" id="adminTestGeminiBtn" class="btn btn-outline btn-sm" onclick="testGeminiAi('admin')">🧪 اختبار Gemini</button>
+          <button type="button" id="adminRefreshModelsBtn" class="btn btn-soft btn-sm" onclick="discoverAndApplyAiModels('admin')">🔄 جلب أحدث الموديلات الشغّالة تلقائياً</button>
+        </div>
+        <div id="adminTestGeminiResult" style="margin-top:6px;"></div>
+      </div>
+
+      <!-- DeepSeek AI Provider Settings -->
+      <div class="card">
+        <div class="card-title"><span>🧠 مزود DeepSeek API (الاحتياطي الأول للنصوص)</span></div>
+        <div class="muted" style="margin-bottom:10px;">يشتغل تلقائياً كاحتياطي أول للنصوص («واش نطيبو اليوم؟»، التخطيط والتحليل) عند تعذر Gemini — المفتاح يتخزّن محلياً في تلفونك وما يتبعثش لـ Supabase.</div>
+        <div class="field">
+          <label for="setDeepSeekKey">🔑 مفتاح DeepSeek API (DEEPSEEK_API_KEY)</label>
+          <div class="key-input-wrap">
+            <input id="setDeepSeekKey" class="input mono-input" type="password" placeholder="sk-..." autocomplete="off" />
+            <button type="button" id="setDeepSeekKeyToggleBtn" class="btn btn-soft btn-sm" style="flex:0 0 auto;" onclick="togglePasswordField('setDeepSeekKey', 'setDeepSeekKeyToggleBtn')" aria-label="إظهار أو إخفاء المفتاح">👁️</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="setDeepSeekModel">🤖 موديل DeepSeek</label>
+          <select id="setDeepSeekModel" class="input mono-input">
+            <option value="deepseek-chat">deepseek-chat (الأسرع والأفضل للتخطيط — موصى به)</option>
+            <option value="deepseek-reasoner">deepseek-reasoner (تحليل عميق)</option>
+          </select>
+        </div>
+        <button type="button" id="adminTestDeepSeekBtn" class="btn btn-outline btn-sm btn-block" onclick="testDeepSeekAi('admin')">🧪 اختبار DeepSeek</button>
+        <div id="adminTestDeepSeekResult" style="margin-top:8px;"></div>
+      </div>
+
+      <!-- AI Fallback Provider Settings -->
+      <div class="card">
+        <div class="card-title"><span>⚡ مزود الذكاء الاصطناعي الاحتياطي (Groq / Vision Fallback)</span></div>
+        <div class="muted" style="margin-bottom:10px;">يشتغل تلقائياً كاحتياطي ثانٍ للنصوص وكبديل لقراءة صور التيكي (Groq Vision) والصوت إذا تبلوكا Gemini — المفتاح يتخزّن محلياً في تلفونك وما يتبعثش لـ Supabase.</div>
+        <div class="ai-preset-row">
+          <button type="button" class="ai-preset-btn" data-preset-scope="admin" data-preset="groq" onclick="applyFallbackPreset('groq', 'admin')">⚡ Groq (موصى به)</button>
+          <button type="button" class="ai-preset-btn" data-preset-scope="admin" data-preset="openrouter" onclick="applyFallbackPreset('openrouter', 'admin')">🔀 OpenRouter</button>
+          <button type="button" class="ai-preset-btn" data-preset-scope="admin" data-preset="mistral" onclick="applyFallbackPreset('mistral', 'admin')">🌊 Mistral</button>
+        </div>
+        <div class="field">
+          <label for="setAiFallbackKey">🔑 مفتاح الـ API الاحتياطي</label>
+          <div class="key-input-wrap">
+            <input id="setAiFallbackKey" class="input mono-input" type="password" placeholder="gsk_... أو sk-or-..." autocomplete="off" />
+            <button type="button" id="setAiFallbackKeyToggleBtn" class="btn btn-soft btn-sm" style="flex:0 0 auto;" onclick="togglePasswordField('setAiFallbackKey', 'setAiFallbackKeyToggleBtn')" aria-label="إظهار أو إخفاء المفتاح">👁️</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="setAiFallbackUrl">🌐 رابط الـ Endpoint</label>
+          <input id="setAiFallbackUrl" class="input mono-input" type="url" placeholder="https://api.groq.com/openai/v1/chat/completions" value="https://api.groq.com/openai/v1/chat/completions" autocomplete="off" autocapitalize="off" spellcheck="false" oninput="syncFallbackPresetHighlight('admin')" />
+        </div>
+        <div class="field">
+          <label for="setAiFallbackModel">🤖 اسم الموديل الاحتياطي</label>
+          <input id="setAiFallbackModel" class="input mono-input" type="text" placeholder="llama-3.3-70b-versatile" value="llama-3.3-70b-versatile" autocomplete="off" autocapitalize="off" spellcheck="false" />
+          <select id="setAiFallbackModelSelect" class="input mono-input" style="display:none;margin-top:6px;" onchange="onAiModelSelectChange('admin','fallback')" aria-label="اختر الموديل الاحتياطي"></select>
+        </div>
+        <button type="button" id="adminTestFallbackBtn" class="btn btn-outline btn-sm btn-block" onclick="testFallbackAi('admin')">🧪 اختبار الاحتياطي</button>
+        <div id="adminTestFallbackResult" style="margin-top:8px;"></div>
+
+        <div class="field" style="margin-top:12px;padding-top:12px;border-top:1px dashed var(--border);margin-bottom:0;">
+          <label for="setYoutubeApiKey">▶️ مفتاح YouTube API (اختياري لمشاهدة الفيديو داخل التطبيق)</label>
+          <div class="key-input-wrap">
+            <input id="setYoutubeApiKey" class="input mono-input" type="password" placeholder="AIza..." autocomplete="off" />
+            <button type="button" id="setYoutubeApiKeyToggleBtn" class="btn btn-soft btn-sm" style="flex:0 0 auto;" onclick="togglePasswordField('setYoutubeApiKey', 'setYoutubeApiKeyToggleBtn')" aria-label="إظهار أو إخفاء المفتاح">👁️</button>
+          </div>
+          <div class="muted" style="margin-top:4px;">🔒 اختياري — يتخزّن محلياً في تلفونك وما يتبعثش لـ Supabase. إذا بقى فارغ، يتفتح بحث يوتيوب تلقائياً.</div>
+        </div>
+      </div>
+
+
+      </div>
+      <div id="settingsPane-sync" class="settings-sheet-pane">
+      <!-- Supabase Kitchen Sync Settings -->
+      <div class="card">
+        <div class="card-title"><span>☁️ مزامنة الكوزينة (Supabase)</span></div>
+        <div class="muted" style="margin-bottom:10px;">🔒 يتزامن الستوك، القاموس، ليستة القضيان، بطاقة العائلة وسجل التبذير (كل واحد منفصل). مصاريفك، شهريتك، هدف الادخار، احتياطي الفواتير، الحصّالة ومفاتيح الذكاء الاصطناعي يبقو 100% محليين في تلفونك.</div>
+        <div class="field">
+          <label>Supabase Project URL</label>
+          <input id="setSyncUrl" class="input mono-input" type="url" placeholder="https://xxxx.supabase.co" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label>Supabase Publishable Key (sb_publishable_...)</label>
+          <input id="setSyncKey" class="input mono-input" type="password" placeholder="sb_publishable_..." autocomplete="off" />
+          <div class="muted" style="margin-top:4px;">⚠️ استعمل مفتاح Publishable (أو anon القديم eyJ...) فقط — ممنوع استعمال مفتاح sb_secret أو service_role.</div>
+        </div>
+        <div class="field">
+          <label>المفتاح العائلي (Family Key — 16 حرف على الأقل)</label>
+          <div class="row">
+            <input id="setSyncFamilyKey" class="input mono-input" type="text" placeholder="msr_..." autocomplete="off" style="flex:1.6;" />
+            <button type="button" class="btn btn-soft btn-sm" style="flex:0 0 auto;" onclick="generateFamilyKey()">🎲 توليد مفتاح عشوائي</button>
+          </div>
+        </div>
+        <div class="switch-row" style="margin-bottom:10px;">
+          <div>
+            <div style="font-weight:700;font-size:14px;">تفعيل المزامنة الأوتوماتيكية</div>
+            <div class="muted">تزامن أوتوماتيكي للستوك والليستة مع هاتف الزوجة</div>
+          </div>
+          <input id="setSyncEnabled" type="checkbox" class="switch" />
+        </div>
+        <div class="switch-row" style="margin-bottom:10px;">
+          <div>
+            <div style="font-weight:700;font-size:14px;">إخفاء الأسعار في وضع الكوزينة</div>
+            <div class="muted">يخفي كل الأسعار والمبالغ وزر لاكاس في هاتف الزوجة</div>
+          </div>
+          <input id="setHidePricesKitchen" type="checkbox" class="switch" />
+        </div>
+        <div class="field">
+          <label>كود سري للخروج من وضع الكوزينة (اختياري — 4 أرقام)</label>
+          <input id="setKitchenPin" class="input mono-input ltr-num-input" data-num-mode="integer" type="password" inputmode="numeric" dir="ltr" lang="en" maxlength="4" placeholder="1234" autocomplete="off" />
+        </div>
+        <div class="switch-row" style="margin-bottom:10px;">
+          <div>
+            <div style="font-weight:700;font-size:13.5px;">تضمين مفاتيح الذكاء الاصطناعي في كود الربط</div>
+            <div class="muted">يشمل Gemini، DeepSeek، المزود الاحتياطي ومفتاح YouTube (إن وُجد) باش تخدم "🍳 واش نطيبو اليوم؟" في هاتف الزوجة (ما يتبعثوش لـ Supabase)</div>
+          </div>
+          <input id="setIncludeAiKeyPairing" type="checkbox" class="switch" checked />
+        </div>
+        <div id="adminSyncStatusBox" style="margin-bottom:10px;"></div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button type="button" class="btn btn-outline btn-sm btn-block" onclick="syncKitchenData('manual')">🔄 مزامنة الآن</button>
+          <button type="button" class="btn btn-dark btn-sm btn-block" onclick="copyKitchenPairingCode()">📋 نسخ كود ربط هاتف الزوجة (وضع الكوزينة)</button>
+        </div>
+        <div id="pairingCodeFallbackBox" style="display:none;margin-top:8px;">
+          <label style="font-size:12px;font-weight:700;color:#334155;">انسخ هاد الكود وابعتو لهاتف الزوجة:</label>
+          <textarea id="pairingCodeFallbackText" class="input mono-input" rows="3" readonly onclick="this.select()"></textarea>
+        </div>
+      </div>
+
+
+      <!-- Pair fresh phone into Kitchen Mode -->
+      <div class="card">
+        <div class="card-title"><span>📲 تفعيل وضع الكوزينة بكود الربط</span></div>
+        <div class="muted" style="margin-bottom:8px;">إذا كان هاد هاتف الزوجة، لصّق كود الربط اللي نسختو من هاتف الزوج هنا باش يتفعّل وضع الكوزينة والمزامنة في ثانية.</div>
+        <div class="field">
+          <textarea id="pairCodeInputAdmin" class="input mono-input" rows="3" placeholder="لصّق كود الربط هنا..."></textarea>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm btn-block" onclick="activateKitchenWithPairingCode('pairCodeInputAdmin')">✅ ربط وتفعيل وضع الكوزينة</button>
+      </div>
+
+
+      </div>
+      <div id="settingsPane-notifications" class="settings-sheet-pane">
+      <!-- Local Notifications Settings (Admin Only, 100% Offline) -->
+      <div class="card">
+        <div class="card-title"><span>🔔 إعدادات التنبيهات</span></div>
+        <div class="muted" style="margin-bottom:10px;">تنبيهات محلية 100% أوفلاين على هاتفك فقط لمتابعة الأسقف وتذكيرك بالتسجيل والنسخ الاحتياطي.</div>
+        <div class="switch-row" style="margin-bottom:10px;">
+          <div>
+            <div style="font-weight:700;font-size:13.5px;">⚠️ تنبيه تجاوز السقف الشهري (80% و 100%)</div>
+            <div class="muted">ينبهك مرة واحدة لكل فئة عند بلوغ 80% أو 100% من سقفها الشهري</div>
+          </div>
+          <input id="setNotifBudget" type="checkbox" class="switch" checked onchange="onNotificationToggleChange()" />
+        </div>
+        <div class="switch-row" style="margin-bottom:10px;">
+          <div>
+            <div style="font-weight:700;font-size:13.5px;">🌙 تذكير مسائي لتسجيل المصاريف (21:00)</div>
+            <div class="muted">تذكير يومي كل ليلة على الساعة التاسعة مساءً</div>
+          </div>
+          <input id="setNotifEvening" type="checkbox" class="switch" onchange="onNotificationToggleChange()" />
+        </div>
+        <div class="switch-row" style="margin-bottom:12px;">
+          <div>
+            <div style="font-weight:700;font-size:13.5px;">💾 تذكير بالنسخة الاحتياطية (كل 15 يوم)</div>
+            <div class="muted">يتجدد تلقائياً بعد كل حفظ لنسخة احتياطية</div>
+          </div>
+          <input id="setNotifBackup" type="checkbox" class="switch" checked onchange="onNotificationToggleChange()" />
+        </div>
+        <button type="button" class="btn btn-outline btn-sm btn-block" onclick="testLocalNotification()">🧪 اختبار التنبيه المحلي</button>
+      </div>
+
+
+      </div>
+      <div id="settingsPane-splash" class="settings-sheet-pane">
+      <!-- Splash Intro Settings (Local only, never synced) -->
+      <div class="card">
+        <div class="card-title"><span>🎬 شاشة البداية المتحركة</span></div>
+        <div class="muted" style="margin-bottom:10px;">إعدادات محلية على هذا الهاتف فقط لمشهد البداية الكوميدي بالأبيض والأسود.</div>
+        <div class="switch-row" style="margin-bottom:10px;">
+          <div>
+            <div style="font-weight:700;font-size:13.5px;">🎬 مشهد البداية المتحرك</div>
+            <div class="muted">عرض الرسوم المتحركة مرة واحدة عند فتح التطبيق</div>
+          </div>
+          <input id="setSplashIntroEnabled" type="checkbox" class="switch" checked onchange="onSplashSettingToggleChange('admin')" />
+        </div>
+        <div class="switch-row" style="margin-bottom:12px;">
+          <div>
+            <div style="font-weight:700;font-size:13.5px;">🎵 صوت البداية الكوميدي</div>
+            <div class="muted">تشغيل المقطع الصوتي الكوميدي الخفيف مع مشهد البداية</div>
+          </div>
+          <input id="setSplashSoundEnabled" type="checkbox" class="switch" checked onchange="onSplashSettingToggleChange('admin')" />
+        </div>
+        <button type="button" class="btn btn-outline btn-sm btn-block" onclick="previewMasroufiSplash()">▶️ معاينة</button>
+      </div>
+
+
+      </div>
+      <div id="settingsPane-backup" class="settings-sheet-pane">
+      <!-- Backup & Reset -->
+      <div class="card">
+        <div class="card-title"><span>💾 النسخ الاحتياطي والبيانات</span></div>
+        <button type="button" class="btn btn-soft btn-sm btn-block" style="margin-bottom:8px;" onclick="exportBackup()">⬇️ حفظ نسخة احتياطية</button>
+        <div class="row" style="margin-bottom:8px;">
+          <button type="button" class="btn btn-soft btn-sm" onclick="document.getElementById('importFile').click()">⬆️ استرجاع نسخة</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="openBackupImportModal()">📋 استرجاع بلصق النص</button>
+        </div>
+        <div id="settingsPdfStatsNote" class="pdf-stats-note">📎 ملفات PDF المحفوظة محلياً: جاري الحساب...</div>
+        <input type="file" id="importFile" accept=".json,application/json,text/plain,*/*" style="display:none;" onchange="importBackup(event)" />
+        <button type="button" class="btn btn-danger btn-sm btn-block" onclick="resetAllData()">🗑️ تصفير التطبيق والرجوع للزيرو</button>
+      </div>
+
+      </div>
+      <div id="settingsPane-ksync" class="settings-sheet-pane">
+      <div class="card">
+        <div class="card-title"><span>☁️ حالة مزامنة الكوزينة</span></div>
+        <div id="kitchenSyncStatusBox" style="margin-bottom:10px;"></div>
+        <button type="button" class="btn btn-primary btn-block" onclick="syncKitchenData('manual')">🔄 مزامنة الآن</button>
+      </div>
+
+
+      <div class="card">
+        <div class="card-title"><span>📲 تفعيل وضع الكوزينة بكود الربط</span></div>
+        <div class="muted" style="margin-bottom:8px;">لصّق كود ربط جديد إذا تبدّل المفتاح أو إعدادات المزامنة.</div>
+        <div class="field">
+          <textarea id="pairCodeInputKitchen" class="input mono-input" rows="3" placeholder="لصّق كود الربط هنا..."></textarea>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm btn-block" onclick="activateKitchenWithPairingCode('pairCodeInputKitchen')">✅ ربط وتفعيل وضع الكوزينة</button>
+      </div>
+
+
+      </div>
+      <div id="settingsPane-khousehold" class="settings-sheet-pane">
+      <div class="card" id="kitchenHouseholdCard">
+        <div class="card-title"><span>👨‍👩‍👧‍👦 تركيبة العائلة (للأطباق والكميات)</span></div>
+        <div class="muted" style="margin-bottom:8px;">تستعملها ميزة «🍳 واش نطيبو اليوم؟» وتتزامن تلقائياً مع هاتف الأدمن.</div>
+        <div class="hh-row">
+          <div>
+            <div class="hh-label">👤 الكبار</div>
+            <div class="hh-sub">18 سنة فما فوق (1 – 20)</div>
+          </div>
+          <div class="hh-stepper">
+            <button type="button" class="hh-step-btn" onclick="stepHouseholdCount('kitchen','adults',-1)" aria-label="نقص الكبار">−</button>
+            <span id="kitchenHhAdultsVal" class="hh-step-val">2</span>
+            <button type="button" class="hh-step-btn" onclick="stepHouseholdCount('kitchen','adults',1)" aria-label="زيد الكبار">+</button>
+          </div>
+        </div>
+        <div class="hh-row">
+          <div>
+            <div class="hh-label">👶 رضّع وصغار</div>
+            <div class="hh-sub">6 أشهر – 3 سنوات (0 – 10)</div>
+          </div>
+          <div class="hh-stepper">
+            <button type="button" class="hh-step-btn" onclick="stepHouseholdCount('kitchen','toddlers',-1)" aria-label="نقص الرضع">−</button>
+            <span id="kitchenHhToddlersVal" class="hh-step-val">0</span>
+            <button type="button" class="hh-step-btn" onclick="stepHouseholdCount('kitchen','toddlers',1)" aria-label="زيد الرضع">+</button>
+          </div>
+        </div>
+        <div class="hh-row">
+          <div>
+            <div class="hh-label">🧒 أطفال</div>
+            <div class="hh-sub">4 – 12 سنة (0 – 10)</div>
+          </div>
+          <div class="hh-stepper">
+            <button type="button" class="hh-step-btn" onclick="stepHouseholdCount('kitchen','kids',-1)" aria-label="نقص الأطفال">−</button>
+            <span id="kitchenHhKidsVal" class="hh-step-val">0</span>
+            <button type="button" class="hh-step-btn" onclick="stepHouseholdCount('kitchen','kids',1)" aria-label="زيد الأطفال">+</button>
+          </div>
+        </div>
+        <div class="hh-row">
+          <div>
+            <div class="hh-label">🧑 مراهقين</div>
+            <div class="hh-sub">13 – 17 سنة (0 – 10)</div>
+          </div>
+          <div class="hh-stepper">
+            <button type="button" class="hh-step-btn" onclick="stepHouseholdCount('kitchen','teens',-1)" aria-label="نقص المراهقين">−</button>
+            <span id="kitchenHhTeensVal" class="hh-step-val">0</span>
+            <button type="button" class="hh-step-btn" onclick="stepHouseholdCount('kitchen','teens',1)" aria-label="زيد المراهقين">+</button>
+          </div>
+        </div>
+        <div class="field" style="margin-top:10px;margin-bottom:8px;">
+          <label for="kitchenHhMealsPerDay">🍽️ عدد الوجبات اليومية</label>
+          <select id="kitchenHhMealsPerDay" class="input" onchange="updateHouseholdSummaryPill('kitchen')">
+            <option value="two">فطور + عشاء</option>
+            <option value="one">وجبة رئيسية واحدة</option>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom:8px;">
+          <label for="kitchenHhNotes">📝 تفضيلات أو ملاحظات غذائية (اختياري)</label>
+          <input id="kitchenHhNotes" class="input" type="text" maxlength="240" placeholder="مثلاً: بدون حار، قليل القلي..." autocomplete="off" />
+        </div>
+        <div class="cuisine-section-box">
+          <div style="font-size:13px;font-weight:800;color:var(--text);">🍲 ذوق الدار والطبخ الجهوي</div>
+          <div class="muted" style="font-size:11.5px;margin-top:2px;">اختر ذوق واحد أو أكثر باش يطابقو اقتراحات الأطباق والمخطط ذوق داركم</div>
+          <div id="kitchenHhCuisineChips" class="cuisine-chips-grid"></div>
+          <label class="hh-friday-toggle">
+            <input id="kitchenHhFridayTraditional" type="checkbox" checked onchange="updateHouseholdSummaryPill('kitchen')" />
+            <span>🗓️ طبق تقليدي نهار الجمعة (كسكس، رشتة، شخشوخة، بركوكس...)</span>
+          </label>
+        </div>
+        <div id="kitchenHhSummaryPill" class="hh-summary-pill" style="margin-bottom:10px;"></div>
+        <button type="button" class="btn btn-primary btn-sm btn-block" onclick="saveKitchenHousehold()">💾 حفظ بطاقة العائلة</button>
+      </div>
+
+
+      </div>
+      <div id="settingsPane-kunits" class="settings-sheet-pane">
+      <!-- Measurement Units Management (Kitchen Mode) -->
+      <div class="card">
+        <div class="card-title" style="flex-wrap:wrap;gap:6px;">
+          <span>⚖️ وحدات القياس</span>
+          <div class="card-title-actions">
+            <button type="button" class="btn btn-xs btn-soft" onclick="resetDefaultUnits()" title="استرجاع الوحدات الافتراضية">↺ الافتراضية</button>
+            <button type="button" class="btn btn-xs btn-outline" onclick="openAddUnitModal()">➕ زيد وحدة</button>
+          </div>
+        </div>
+        <div class="muted" style="margin-bottom:10px;">وحدات موحدة ومتزامنة بين الليستة والستوك.</div>
+        <div id="kitchenUnitsList" class="unit-manage-list"></div>
+      </div>
+
+
+      </div>
+      <div id="settingsPane-kai" class="settings-sheet-pane">
+      <div class="card">
+        <div class="card-title"><span>🔑 الذكاء الاصطناعي (Gemini / DeepSeek / Groq)</span></div>
+        <div class="muted" style="margin-bottom:8px;">باش تخدم ميزة "🍳 واش نطيبو اليوم؟" — المفاتيح تتخزّن محلياً في هاد الهاتف فقط وما تتبعثش لـ Supabase.</div>
+        <div class="field" style="margin-bottom:10px;padding-bottom:10px;border-bottom:1px dashed var(--border);">
+          <label for="kitchenPrimaryAiProvider">🎯 المزود الرئيسي للذكاء الاصطناعي</label>
+          <select id="kitchenPrimaryAiProvider" class="input" onchange="saveKitchenPrimaryAiProvider()">
+            <option value="gemini">Gemini (مجاني + صوت)</option>
+            <option value="deepseek">DeepSeek (ذكي واقتصادي للنصوص)</option>
+            <option value="groq">Groq (سريع + احتياطي صوت)</option>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom:8px;">
+          <label for="kitchenAiKeyInput">🔑 مفتاح Gemini API</label>
+          <div class="key-input-wrap">
+            <input id="kitchenAiKeyInput" class="input mono-input" type="password" placeholder="AIza..." autocomplete="off" />
+            <button type="button" id="kitchenAiKeyToggleBtn" class="btn btn-soft btn-sm" style="flex:0 0 auto;" onclick="toggleKitchenAiKeyVisibility()" aria-label="إظهار أو إخفاء المفتاح">👁️</button>
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:8px;">
+          <label for="kitchenAiModelInput">🤖 موديل الذكاء الاصطناعي (Gemini Model)</label>
+          <input id="kitchenAiModelInput" class="input mono-input" type="text" placeholder="gemini-2.5-flash" value="gemini-2.5-flash" autocomplete="off" autocapitalize="off" spellcheck="false" />
+          <select id="kitchenAiModelSelect" class="input mono-input" style="display:none;margin-top:6px;" onchange="onAiModelSelectChange('kitchen','gemini')" aria-label="اختر موديل Gemini"></select>
+        </div>
+        <div class="switch-row" style="margin-bottom:10px;">
+          <div>
+            <div style="font-weight:700;font-size:13px;">⚡ وضع توفير الكوطة الذكي</div>
+            <div class="muted" style="font-size:11.5px;">توزيع تلقائي بين الموديل السريع والقوي</div>
+          </div>
+          <input id="kitchenAiSmartQuota" type="checkbox" class="switch" checked />
+        </div>
+        <button type="button" class="btn btn-primary btn-sm btn-block" style="margin-bottom:8px;" onclick="saveKitchenAiKey()">💾 حفظ</button>
+        <div class="row" style="margin-bottom:6px;">
+          <button type="button" id="kitchenTestGeminiBtn" class="btn btn-outline btn-sm" onclick="testGeminiAi('kitchen')">🧪 اختبار Gemini</button>
+          <button type="button" id="kitchenRefreshModelsBtn" class="btn btn-soft btn-sm" onclick="discoverAndApplyAiModels('kitchen')">🔄 جلب أحدث الموديلات الشغّالة تلقائياً</button>
+        </div>
+        <div id="kitchenTestGeminiResult" style="margin-top:6px;"></div>
+
+        <details class="fallback-details" id="kitchenDeepSeekDetails">
+          <summary>🧠 مزود DeepSeek API</summary>
+          <div class="fallback-details-body">
+            <div class="muted" style="margin-bottom:8px;">ذكي واقتصادي للنصوص والتخطيط — يتخزّن محلياً فقط وما يتبعثش لـ Supabase.</div>
+            <div class="field" style="margin-bottom:8px;">
+              <label for="kitchenDeepSeekKeyInput">🔑 مفتاح DeepSeek API</label>
+              <div class="key-input-wrap">
+                <input id="kitchenDeepSeekKeyInput" class="input mono-input" type="password" placeholder="sk-..." autocomplete="off" />
+                <button type="button" id="kitchenDeepSeekKeyToggleBtn" class="btn btn-soft btn-sm" style="flex:0 0 auto;" onclick="togglePasswordField('kitchenDeepSeekKeyInput', 'kitchenDeepSeekKeyToggleBtn')" aria-label="إظهار أو إخفاء المفتاح">👁️</button>
+              </div>
+            </div>
+            <div class="field" style="margin-bottom:8px;">
+              <label for="kitchenDeepSeekModelSelect">🤖 موديل DeepSeek</label>
+              <select id="kitchenDeepSeekModelSelect" class="input mono-input">
+                <option value="deepseek-chat">deepseek-chat (الأسرع والأفضل للتخطيط — موصى به)</option>
+                <option value="deepseek-reasoner">deepseek-reasoner (تحليل عميق)</option>
+              </select>
+            </div>
+            <div class="row">
+              <button type="button" class="btn btn-primary btn-sm" onclick="saveKitchenDeepSeekAi()">💾 حفظ DeepSeek</button>
+              <button type="button" id="kitchenTestDeepSeekBtn" class="btn btn-outline btn-sm" onclick="testDeepSeekAi('kitchen')">🧪 اختبار DeepSeek</button>
+            </div>
+            <div id="kitchenTestDeepSeekResult" style="margin-top:8px;"></div>
+          </div>
+        </details>
+
+        <details class="fallback-details" id="kitchenFallbackDetails">
+          <summary>⚡ مزود الذكاء الاصطناعي الاحتياطي (Fallback / Groq)</summary>
+          <div class="fallback-details-body">
+            <div class="muted" style="margin-bottom:8px;">يشتغل تلقائياً إذا تبلوكا Gemini — يتخزّن محلياً فقط وما يتبعثش لـ Supabase.</div>
+            <div class="ai-preset-row">
+              <button type="button" class="ai-preset-btn" data-preset-scope="kitchen" data-preset="groq" onclick="applyFallbackPreset('groq', 'kitchen')">⚡ Groq (موصى به)</button>
+              <button type="button" class="ai-preset-btn" data-preset-scope="kitchen" data-preset="openrouter" onclick="applyFallbackPreset('openrouter', 'kitchen')">🔀 OpenRouter</button>
+              <button type="button" class="ai-preset-btn" data-preset-scope="kitchen" data-preset="mistral" onclick="applyFallbackPreset('mistral', 'kitchen')">🌊 Mistral</button>
+            </div>
+            <div class="field" style="margin-bottom:8px;">
+              <label for="kitchenAiFallbackKeyInput">🔑 مفتاح الـ API الاحتياطي</label>
+              <div class="key-input-wrap">
+                <input id="kitchenAiFallbackKeyInput" class="input mono-input" type="password" placeholder="gsk_... أو sk-or-..." autocomplete="off" />
+                <button type="button" id="kitchenAiFallbackKeyToggleBtn" class="btn btn-soft btn-sm" style="flex:0 0 auto;" onclick="togglePasswordField('kitchenAiFallbackKeyInput', 'kitchenAiFallbackKeyToggleBtn')" aria-label="إظهار أو إخفاء المفتاح">👁️</button>
+              </div>
+            </div>
+            <div class="field" style="margin-bottom:8px;">
+              <label for="kitchenAiFallbackUrlInput">🌐 رابط الـ Endpoint</label>
+              <input id="kitchenAiFallbackUrlInput" class="input mono-input" type="url" placeholder="https://api.groq.com/openai/v1/chat/completions" value="https://api.groq.com/openai/v1/chat/completions" autocomplete="off" autocapitalize="off" spellcheck="false" oninput="syncFallbackPresetHighlight('kitchen')" />
+            </div>
+            <div class="field" style="margin-bottom:8px;">
+              <label for="kitchenAiFallbackModelInput">🤖 اسم الموديل الاحتياطي</label>
+              <input id="kitchenAiFallbackModelInput" class="input mono-input" type="text" placeholder="llama-3.3-70b-versatile" value="llama-3.3-70b-versatile" autocomplete="off" autocapitalize="off" spellcheck="false" />
+              <select id="kitchenAiFallbackModelSelect" class="input mono-input" style="display:none;margin-top:6px;" onchange="onAiModelSelectChange('kitchen','fallback')" aria-label="اختر الموديل الاحتياطي"></select>
+            </div>
+            <div class="row">
+              <button type="button" class="btn btn-primary btn-sm" onclick="saveKitchenFallbackAi()">💾 حفظ الاحتياطي</button>
+              <button type="button" id="kitchenTestFallbackBtn" class="btn btn-outline btn-sm" onclick="testFallbackAi('kitchen')">🧪 اختبار الاحتياطي</button>
+            </div>
+            <div id="kitchenTestFallbackResult" style="margin-top:8px;"></div>
+
+            <div class="field" style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--border);margin-bottom:8px;">
+              <label for="kitchenYoutubeApiKeyInput">▶️ مفتاح YouTube API (اختياري لمشاهدة الفيديو داخل التطبيق)</label>
+              <div class="key-input-wrap">
+                <input id="kitchenYoutubeApiKeyInput" class="input mono-input" type="password" placeholder="AIza..." autocomplete="off" />
+                <button type="button" id="kitchenYoutubeApiKeyToggleBtn" class="btn btn-soft btn-sm" style="flex:0 0 auto;" onclick="togglePasswordField('kitchenYoutubeApiKeyInput', 'kitchenYoutubeApiKeyToggleBtn')" aria-label="إظهار أو إخفاء المفتاح">👁️</button>
+              </div>
+              <div class="muted" style="margin-top:4px;">🔒 يتخزّن محلياً في هاد الهاتف فقط وما يتبعثش لـ Supabase.</div>
+            </div>
+            <button type="button" class="btn btn-soft btn-sm btn-block" onclick="saveKitchenYoutubeKey()">💾 حفظ مفتاح YouTube</button>
+          </div>
+        </details>
+      </div>
+
+
+      </div>
+      <div id="settingsPane-ksplash" class="settings-sheet-pane">
+      <div class="card">
+        <div class="card-title"><span>🎬 شاشة البداية المتحركة</span></div>
+        <div class="switch-row" style="margin-bottom:10px;">
+          <div>
+            <div style="font-weight:700;font-size:13px;">🎬 مشهد البداية المتحرك</div>
+            <div class="muted" style="font-size:11.5px;">عرض المشهد عند فتح التطبيق في هذا الهاتف</div>
+          </div>
+          <input id="kitchenSplashIntroEnabled" type="checkbox" class="switch" checked onchange="onSplashSettingToggleChange('kitchen')" />
+        </div>
+        <div class="switch-row" style="margin-bottom:12px;">
+          <div>
+            <div style="font-weight:700;font-size:13px;">🎵 صوت البداية الكوميدي</div>
+            <div class="muted" style="font-size:11.5px;">تشغيل الصوت الكوميدي مع شاشة البداية</div>
+          </div>
+          <input id="kitchenSplashSoundEnabled" type="checkbox" class="switch" checked onchange="onSplashSettingToggleChange('kitchen')" />
+        </div>
+        <button type="button" class="btn btn-outline btn-sm btn-block" onclick="previewMasroufiSplash()">▶️ معاينة</button>
+      </div>
+
+
+      </div>
+      <div id="settingsPane-kmode" class="settings-sheet-pane">
+      <div class="card">
+        <div class="card-title"><span>🔓 إدارة الوضع</span></div>
+        <div class="muted" style="margin-bottom:10px;">هاد الهاتف مضبوط حالياً على <b>وضع الكوزينة</b> (الستوك وليستة القضيان فقط).</div>
+        <button type="button" class="btn btn-soft btn-block" onclick="exitKitchenMode()">الرجوع للوضع الكامل</button>
+      </div>
+
+      </div>
+    </div>
+
+    <div id="settingsSheetFoot" class="settings-sheet-foot">
+      <button type="button" id="settingsSheetSaveBtn" class="btn btn-primary btn-block" onclick="saveSettingsFromSheet()">✅ حفظ التغييرات</button>
+      <button type="button" id="settingsSheetDoneBtn" class="btn btn-soft btn-block" style="display:none;" onclick="closeSettingsSheet()">تم</button>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM SHEET: QUICK ADD TO SHOPPING LIST (FROM HOME SPEED DIAL) -->
+<div id="quickShopAddModal" class="bottom-sheet-backdrop" style="z-index:85;" onclick="if(event.target===this) closeQuickShopModal()">
+  <div id="quickShopAddPanel" class="bottom-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="quickShopModalTitle">
+    <div id="quickShopDragZone" class="sheet-drag-zone">
+      <div class="sheet-drag-handle"><span></span></div>
+      <div class="sheet-head-row">
+        <div class="sheet-head-title-wrap">
+          <div class="sheet-head-ico" style="background:#e0f2fe;color:#0284c7;">🛒</div>
+          <div style="min-width:0;">
+            <h3 id="quickShopModalTitle" class="sheet-head-title">إضافة لقائمة القضيان</h3>
+            <div class="sheet-head-sub">أضف سلعة مباشرة لليستة القضيان</div>
+          </div>
+        </div>
+        <button type="button" class="close-btn" onclick="closeQuickShopModal()" aria-label="إغلاق">✕</button>
+      </div>
+    </div>
+
+    <div id="quickShopBody" class="settings-sheet-body" style="background:#fff;">
+      <div class="field">
+        <label for="quickShopName">اسم السلعة *</label>
+        <input id="quickShopName" class="input" autocomplete="off" placeholder="مثلاً: زيت إيليو 5ل، بطاطا، حليب، دجاج..." oninput="onQuickShopNameInput()" />
+        <div id="quickShopNameChipsBar" class="shop-chips-bar" style="display:none;" aria-label="اقتراحات القاموس"></div>
+      </div>
+
+      <div class="field">
+        <div class="dyn-cat-label-row">
+          <label>النوع</label>
+          <span id="quickShopCatSelectedBadge" class="dyn-cat-selected-badge"></span>
+        </div>
+        <div class="dyn-cat-picker" id="quickShopCatPicker"></div>
+      </div>
+
+      <div class="row" style="margin-bottom:10px;">
+        <div>
+          <label for="quickShopQty" style="font-size:11.5px;font-weight:700;color:#475569;">الكمية</label>
+          <input id="quickShopQty" class="input ltr-num-input" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" value="1" placeholder="1" />
+        </div>
+        <div>
+          <label for="quickShopUnit" style="font-size:11.5px;font-weight:700;color:#475569;">الوحدة</label>
+          <select id="quickShopUnit" class="input"></select>
+        </div>
+        <div id="quickShopPriceWrap">
+          <label for="quickShopPrice" style="font-size:11.5px;font-weight:700;color:#475569;">السعر التقديري</label>
+          <div class="ltr-input-group" dir="ltr">
+            <input id="quickShopPrice" class="input ltr-num-input" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" placeholder="0" oninput="onQuickShopPriceInput()" />
+            <span class="ltr-input-suffix" aria-hidden="true">DA</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="row" style="margin-bottom:4px;align-items:center;">
+        <select id="quickShopType" class="input">
+          <option value="essential">✅ أساسي</option>
+          <option value="luxury">🍿 كماليات</option>
+        </select>
+        <label class="shop-urgent-check" title="إرسال تنبيه عاجل فوراً">
+          <input id="quickShopUrgent" type="checkbox" />
+          <span>🚨 عاجل</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="settings-sheet-foot">
+      <button type="button" class="btn btn-primary" style="flex:1.4;" onclick="submitQuickShopItem(false)">✅ إضافة للقائمة</button>
+      <button type="button" class="btn btn-outline btn-sm" style="flex:0.9;" onclick="submitQuickShopItem(true)">➕ زيد أخرى</button>
+    </div>
   </div>
 </div>
 
@@ -4596,7 +5373,7 @@ function setUnitSelectValue(selectEl, rawUnit, unitsList = null) {
 
 function refreshAllUnitSelects() {
   const units = getRegisteredUnits();
-  ['shopAddUnit', 'stockAddUnit', 'stockEditUnit', 'txItemEditUnit'].forEach(id => {
+  ['shopAddUnit', 'quickShopUnit', 'stockAddUnit', 'stockEditUnit', 'txItemEditUnit'].forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
     const prev = el.value;
@@ -6262,8 +7039,8 @@ function applyAppMode() {
   const monthBadge = document.getElementById('monthBadge');
   if (monthBadge) monthBadge.style.display = kitchen ? 'none' : 'flex';
 
-  const fab = document.getElementById('fabBtn');
-  if (fab) fab.style.display = kitchen ? 'none' : 'flex';
+  if (typeof updateFabUI === 'function') updateFabUI();
+  if (activeTab !== 'settings' && typeof closeSettingsSheet === 'function') closeSettingsSheet();
 
   const aiBanner = document.getElementById('aiReceiptBanner');
   if (aiBanner) aiBanner.style.display = kitchen ? 'none' : 'block';
@@ -10472,7 +11249,7 @@ function renderMarketExplorerResults() {
       <div class="row" style="align-items:center;">
         <div style="display:flex;align-items:center;gap:6px;">
           <span class="muted" style="white-space:nowrap;">السعر (دج):</span>
-          <input class="input" style="padding:5px 8px;font-size:13px;max-width:110px;" type="number" inputmode="decimal" value="${it.price}" ${it.exists ? 'disabled' : ''} oninput="explorerItems[${idx}].price=Math.max(0, Number(this.value)||0)" />
+          <div class="ltr-input-group compact" dir="ltr" style="max-width:128px;"><input class="input ltr-num-input" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" value="${it.price}" ${it.exists ? 'disabled' : ''} oninput="explorerItems[${idx}].price=Math.max(0, Number(this.value)||0)" /><span class="ltr-input-suffix" aria-hidden="true">DA</span></div>
         </div>
         <div style="text-align:left;">
           <span class="type-mini-badge">${getDictCategoryMeta(it.category).label} • ${esc(it.unit)}</span>
@@ -10726,14 +11503,14 @@ function renderShopList() {
         <div style="flex:1.25;">
           <span class="muted">الكمية والوحدة</span>
           <div class="shop-row-qty-unit-wrap">
-            <input class="input" style="padding:6px 8px;font-size:13px;" type="number" inputmode="decimal" step="0.1" value="${item.qty}" onchange="updateShopRow('${safeItemId}','qty',this.value)" />
+            <input class="input ltr-num-input" style="padding:6px 8px;font-size:13px;" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" value="${item.qty}" onchange="updateShopRow('${safeItemId}','qty',this.value)" />
             <select class="input shop-row-unit-select" onchange="updateShopRow('${safeItemId}','unit',this.value)" aria-label="وحدة القياس">${unitOpts}</select>
           </div>
         </div>
         ${hidePrices ? '' : `
         <div>
           <span class="muted">سعر الوحدة (دج)</span>
-          <input class="input" style="padding:6px 8px;font-size:13px;" type="number" inputmode="decimal" value="${item.price}" onchange="updateShopRow('${safeItemId}','price',this.value)" />
+          <div class="ltr-input-group compact" dir="ltr"><input class="input ltr-num-input" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" value="${item.price}" onchange="updateShopRow('${safeItemId}','price',this.value)" /><span class="ltr-input-suffix" aria-hidden="true">DA</span></div>
         </div>
         <div style="text-align:left;padding-top:16px;font-weight:900;color:#059669;flex:0.8;">
           ${fmt((Number(item.qty)||1)*(Number(item.price)||0))}
@@ -13378,7 +14155,7 @@ function validateReceiptImageFile(file) {
 function triggerAiScan(mode = 'camera') {
   if (!state.settings.aiEnabled || !hasVisionAiConfigured()) {
     showToast('فعّل السكان وحط مفتاح Gemini أو Groq في الإعدادات أولاً');
-    switchTab('settings');
+    openSettingsCategoryDirect('ai', 'setAiKey');
     return;
   }
   const isUpload = mode === 'upload' || mode === 'gallery' || mode === 'file';
@@ -13417,15 +14194,7 @@ function renderAiReceiptPreviewHtml() {
 
 function openAiModelSettingsFromScan(target = 'model') {
   closeModal('aiScanModal');
-  switchTab('settings');
-  setTimeout(() => {
-    const inp = document.getElementById(target === 'fallback' ? 'setAiFallbackKey' : 'setAiModel');
-    if (inp) {
-      inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      inp.focus();
-      if (target === 'model' && inp.select) inp.select();
-    }
-  }, 120);
+  openSettingsCategoryDirect('ai', target === 'fallback' ? 'setAiFallbackKey' : 'setAiModel', target === 'model');
 }
 
 async function handleAiReceiptFile(event) {
@@ -13545,8 +14314,8 @@ function renderAiScanReview() {
           <button class="btn btn-xs btn-soft" style="flex:0 0 auto;color:#dc2626;" onclick="aiScannedItems.splice(${i},1);renderAiScanReview()">✕</button>
         </div>
         <div class="row">
-          <input class="input" style="padding:6px;font-size:12.5px;" type="number" inputmode="decimal" value="${it.qty||1}" onchange="aiScannedItems[${i}].qty=Number(this.value)||1;renderAiScanReview()" />
-          <input class="input" style="padding:6px;font-size:12.5px;" type="number" inputmode="decimal" value="${it.price||0}" onchange="aiScannedItems[${i}].price=Number(this.value)||0;renderAiScanReview()" />
+          <input class="input ltr-num-input" style="padding:6px;font-size:12.5px;max-width:72px;" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" value="${it.qty||1}" onchange="aiScannedItems[${i}].qty=Number(this.value)||1;renderAiScanReview()" />
+          <div class="ltr-input-group compact" dir="ltr"><input class="input ltr-num-input" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" value="${it.price||0}" onchange="aiScannedItems[${i}].price=Number(this.value)||0;renderAiScanReview()" /><span class="ltr-input-suffix" aria-hidden="true">DA</span></div>
           <select class="input" style="padding:6px;font-size:12px;" onchange="aiScannedItems[${i}].category=this.value">
             <option value="supermarket" ${it.category==='supermarket'?'selected':''}>🛒 سوبيرات</option>
             <option value="produce" ${it.category==='produce'?'selected':''}>🥬 خضرة</option>
@@ -13981,37 +14750,19 @@ function setMealLoadingState(loading) {
 function openAiKeySettingsFromMeal(target = 'key') {
   closeModal('mealSuggestModal');
   if (isKitchenMode()) {
-    switchKitchenTab('sync');
-    setTimeout(() => {
-      if (target === 'fallback') {
-        const det = document.getElementById('kitchenFallbackDetails');
-        if (det) det.open = true;
-      }
-      const inp = document.getElementById(
-        target === 'model'
-          ? 'kitchenAiModelInput'
-          : (target === 'fallback' ? 'kitchenAiFallbackKeyInput' : 'kitchenAiKeyInput')
-      );
-      if (inp) {
-        inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        inp.focus();
-        if (target === 'model' && inp.select) inp.select();
-      }
-    }, 120);
+    if (target === 'fallback') {
+      const det = document.getElementById('kitchenFallbackDetails');
+      if (det) det.open = true;
+    }
+    const focusId = target === 'model'
+      ? 'kitchenAiModelInput'
+      : (target === 'fallback' ? 'kitchenAiFallbackKeyInput' : 'kitchenAiKeyInput');
+    openSettingsCategoryDirect('kai', focusId, target === 'model');
   } else {
-    switchTab('settings');
-    setTimeout(() => {
-      const inp = document.getElementById(
-        target === 'model'
-          ? 'setAiModel'
-          : (target === 'fallback' ? 'setAiFallbackKey' : 'setAiKey')
-      );
-      if (inp) {
-        inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        inp.focus();
-        if (target === 'model' && inp.select) inp.select();
-      }
-    }, 120);
+    const focusId = target === 'model'
+      ? 'setAiModel'
+      : (target === 'fallback' ? 'setAiFallbackKey' : 'setAiKey');
+    openSettingsCategoryDirect('ai', focusId, target === 'model');
   }
 }
 
@@ -14756,19 +15507,7 @@ function formatPlannerHouseholdBadge(hh) {
 
 function openHouseholdSettingsFromMeal() {
   closeModal('mealSuggestModal');
-  if (isKitchenMode()) {
-    switchKitchenTab('sync');
-    setTimeout(() => {
-      const card = document.getElementById('kitchenHouseholdCard');
-      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }, 120);
-  } else {
-    switchTab('settings');
-    setTimeout(() => {
-      const card = document.getElementById('adminHouseholdCard');
-      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }, 120);
-  }
+  openSettingsCategoryDirect(isKitchenMode() ? 'khousehold' : 'household');
 }
 
 function updatePlannerConfigPillsUI() {
@@ -16007,7 +16746,7 @@ function renderMealPlanNeedsModal() {
           </div>
           <div>
             <label for="needPrice-${idx}">السعر التقديري (دج)</label>
-            <input id="needPrice-${idx}" class="input" type="number" inputmode="decimal" min="0" value="${it.price}" oninput="updateMealPlanNeedPrice(${idx}, this.value)" />
+            <div class="ltr-input-group compact" dir="ltr"><input id="needPrice-${idx}" class="input ltr-num-input" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" value="${it.price}" oninput="updateMealPlanNeedPrice(${idx}, this.value)" /><span class="ltr-input-suffix" aria-hidden="true">DA</span></div>
           </div>
         </div>
       </div>
@@ -16579,19 +17318,10 @@ function setGlobalAnalysisAiLoading(loading) {
 }
 
 function openAiSettingsFromAnalysis(target = 'key') {
-  switchTab('settings');
-  setTimeout(() => {
-    const inp = document.getElementById(
-      target === 'model'
-        ? 'setAiModel'
-        : (target === 'fallback' ? 'setAiFallbackKey' : 'setAiKey')
-    );
-    if (inp) {
-      inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      inp.focus();
-      if (target === 'model' && inp.select) inp.select();
-    }
-  }, 120);
+  const focusId = target === 'model'
+    ? 'setAiModel'
+    : (target === 'fallback' ? 'setAiFallbackKey' : 'setAiKey');
+  openSettingsCategoryDirect('ai', focusId, target === 'model');
 }
 
 function renderGlobalAnalysisAiError(message, options = {}) {
@@ -18141,11 +18871,11 @@ function renderDarjaQuickPreview(provider = '') {
           <div class="row">
             <div style="flex:0.9;">
               <span class="muted">المبلغ (دج)</span>
-              <input class="input" style="padding:5px 7px;font-size:13px;font-weight:800;" type="number" inputmode="decimal" value="${it.amount}" oninput="darjaQuickItems[${idx}].amount=Math.max(0, Number(this.value)||0);updateDarjaQuickTotalDisplay()" />
+              <div class="ltr-input-group compact" dir="ltr"><input class="input ltr-num-input" style="font-weight:800;" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" value="${it.amount}" oninput="darjaQuickItems[${idx}].amount=Math.max(0, Number(this.value)||0);updateDarjaQuickTotalDisplay()" /><span class="ltr-input-suffix" aria-hidden="true">DA</span></div>
             </div>
             <div style="flex:0.65;">
               <span class="muted">الكمية</span>
-              <input class="input" style="padding:5px 7px;font-size:13px;" type="number" inputmode="decimal" step="0.1" value="${it.qty}" oninput="darjaQuickItems[${idx}].qty=Math.max(0.1, Number(this.value)||1)" />
+              <input class="input ltr-num-input" style="padding:5px 7px;font-size:13px;" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" value="${it.qty}" oninput="darjaQuickItems[${idx}].qty=Math.max(0.1, Number(this.value)||1)" />
             </div>
             <div style="flex:1.45;">
               <span class="muted">نوع المصروف</span>
@@ -18519,8 +19249,11 @@ function renderSettingsInitialCashField(forceEditBase = false, previewStartDay =
     setInitCashEl.readOnly = true;
     setInitCashEl.removeAttribute('min');
     setInitCashEl.dataset.autoCarryover = '1';
-    setInitCashEl.style.background = carriedVal < 0 ? '#fef2f2' : '#f0fdf4';
-    setInitCashEl.style.borderColor = carriedVal < 0 ? '#fca5a5' : '#86efac';
+    const cashWrap = setInitCashEl.closest('.ltr-input-group');
+    if (cashWrap) {
+      cashWrap.classList.toggle('is-readonly', carriedVal >= 0);
+      cashWrap.classList.toggle('is-readonly-neg', carriedVal < 0);
+    }
     setInitCashEl.style.fontWeight = '800';
     if (bannerEl) {
       bannerEl.style.display = 'flex';
@@ -18540,8 +19273,10 @@ function renderSettingsInitialCashField(forceEditBase = false, previewStartDay =
     setInitCashEl.readOnly = false;
     setInitCashEl.setAttribute('min', '0');
     setInitCashEl.dataset.autoCarryover = '0';
-    setInitCashEl.style.background = '';
-    setInitCashEl.style.borderColor = '';
+    const cashWrap = setInitCashEl.closest('.ltr-input-group');
+    if (cashWrap) {
+      cashWrap.classList.remove('is-readonly', 'is-readonly-neg');
+    }
     setInitCashEl.style.fontWeight = '';
     if (bannerEl) {
       if (bal.hasPriorCashData) {
@@ -18675,7 +19410,7 @@ function renderSettings() {
     listEl.innerHTML = state.categories.map(c => `
       <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;">
         <div style="flex:1.4;font-weight:700;font-size:13.5px;min-width:0;word-break:break-word;">${c.icon} ${esc(c.name)}</div>
-        <input class="input cap-input" data-cat-id="${c.id}" type="number" inputmode="decimal" value="${c.cap || 0}" style="flex:1;padding:8px 10px;" oninput="updateSettingsCalc()" />
+        <div class="ltr-input-group compact" dir="ltr" style="flex:1;min-width:105px;"><input class="input cap-input ltr-num-input" data-cat-id="${c.id}" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" value="${c.cap || 0}" oninput="updateSettingsCalc()" /><span class="ltr-input-suffix" aria-hidden="true">DA</span></div>
         <button type="button" class="btn btn-xs btn-soft" style="flex:0 0 auto;" onclick="openEditCategoryModal('${c.id}')" title="تعديل النوع">✏️</button>
         <button type="button" class="btn btn-xs btn-soft" style="flex:0 0 auto;color:#dc2626;${canDelete ? '' : 'opacity:0.4;'}" onclick="openDeleteCategoryFlow('${c.id}')" title="حذف النوع">🗑️</button>
       </div>
@@ -18743,6 +19478,7 @@ function renderSettings() {
     if (kSpSoundEl) kSpSoundEl.checked = state.settings.splashSoundEnabled !== false;
   }
   updateSyncUI();
+  if (typeof updateSettingsListMeta === 'function') updateSettingsListMeta();
 }
 
 function renderUnitsSettingsList(scope = null) {
@@ -20942,8 +21678,7 @@ function updateSyncUI() {
 function handleSyncBadgeClick() {
   const sync = state.settings.sync || {};
   if (!sync.enabled || !isSyncConfigValid(sync)) {
-    if (isKitchenMode()) switchKitchenTab('sync');
-    else switchTab('settings');
+    openSettingsCategoryDirect(isKitchenMode() ? 'ksync' : 'sync');
     return;
   }
   syncKitchenData('manual');
@@ -21831,6 +22566,7 @@ function onNotificationToggleChange() {
   };
   saveState();
   syncLocalNotificationSchedules(true);
+  if (typeof updateSettingsListMeta === 'function') updateSettingsListMeta();
 }
 
 async function testLocalNotification() {
@@ -22425,6 +23161,7 @@ function onSplashSettingToggleChange(scope) {
   if (otherSoundEl) otherSoundEl.checked = state.settings.splashSoundEnabled !== false;
 
   saveState();
+  if (typeof updateSettingsListMeta === 'function') updateSettingsListMeta();
 }
 
 function previewMasroufiSplash() {
@@ -22704,6 +23441,7 @@ function renderAlgPosteSmsSettingsUI() {
       if (permBtn) permBtn.style.display = 'none';
     }
   }
+  if (typeof updateSettingsListMeta === 'function') updateSettingsListMeta();
 }
 
 function onAlgPosteSmsToggleChange() {
@@ -23377,8 +24115,797 @@ window.addEventListener('offline', () => {
   updateSyncUI();
 });
 
+/* =========================
+   16. UX ENHANCEMENTS: SETTINGS BOTTOM SHEETS, LTR NUMERIC INPUTS & HOME SPEED DIAL FAB
+   ========================= */
+let activeSettingsSheetKey = null;
+let fabSpeedDialOpen = false;
+let quickShopSelectedCat = null;
+let quickShopCatManual = false;
+let quickShopPriceManual = false;
+let quickShopChipsTimer = null;
+
+const SETTINGS_SHEET_META = {
+  budget: {
+    ico: '💼', icoClass: 'ico-emerald',
+    title: 'المدخول والميزانية',
+    sub: 'الشهرية، الجيب، هدف الادخار وبداية الدورة',
+    hasSaveBtn: true
+  },
+  categories: {
+    ico: '📂', icoClass: 'ico-blue',
+    title: 'الفئات، الأسقف والوحدات',
+    sub: 'أنواع المصاريف، الأسقف الشهرية ووحدات القياس',
+    hasSaveBtn: true
+  },
+  household: {
+    ico: '👨‍👩‍👧‍👦', icoClass: 'ico-amber',
+    title: 'العائلة وذوق الطبخ',
+    sub: 'أفراد الدار، الوجبات والطبخ الجهوي',
+    hasSaveBtn: true
+  },
+  sms: {
+    ico: '📮', icoClass: 'ico-amber',
+    title: 'تتبع بريد الجزائر (SMS)',
+    sub: 'قراءة محلية أوفلاين لرسائل ALG Poste',
+    hasSaveBtn: false
+  },
+  ai: {
+    ico: '🤖', icoClass: 'ico-violet',
+    title: 'الذكاء الاصطناعي و API',
+    sub: 'Gemini • DeepSeek • Groq • YouTube',
+    hasSaveBtn: true
+  },
+  sync: {
+    ico: '☁️', icoClass: 'ico-sky',
+    title: 'مزامنة الكوزينة (Supabase)',
+    sub: 'ربط ومزامنة هاتف الزوجة والستوك',
+    hasSaveBtn: true
+  },
+  notifications: {
+    ico: '🔔', icoClass: 'ico-rose',
+    title: 'التنبيهات والتذكيرات',
+    sub: 'تنبيهات محلية 100% أوفلاين',
+    hasSaveBtn: false
+  },
+  splash: {
+    ico: '🎬', icoClass: 'ico-slate',
+    title: 'شاشة البداية والصوت',
+    sub: 'المشهد المتحرك والصوت الكوميدي',
+    hasSaveBtn: false
+  },
+  backup: {
+    ico: '💾', icoClass: 'ico-emerald',
+    title: 'النسخ الاحتياطي والبيانات',
+    sub: 'تصدير، استرجاع، ملفات PDF وتصفير التطبيق',
+    hasSaveBtn: false
+  },
+  ksync: {
+    ico: '☁️', icoClass: 'ico-sky',
+    title: 'حالة المزامنة وكود الربط',
+    sub: 'تحديث ومزامنة الستوك والليستة',
+    hasSaveBtn: false
+  },
+  khousehold: {
+    ico: '👨‍👩‍👧‍👦', icoClass: 'ico-amber',
+    title: 'العائلة وذوق الطبخ',
+    sub: 'تتزامن تلقائياً مع هاتف الأدمن',
+    hasSaveBtn: false
+  },
+  kunits: {
+    ico: '⚖️', icoClass: 'ico-blue',
+    title: 'وحدات القياس',
+    sub: 'وحدات موحدة ومتزامنة بين الليستة والستوك',
+    hasSaveBtn: false
+  },
+  kai: {
+    ico: '🤖', icoClass: 'ico-violet',
+    title: 'الذكاء الاصطناعي و API',
+    sub: 'Gemini • DeepSeek • Groq • YouTube',
+    hasSaveBtn: false
+  },
+  ksplash: {
+    ico: '🎬', icoClass: 'ico-slate',
+    title: 'شاشة البداية والصوت',
+    sub: 'إعدادات محلية على هذا الهاتف فقط',
+    hasSaveBtn: false
+  },
+  kmode: {
+    ico: '🔓', icoClass: 'ico-rose',
+    title: 'إدارة الوضع',
+    sub: 'وضع الكوزينة — الرجوع للوضع الكامل',
+    hasSaveBtn: false
+  }
+};
+
+function setStatusPill(id, text, cls) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = text;
+  el.classList.remove('on', 'off', 'warn');
+  el.classList.add(cls);
+}
+
+function updateSettingsListMeta() {
+  if (!state || !state.settings) return;
+  const s = state.settings;
+  const hh = normalizeHousehold(s.household);
+  const totalMembers = (hh.adults || 0) + (hh.toddlers || 0) + (hh.kids || 0) + (hh.teens || 0);
+  const hhMealsLbl = hh.mealsPerDay === 'one' ? 'وجبة رئيسية' : 'فطور + عشاء';
+  const hhSummaryText = `${totalMembers} أفراد • ${hhMealsLbl}`;
+
+  const budgetSub = document.getElementById('settingsSub-budget');
+  if (budgetSub) {
+    const inc = Number(s.monthlyIncome) || 0;
+    const day = getCycleStartDay();
+    budgetSub.textContent = inc > 0
+      ? `المدخول: ${fmt(inc)} • بداية الشهر: يوم ${day}`
+      : `لم يُحدد المدخول • بداية الشهر: يوم ${day}`;
+  }
+
+  const catsSub = document.getElementById('settingsSub-categories');
+  if (catsSub) {
+    const catCount = (state.categories || []).length;
+    const unitCount = getRegisteredUnits().length;
+    catsSub.textContent = `${catCount} فئة مصاريف • ${unitCount} وحدة قياس`;
+  }
+
+  const hhSub = document.getElementById('settingsSub-household');
+  if (hhSub) hhSub.textContent = hhSummaryText;
+  const kHhSub = document.getElementById('settingsSub-khousehold');
+  if (kHhSub) kHhSub.textContent = hhSummaryText;
+
+  const kUnitsSub = document.getElementById('settingsSub-kunits');
+  if (kUnitsSub) kUnitsSub.textContent = `${getRegisteredUnits().length} وحدة قياس متاحة`;
+
+  // BaridiMob / ALG Poste SMS status
+  const smsCfg = typeof getAlgPosteNativeConfigSafe === 'function' ? getAlgPosteNativeConfigSafe() : { isAndroid: false, enabled: false };
+  const smsOn = smsCfg.isAndroid ? !!smsCfg.enabled : !!(s.algPosteSms && s.algPosteSms.enabled);
+  setStatusPill('settingsStatus-sms', smsOn ? 'مفعّل' : 'معطّل', smsOn ? 'on' : 'off');
+
+  // AI / API status
+  const primaryProvider = typeof getConfiguredPrimaryAiProvider === 'function' ? getConfiguredPrimaryAiProvider() : 'gemini';
+  const provNameMap = { gemini: 'Gemini', deepseek: 'DeepSeek', groq: 'Groq' };
+  const hasAnyAiKey = !!((s.aiApiKey || '').trim() || (s.deepseekApiKey || '').trim() || (s.aiFallbackApiKey || '').trim());
+  const aiOn = hasAnyAiKey && (s.aiEnabled !== false || !!(s.deepseekApiKey || '').trim() || !!(s.aiFallbackApiKey || '').trim());
+  const aiSubText = hasAnyAiKey
+    ? `المزود الرئيسي: ${provNameMap[primaryProvider] || 'Gemini'}${s.aiEnabled ? ' • سكان مفعّل' : ''}`
+    : 'Gemini • DeepSeek • Groq';
+  const aiSub = document.getElementById('settingsSub-ai');
+  if (aiSub) aiSub.textContent = aiSubText;
+  const kAiSub = document.getElementById('settingsSub-kai');
+  if (kAiSub) kAiSub.textContent = hasAnyAiKey ? `المزود الرئيسي: ${provNameMap[primaryProvider] || 'Gemini'}` : 'أضف مفتاح AI لميزة واش نطيبو اليوم';
+  setStatusPill('settingsStatus-ai', aiOn ? 'مفعّل' : 'معطّل', aiOn ? 'on' : 'off');
+  setStatusPill('settingsStatus-kai', hasAnyAiKey ? 'مفعّل' : 'غير مُعدّ', hasAnyAiKey ? 'on' : 'off');
+
+  // Sync status
+  const sync = s.sync || {};
+  const syncValid = typeof isSyncConfigValid === 'function' ? isSyncConfigValid(sync) : !!(sync.supabaseUrl && sync.supabaseKey && sync.familyKey);
+  const syncOn = !!sync.enabled && syncValid;
+  setStatusPill('settingsStatus-sync', syncOn ? 'مفعّل' : 'معطّل', syncOn ? 'on' : 'off');
+  setStatusPill('settingsStatus-ksync', syncOn ? 'متصل' : 'معطّل', syncOn ? 'on' : 'off');
+
+  // Notifications status
+  const notifs = s.notifications || {};
+  const notifCount = [notifs.budgetAlerts !== false, !!notifs.eveningReminder, notifs.backupReminder !== false].filter(Boolean).length;
+  setStatusPill('settingsStatus-notifications', notifCount > 0 ? `${notifCount}/3 مفعّل` : 'معطّل', notifCount > 0 ? 'on' : 'off');
+
+  // Splash status
+  const splashOn = s.splashIntroEnabled !== false;
+  setStatusPill('settingsStatus-splash', splashOn ? 'مفعّل' : 'معطّل', splashOn ? 'on' : 'off');
+  setStatusPill('settingsStatus-ksplash', splashOn ? 'مفعّل' : 'معطّل', splashOn ? 'on' : 'off');
+}
+
+function openSettingsSheet(key, focusInputId = null, selectFocus = false) {
+  const meta = SETTINGS_SHEET_META[key];
+  const modal = document.getElementById('settingsSheetModal');
+  const panel = document.getElementById('settingsSheetPanel');
+  const body = document.getElementById('settingsSheetBody');
+  if (!meta || !modal || !panel) return;
+
+  // Ensure all form values reflect current state before opening
+  if (typeof renderSettings === 'function') renderSettings();
+
+  activeSettingsSheetKey = key;
+  document.querySelectorAll('#settingsSheetBody .settings-sheet-pane').forEach(p => {
+    p.classList.toggle('active', p.id === 'settingsPane-' + key);
+  });
+
+  const icoEl = document.getElementById('settingsSheetIco');
+  const titleEl = document.getElementById('settingsSheetTitle');
+  const subEl = document.getElementById('settingsSheetSub');
+  const saveBtn = document.getElementById('settingsSheetSaveBtn');
+  const doneBtn = document.getElementById('settingsSheetDoneBtn');
+
+  if (icoEl) {
+    icoEl.textContent = meta.ico;
+    icoEl.className = 'sheet-head-ico ' + (meta.icoClass || '');
+  }
+  if (titleEl) titleEl.textContent = meta.title;
+  if (subEl) subEl.textContent = meta.sub || '';
+  if (saveBtn) saveBtn.style.display = meta.hasSaveBtn ? 'inline-flex' : 'none';
+  if (doneBtn) doneBtn.style.display = meta.hasSaveBtn ? 'none' : 'inline-flex';
+
+  panel.style.transform = '';
+  modal.style.backgroundColor = '';
+  if (body) body.scrollTop = 0;
+
+  modal.classList.add('open');
+
+  if (focusInputId) {
+    setTimeout(() => {
+      const inp = document.getElementById(focusInputId);
+      if (inp) {
+        inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        inp.focus();
+        if (selectFocus && typeof inp.select === 'function') inp.select();
+      }
+    }, 220);
+  }
+}
+
+function closeSettingsSheet() {
+  const modal = document.getElementById('settingsSheetModal');
+  const panel = document.getElementById('settingsSheetPanel');
+  if (panel) {
+    panel.classList.remove('dragging');
+    panel.style.transform = '';
+  }
+  if (modal) {
+    modal.style.backgroundColor = '';
+    modal.classList.remove('open');
+  }
+  activeSettingsSheetKey = null;
+  updateSettingsListMeta();
+}
+
+function saveSettingsFromSheet() {
+  const ok = saveAllSettings();
+  if (ok) {
+    updateSettingsListMeta();
+    closeSettingsSheet();
+  }
+}
+
+function openSettingsCategoryDirect(key, focusInputId = null, selectFocus = false) {
+  if (isKitchenMode()) {
+    switchKitchenTab('sync');
+  } else {
+    switchTab('settings');
+  }
+  setTimeout(() => {
+    openSettingsSheet(key, focusInputId, selectFocus);
+  }, 60);
+}
+
+/* Smooth Swipe-Down-to-Dismiss Gesture for Bottom Sheets */
+function attachBottomSheetSwipe(backdropId, panelId, dragZoneId, bodyId, onClose) {
+  const backdrop = document.getElementById(backdropId);
+  const panel = document.getElementById(panelId);
+  const dragZone = document.getElementById(dragZoneId);
+  const body = document.getElementById(bodyId);
+  if (!backdrop || !panel || !dragZone) return;
+
+  let startY = 0;
+  let currentY = 0;
+  let startTime = 0;
+  let dragging = false;
+  let fromBody = false;
+
+  const resetPanel = () => {
+    panel.classList.remove('dragging');
+    panel.style.transform = '';
+    backdrop.style.backgroundColor = '';
+  };
+
+  const onStart = (clientY, isBody) => {
+    if (!backdrop.classList.contains('open')) return;
+    if (isBody && body && body.scrollTop > 2) return;
+    startY = clientY;
+    currentY = clientY;
+    startTime = Date.now();
+    dragging = true;
+    fromBody = isBody;
+  };
+
+  const onMove = (clientY, ev) => {
+    if (!dragging) return;
+    const dy = clientY - startY;
+    if (fromBody && dy <= 0) {
+      dragging = false;
+      resetPanel();
+      return;
+    }
+    if (dy > 0) {
+      if (ev && ev.cancelable) ev.preventDefault();
+      currentY = clientY;
+      panel.classList.add('dragging');
+      panel.style.transform = `translateY(${dy}px)`;
+      const ratio = Math.max(0.08, 0.52 * (1 - Math.min(dy / 360, 0.88)));
+      backdrop.style.backgroundColor = `rgba(15, 23, 42, ${ratio.toFixed(3)})`;
+    }
+  };
+
+  const onEnd = () => {
+    if (!dragging) return;
+    dragging = false;
+    const dy = Math.max(0, currentY - startY);
+    const dt = Math.max(1, Date.now() - startTime);
+    const velocity = dy / dt;
+    panel.classList.remove('dragging');
+    if (dy > 90 || (dy > 35 && velocity > 0.45)) {
+      resetPanel();
+      if (typeof onClose === 'function') onClose();
+    } else {
+      resetPanel();
+    }
+  };
+
+  dragZone.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 1 && !e.target.closest('button')) onStart(e.touches[0].clientY, false);
+  }, { passive: true });
+  dragZone.addEventListener('touchmove', (e) => {
+    if (dragging && e.touches.length === 1) onMove(e.touches[0].clientY, e);
+  }, { passive: false });
+  dragZone.addEventListener('touchend', onEnd, { passive: true });
+  dragZone.addEventListener('touchcancel', onEnd, { passive: true });
+
+  // Mouse pointer drag on handle/header for desktop testing & accessibility
+  dragZone.addEventListener('mousedown', (e) => {
+    if (e.button === 0 && !e.target.closest('button')) onStart(e.clientY, false);
+  });
+  window.addEventListener('mousemove', (e) => {
+    if (dragging && !fromBody) onMove(e.clientY, e);
+  });
+  window.addEventListener('mouseup', () => {
+    if (dragging && !fromBody) onEnd();
+  });
+
+  if (body) {
+    body.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1 && body.scrollTop <= 0) onStart(e.touches[0].clientY, true);
+    }, { passive: true });
+    body.addEventListener('touchmove', (e) => {
+      if (dragging && fromBody && e.touches.length === 1) onMove(e.touches[0].clientY, e);
+    }, { passive: false });
+    body.addEventListener('touchend', () => {
+      if (dragging && fromBody) onEnd();
+    }, { passive: true });
+    body.addEventListener('touchcancel', () => {
+      if (dragging && fromBody) onEnd();
+    }, { passive: true });
+  }
+}
+
+/* =========================
+   GLOBAL LTR WESTERN-NUMERAL INPUT NORMALIZER
+   ========================= */
+function normalizeWesternNumericString(raw, allowDecimal = true) {
+  let out = '';
+  let seenDot = false;
+  for (let i = 0; i < raw.length; i++) {
+    const code = raw.charCodeAt(i);
+    // Arabic-Indic ٠-٩ (0660-0669)
+    if (code >= 0x0660 && code <= 0x0669) {
+      out += String(code - 0x0660);
+      continue;
+    }
+    // Extended Arabic-Indic / Persian ۰-۹ (06F0-06F9)
+    if (code >= 0x06F0 && code <= 0x06F9) {
+      out += String(code - 0x06F0);
+      continue;
+    }
+    const ch = raw[i];
+    if (ch >= '0' && ch <= '9') {
+      out += ch;
+      continue;
+    }
+    if (allowDecimal && (ch === '.' || ch === ',' || ch === '\u066B')) {
+      if (!seenDot) {
+        out += '.';
+        seenDot = true;
+      }
+    }
+  }
+  return out;
+}
+
+function initLtrNumericInputs() {
+  document.addEventListener('input', (ev) => {
+    const el = ev.target;
+    if (!el || !el.classList || !el.classList.contains('ltr-num-input')) return;
+    if (el.readOnly || el.disabled) return;
+
+    const allowDecimal = el.dataset.numMode !== 'integer' && el.getAttribute('inputmode') !== 'numeric';
+    const raw = String(el.value || '');
+    const cleaned = normalizeWesternNumericString(raw, allowDecimal);
+
+    if (cleaned !== raw) {
+      const selStart = typeof el.selectionStart === 'number' ? el.selectionStart : raw.length;
+      const beforeCursorCleaned = normalizeWesternNumericString(raw.slice(0, selStart), allowDecimal);
+      const nextPos = Math.min(cleaned.length, beforeCursorCleaned.length);
+      el.value = cleaned;
+      try {
+        el.setSelectionRange(nextPos, nextPos);
+      } catch (e) {}
+    }
+  }, true);
+}
+
+/* =========================
+   FAB VISIBILITY & HOME SPEED DIAL CONTROLLER
+   ========================= */
+function updateFabUI() {
+  const fab = document.getElementById('fabBtn');
+  if (!fab) return;
+  const kitchen = isKitchenMode();
+  const showFab = !kitchen && (activeTab === 'home' || activeTab === 'expenses');
+  fab.style.display = showFab ? 'flex' : 'none';
+
+  if (activeTab !== 'home' || kitchen) {
+    closeFabSpeedDial();
+  }
+
+  if (activeTab === 'home') {
+    fab.setAttribute('aria-label', fabSpeedDialOpen ? 'إغلاق القائمة السريعة' : 'إجراءات سريعة');
+  } else if (activeTab === 'expenses') {
+    fab.setAttribute('aria-label', 'إضافة مصروف');
+  }
+}
+
+function openFabSpeedDial() {
+  if (isKitchenMode() || activeTab !== 'home') return;
+  fabSpeedDialOpen = true;
+  const fab = document.getElementById('fabBtn');
+  const backdrop = document.getElementById('fabSpeedDialBackdrop');
+  const menu = document.getElementById('fabSpeedDialMenu');
+  if (fab) {
+    fab.classList.add('speed-dial-open');
+    fab.setAttribute('aria-expanded', 'true');
+    fab.setAttribute('aria-label', 'إغلاق القائمة السريعة');
+  }
+  if (backdrop) {
+    backdrop.classList.add('open');
+    backdrop.setAttribute('aria-hidden', 'false');
+  }
+  if (menu) menu.classList.add('open');
+}
+
+function closeFabSpeedDial() {
+  fabSpeedDialOpen = false;
+  const fab = document.getElementById('fabBtn');
+  const backdrop = document.getElementById('fabSpeedDialBackdrop');
+  const menu = document.getElementById('fabSpeedDialMenu');
+  if (fab) {
+    fab.classList.remove('speed-dial-open');
+    fab.setAttribute('aria-expanded', 'false');
+    if (activeTab === 'home') fab.setAttribute('aria-label', 'إجراءات سريعة');
+  }
+  if (backdrop) {
+    backdrop.classList.remove('open');
+    backdrop.setAttribute('aria-hidden', 'true');
+  }
+  if (menu) menu.classList.remove('open');
+}
+
+function handleFabClick() {
+  if (isKitchenMode()) return;
+  if (activeTab === 'home') {
+    if (fabSpeedDialOpen) closeFabSpeedDial();
+    else openFabSpeedDial();
+  } else if (activeTab === 'expenses') {
+    closeFabSpeedDial();
+    openTxModal();
+  }
+}
+
+function onSpeedDialAddExpense() {
+  closeFabSpeedDial();
+  openTxModal();
+}
+
+function onSpeedDialAddShop() {
+  closeFabSpeedDial();
+  openQuickShopModal();
+}
+
+/* =========================
+   QUICK ADD TO SHOPPING LIST BOTTOM SHEET (HOME SPEED DIAL)
+   ========================= */
+function renderQuickShopCatPicker() {
+  const picker = document.getElementById('quickShopCatPicker');
+  const cats = getRegisteredCategories();
+  quickShopSelectedCat = resolveValidExpenseCategoryId(quickShopSelectedCat, cats);
+  if (picker) {
+    picker.innerHTML = cats.map(c => {
+      const isAct = c.id === quickShopSelectedCat;
+      const safeId = esc(c.id).replace(/'/g, '&#39;');
+      return `<button type="button" class="dyn-cat-btn ${isAct ? 'active' : ''}" data-cat-id="${esc(c.id)}" onclick="selectQuickShopCat('${safeId}', true)"><span>${c.icon || '📌'}</span><span>${esc(c.name)}</span></button>`;
+    }).join('');
+    scrollActiveBtnIntoPicker(picker);
+  }
+  const badge = document.getElementById('quickShopCatSelectedBadge');
+  if (badge) {
+    const meta = getExpenseCatDisplayMeta(quickShopSelectedCat, cats);
+    badge.textContent = meta.label;
+  }
+}
+
+function selectQuickShopCat(catId, isManual = false) {
+  const cats = getRegisteredCategories();
+  const valid = resolveValidExpenseCategoryId(catId, cats);
+  quickShopSelectedCat = valid;
+  if (isManual) quickShopCatManual = true;
+  const picker = document.getElementById('quickShopCatPicker');
+  if (picker) {
+    const btns = picker.querySelectorAll('.dyn-cat-btn');
+    if (!btns.length) {
+      renderQuickShopCatPicker();
+    } else {
+      btns.forEach(btn => btn.classList.toggle('active', btn.getAttribute('data-cat-id') === valid));
+      scrollActiveBtnIntoPicker(picker);
+    }
+  }
+  const badge = document.getElementById('quickShopCatSelectedBadge');
+  if (badge) {
+    const meta = getExpenseCatDisplayMeta(valid, cats);
+    badge.textContent = meta.label;
+  }
+}
+
+function hideQuickShopNameChips() {
+  const bar = document.getElementById('quickShopNameChipsBar');
+  if (bar) {
+    bar.style.display = 'none';
+    bar.innerHTML = '';
+  }
+}
+
+function applyQuickShopChipSuggestion(catalogId) {
+  const p = (state.catalog || []).find(x => x.id === catalogId);
+  if (!p) return;
+  const nameInp = document.getElementById('quickShopName');
+  const unitSel = document.getElementById('quickShopUnit');
+  const priceInp = document.getElementById('quickShopPrice');
+  const typeSel = document.getElementById('quickShopType');
+  if (nameInp) nameInp.value = p.name;
+  if (unitSel && p.unit) {
+    if (!Array.from(unitSel.options).some(o => o.value === p.unit)) {
+      const opt = document.createElement('option');
+      opt.value = p.unit;
+      opt.textContent = p.unit;
+      unitSel.appendChild(opt);
+    }
+    unitSel.value = p.unit;
+  }
+  const cPrice = Number(p.price ?? p.lastPrice) || 0;
+  if (priceInp && cPrice > 0 && !isKitchenPricesHidden()) {
+    priceInp.value = String(cPrice);
+    quickShopPriceManual = false;
+  }
+  if (typeSel) {
+    typeSel.value = getItemPriority(p) === 'optional' ? 'luxury' : 'essential';
+  }
+  selectQuickShopCat(getItemExpenseCategoryId(p), false);
+  hideQuickShopNameChips();
+}
+
+function onQuickShopPriceInput() {
+  const el = document.getElementById('quickShopPrice');
+  quickShopPriceManual = !!(el && String(el.value || '').trim() !== '');
+}
+
+function onQuickShopNameInput() {
+  const val = (document.getElementById('quickShopName')?.value || '').trim();
+  clearTimeout(quickShopChipsTimer);
+
+  if (!val) {
+    quickShopCatManual = false;
+    selectQuickShopCat(getDefaultExpenseCatId(), false);
+    hideQuickShopNameChips();
+    return;
+  }
+
+  const catItem = findCatalogItemByName(val);
+  if (catItem) {
+    const unitSel = document.getElementById('quickShopUnit');
+    const priceInp = document.getElementById('quickShopPrice');
+    if (unitSel && catItem.unit) unitSel.value = catItem.unit;
+    const cPrice = Number(catItem.price ?? catItem.lastPrice) || 0;
+    if (priceInp && cPrice > 0 && !quickShopPriceManual && !isKitchenPricesHidden()) {
+      priceInp.value = String(cPrice);
+    }
+    if (!quickShopCatManual) selectQuickShopCat(getItemExpenseCategoryId(catItem), false);
+  } else if (!quickShopCatManual) {
+    const stockMatch = findStockItemByName(val);
+    const detected = stockMatch ? getItemExpenseCategoryId(stockMatch) : detectExpenseCategoryForItem(val);
+    selectQuickShopCat(detected, false);
+  }
+
+  if (val.length < 3) {
+    hideQuickShopNameChips();
+    return;
+  }
+
+  quickShopChipsTimer = setTimeout(() => {
+    const latest = (document.getElementById('quickShopName')?.value || '').trim();
+    const bar = document.getElementById('quickShopNameChipsBar');
+    if (!bar || latest.length < 3) {
+      hideQuickShopNameChips();
+      return;
+    }
+    const qNorm = _normalizeDetectText(latest);
+    const hidePrices = isKitchenPricesHidden();
+    const matches = (state.catalog || [])
+      .filter(p => _normalizeDetectText(p.name).includes(qNorm))
+      .sort((a, b) => {
+        const aStarts = _normalizeDetectText(a.name).startsWith(qNorm) ? 0 : 1;
+        const bStarts = _normalizeDetectText(b.name).startsWith(qNorm) ? 0 : 1;
+        if (aStarts !== bStarts) return aStarts - bStarts;
+        return a.name.localeCompare(b.name, 'ar');
+      })
+      .slice(0, 8);
+    if (!matches.length) {
+      hideQuickShopNameChips();
+      return;
+    }
+    bar.innerHTML = matches.map(p => {
+      const icon = getDictCategoryMeta(getItemDictCategory(p)).icon;
+      const cPrice = Number(p.price ?? p.lastPrice) || 0;
+      const priceBadge = (!hidePrices && cPrice > 0)
+        ? `<span class="shop-sug-chip-price">${Math.round(cPrice).toLocaleString('fr-DZ')} DA</span>`
+        : '';
+      return `<button type="button" class="shop-sug-chip" onmousedown="event.preventDefault()" onclick="applyQuickShopChipSuggestion('${p.id}')">${icon} ${esc(p.name)}${priceBadge}</button>`;
+    }).join('');
+    bar.style.display = 'flex';
+  }, 220);
+}
+
+function resetQuickShopForm() {
+  const nameEl = document.getElementById('quickShopName');
+  const qtyEl = document.getElementById('quickShopQty');
+  const priceEl = document.getElementById('quickShopPrice');
+  const typeEl = document.getElementById('quickShopType');
+  const urgentEl = document.getElementById('quickShopUrgent');
+  if (nameEl) nameEl.value = '';
+  if (qtyEl) qtyEl.value = '1';
+  if (priceEl) priceEl.value = '';
+  if (typeEl) typeEl.value = 'essential';
+  if (urgentEl) urgentEl.checked = false;
+  quickShopCatManual = false;
+  quickShopPriceManual = false;
+  hideQuickShopNameChips();
+  refreshAllUnitSelects();
+  quickShopSelectedCat = getDefaultExpenseCatId();
+  renderQuickShopCatPicker();
+  const pickerEl = document.getElementById('quickShopCatPicker');
+  if (pickerEl) pickerEl.scrollTop = 0;
+  const priceWrap = document.getElementById('quickShopPriceWrap');
+  if (priceWrap) priceWrap.style.display = isKitchenPricesHidden() ? 'none' : 'block';
+}
+
+function openQuickShopModal() {
+  const modal = document.getElementById('quickShopAddModal');
+  const panel = document.getElementById('quickShopAddPanel');
+  const body = document.getElementById('quickShopBody');
+  if (!modal || !panel) return;
+  resetQuickShopForm();
+  panel.style.transform = '';
+  modal.style.backgroundColor = '';
+  if (body) body.scrollTop = 0;
+  modal.classList.add('open');
+  setTimeout(() => {
+    const nameEl = document.getElementById('quickShopName');
+    if (nameEl) nameEl.focus();
+  }, 220);
+}
+
+function closeQuickShopModal() {
+  const modal = document.getElementById('quickShopAddModal');
+  const panel = document.getElementById('quickShopAddPanel');
+  if (panel) {
+    panel.classList.remove('dragging');
+    panel.style.transform = '';
+  }
+  if (modal) {
+    modal.style.backgroundColor = '';
+    modal.classList.remove('open');
+  }
+  hideQuickShopNameChips();
+}
+
+function submitQuickShopItem(keepOpen = false) {
+  const nameEl = document.getElementById('quickShopName');
+  const name = (nameEl?.value || '').trim().replace(/\s+/g, ' ');
+  if (!name) {
+    showToast('اكتب اسم السلعة أولاً');
+    if (nameEl) nameEl.focus();
+    return;
+  }
+
+  const qty = Number(document.getElementById('quickShopQty')?.value) || 1;
+  const unit = document.getElementById('quickShopUnit')?.value || getDefaultUnit();
+  const enteredPrice = isKitchenPricesHidden() ? 0 : (Number(document.getElementById('quickShopPrice')?.value) || 0);
+  const existingCat = findCatalogItemByName(name);
+  const existingStock = findStockItemByName(name);
+  const resolvedExpCat = quickShopCatManual
+    ? resolveValidExpenseCategoryId(quickShopSelectedCat)
+    : resolveValidExpenseCategoryId(
+        existingStock
+          ? getItemExpenseCategoryId(existingStock)
+          : (existingCat && getItemExpenseCategoryId(existingCat) !== 'other'
+              ? getItemExpenseCategoryId(existingCat)
+              : detectExpenseCategoryForItem(name))
+      );
+  const dictCategory = expenseCategoryToDictCategory(resolvedExpCat, name);
+  const isLuxury = document.getElementById('quickShopType')?.value === 'luxury';
+  const priority = isLuxury ? 'optional' : 'essential';
+  const isUrgent = !!document.getElementById('quickShopUrgent')?.checked;
+  const newItemId = uid('sl');
+
+  if (existingCat && enteredPrice > 0 && !isKitchenPricesHidden()) {
+    syncDictPriceIfChanged(existingCat, enteredPrice);
+  }
+  const existingCatPrice = existingCat ? (Number(existingCat.price ?? existingCat.lastPrice) || 0) : 0;
+  const finalPrice = enteredPrice || existingCatPrice;
+
+  state.shoppingList.push({
+    id: newItemId,
+    catalogId: existingCat ? existingCat.id : null,
+    productId: existingCat ? existingCat.id : null,
+    name,
+    category: resolvedExpCat,
+    expenseCategory: resolvedExpCat,
+    dictCategory,
+    stockCategory: resolvedExpCat,
+    unit,
+    qty,
+    price: finalPrice,
+    unitPrice: finalPrice,
+    priority,
+    isLuxury,
+    checked: false,
+    urgent: isUrgent,
+    updatedAt: Date.now()
+  });
+  saveState();
+  renderShop();
+  scheduleKitchenSync('addShoppingItem');
+  if (isUrgent) {
+    sendUrgentItemPush(name, newItemId);
+  }
+  showToast(`🛒 تمت إضافة "${name}" لقائمة القضيان`, 'ok');
+
+  if (keepOpen) {
+    resetQuickShopForm();
+    if (nameEl) nameEl.focus();
+  } else {
+    closeQuickShopModal();
+  }
+}
+
+document.addEventListener('keydown', (ev) => {
+  if (ev.key !== 'Escape') return;
+  if (fabSpeedDialOpen) {
+    closeFabSpeedDial();
+    return;
+  }
+  const qShop = document.getElementById('quickShopAddModal');
+  if (qShop && qShop.classList.contains('open')) {
+    closeQuickShopModal();
+    return;
+  }
+  const sSheet = document.getElementById('settingsSheetModal');
+  if (sSheet && sSheet.classList.contains('open')) {
+    closeSettingsSheet();
+  }
+});
+
 window.addEventListener('DOMContentLoaded', () => {
   initMasroufiSplashOnLaunch();
+  initLtrNumericInputs();
+  attachBottomSheetSwipe('settingsSheetModal', 'settingsSheetPanel', 'settingsSheetDragZone', 'settingsSheetBody', closeSettingsSheet);
+  attachBottomSheetSwipe('quickShopAddModal', 'quickShopAddPanel', 'quickShopDragZone', 'quickShopBody', closeQuickShopModal);
   if (isKitchenMode()) {
     activeTab = 'shop';
     activeShopTab = 'stock';
@@ -23387,6 +24914,7 @@ window.addEventListener('DOMContentLoaded', () => {
   refreshAllUnitSelects();
   populateMonths();
   renderAll();
+  updateSettingsListMeta();
   syncAlgPosteSmsFromNative();
   syncKitchenData('startup');
   initAppStateListeners();

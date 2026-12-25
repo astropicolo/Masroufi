@@ -49,14 +49,46 @@
       position: sticky; top: 0; z-index: 40;
       background: linear-gradient(135deg, #059669 0%, #047857 100%);
       color: #fff;
-      padding: 14px 16px 12px;
-      display: flex; align-items: center; justify-content: space-between;
-      flex-wrap: wrap; gap: 6px 8px;
+      padding: 12px 16px 11px;
+      display: flex; flex-direction: column; gap: 6px;
       box-shadow: 0 2px 12px rgba(5, 150, 105, 0.22);
     }
-    .topbar h1 { margin: 0; font-size: 19px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
-    .topbar-logo { width: 28px; height: 28px; object-fit: contain; flex-shrink: 0; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.25)); }
-    .topbar-sub { font-size: 11.5px; opacity: 0.9; margin-top: 2px; }
+    .topbar-title-row {
+      width: 100%;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px;
+    }
+    .topbar-bottom-row {
+      width: 100%;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 6px 8px;
+    }
+    .topbar h1 { margin: 0; font-size: 19px; font-weight: 800; display: flex; align-items: center; gap: 8px; line-height: 1.2; }
+    .topbar-logo-wrap {
+      position: relative;
+      width: 28px; height: 28px;
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .topbar-logo { width: 28px; height: 28px; object-fit: contain; display: block; flex-shrink: 0; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.25)); }
+    .topbar-logo-slash {
+      position: absolute; inset: 0;
+      width: 28px; height: 28px;
+      pointer-events: none;
+      overflow: visible;
+    }
+    .topbar-flag {
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      border-radius: 4px;
+      border: 1px solid #d1d5db;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
+      line-height: 0;
+      background: #ffffff;
+    }
+    .topbar-flag-svg { display: block; width: 30px; height: 20px; }
+    .topbar-sub { font-size: 11.5px; opacity: 0.9; }
     .month-badge {
       background: rgba(255,255,255,0.18);
       border: 1px solid rgba(255,255,255,0.28);
@@ -2679,16 +2711,34 @@
 <div class="app-shell">
   <!-- Header -->
   <header class="topbar">
-    <div>
-      <h1 id="topbarTitle"><img src="./icon-192.png" alt="مصروفي" class="topbar-logo" width="28" height="28" /><span id="topbarTitleText">مصروفي</span></h1>
-      <div id="topbarSub" class="topbar-sub">تحكّم في جيبك، قضيانك، وحصّالتك أوفلاين</div>
+    <div class="topbar-title-row">
+      <h1 id="topbarTitle">
+        <span class="topbar-logo-wrap">
+          <img src="./icon-192.png" alt="مصروفي" class="topbar-logo" width="28" height="28" />
+          <svg class="topbar-logo-slash" viewBox="0 0 28 28" width="28" height="28" aria-hidden="true">
+            <line x1="4.5" y1="4.5" x2="23.5" y2="23.5" stroke="#f87171" stroke-width="2" stroke-linecap="round" stroke-opacity="0.72" />
+          </svg>
+        </span>
+        <span id="topbarTitleText">مصروفي</span>
+      </h1>
+      <span class="topbar-flag" role="img" aria-label="علم الجزائر" title="الجزائر">
+        <svg class="topbar-flag-svg" viewBox="0 0 90 60" width="30" height="20" aria-hidden="true">
+          <rect width="45" height="60" fill="#006233" />
+          <rect x="45" width="45" height="60" fill="#ffffff" />
+          <path d="M57.99,22.5 A15,15 0 1,0 57.99,37.5 A12,12 0 1,1 57.99,22.5 Z" fill="#d21034" />
+          <polygon points="58.57,30 53.39,31.68 53.39,37.13 50.18,32.72 45,34.41 48.2,30 45,25.59 50.18,27.28 53.39,22.87 53.39,28.32" fill="#d21034" />
+        </svg>
+      </span>
     </div>
-    <div class="topbar-actions">
-      <button id="syncHeaderBadge" type="button" class="sync-badge" style="display:none;" onclick="handleSyncBadgeClick()"></button>
-      <div id="monthBadge" class="month-badge">
-        <button id="cyclePrevBtn" type="button" class="cycle-nav-btn" onclick="stepCycle(-1)" aria-label="الشهر السابق" title="الشهر السابق">▶</button>
-        <span id="cycleNavLabel" class="cycle-nav-label" onclick="resetCycleToCurrent()" title="الرجوع للشهر الحالي">📅 ...</span>
-        <button id="cycleNextBtn" type="button" class="cycle-nav-btn" onclick="stepCycle(1)" aria-label="الشهر التالي" title="الشهر التالي">◀</button>
+    <div class="topbar-bottom-row">
+      <div id="topbarSub" class="topbar-sub">تحكّم في جيبك، قضيانك، وحصّالتك أوفلاين</div>
+      <div class="topbar-actions">
+        <button id="syncHeaderBadge" type="button" class="sync-badge" style="display:none;" onclick="handleSyncBadgeClick()"></button>
+        <div id="monthBadge" class="month-badge">
+          <button id="cyclePrevBtn" type="button" class="cycle-nav-btn" onclick="stepCycle(-1)" aria-label="الشهر السابق" title="الشهر السابق">▶</button>
+          <span id="cycleNavLabel" class="cycle-nav-label" onclick="resetCycleToCurrent()" title="الرجوع للشهر الحالي">📅 ...</span>
+          <button id="cycleNextBtn" type="button" class="cycle-nav-btn" onclick="stepCycle(1)" aria-label="الشهر التالي" title="الشهر التالي">◀</button>
+        </div>
       </div>
     </div>
   </header>

@@ -70,6 +70,7 @@
       display: inline-flex; align-items: center; justify-content: center;
       flex-shrink: 0;
       line-height: 0;
+      isolation: isolate;
     }
     .topbar-coin-img {
       display: block;
@@ -78,6 +79,57 @@
       user-select: none;
       -webkit-user-drag: none;
       filter: drop-shadow(0 1.5px 2.5px rgba(0, 0, 0, 0.34)) drop-shadow(0 0.5px 1px rgba(69, 26, 3, 0.28));
+    }
+    .topbar-coin-shine {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      -webkit-mask-image: url('assets/header-coin-10da-128.png');
+      -webkit-mask-size: contain;
+      -webkit-mask-position: center;
+      -webkit-mask-repeat: no-repeat;
+      mask-image: url('assets/header-coin-10da-128.png');
+      mask-size: contain;
+      mask-position: center;
+      mask-repeat: no-repeat;
+      mask-mode: alpha;
+    }
+    .topbar-coin-shine::before {
+      content: '';
+      position: absolute;
+      top: -60%;
+      left: -60%;
+      width: 220%;
+      height: 220%;
+      background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0) 34%,
+        rgba(255, 252, 235, 0.22) 44%,
+        rgba(255, 255, 255, 0.78) 50%,
+        rgba(255, 252, 235, 0.22) 56%,
+        rgba(255, 255, 255, 0) 66%
+      );
+      transform: translate3d(-58%, -58%, 0);
+      opacity: 0;
+      will-change: transform, opacity;
+      animation: topbarCoinGlint 4.6s cubic-bezier(0.37, 0, 0.22, 1) -2.6s infinite;
+    }
+    @keyframes topbarCoinGlint {
+      0%, 76% {
+        transform: translate3d(-58%, -58%, 0);
+        opacity: 0;
+      }
+      79% {
+        opacity: 1;
+      }
+      95% {
+        opacity: 0.92;
+      }
+      98%, 100% {
+        transform: translate3d(58%, 58%, 0);
+        opacity: 0;
+      }
     }
     .topbar-coin-fallback {
       display: none;
@@ -90,7 +142,8 @@
       font-size: 13px; font-weight: 900; line-height: 1;
       box-shadow: 0 1.5px 2.5px rgba(0, 0, 0, 0.3);
     }
-    .topbar-coin-wrap.is-fallback .topbar-coin-img { display: none; }
+    .topbar-coin-wrap.is-fallback .topbar-coin-img,
+    .topbar-coin-wrap.is-fallback .topbar-coin-shine { display: none; }
     .topbar-coin-wrap.is-fallback .topbar-coin-fallback { display: inline-flex; }
     .topbar-flag {
       display: inline-flex; align-items: center; justify-content: center;
@@ -1949,6 +2002,10 @@
         transform: none;
         animation: none;
       }
+      .topbar-coin-shine::before {
+        animation: none !important;
+        opacity: 0 !important;
+      }
     }
 
     /* ALG Poste Local SMS Listener UI */
@@ -2741,6 +2798,7 @@
             fetchpriority="high"
             onerror="this.parentElement.classList.add('is-fallback')"
           />
+          <span class="topbar-coin-shine" aria-hidden="true"></span>
           <span class="topbar-coin-fallback" role="img" aria-label="قطعة 10 دينار جزائري">10</span>
         </span>
         <span id="topbarTitleText">مصروفي</span>

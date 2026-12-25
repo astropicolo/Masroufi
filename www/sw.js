@@ -1,4 +1,4 @@
-const CACHE_NAME = 'masroufi-v2.16.6';
+const CACHE_NAME = 'masroufi-v2.16.7';
 const ASSETS = [
   './',
   './index.html',

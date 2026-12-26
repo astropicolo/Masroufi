@@ -1761,6 +1761,47 @@
       background: #ecfdf5; border: 1px solid #bbf7d0;
       padding: 5px 8px; border-radius: 9px; white-space: nowrap;
     }
+    .ai-scan-date-card {
+      background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 13px;
+      padding: 10px 11px; margin-bottom: 10px;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .ai-scan-date-card:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.1);
+    }
+    .ai-scan-date-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 6px; flex-wrap: wrap;
+    }
+    .ai-scan-date-label {
+      font-size: 12.5px; font-weight: 800; color: #0f172a; margin: 0;
+    }
+    .ai-scan-date-badge {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 800; white-space: nowrap;
+      background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0;
+    }
+    .ai-scan-date-badge.ocr {
+      background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe;
+    }
+    .ai-scan-date-badge.custom {
+      background: #fffbeb; color: #b45309; border-color: #fde68a;
+    }
+    .ai-scan-date-controls {
+      display: flex; align-items: center; gap: 7px;
+    }
+    .ai-scan-date-input {
+      flex: 1; min-width: 0; font-weight: 800;
+      padding: 9px 11px; min-height: 42px;
+    }
+    .ai-scan-today-btn {
+      flex: 0 0 auto; min-height: 42px; padding: 0 11px;
+      border-radius: 11px; font-weight: 800; white-space: nowrap;
+      background: #ecfdf5; color: #047857; border: 1.5px solid #a7f3d0;
+    }
+    .ai-scan-today-btn:active { background: #d1fae5; }
     .ai-scan-date-notice {
       margin-top: 6px; padding: 8px 10px; border-radius: 10px;
       font-size: 11.8px; font-weight: 700; line-height: 1.45;
@@ -14431,6 +14472,7 @@ async function callTextAI({ systemPrompt = '', userPrompt, expectJson = true, te
    ========================= */
 const RECEIPT_IMAGE_MAX_BYTES = 25 * 1024 * 1024;
 const RECEIPT_IMAGE_EXT_RE = /\.(jpe?g|png|webp|gif|bmp|heic|heif|avif)$/i;
+const RECEIPT_OCR_MAX_AGE_DAYS = 30;
 
 function normalizeReceiptDateStr(raw) {
   const ascii = String(raw || '')
@@ -14439,19 +14481,19 @@ function normalizeReceiptDateStr(raw) {
     .trim();
   if (!ascii) return '';
   let y = 0, m = 0, d = 0;
-  let match = ascii.match(/\b(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})\b/);
+  let match = ascii.match(/(?:^|[^\d])((?:19|20|21)\d{2})[-/.](\d{1,2})[-/.](\d{1,2})(?=$|[^\d])/);
   if (match) {
     y = Number(match[1]);
     m = Number(match[2]);
     d = Number(match[3]);
   } else {
-    match = ascii.match(/\b(\d{1,2})[-/.](\d{1,2})[-/.](20\d{2})\b/);
+    match = ascii.match(/(?:^|[^\d])(\d{1,2})[-/.](\d{1,2})[-/.]((?:19|20|21)\d{2})(?=$|[^\d])/);
     if (match) {
       d = Number(match[1]);
       m = Number(match[2]);
       y = Number(match[3]);
     } else {
-      match = ascii.match(/\b(\d{1,2})[-/.](\d{1,2})[-/.](\d{2})\b/);
+      match = ascii.match(/(?:^|[^\d])(\d{1,2})[-/.](\d{1,2})[-/.](\d{2})(?=$|[^\d])/);
       if (match) {
         d = Number(match[1]);
         m = Number(match[2]);
@@ -14461,18 +14503,25 @@ function normalizeReceiptDateStr(raw) {
       }
     }
   }
-  if (y < 2000 || y > 2100 || m < 1 || m > 12 || d < 1 || d > 31) return '';
+  if (y < 1900 || y > 2100 || m < 1 || m > 12 || d < 1 || d > 31) return '';
   const dt = new Date(Date.UTC(y, m - 1, d));
   if (dt.getUTCFullYear() !== y || (dt.getUTCMonth() + 1) !== m || dt.getUTCDate() !== d) return '';
   return `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 }
 
-function resolveOcrReceiptDate(rawDateStr) {
+function resolveOcrReceiptDate(rawDateStr, referenceDate = new Date()) {
+  const todayStr = toLocalYMD(referenceDate instanceof Date ? referenceDate : new Date());
   const rawNorm = normalizeReceiptDateStr(rawDateStr);
   if (!rawNorm) {
-    return { date: '', rawDate: '', autoCorrected: false, reason: '' };
+    return {
+      date: todayStr,
+      ocrDate: '',
+      rawDate: '',
+      usedOcrDate: false,
+      autoCorrected: false,
+      reason: 'missing'
+    };
   }
-  const todayStr = getTodayStr();
   const toUtcDayMs = (ymd) => {
     const [yy, mm, dd] = ymd.split('-').map(Number);
     return Date.UTC(yy, mm - 1, dd);
@@ -14481,28 +14530,38 @@ function resolveOcrReceiptDate(rawDateStr) {
   const rawMs = toUtcDayMs(rawNorm);
   const ageDays = Math.round((todayMs - rawMs) / 86400000);
 
-  // If OCR returned a future date (often caused by DD/MM vs MM/DD swap on Algerian receipts)
-  if (rawNorm > todayStr) {
-    const [yy, mm, dd] = rawNorm.split('-').map(Number);
-    if (dd >= 1 && dd <= 12 && mm >= 1 && mm <= 31 && mm !== dd) {
-      const swappedCandidate = `${String(yy).padStart(4, '0')}-${String(dd).padStart(2, '0')}-${String(mm).padStart(2, '0')}`;
-      const swappedNorm = normalizeReceiptDateStr(swappedCandidate);
-      if (swappedNorm && swappedNorm <= todayStr) {
-        const swappedAge = Math.round((todayMs - toUtcDayMs(swappedNorm)) / 86400000);
-        if (swappedAge >= 0 && swappedAge <= 365) {
-          return { date: swappedNorm, rawDate: rawNorm, autoCorrected: true, reason: 'swapped_dm' };
-        }
-      }
-    }
-    return { date: '', rawDate: rawNorm, autoCorrected: true, reason: 'future' };
+  // Reject any future OCR date and fall back to today's local date
+  if (ageDays < 0 || rawNorm > todayStr) {
+    return {
+      date: todayStr,
+      ocrDate: '',
+      rawDate: rawNorm,
+      usedOcrDate: false,
+      autoCorrected: true,
+      reason: 'future'
+    };
   }
 
-  // Guard against broken POS printer clocks (e.g. > 1 year old)
-  if (ageDays > 365) {
-    return { date: '', rawDate: rawNorm, autoCorrected: true, reason: 'stale' };
+  // Reject any OCR date older than 30 days (prevents wrong year like 2025 or broken POS clocks)
+  if (ageDays > RECEIPT_OCR_MAX_AGE_DAYS) {
+    return {
+      date: todayStr,
+      ocrDate: '',
+      rawDate: rawNorm,
+      usedOcrDate: false,
+      autoCorrected: true,
+      reason: 'stale'
+    };
   }
 
-  return { date: rawNorm, rawDate: rawNorm, autoCorrected: false, reason: '' };
+  return {
+    date: rawNorm,
+    ocrDate: rawNorm,
+    rawDate: rawNorm,
+    usedOcrDate: true,
+    autoCorrected: false,
+    reason: ageDays === 0 ? 'ocr_today' : 'ocr_recent'
+  };
 }
 
 function parseReceiptNumericValue(raw, fallback = 0, options = null) {
@@ -14592,7 +14651,7 @@ function parseReceiptScanJson(parsedOrText) {
   const parsed = typeof parsedOrText === 'string' ? extractJsonFromAiText(parsedOrText) : parsedOrText;
   let rawItems = [];
   let rawTotal = 0;
-  let ocrDateInfo = { date: '', rawDate: '', autoCorrected: false, reason: '' };
+  let ocrDateInfo = resolveOcrReceiptDate('');
 
   if (Array.isArray(parsed)) {
     rawItems = parsed;
@@ -14720,7 +14779,9 @@ function parseReceiptScanJson(parsedOrText) {
     items,
     total,
     date: ocrDateInfo.date,
+    ocrDate: ocrDateInfo.ocrDate,
     rawDate: ocrDateInfo.rawDate,
+    usedOcrDate: !!ocrDateInfo.usedOcrDate,
     dateAutoCorrected: ocrDateInfo.autoCorrected,
     dateAutoCorrectReason: ocrDateInfo.reason
   };
@@ -14748,7 +14809,7 @@ Rules:
 - category: MUST be one of these exact category IDs: ${catGuide} (assign baby diapers/milk/shampoo, pharmacy, coffee, etc. to their matching category ID when applicable)
 - price is the UNIT price in DZD as a plain JSON number (if a line only shows total price for qty > 1, divide by qty so qty * price equals the line total)
 - total is the grand total in DZD as a plain JSON number
-- date: Algerian receipts print dates as DD/MM/YYYY (day FIRST, then month, then year). Convert accurately to "YYYY-MM-DD" without swapping day and month (return "" if not readable; never return a future date after ${todayRef})
+- date: Algerian receipts print dates as DD/MM/YYYY (day FIRST, then month, then year). Convert accurately to "YYYY-MM-DD" without swapping day and month. If the date is missing, blurry, or the year is unclear, return "" — NEVER guess a past year (like 2024/2025) or return a future date after ${todayRef}
 - isLuxury is true for snacks/soda/chips/chocolate/sweets, false for essentials.`;
   return { systemPrompt, userPrompt };
 }
@@ -15408,12 +15469,25 @@ async function handleAiReceiptFile(event) {
 
     const receiptData = result.data || {};
     aiScannedItems = Array.isArray(receiptData.items) ? receiptData.items : [];
+    const todayStr = getTodayStr();
+    const dateInfo = receiptData && typeof receiptData.usedOcrDate === 'boolean'
+      ? {
+          date: normalizeReceiptDateStr(receiptData.date) || todayStr,
+          ocrDate: receiptData.ocrDate || '',
+          rawDate: receiptData.rawDate || '',
+          usedOcrDate: !!receiptData.usedOcrDate,
+          autoCorrected: !!receiptData.dateAutoCorrected,
+          reason: receiptData.dateAutoCorrectReason || ''
+        }
+      : resolveOcrReceiptDate(receiptData && (receiptData.rawDate || receiptData.date || ''));
     aiReceiptMeta = {
-      date: receiptData.date || getTodayStr(),
-      detectedDate: receiptData.date || '',
-      rawDetectedDate: receiptData.rawDate || receiptData.date || '',
-      dateAutoCorrected: !!receiptData.dateAutoCorrected,
-      dateAutoCorrectReason: receiptData.dateAutoCorrectReason || '',
+      date: dateInfo.date || todayStr,
+      detectedDate: dateInfo.ocrDate || '',
+      rawDetectedDate: dateInfo.rawDate || '',
+      usedOcrDate: !!dateInfo.usedOcrDate,
+      dateUserEdited: false,
+      dateAutoCorrected: !!dateInfo.autoCorrected,
+      dateAutoCorrectReason: dateInfo.reason || '',
       total: Number(receiptData.total) || 0,
       provider: result.provider || 'gemini',
       providerLabel: result.providerLabel || 'Gemini',
@@ -15470,23 +15544,52 @@ function setAiScanSource(src) {
   updateAiScanBalancePreviewUI();
 }
 
-function setAiScanDate(val) {
+function onAiScanDateInput(val) {
+  const norm = normalizeReceiptDateStr(val);
+  if (!norm) return;
+  if (!aiReceiptMeta) aiReceiptMeta = { date: norm };
+  aiReceiptMeta.date = norm;
+  aiReceiptMeta.dateUserEdited = true;
+  aiReceiptMeta.usedOcrDate = false;
+  aiReceiptMeta.dateAutoCorrected = false;
+  updateAiScanDateNoticeUI();
+  updateAiScanBalancePreviewUI();
+}
+
+function setAiScanDate(val, isUserEdit = false) {
   const norm = normalizeReceiptDateStr(val);
   const nextDate = norm || getTodayStr();
   if (!aiReceiptMeta) aiReceiptMeta = { date: nextDate };
-  else {
-    aiReceiptMeta.date = nextDate;
-    aiReceiptMeta.dateAutoCorrected = false;
+  aiReceiptMeta.date = nextDate;
+  if (isUserEdit) {
+    aiReceiptMeta.dateUserEdited = true;
+    aiReceiptMeta.usedOcrDate = false;
+  }
+  aiReceiptMeta.dateAutoCorrected = false;
+  const dateEl = document.getElementById('aiScanDateInput');
+  if (dateEl && !norm) {
+    dateEl.value = nextDate;
   }
   updateAiScanDateNoticeUI();
   updateAiScanBalancePreviewUI();
+}
+
+function normalizeAiScanDateInput() {
+  const dateEl = document.getElementById('aiScanDateInput');
+  if (!dateEl) return;
+  const norm = normalizeReceiptDateStr(dateEl.value);
+  if (!norm) {
+    const fallback = getTodayStr();
+    dateEl.value = fallback;
+    setAiScanDate(fallback, true);
+  }
 }
 
 function useTodayForAiScanDate() {
   const todayStr = getTodayStr();
   const dateEl = document.getElementById('aiScanDateInput');
   if (dateEl) dateEl.value = todayStr;
-  setAiScanDate(todayStr);
+  setAiScanDate(todayStr, true);
 }
 
 function getAiScanComputedGrandTotal() {
@@ -15507,19 +15610,40 @@ function getActiveAiScanDate() {
 
 function updateAiScanDateNoticeUI() {
   const el = document.getElementById('aiScanDateNotice');
-  if (!el) return;
+  const badgeEl = document.getElementById('aiScanDateBadge');
+  const todayBtn = document.getElementById('aiScanDateTodayBtn');
   const scanDate = getActiveAiScanDate();
-  const activeCycle = getActiveCycle();
   const todayStr = getTodayStr();
-  const inActiveCycle = isDateInCycle(scanDate, activeCycle);
+  const isToday = scanDate === todayStr;
 
-  if (!inActiveCycle) {
+  if (badgeEl) {
+    if (isToday) {
+      badgeEl.className = 'ai-scan-date-badge';
+      badgeEl.textContent = '✅ اليوم';
+    } else if (aiReceiptMeta && aiReceiptMeta.usedOcrDate && !aiReceiptMeta.dateUserEdited) {
+      badgeEl.className = 'ai-scan-date-badge ocr';
+      badgeEl.textContent = '🧾 مقروء من التيكي';
+    } else {
+      badgeEl.className = 'ai-scan-date-badge custom';
+      badgeEl.textContent = '✏️ تاريخ مخصص';
+    }
+  }
+
+  if (todayBtn) {
+    todayBtn.style.display = isToday ? 'none' : 'inline-flex';
+  }
+
+  if (!el) return;
+  const currentCycle = getFinancialCycle(new Date(), 0, getCycleStartDay());
+  const inCurrentCycle = isDateInCycle(scanDate, currentCycle);
+
+  if (!inCurrentCycle) {
     el.className = 'ai-scan-date-notice warn';
     el.style.display = 'flex';
-    const isFuture = scanDate > activeCycle.endStr;
+    const isFuture = scanDate > currentCycle.endStr;
     const msg = isFuture
-      ? `⚠️ التاريخ المختار (<b>${esc(scanDate)}</b>) يقع بعد نهاية الدورة الحالية (<b>${esc(activeCycle.label)}</b>) — لن يظهر في مصاريف أو إحصائيات هذا الشهر إلا إذا غيّرت التاريخ.`
-      : `⚠️ التاريخ المختار (<b>${esc(scanDate)}</b>) يقع خارج الدورة الحالية (<b>${esc(activeCycle.label)}</b>) — سيُخصم من رصيدك المرحّل لكنه سيظهر في مصاريف وإحصائيات دورته السابقة.`;
+      ? `⚠️ التاريخ المختار (<b>${esc(scanDate)}</b>) يقع بعد نهاية الدورة الحالية (<b>${esc(currentCycle.label)}</b>) — لن يظهر في مصاريف أو إحصائيات هذا الشهر إلا إذا غيّرت التاريخ.`
+      : `⚠️ التاريخ المختار (<b>${esc(scanDate)}</b>) يقع خارج الدورة الحالية (<b>${esc(currentCycle.label)}</b>) — سيُخصم من رصيدك المرحّل لكنه سيظهر في مصاريف وإحصائيات دورته السابقة.`;
     el.innerHTML = `<div>${msg}</div>
       <div class="ai-scan-date-notice-actions">
         <button type="button" class="btn btn-xs btn-primary" onclick="useTodayForAiScanDate()">📅 استعمل تاريخ اليوم (${esc(todayStr)})</button>
@@ -15530,10 +15654,17 @@ function updateAiScanDateNoticeUI() {
   if (aiReceiptMeta && aiReceiptMeta.dateAutoCorrected && aiReceiptMeta.rawDetectedDate && aiReceiptMeta.rawDetectedDate !== scanDate) {
     el.className = 'ai-scan-date-notice info';
     el.style.display = 'flex';
-    const reasonText = aiReceiptMeta.dateAutoCorrectReason === 'swapped_dm'
-      ? `📅 تم تصحيح تنسيق تاريخ التيكي تلقائياً (يوم/شهر) من <b>${esc(aiReceiptMeta.rawDetectedDate)}</b> إلى <b>${esc(scanDate)}</b>.`
-      : `📅 التاريخ المقروء من التيكي (<b>${esc(aiReceiptMeta.rawDetectedDate)}</b>) كان غير صالح أو قديم جداً، لذلك تم ضبطه تلقائياً على تاريخ اليوم <b>${esc(scanDate)}</b> (تقدر تعدّلو فوق إذا حبيت).`;
+    const reasonText = aiReceiptMeta.dateAutoCorrectReason === 'future'
+      ? `📅 تم تجاهل التاريخ المستقبلي المقروء من التيكي (<b>${esc(aiReceiptMeta.rawDetectedDate)}</b>) وضبطه تلقائياً على تاريخ اليوم <b>${esc(scanDate)}</b> (تقدر تعدّلو فوق إذا حبيت).`
+      : `📅 التاريخ المقروء من التيكي (<b>${esc(aiReceiptMeta.rawDetectedDate)}</b>) أقدم من ${RECEIPT_OCR_MAX_AGE_DAYS} يوماً أو غير صالح، لذلك تم ضبطه تلقائياً على تاريخ اليوم <b>${esc(scanDate)}</b> (تقدر تعدّلو فوق إذا حبيت).`;
     el.innerHTML = `<div>${reasonText}</div>`;
+    return;
+  }
+
+  if (!isToday && aiReceiptMeta && aiReceiptMeta.usedOcrDate && !aiReceiptMeta.dateUserEdited) {
+    el.className = 'ai-scan-date-notice info';
+    el.style.display = 'flex';
+    el.innerHTML = `<div>📅 تم استخراج هذا التاريخ من التيكي (<b>${esc(scanDate)}</b>) — تأكد منه أو اضغط <b>اليوم</b> لاستعمال تاريخ اليوم (<b>${esc(todayStr)}</b>).</div>`;
     return;
   }
 
@@ -16055,6 +16186,12 @@ function onAiScanCategoryChange(idx, val) {
 }
 
 function removeAiScanItem(idx) {
+  const dateEl = document.getElementById('aiScanDateInput');
+  const normDate = dateEl ? normalizeReceiptDateStr(dateEl.value) : '';
+  if (normDate) {
+    if (!aiReceiptMeta) aiReceiptMeta = { date: normDate };
+    else aiReceiptMeta.date = normDate;
+  }
   aiScannedItems.splice(idx, 1);
   renderAiScanReview();
 }
@@ -16076,7 +16213,9 @@ function renderAiScanReview() {
   const provBadge = aiReceiptMeta && aiReceiptMeta.provider
     ? `<div class="ai-provider-bar" style="margin-bottom:6px;">${renderAiProviderBadgeHtml(aiReceiptMeta.provider, aiReceiptMeta.providerLabel)}</div>`
     : '';
-  const scanDateVal = (aiReceiptMeta && aiReceiptMeta.date) ? aiReceiptMeta.date : getTodayStr();
+  const scanDateVal = normalizeReceiptDateStr(aiReceiptMeta && aiReceiptMeta.date) || getTodayStr();
+  if (!aiReceiptMeta) aiReceiptMeta = { date: scanDateVal };
+  else if (!normalizeReceiptDateStr(aiReceiptMeta.date)) aiReceiptMeta.date = scanDateVal;
 
   if (!aiScannedItems.length) {
     body.innerHTML = `
@@ -16157,12 +16296,18 @@ function renderAiScanReview() {
       <div class="alert alert-ok" style="margin-bottom:0;">✅ تم استخراج <b id="aiScanSummaryCount">${aiScannedItems.length}</b> سلعة — المجموع: <b id="aiScanSummaryTotal">${fmt(total)}</b></div>
       <div id="aiScanLearnSummary" class="ai-scan-learn-pill" style="display:none;"></div>
     </div>
-    ${itemsHtml}
-    <div class="field" style="margin-top:8px;">
-      <label for="aiScanDateInput">📅 تاريخ التيكي</label>
-      <input id="aiScanDateInput" class="input" type="date" value="${esc(scanDateVal)}" onchange="setAiScanDate(this.value)" />
+    <div class="ai-scan-date-card">
+      <div class="ai-scan-date-head">
+        <label for="aiScanDateInput" class="ai-scan-date-label">📅 تاريخ التيكي (المصروف)</label>
+        <span id="aiScanDateBadge" class="ai-scan-date-badge">✅ اليوم</span>
+      </div>
+      <div class="ai-scan-date-controls">
+        <input id="aiScanDateInput" class="input ai-scan-date-input" type="date" value="${esc(scanDateVal)}" oninput="onAiScanDateInput(this.value)" onchange="setAiScanDate(this.value, true)" onblur="normalizeAiScanDateInput()" />
+        <button id="aiScanDateTodayBtn" type="button" class="btn btn-xs ai-scan-today-btn" onclick="useTodayForAiScanDate()" style="display:none;">📅 اليوم</button>
+      </div>
       <div id="aiScanDateNotice" style="display:none;"></div>
     </div>
+    ${itemsHtml}
     <div class="field" style="margin-top:8px;">
       <label>مصدر الدفع</label>
       <div class="sec-picker-2">

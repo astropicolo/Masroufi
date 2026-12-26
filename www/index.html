@@ -54,6 +54,32 @@
       padding: 12px 16px 11px;
       display: flex; flex-direction: column; gap: 6px;
       box-shadow: 0 2px 12px rgba(5, 150, 105, 0.22);
+      overflow: hidden;
+      isolation: isolate;
+    }
+    .topbar::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image: url('assets/zellige-pattern.svg');
+      background-repeat: repeat;
+      background-size: 74px 74px;
+      background-position: center top;
+      opacity: 0.24;
+    }
+    .topbar::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: linear-gradient(135deg, rgba(4, 120, 87, 0.56) 0%, rgba(5, 150, 105, 0.28) 52%, rgba(6, 78, 59, 0.54) 100%);
+    }
+    .topbar > * {
+      position: relative;
+      z-index: 1;
     }
     .topbar-title-row {
       width: 100%;
@@ -219,6 +245,107 @@
     .hero-card {
       background: linear-gradient(135deg, #064e3b 0%, #059669 100%);
       color: #fff; border: none;
+    }
+    .topbar h1,
+    .topbar-sub {
+      text-shadow: 0 1px 2px rgba(2, 44, 34, 0.30);
+    }
+    .home-hero-card {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      box-shadow: 0 6px 20px rgba(4, 120, 87, 0.22);
+    }
+    .home-hero-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image: url('assets/zellige-pattern.svg');
+      background-repeat: repeat;
+      background-size: 92px 92px;
+      background-position: center;
+      opacity: 0.24;
+    }
+    .home-hero-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: linear-gradient(150deg, rgba(6, 78, 59, 0.62) 0%, rgba(5, 122, 85, 0.32) 50%, rgba(4, 120, 87, 0.56) 100%);
+    }
+    .home-hero-card > * {
+      position: relative;
+      z-index: 1;
+    }
+    .home-hero-card .hero-label,
+    .home-hero-card .hero-account-val,
+    .home-hero-card .hero-total-bar .val,
+    .home-hero-card .hero-stat .val {
+      text-shadow: 0 1px 2px rgba(2, 44, 34, 0.34);
+    }
+    .home-hero-card .hero-account-box,
+    .home-hero-card .hero-total-bar,
+    .home-hero-card .hero-carryover-bar,
+    .home-hero-card .hero-grid {
+      -webkit-backdrop-filter: blur(4px);
+      backdrop-filter: blur(4px);
+    }
+    .home-hero-card .hero-account-box {
+      background: rgba(6, 78, 59, 0.28);
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+    .home-hero-card .hero-account-box.pocket {
+      background: rgba(6, 78, 59, 0.20);
+      border-color: rgba(255, 255, 255, 0.34);
+    }
+    .home-hero-card .hero-total-bar {
+      background: rgba(2, 44, 34, 0.42);
+    }
+    .home-hero-card .hero-grid {
+      background: rgba(2, 44, 34, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    @media (prefers-color-scheme: dark) {
+      .topbar::before,
+      .home-hero-card::before {
+        opacity: 0.20;
+      }
+      .topbar::after {
+        background: linear-gradient(135deg, rgba(2, 44, 34, 0.64) 0%, rgba(4, 120, 87, 0.38) 52%, rgba(2, 44, 34, 0.64) 100%);
+      }
+      .home-hero-card::after {
+        background: linear-gradient(150deg, rgba(2, 44, 34, 0.68) 0%, rgba(6, 78, 59, 0.44) 50%, rgba(2, 44, 34, 0.64) 100%);
+      }
+    }
+    .shop-auto-hint {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 5px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      line-height: 1.4;
+    }
+    .shop-ai-pending-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #0369a1;
+      background: #e0f2fe;
+      border: 1px solid #bae6fd;
+      border-radius: 999px;
+      padding: 2px 7px;
+      white-space: nowrap;
+      animation: shopAiPulse 1.3s ease-in-out infinite;
+    }
+    @keyframes shopAiPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
     }
     .hero-top-row {
       display: flex; align-items: center; justify-content: space-between;
@@ -2911,7 +3038,7 @@
 
   <!-- PAGE 1: HOME -->
   <section id="page-home" class="page active">
-    <div class="card hero-card">
+    <div class="card hero-card home-hero-card">
       <div class="hero-top-row">
         <div class="hero-label" id="homeHeroLabel">شحال بقالك هاد الشهر</div>
         <div id="homeCycleBadge" class="hero-cycle-badge" style="display:none;"></div>
@@ -3058,36 +3185,31 @@
     <!-- Subtab 1: Shopping List -->
     <div id="shop-panel-list">
       <div id="shopSuggestionsBox"></div>
-      <div class="card">
+      <div id="shopAddCard" class="card">
         <div class="card-title">
-          <span>➕ عمّر السلعة لي حاب تشريها هنا</span>
+          <span id="shopAddCardTitle">➕ عمّر السلعة لي حاب تشريها هنا</span>
         </div>
-        <div class="field">
-          <input id="shopAddName" class="input" autocomplete="off" placeholder="اسم السلعة (مثلاً: زيت إيليو 5ل، بطاطا، دجاج...)" oninput="onShopAddNameInput()" />
+        <div class="field" id="shopAddNameField">
+          <label id="shopAddNameLabel" for="shopAddName" style="display:none;">اسم السلعة</label>
+          <input id="shopAddName" class="input" autocomplete="off" placeholder="اسم السلعة (مثلاً: زيت إيليو 5ل، بطاطا، دجاج...)" oninput="onShopAddNameInput()" onkeydown="if(event.key==='Enter'){event.preventDefault();addShoppingItem();}" />
           <div id="shopNameChipsBar" class="shop-chips-bar" style="display:none;" aria-label="اقتراحات القاموس"></div>
+          <div id="shopAddAutoHint" class="shop-auto-hint">✨ يتم تحديد النوع والوحدة تلقائياً من القاموس أو الذكاء الاصطناعي</div>
         </div>
-        <div class="field">
-          <div class="dyn-cat-label-row">
-            <label>النوع</label>
-            <span id="shopAddCatSelectedBadge" class="dyn-cat-selected-badge"></span>
-          </div>
-          <div class="dyn-cat-picker" id="shopAddCatPicker"></div>
-        </div>
-        <div class="row" style="margin-bottom:8px;">
+        <div id="shopAddMetaRow" class="row" style="margin-bottom:8px;align-items:flex-end;">
           <div>
             <label style="font-size:11.5px;font-weight:700;color:#475569;">الكمية</label>
             <input id="shopAddQty" class="input ltr-num-input" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" value="1" placeholder="1" />
           </div>
           <div>
             <label style="font-size:11.5px;font-weight:700;color:#475569;">الوحدة</label>
-            <select id="shopAddUnit" class="input"></select>
+            <select id="shopAddUnit" class="input" data-allow-auto="1" onchange="onShopAddUnitChange()"></select>
           </div>
           <div id="shopAddPriceWrap">
-            <label style="font-size:11.5px;font-weight:700;color:#475569;">السعر التقديري (دج)</label>
+            <label style="font-size:11.5px;font-weight:700;color:#475569;">السعر التقديري</label>
             <div class="ltr-input-group compact" dir="ltr"><input id="shopAddPrice" class="input ltr-num-input" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" placeholder="0" oninput="onShopAddPriceInput()" /><span class="ltr-input-suffix" aria-hidden="true">DA</span></div>
           </div>
         </div>
-        <div class="row" style="margin-bottom:10px;align-items:center;">
+        <div id="shopAddActionsRow" class="row" style="margin-bottom:10px;align-items:center;">
           <select id="shopAddType" class="input">
             <option value="essential">✅ أساسي</option>
             <option value="luxury">🍿 كماليات</option>
@@ -3097,6 +3219,9 @@
             <span>🚨 عاجل</span>
           </label>
           <button type="button" class="btn btn-primary btn-sm" style="flex:1.3;" onclick="addShoppingItem()">➕ زيد لليستة</button>
+        </div>
+        <div id="shopAddKitchenBtnWrap" style="display:none;margin-top:8px;">
+          <button type="button" class="btn btn-primary btn-block" onclick="addShoppingItem()">➕ أضف إلى القائمة</button>
         </div>
       </div>
 
@@ -4903,26 +5028,19 @@
     <div id="quickShopBody" class="settings-sheet-body" style="background:#fff;">
       <div class="field">
         <label for="quickShopName">اسم السلعة *</label>
-        <input id="quickShopName" class="input" autocomplete="off" placeholder="مثلاً: زيت إيليو 5ل، بطاطا، حليب، دجاج..." oninput="onQuickShopNameInput()" />
+        <input id="quickShopName" class="input" autocomplete="off" placeholder="مثلاً: زيت إيليو 5ل، بطاطا، حليب، دجاج..." oninput="onQuickShopNameInput()" onkeydown="if(event.key==='Enter'){event.preventDefault();submitQuickShopItem(false);}" />
         <div id="quickShopNameChipsBar" class="shop-chips-bar" style="display:none;" aria-label="اقتراحات القاموس"></div>
+        <div id="quickShopAutoHint" class="shop-auto-hint">✨ يتم تحديد النوع والوحدة تلقائياً من القاموس أو الذكاء الاصطناعي</div>
       </div>
 
-      <div class="field">
-        <div class="dyn-cat-label-row">
-          <label>النوع</label>
-          <span id="quickShopCatSelectedBadge" class="dyn-cat-selected-badge"></span>
-        </div>
-        <div class="dyn-cat-picker" id="quickShopCatPicker"></div>
-      </div>
-
-      <div class="row" style="margin-bottom:10px;">
+      <div id="quickShopMetaRow" class="row" style="margin-bottom:10px;">
         <div>
           <label for="quickShopQty" style="font-size:11.5px;font-weight:700;color:#475569;">الكمية</label>
           <input id="quickShopQty" class="input ltr-num-input" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" value="1" placeholder="1" />
         </div>
         <div>
           <label for="quickShopUnit" style="font-size:11.5px;font-weight:700;color:#475569;">الوحدة</label>
-          <select id="quickShopUnit" class="input"></select>
+          <select id="quickShopUnit" class="input" data-allow-auto="1" onchange="onQuickShopUnitChange()"></select>
         </div>
         <div id="quickShopPriceWrap">
           <label for="quickShopPrice" style="font-size:11.5px;font-weight:700;color:#475569;">السعر التقديري</label>
@@ -4933,7 +5051,7 @@
         </div>
       </div>
 
-      <div class="row" style="margin-bottom:4px;align-items:center;">
+      <div id="quickShopOptionsRow" class="row" style="margin-bottom:4px;align-items:center;">
         <select id="quickShopType" class="input">
           <option value="essential">✅ أساسي</option>
           <option value="luxury">🍿 كماليات</option>
@@ -5735,20 +5853,36 @@ function getReceiptUnitOptions(currentUnit = '', unitsList = null) {
 function populateUnitSelect(selectEl, selectedUnit = null, unitsList = null) {
   if (!selectEl) return;
   const units = getRegisteredUnits(unitsList);
-  const desired = selectedUnit !== null && selectedUnit !== undefined && String(selectedUnit).trim() !== ''
-    ? resolveUnitValue(selectedUnit, units)
-    : (selectEl.value ? resolveUnitValue(selectEl.value, units) : getDefaultUnit(units));
+  const allowAuto = !!(selectEl.dataset && selectEl.dataset.allowAuto === '1');
+  let desired;
+  if (selectedUnit === '' && allowAuto) {
+    desired = '';
+  } else if (selectedUnit !== null && selectedUnit !== undefined && String(selectedUnit).trim() !== '') {
+    desired = resolveUnitValue(selectedUnit, units);
+  } else if (allowAuto) {
+    desired = (selectEl.options && selectEl.options.length && selectEl.value)
+      ? resolveUnitValue(selectEl.value, units)
+      : '';
+  } else {
+    desired = selectEl.value ? resolveUnitValue(selectEl.value, units) : getDefaultUnit(units);
+  }
 
   const options = units.slice();
   if (desired && !options.includes(desired)) {
     options.push(desired);
   }
-  selectEl.innerHTML = options.map(u => `<option value="${esc(u)}">${esc(u)}</option>`).join('');
-  selectEl.value = desired || getDefaultUnit(units);
+  const autoOptHtml = allowAuto ? '<option value="">✨ تلقائي</option>' : '';
+  selectEl.innerHTML = autoOptHtml + options.map(u => `<option value="${esc(u)}">${esc(u)}</option>`).join('');
+  selectEl.value = allowAuto ? (desired || '') : (desired || getDefaultUnit(units));
 }
 
 function setUnitSelectValue(selectEl, rawUnit, unitsList = null) {
   if (!selectEl) return;
+  const allowAuto = !!(selectEl.dataset && selectEl.dataset.allowAuto === '1');
+  if (allowAuto && (rawUnit === '' || rawUnit === null || rawUnit === undefined)) {
+    populateUnitSelect(selectEl, '', unitsList);
+    return;
+  }
   const units = getRegisteredUnits(unitsList);
   const resolved = resolveUnitValue(rawUnit, units);
   populateUnitSelect(selectEl, resolved, units);
@@ -5759,9 +5893,15 @@ function refreshAllUnitSelects() {
   ['shopAddUnit', 'quickShopUnit', 'stockAddUnit', 'stockEditUnit', 'txItemEditUnit'].forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
+    const allowAuto = !!(el.dataset && el.dataset.allowAuto === '1');
     const prev = el.value;
-    const next = (prev && units.includes(prev)) ? prev : getDefaultUnit(units);
-    populateUnitSelect(el, next, units);
+    if (allowAuto) {
+      const next = (prev && units.includes(prev)) ? prev : '';
+      populateUnitSelect(el, next, units);
+    } else {
+      const next = (prev && units.includes(prev)) ? prev : getDefaultUnit(units);
+      populateUnitSelect(el, next, units);
+    }
   });
 }
 
@@ -7047,8 +7187,7 @@ let stockFilter = 'all';       // 'all' | expense category id
 let shopListFilter = 'all';    // 'all' | expense category id
 let dictFilter = 'all';        // 'all' | 'supermarket' | 'produce' | 'meat' | 'other'
 let foodStatsPeriod = 'current'; // 'current' | 'all'
-let shopAddSelectedCat = getDefaultExpenseCatId();
-let shopAddCatManual = false;
+let shopAddUnitManual = false;
 let shopAddPriceManual = false;
 let shopChipsDebounceTimer = null;
 let stockChipsDebounceTimer = null;
@@ -7882,8 +8021,7 @@ function applyAppMode() {
   const shopSubtabs = document.getElementById('shopSubtabs');
   if (shopSubtabs) shopSubtabs.style.display = kitchen ? 'none' : 'grid';
 
-  const priceWrap = document.getElementById('shopAddPriceWrap');
-  if (priceWrap) priceWrap.style.display = hidePrices ? 'none' : 'block';
+  if (typeof applyShopAddFormModeUI === 'function') applyShopAddFormModeUI();
 
   const shopTotalEst = document.getElementById('shopTotalEst');
   if (shopTotalEst) shopTotalEst.style.display = hidePrices ? 'none' : 'inline';
@@ -10105,7 +10243,6 @@ function reassignDeletedCategoryReferences(deletedCatId, fallbackCatId) {
   }
   if (shopListFilter === deletedCatId) shopListFilter = 'all';
   if (stockFilter === deletedCatId) stockFilter = 'all';
-  if (shopAddSelectedCat === deletedCatId) shopAddSelectedCat = fallbackCatId;
   if (stockAddSelectedCat === deletedCatId) stockAddSelectedCat = fallbackCatId;
   if (stockEditSelectedCat === deletedCatId) stockEditSelectedCat = fallbackCatId;
 }
@@ -10151,8 +10288,6 @@ function saveNewCategory() {
     selectedTxCat = newCat.id;
     renderTxCatGrid();
   } else if (catModalSource === 'shop') {
-    shopAddSelectedCat = newCat.id;
-    shopAddCatManual = true;
     renderShop();
   } else {
     renderSettings();
@@ -10651,47 +10786,338 @@ function scrollActiveBtnIntoPicker(pickerEl) {
   }
 }
 
-function renderShopAddCatPicker() {
-  const picker = document.getElementById('shopAddCatPicker');
+/* =========================================================
+   SMART AUTO-CATEGORIZATION & AUTO-UNIT ENGINE
+   Priority: 1) Local Product Dictionary -> 2) Configured AI -> 3) Fallback 'other' ("سلع أخرى")
+   ========================================================= */
+const shoppingAiResolvingIds = new Set();
+const shoppingUserEditedCatIds = new Set();
+const shoppingUserEditedUnitIds = new Set();
+const shoppingAiClassifyCache = new Map();
+
+function findDictionaryMatchForShopping(name) {
+  const cleanName = String(name || '').trim().replace(/\s+/g, ' ');
+  if (!cleanName) return null;
+  const exact = findCatalogItemByName(cleanName);
+  if (exact) return exact;
+  const byAlias = findCatalogItemByReceiptRawName(cleanName);
+  return (byAlias && byAlias.item) ? byAlias.item : null;
+}
+
+function resolveDictionaryShoppingMeta(catalogItem) {
   const cats = getRegisteredCategories();
-  shopAddSelectedCat = resolveValidExpenseCategoryId(shopAddSelectedCat, cats);
-  if (picker) {
-    picker.innerHTML = cats.map(c => {
-      const isAct = c.id === shopAddSelectedCat;
-      const safeId = esc(c.id).replace(/'/g, '&#39;');
-      return `<button type="button" class="dyn-cat-btn ${isAct ? 'active' : ''}" data-cat-id="${esc(c.id)}" onclick="selectShopAddCat('${safeId}', true)"><span>${c.icon || '📌'}</span><span>${esc(c.name)}</span></button>`;
-    }).join('');
-    scrollActiveBtnIntoPicker(picker);
+  const catSet = new Set(cats.map(c => c && c.id).filter(Boolean));
+  const units = getRegisteredUnits();
+  if (!catalogItem) {
+    return {
+      categoryId: 'other',
+      dictCategory: 'other',
+      unit: getDefaultUnit(units),
+      price: 0,
+      priority: 'essential'
+    };
   }
-  const badge = document.getElementById('shopAddCatSelectedBadge');
-  if (badge) {
-    const meta = getExpenseCatDisplayMeta(shopAddSelectedCat, cats);
-    badge.textContent = meta.label;
+  const explicitExp = normalizeExpenseCatId(catalogItem.expenseCategory || '');
+  const rawDictCat = normalizeExpenseCatId(catalogItem.dictCategory || catalogItem.category || '');
+  let categoryId = 'other';
+  if (explicitExp && (catSet.has(explicitExp) || explicitExp === 'other')) {
+    categoryId = explicitExp;
+  } else if (rawDictCat && (catSet.has(rawDictCat) || rawDictCat === 'other')) {
+    categoryId = rawDictCat;
+  }
+  const dictCategory = expenseCategoryToDictCategory(categoryId, catalogItem.name);
+  const unit = catalogItem.unit
+    ? resolveUnitValue(catalogItem.unit, units)
+    : getDefaultUnit(units);
+  const price = Number(catalogItem.price ?? catalogItem.lastPrice) || 0;
+  const priority = getItemPriority(catalogItem);
+  return { categoryId, dictCategory, unit, price, priority };
+}
+
+function sanitizeAiSuggestedUnit(rawUnit, registeredUnits) {
+  const clean = String(rawUnit || '').trim().replace(/\s+/g, ' ');
+  if (!clean || clean.length > 24 || /[{}\[\]"':;<>\\/]/.test(clean)) {
+    return '';
+  }
+  return resolveUnitValue(clean, registeredUnits);
+}
+
+function applyResolvedShoppingItemClassification(itemId, { categoryId, unit, allowCatUpdate = true, allowUnitUpdate = true, notify = false }) {
+  const item = (state.shoppingList || []).find(s => s && !s.deleted && s.id === itemId);
+  if (!item) return false;
+  const cats = getRegisteredCategories();
+  const units = getRegisteredUnits();
+  let changed = false;
+
+  if (allowCatUpdate && !shoppingUserEditedCatIds.has(itemId) && categoryId) {
+    const validCat = resolveValidExpenseCategoryId(categoryId, cats, true);
+    if (validCat && validCat !== getItemExpenseCategoryId(item, cats)) {
+      const dc = expenseCategoryToDictCategory(validCat, item.name);
+      item.category = validCat;
+      item.expenseCategory = validCat;
+      item.stockCategory = validCat;
+      item.dictCategory = dc;
+      changed = true;
+    }
+  }
+
+  if (allowUnitUpdate && !shoppingUserEditedUnitIds.has(itemId) && unit) {
+    const validUnit = sanitizeAiSuggestedUnit(unit, units);
+    if (validUnit && validUnit !== item.unit) {
+      item.unit = validUnit;
+      changed = true;
+    }
+  }
+
+  if (changed) {
+    item.updatedAt = nextMutationTimestamp(item.updatedAt);
+    if (item.checked) {
+      syncEditedTxItemToStock({
+        oldName: item.name,
+        newName: item.name,
+        qty: Number(item.qty) || 1,
+        unit: item.unit || getDefaultUnit(units),
+        catId: getItemExpenseCategoryId(item, cats),
+        createIfMissing: false
+      });
+    }
+    saveState();
+    scheduleKitchenSync('aiClassifyShoppingItem');
+    if (notify) {
+      const meta = getExpenseCatDisplayMeta(getItemExpenseCategoryId(item, cats), cats);
+      showToast(`✨ "${item.name}" ← ${meta.label} (${item.unit})`, 'ok');
+    }
+  }
+  return changed;
+}
+
+async function classifyShoppingItemInBackground(itemId, itemName, { skipUnit = false } = {}) {
+  const cleanName = String(itemName || '').trim().replace(/\s+/g, ' ');
+  if (!cleanName) return;
+
+  // Offline or no AI configured -> silently keep clean fallback 'other' ("سلع أخرى")
+  if ((typeof navigator !== 'undefined' && navigator.onLine === false) || !hasAnyTextAiConfigured()) {
+    return;
+  }
+
+  const cats = getRegisteredCategories();
+  const units = getRegisteredUnits();
+  const catIds = cats.map(c => c.id);
+  const cacheKey = `${_normalizeDetectText(cleanName)}|${catIds.join(',')}|${units.join(',')}`;
+
+  const cached = shoppingAiClassifyCache.get(cacheKey);
+  if (cached && (Date.now() - cached.ts) < 86400000) {
+    applyResolvedShoppingItemClassification(itemId, {
+      categoryId: cached.categoryId,
+      unit: cached.unit,
+      allowCatUpdate: true,
+      allowUnitUpdate: !skipUnit,
+      notify: false
+    });
+    renderShop();
+    return;
+  }
+
+  shoppingAiResolvingIds.add(itemId);
+  renderShop();
+
+  try {
+    const catsSpec = cats.map(c => ({ id: c.id, name: c.name }));
+    catsSpec.push({ id: 'other', name: 'سلع أخرى' });
+
+    const systemPrompt = `أنت مساعد ذكي لتصنيف سلع القضيان الجزائري وتحديد وحدة القياس الأنسب لها. أرجع JSON صالحاً فقط بدون أي نص إضافي أو Markdown.`;
+    const userPrompt = `صنّف السلعة التالية وحدد أنسب وحدة قياس لشرائها في الجزائر:
+اسم السلعة: "${cleanName}"
+
+الفئات المتاحة (اختر id واحد فقط، أو "other" إذا لم تكن متأكداً أو لم تناسبها أي فئة):
+${JSON.stringify(catsSpec)}
+
+قائمة وحدات القياس المفضلة من إعدادات المستخدم (فضّل وحدة من هذه القائمة أولاً، وإذا لم توجد وحدة مناسبة اقترح وحدة عربية قصيرة ومنطقية من كلمة واحدة مثل "قارورة" أو "رزمة"):
+${JSON.stringify(units)}
+
+أرجع JSON فقط بهذا الشكل بالضبط:
+{"categoryId":"<id من الفئات أو other>","unit":"<وحدة القياس>","confidence":"high|medium|low"}`;
+
+    const validCatSet = new Set([...catIds, 'other']);
+    const aiRes = await callTextAI({
+      systemPrompt,
+      userPrompt,
+      expectJson: true,
+      temperature: 0.1,
+      tier: 'light',
+      validate: (data) => {
+        if (!data || typeof data !== 'object') {
+          throw new Error('رد تصنيف السلعة غير صالح');
+        }
+        const rawCat = normalizeExpenseCatId(data.categoryId || data.category || '');
+        const conf = String(data.confidence || 'medium').toLowerCase().trim();
+        const resolvedCat = (conf === 'low' || !rawCat || !validCatSet.has(rawCat)) ? 'other' : rawCat;
+        const resolvedUnit = sanitizeAiSuggestedUnit(data.unit, units) || getDefaultUnit(units);
+        return {
+          categoryId: resolvedCat,
+          unit: resolvedUnit,
+          confidence: conf
+        };
+      }
+    });
+
+    const parsed = aiRes && aiRes.data ? aiRes.data : null;
+    if (parsed) {
+      shoppingAiClassifyCache.set(cacheKey, {
+        categoryId: parsed.categoryId,
+        unit: parsed.unit,
+        ts: Date.now()
+      });
+      applyResolvedShoppingItemClassification(itemId, {
+        categoryId: parsed.categoryId,
+        unit: parsed.unit,
+        allowCatUpdate: true,
+        allowUnitUpdate: !skipUnit,
+        notify: true
+      });
+    }
+  } catch (err) {
+    console.warn('[Masroufi] Smart shopping auto-categorization fallback to other:', err && err.message ? err.message : err);
+  } finally {
+    shoppingAiResolvingIds.delete(itemId);
+    renderShop();
   }
 }
 
-function selectShopAddCat(catId, isManual = false) {
-  const cats = getRegisteredCategories();
-  const valid = resolveValidExpenseCategoryId(catId, cats);
-  shopAddSelectedCat = valid;
-  if (isManual) shopAddCatManual = true;
-  const picker = document.getElementById('shopAddCatPicker');
-  if (picker) {
-    const btns = picker.querySelectorAll('.dyn-cat-btn');
-    if (!btns.length) {
-      renderShopAddCatPicker();
-    } else {
-      btns.forEach(btn => {
-        btn.classList.toggle('active', btn.getAttribute('data-cat-id') === valid);
-      });
-      scrollActiveBtnIntoPicker(picker);
+function addItemToShoppingListSmart({
+  name,
+  qty = 1,
+  manualUnit = '',
+  enteredPrice = 0,
+  priorityOverride = null,
+  isUrgent = false
+}) {
+  const cleanName = String(name || '').trim().replace(/\s+/g, ' ');
+  if (!cleanName) return null;
+
+  const units = getRegisteredUnits();
+  const safeQty = (Number(qty) > 0 && Number.isFinite(Number(qty))) ? Number(qty) : 1;
+  const cleanManualUnit = String(manualUnit || '').trim();
+  const hasManualUnit = !!cleanManualUnit;
+  const hidePrices = isKitchenPricesHidden();
+  const safeEnteredPrice = hidePrices ? 0 : Math.max(0, Number(enteredPrice) || 0);
+
+  // Priority 1: Check local Product Dictionary first
+  const dictMatch = findDictionaryMatchForShopping(cleanName);
+  const newItemId = uid('sl');
+  let dictPriceUpdated = false;
+  let resolvedExpCat = 'other';
+  let dictCategory = 'other';
+  let resolvedUnit = hasManualUnit ? resolveUnitValue(cleanManualUnit, units) : getDefaultUnit(units);
+  let finalPrice = safeEnteredPrice;
+  let priority = priorityOverride === 'optional' ? 'optional' : 'essential';
+  let needsAiClassify = false;
+
+  if (dictMatch) {
+    const meta = resolveDictionaryShoppingMeta(dictMatch);
+    resolvedExpCat = meta.categoryId;
+    dictCategory = meta.dictCategory;
+    if (!hasManualUnit) {
+      resolvedUnit = meta.unit;
     }
+    if (safeEnteredPrice > 0 && !hidePrices) {
+      dictPriceUpdated = syncDictPriceIfChanged(dictMatch, safeEnteredPrice);
+    }
+    finalPrice = safeEnteredPrice || meta.price;
+    if (!priorityOverride) {
+      priority = meta.priority;
+    }
+  } else {
+    // Priority 2 -> 3: Start on clean fallback 'other' ("سلع أخرى") and infer via AI in background
+    resolvedExpCat = 'other';
+    dictCategory = 'other';
+    needsAiClassify = true;
   }
-  const badge = document.getElementById('shopAddCatSelectedBadge');
-  if (badge) {
-    const meta = getExpenseCatDisplayMeta(valid, cats);
-    badge.textContent = meta.label;
+
+  const isLuxury = priority === 'optional';
+  state.shoppingList.push({
+    id: newItemId,
+    catalogId: dictMatch ? dictMatch.id : null,
+    productId: dictMatch ? dictMatch.id : null,
+    name: cleanName,
+    category: resolvedExpCat,
+    expenseCategory: resolvedExpCat,
+    dictCategory,
+    stockCategory: resolvedExpCat,
+    unit: resolvedUnit,
+    qty: safeQty,
+    price: finalPrice,
+    unitPrice: finalPrice,
+    priority,
+    isLuxury,
+    checked: false,
+    urgent: !!isUrgent,
+    updatedAt: Date.now()
+  });
+
+  saveState();
+  renderShop();
+  scheduleKitchenSync('addShoppingItem');
+
+  if (isUrgent) {
+    sendUrgentItemPush(cleanName, newItemId);
+  } else {
+    queueAddedShoppingPush(cleanName);
   }
+
+  const canRunAi = needsAiClassify && (typeof navigator === 'undefined' || navigator.onLine !== false) && hasAnyTextAiConfigured();
+  if (canRunAi) {
+    classifyShoppingItemInBackground(newItemId, cleanName, { skipUnit: hasManualUnit });
+  }
+
+  return {
+    id: newItemId,
+    name: cleanName,
+    fromDictionary: !!dictMatch,
+    dictPriceUpdated,
+    categoryId: resolvedExpCat,
+    unit: resolvedUnit,
+    aiScheduled: canRunAi
+  };
+}
+
+function applyShopAddFormModeUI() {
+  const kitchen = isKitchenMode();
+  const hidePrices = isKitchenPricesHidden();
+  const titleEl = document.getElementById('shopAddCardTitle');
+  const nameLabelEl = document.getElementById('shopAddNameLabel');
+  const nameInputEl = document.getElementById('shopAddName');
+  const autoHintEl = document.getElementById('shopAddAutoHint');
+  const metaRow = document.getElementById('shopAddMetaRow');
+  const priceWrap = document.getElementById('shopAddPriceWrap');
+  const actionsRow = document.getElementById('shopAddActionsRow');
+  const kitchenBtnWrap = document.getElementById('shopAddKitchenBtnWrap');
+
+  if (titleEl) {
+    titleEl.textContent = kitchen ? '➕ أضف إلى القائمة' : '➕ عمّر السلعة لي حاب تشريها هنا';
+  }
+  if (nameLabelEl) {
+    nameLabelEl.style.display = kitchen ? 'block' : 'none';
+  }
+  if (nameInputEl) {
+    nameInputEl.placeholder = kitchen
+      ? 'اكتب اسم السلعة (مثلاً: حليب، بطاطا، زيت...)'
+      : 'اسم السلعة (مثلاً: زيت إيليو 5ل، بطاطا، دجاج...)';
+  }
+  if (autoHintEl) {
+    autoHintEl.textContent = kitchen
+      ? '✨ النوع والوحدة يتحدّدو تلقائياً من القاموس أو الذكاء الاصطناعي'
+      : '✨ يتم تحديد النوع والوحدة تلقائياً من القاموس أو الذكاء الاصطناعي';
+  }
+  if (metaRow) metaRow.style.display = kitchen ? 'none' : '';
+  if (priceWrap) priceWrap.style.display = (kitchen || hidePrices) ? 'none' : 'block';
+  if (actionsRow) actionsRow.style.display = kitchen ? 'none' : '';
+  if (kitchenBtnWrap) kitchenBtnWrap.style.display = kitchen ? 'block' : 'none';
+}
+
+function onShopAddUnitChange() {
+  const unitEl = document.getElementById('shopAddUnit');
+  shopAddUnitManual = !!(unitEl && String(unitEl.value || '').trim() !== '');
 }
 
 function onShopAddPriceInput() {
@@ -10707,22 +11133,23 @@ function hideShopNameChips() {
   }
 }
 
-function autoFillShopFromDict(catalogItem = null, forceCat = false) {
-  const p = catalogItem || findCatalogItemByName(document.getElementById('shopAddName').value);
+function autoFillShopFromDict(catalogItem = null) {
+  const p = catalogItem || findDictionaryMatchForShopping(document.getElementById('shopAddName')?.value || '');
   if (!p) return;
-  setUnitSelectValue(document.getElementById('shopAddUnit'), p.unit || getDefaultUnit());
+  if (isKitchenMode()) return;
+  const unitEl = document.getElementById('shopAddUnit');
+  if (unitEl && !shopAddUnitManual && p.unit) {
+    setUnitSelectValue(unitEl, p.unit);
+  }
   const cPrice = Number(p.price ?? p.lastPrice) || 0;
-  if (!isKitchenPricesHidden() && !shopAddPriceManual && cPrice > 0) {
-    document.getElementById('shopAddPrice').value = cPrice;
+  const priceEl = document.getElementById('shopAddPrice');
+  if (priceEl && !isKitchenPricesHidden() && !shopAddPriceManual && cPrice > 0) {
+    priceEl.value = cPrice;
   }
-  if (forceCat || !shopAddCatManual) {
-    const stockMatch = findStockItemByName(p.name);
-    const detected = stockMatch
-      ? getItemExpenseCategoryId(stockMatch)
-      : (getItemExpenseCategoryId(p) !== 'other' ? getItemExpenseCategoryId(p) : detectExpenseCategoryForItem(p.name));
-    selectShopAddCat(detected, false);
+  const typeEl = document.getElementById('shopAddType');
+  if (typeEl) {
+    typeEl.value = getItemPriority(p) === 'optional' ? 'luxury' : 'essential';
   }
-  document.getElementById('shopAddType').value = getItemPriority(p) === 'optional' ? 'luxury' : 'essential';
 }
 
 function applyShopChipSuggestion(catalogId) {
@@ -10730,7 +11157,8 @@ function applyShopChipSuggestion(catalogId) {
   if (!item) return;
   const nameInp = document.getElementById('shopAddName');
   if (nameInp) nameInp.value = item.name;
-  autoFillShopFromDict(item, true);
+  shopAddUnitManual = false;
+  autoFillShopFromDict(item);
   hideShopNameChips();
 }
 
@@ -10747,7 +11175,7 @@ function renderShopNameChips(rawVal) {
     hideShopNameChips();
     return;
   }
-  const hidePrices = isKitchenPricesHidden();
+  const hidePrices = isKitchenPricesHidden() || isKitchenMode();
   const matches = getActiveCatalog()
     .filter(p => {
       const pNorm = _normalizeDetectText(p.name);
@@ -10780,23 +11208,22 @@ function renderShopNameChips(rawVal) {
 }
 
 function onShopAddNameInput() {
-  const val = (document.getElementById('shopAddName').value || '').trim();
+  const val = (document.getElementById('shopAddName')?.value || '').trim();
   clearTimeout(shopChipsDebounceTimer);
 
   if (!val) {
-    shopAddCatManual = false;
-    selectShopAddCat(getDefaultExpenseCatId(), false);
+    if (!shopAddUnitManual) {
+      setUnitSelectValue(document.getElementById('shopAddUnit'), '');
+    }
     hideShopNameChips();
     return;
   }
 
-  const catItem = findCatalogItemByName(val);
+  const catItem = findDictionaryMatchForShopping(val);
   if (catItem) {
-    autoFillShopFromDict(catItem, false);
-  } else if (!shopAddCatManual) {
-    const stockMatch = findStockItemByName(val);
-    const detected = stockMatch ? getItemExpenseCategoryId(stockMatch) : detectExpenseCategoryForItem(val);
-    selectShopAddCat(detected, false);
+    autoFillShopFromDict(catItem);
+  } else if (!shopAddUnitManual) {
+    setUnitSelectValue(document.getElementById('shopAddUnit'), '');
   }
 
   if (val.length < 3) {
@@ -10815,74 +11242,50 @@ function onShopAddNameInput() {
 }
 
 function addShoppingItem() {
-  const name = (document.getElementById('shopAddName').value || '').trim().replace(/\s+/g, ' ');
-  if (!name) return showToast('اكتب اسم السلعة');
-  const qty = Number(document.getElementById('shopAddQty').value) || 1;
-  const unit = document.getElementById('shopAddUnit').value;
-  const enteredPrice = isKitchenPricesHidden() ? 0 : (Number(document.getElementById('shopAddPrice').value) || 0);
-  const existingCat = findCatalogItemByName(name);
-  const existingStock = findStockItemByName(name);
-  const resolvedExpCat = shopAddCatManual
-    ? resolveValidExpenseCategoryId(shopAddSelectedCat)
-    : resolveValidExpenseCategoryId(
-        existingStock
-          ? getItemExpenseCategoryId(existingStock)
-          : (existingCat && getItemExpenseCategoryId(existingCat) !== 'other'
-              ? getItemExpenseCategoryId(existingCat)
-              : detectExpenseCategoryForItem(name))
-      );
-  const dictCategory = expenseCategoryToDictCategory(resolvedExpCat, name);
-  const isLuxury = document.getElementById('shopAddType').value === 'luxury';
-  const priority = isLuxury ? 'optional' : 'essential';
-  const urgentEl = document.getElementById('shopAddUrgent');
-  const isUrgent = !!(urgentEl && urgentEl.checked);
-  const newItemId = uid('sl');
-
-  // If item already exists in catalog and user entered a new price > 0 different from catalog price, silently sync + offer 6s Undo
-  let dictPriceUpdated = false;
-  if (existingCat && enteredPrice > 0 && !isKitchenPricesHidden()) {
-    dictPriceUpdated = syncDictPriceIfChanged(existingCat, enteredPrice);
+  const nameEl = document.getElementById('shopAddName');
+  const name = (nameEl?.value || '').trim().replace(/\s+/g, ' ');
+  if (!name) {
+    showToast('اكتب اسم السلعة');
+    if (nameEl) nameEl.focus();
+    return;
   }
 
-  const existingCatPrice = existingCat ? (Number(existingCat.price ?? existingCat.lastPrice) || 0) : 0;
-  const finalPrice = enteredPrice || existingCatPrice;
+  const kitchen = isKitchenMode();
+  const qty = kitchen ? 1 : (Number(document.getElementById('shopAddQty')?.value) || 1);
+  const unitVal = kitchen ? '' : String(document.getElementById('shopAddUnit')?.value || '').trim();
+  const manualUnit = (!kitchen && shopAddUnitManual && unitVal) ? unitVal : '';
+  const enteredPrice = (kitchen || isKitchenPricesHidden()) ? 0 : (Number(document.getElementById('shopAddPrice')?.value) || 0);
+  const priorityOverride = kitchen
+    ? null
+    : (document.getElementById('shopAddType')?.value === 'luxury' ? 'optional' : 'essential');
+  const urgentEl = document.getElementById('shopAddUrgent');
+  const isUrgent = !kitchen && !!(urgentEl && urgentEl.checked);
 
-  state.shoppingList.push({
-    id: newItemId,
-    catalogId: existingCat ? existingCat.id : null,
-    productId: existingCat ? existingCat.id : null,
+  const result = addItemToShoppingListSmart({
     name,
-    category: resolvedExpCat,
-    expenseCategory: resolvedExpCat,
-    dictCategory,
-    stockCategory: resolvedExpCat,
-    unit,
     qty,
-    price: finalPrice,
-    unitPrice: finalPrice,
-    priority,
-    isLuxury,
-    checked: false,
-    urgent: isUrgent,
-    updatedAt: Date.now()
+    manualUnit,
+    enteredPrice,
+    priorityOverride,
+    isUrgent
   });
-  saveState();
-  document.getElementById('shopAddName').value = '';
-  document.getElementById('shopAddQty').value = '1';
-  document.getElementById('shopAddPrice').value = '';
+  if (!result) return;
+
+  if (nameEl) nameEl.value = '';
+  const qtyEl = document.getElementById('shopAddQty');
+  const priceEl = document.getElementById('shopAddPrice');
+  if (qtyEl) qtyEl.value = '1';
+  if (priceEl) priceEl.value = '';
   if (urgentEl) urgentEl.checked = false;
-  shopAddCatManual = false;
+  shopAddUnitManual = false;
   shopAddPriceManual = false;
+  setUnitSelectValue(document.getElementById('shopAddUnit'), '');
   hideShopNameChips();
-  selectShopAddCat(getDefaultExpenseCatId(), false);
-  renderShop();
-  scheduleKitchenSync('addShoppingItem');
+
   if (isUrgent) {
-    sendUrgentItemPush(name, newItemId);
     showToast(`🚨 تمت إضافة "${name}" وإرسال تنبيه عاجل!`);
-  } else {
-    queueAddedShoppingPush(name);
-    if (!dictPriceUpdated) showToast('📝 تزادت لليستة القضيان');
+  } else if (!result.dictPriceUpdated) {
+    showToast(result.aiScheduled ? `📝 تزادت "${name}" — جاري التصنيف تلقائياً ✨` : '📝 تزادت لليستة القضيان');
   }
 }
 
@@ -10932,7 +11335,7 @@ function sendCatalogToList(catalogId) {
   const stockMatch = findStockItemByName(c.name);
   const rawExp = stockMatch
     ? getItemExpenseCategoryId(stockMatch)
-    : (getItemExpenseCategoryId(c) !== 'other' ? getItemExpenseCategoryId(c) : detectExpenseCategoryForItem(c.name));
+    : resolveDictionaryShoppingMeta(c).categoryId;
   const expCat = resolveValidExpenseCategoryId(rawExp, null, true);
   const dc = getItemDictCategory(c);
   const prio = getItemPriority(c);
@@ -10973,9 +11376,10 @@ function sendProdToList(id) {
 function updateShopItemCategory(id, newCatId) {
   const item = (state.shoppingList || []).find(s => s && !s.deleted && s.id === id);
   if (!item) return;
-  const validCat = resolveValidExpenseCategoryId(newCatId);
+  const validCat = resolveValidExpenseCategoryId(newCatId, null, true);
   const dc = expenseCategoryToDictCategory(validCat, item.name);
   const now = Date.now();
+  shoppingUserEditedCatIds.add(id);
   item.category = validCat;
   item.expenseCategory = validCat;
   item.stockCategory = validCat;
@@ -11068,6 +11472,7 @@ function updateShopRow(id, field, val) {
     }
   } else if (field === 'unit') {
     const cleanUnit = String(val || '').trim() || getDefaultUnit();
+    shoppingUserEditedUnitIds.add(id);
     item.unit = cleanUnit;
     item.updatedAt = nextMutationTimestamp(item.updatedAt, now);
     if (item.checked) {
@@ -12380,12 +12785,9 @@ function renderShopList() {
   const configuredStock = getConfiguredStockItems();
   const activeCatalog = getActiveCatalog();
 
-  // Always keep dynamic category picker & unified units selector synchronized with Settings
-  renderShopAddCatPicker();
+  // Always keep form mode & unified units selector synchronized with Settings
+  applyShopAddFormModeUI();
   populateUnitSelect(document.getElementById('shopAddUnit'));
-
-  const priceWrap = document.getElementById('shopAddPriceWrap');
-  if (priceWrap) priceWrap.style.display = hidePrices ? 'none' : 'block';
 
   // Smart suggestions: low/out items from configured stock + overdue cycle items from catalog (deduplicated by name)
   const seenSug = new Set();
@@ -12462,12 +12864,16 @@ function renderShopList() {
   }
 
   const allRegCats = getRegisteredCategories();
+  const shopRowCats = allRegCats.some(c => c && c.id === 'other')
+    ? allRegCats
+    : [...allRegCats, { id: 'other', name: 'سلع أخرى', icon: '📦' }];
   const allRegUnits = getRegisteredUnits();
   const renderRow = (item) => {
     const itemCatId = getItemExpenseCategoryId(item, allRegCats);
     const isLux = getItemPriority(item) === 'optional';
+    const isAiPending = shoppingAiResolvingIds.has(item.id);
     const safeItemId = esc(item.id).replace(/'/g, '&#39;');
-    const catOpts = allRegCats.map(c =>
+    const catOpts = shopRowCats.map(c =>
       `<option value="${esc(c.id)}" ${c.id === itemCatId ? 'selected' : ''}>${c.icon || '📌'} ${esc(c.name)}</option>`
     ).join('');
     const itemUnit = resolveUnitValue(item.unit || getDefaultUnit(allRegUnits), allRegUnits);
@@ -12484,6 +12890,7 @@ function renderShopList() {
             <span style="word-break:break-word;">${esc(item.name)}</span>
           </label>
           <select class="shop-row-cat-select" onchange="updateShopItemCategory('${safeItemId}', this.value)" aria-label="تغيير نوع السلعة">${catOpts}</select>
+          ${isAiPending ? `<span class="shop-ai-pending-badge">✨ تصنيف تلقائي...</span>` : ''}
           ${item.checked ? `<span class="tag tag-ok">✓ تم الشراء</span>` : `${item.urgent ? `<span class="tag tag-urgent">🚨 عاجل</span>` : ''}<span class="tag ${isLux ? 'tag-lux' : 'tag-ess'}">${isLux ? 'كماليات' : 'أساسي'}</span>`}
         </div>
         <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
@@ -26913,8 +27320,7 @@ window.addEventListener('offline', () => {
    ========================= */
 let activeSettingsSheetKey = null;
 let fabSpeedDialOpen = false;
-let quickShopSelectedCat = null;
-let quickShopCatManual = false;
+let quickShopUnitManual = false;
 let quickShopPriceManual = false;
 let quickShopChipsTimer = null;
 
@@ -27414,47 +27820,6 @@ function onSpeedDialSavingsBox() {
 /* =========================
    QUICK ADD TO SHOPPING LIST BOTTOM SHEET (SPEED DIAL)
    ========================= */
-function renderQuickShopCatPicker() {
-  const picker = document.getElementById('quickShopCatPicker');
-  const cats = getRegisteredCategories();
-  quickShopSelectedCat = resolveValidExpenseCategoryId(quickShopSelectedCat, cats);
-  if (picker) {
-    picker.innerHTML = cats.map(c => {
-      const isAct = c.id === quickShopSelectedCat;
-      const safeId = esc(c.id).replace(/'/g, '&#39;');
-      return `<button type="button" class="dyn-cat-btn ${isAct ? 'active' : ''}" data-cat-id="${esc(c.id)}" onclick="selectQuickShopCat('${safeId}', true)"><span>${c.icon || '📌'}</span><span>${esc(c.name)}</span></button>`;
-    }).join('');
-    scrollActiveBtnIntoPicker(picker);
-  }
-  const badge = document.getElementById('quickShopCatSelectedBadge');
-  if (badge) {
-    const meta = getExpenseCatDisplayMeta(quickShopSelectedCat, cats);
-    badge.textContent = meta.label;
-  }
-}
-
-function selectQuickShopCat(catId, isManual = false) {
-  const cats = getRegisteredCategories();
-  const valid = resolveValidExpenseCategoryId(catId, cats);
-  quickShopSelectedCat = valid;
-  if (isManual) quickShopCatManual = true;
-  const picker = document.getElementById('quickShopCatPicker');
-  if (picker) {
-    const btns = picker.querySelectorAll('.dyn-cat-btn');
-    if (!btns.length) {
-      renderQuickShopCatPicker();
-    } else {
-      btns.forEach(btn => btn.classList.toggle('active', btn.getAttribute('data-cat-id') === valid));
-      scrollActiveBtnIntoPicker(picker);
-    }
-  }
-  const badge = document.getElementById('quickShopCatSelectedBadge');
-  if (badge) {
-    const meta = getExpenseCatDisplayMeta(valid, cats);
-    badge.textContent = meta.label;
-  }
-}
-
 function hideQuickShopNameChips() {
   const bar = document.getElementById('quickShopNameChipsBar');
   if (bar) {
@@ -27463,32 +27828,33 @@ function hideQuickShopNameChips() {
   }
 }
 
+function onQuickShopUnitChange() {
+  const el = document.getElementById('quickShopUnit');
+  quickShopUnitManual = !!(el && String(el.value || '').trim() !== '');
+}
+
 function applyQuickShopChipSuggestion(catalogId) {
-  const p = (state.catalog || []).find(x => x.id === catalogId);
+  const p = (state.catalog || []).find(x => x && !x.deleted && x.id === catalogId);
   if (!p) return;
   const nameInp = document.getElementById('quickShopName');
   const unitSel = document.getElementById('quickShopUnit');
   const priceInp = document.getElementById('quickShopPrice');
   const typeSel = document.getElementById('quickShopType');
   if (nameInp) nameInp.value = p.name;
-  if (unitSel && p.unit) {
-    if (!Array.from(unitSel.options).some(o => o.value === p.unit)) {
-      const opt = document.createElement('option');
-      opt.value = p.unit;
-      opt.textContent = p.unit;
-      unitSel.appendChild(opt);
+  if (!isKitchenMode()) {
+    quickShopUnitManual = false;
+    if (unitSel && p.unit) {
+      setUnitSelectValue(unitSel, p.unit);
     }
-    unitSel.value = p.unit;
+    const cPrice = Number(p.price ?? p.lastPrice) || 0;
+    if (priceInp && cPrice > 0 && !isKitchenPricesHidden()) {
+      priceInp.value = String(cPrice);
+      quickShopPriceManual = false;
+    }
+    if (typeSel) {
+      typeSel.value = getItemPriority(p) === 'optional' ? 'luxury' : 'essential';
+    }
   }
-  const cPrice = Number(p.price ?? p.lastPrice) || 0;
-  if (priceInp && cPrice > 0 && !isKitchenPricesHidden()) {
-    priceInp.value = String(cPrice);
-    quickShopPriceManual = false;
-  }
-  if (typeSel) {
-    typeSel.value = getItemPriority(p) === 'optional' ? 'luxury' : 'essential';
-  }
-  selectQuickShopCat(getItemExpenseCategoryId(p), false);
   hideQuickShopNameChips();
 }
 
@@ -27502,26 +27868,26 @@ function onQuickShopNameInput() {
   clearTimeout(quickShopChipsTimer);
 
   if (!val) {
-    quickShopCatManual = false;
-    selectQuickShopCat(getDefaultExpenseCatId(), false);
+    if (!quickShopUnitManual) {
+      setUnitSelectValue(document.getElementById('quickShopUnit'), '');
+    }
     hideQuickShopNameChips();
     return;
   }
 
-  const catItem = findCatalogItemByName(val);
-  if (catItem) {
+  const catItem = findDictionaryMatchForShopping(val);
+  if (catItem && !isKitchenMode()) {
     const unitSel = document.getElementById('quickShopUnit');
     const priceInp = document.getElementById('quickShopPrice');
-    if (unitSel && catItem.unit) unitSel.value = catItem.unit;
+    if (unitSel && !quickShopUnitManual && catItem.unit) {
+      setUnitSelectValue(unitSel, catItem.unit);
+    }
     const cPrice = Number(catItem.price ?? catItem.lastPrice) || 0;
     if (priceInp && cPrice > 0 && !quickShopPriceManual && !isKitchenPricesHidden()) {
       priceInp.value = String(cPrice);
     }
-    if (!quickShopCatManual) selectQuickShopCat(getItemExpenseCategoryId(catItem), false);
-  } else if (!quickShopCatManual) {
-    const stockMatch = findStockItemByName(val);
-    const detected = stockMatch ? getItemExpenseCategoryId(stockMatch) : detectExpenseCategoryForItem(val);
-    selectQuickShopCat(detected, false);
+  } else if (!quickShopUnitManual && !isKitchenMode()) {
+    setUnitSelectValue(document.getElementById('quickShopUnit'), '');
   }
 
   if (val.length < 3) {
@@ -27537,8 +27903,8 @@ function onQuickShopNameInput() {
       return;
     }
     const qNorm = _normalizeDetectText(latest);
-    const hidePrices = isKitchenPricesHidden();
-    const matches = (state.catalog || [])
+    const hidePrices = isKitchenPricesHidden() || isKitchenMode();
+    const matches = getActiveCatalog()
       .filter(p => _normalizeDetectText(p.name).includes(qNorm))
       .sort((a, b) => {
         const aStarts = _normalizeDetectText(a.name).startsWith(qNorm) ? 0 : 1;
@@ -27564,6 +27930,7 @@ function onQuickShopNameInput() {
 }
 
 function resetQuickShopForm() {
+  const kitchen = isKitchenMode();
   const nameEl = document.getElementById('quickShopName');
   const qtyEl = document.getElementById('quickShopQty');
   const priceEl = document.getElementById('quickShopPrice');
@@ -27574,16 +27941,16 @@ function resetQuickShopForm() {
   if (priceEl) priceEl.value = '';
   if (typeEl) typeEl.value = 'essential';
   if (urgentEl) urgentEl.checked = false;
-  quickShopCatManual = false;
+  quickShopUnitManual = false;
   quickShopPriceManual = false;
   hideQuickShopNameChips();
-  refreshAllUnitSelects();
-  quickShopSelectedCat = getDefaultExpenseCatId();
-  renderQuickShopCatPicker();
-  const pickerEl = document.getElementById('quickShopCatPicker');
-  if (pickerEl) pickerEl.scrollTop = 0;
+  setUnitSelectValue(document.getElementById('quickShopUnit'), '');
+  const metaRow = document.getElementById('quickShopMetaRow');
+  const optionsRow = document.getElementById('quickShopOptionsRow');
   const priceWrap = document.getElementById('quickShopPriceWrap');
-  if (priceWrap) priceWrap.style.display = isKitchenPricesHidden() ? 'none' : 'block';
+  if (metaRow) metaRow.style.display = kitchen ? 'none' : '';
+  if (optionsRow) optionsRow.style.display = kitchen ? 'none' : '';
+  if (priceWrap) priceWrap.style.display = (kitchen || isKitchenPricesHidden()) ? 'none' : 'block';
 }
 
 function openQuickShopModal() {
@@ -27625,58 +27992,31 @@ function submitQuickShopItem(keepOpen = false) {
     return;
   }
 
-  const qty = Number(document.getElementById('quickShopQty')?.value) || 1;
-  const unit = document.getElementById('quickShopUnit')?.value || getDefaultUnit();
-  const enteredPrice = isKitchenPricesHidden() ? 0 : (Number(document.getElementById('quickShopPrice')?.value) || 0);
-  const existingCat = findCatalogItemByName(name);
-  const existingStock = findStockItemByName(name);
-  const resolvedExpCat = quickShopCatManual
-    ? resolveValidExpenseCategoryId(quickShopSelectedCat)
-    : resolveValidExpenseCategoryId(
-        existingStock
-          ? getItemExpenseCategoryId(existingStock)
-          : (existingCat && getItemExpenseCategoryId(existingCat) !== 'other'
-              ? getItemExpenseCategoryId(existingCat)
-              : detectExpenseCategoryForItem(name))
-      );
-  const dictCategory = expenseCategoryToDictCategory(resolvedExpCat, name);
-  const isLuxury = document.getElementById('quickShopType')?.value === 'luxury';
-  const priority = isLuxury ? 'optional' : 'essential';
-  const isUrgent = !!document.getElementById('quickShopUrgent')?.checked;
-  const newItemId = uid('sl');
+  const kitchen = isKitchenMode();
+  const qty = kitchen ? 1 : (Number(document.getElementById('quickShopQty')?.value) || 1);
+  const unitVal = kitchen ? '' : String(document.getElementById('quickShopUnit')?.value || '').trim();
+  const manualUnit = (!kitchen && quickShopUnitManual && unitVal) ? unitVal : '';
+  const enteredPrice = (kitchen || isKitchenPricesHidden()) ? 0 : (Number(document.getElementById('quickShopPrice')?.value) || 0);
+  const priorityOverride = kitchen
+    ? null
+    : (document.getElementById('quickShopType')?.value === 'luxury' ? 'optional' : 'essential');
+  const isUrgent = !kitchen && !!document.getElementById('quickShopUrgent')?.checked;
 
-  if (existingCat && enteredPrice > 0 && !isKitchenPricesHidden()) {
-    syncDictPriceIfChanged(existingCat, enteredPrice);
-  }
-  const existingCatPrice = existingCat ? (Number(existingCat.price ?? existingCat.lastPrice) || 0) : 0;
-  const finalPrice = enteredPrice || existingCatPrice;
-
-  state.shoppingList.push({
-    id: newItemId,
-    catalogId: existingCat ? existingCat.id : null,
-    productId: existingCat ? existingCat.id : null,
+  const result = addItemToShoppingListSmart({
     name,
-    category: resolvedExpCat,
-    expenseCategory: resolvedExpCat,
-    dictCategory,
-    stockCategory: resolvedExpCat,
-    unit,
     qty,
-    price: finalPrice,
-    unitPrice: finalPrice,
-    priority,
-    isLuxury,
-    checked: false,
-    urgent: isUrgent,
-    updatedAt: Date.now()
+    manualUnit,
+    enteredPrice,
+    priorityOverride,
+    isUrgent
   });
-  saveState();
-  renderShop();
-  scheduleKitchenSync('addShoppingItem');
+  if (!result) return;
+
   if (isUrgent) {
-    sendUrgentItemPush(name, newItemId);
+    showToast(`🚨 تمت إضافة "${name}" وإرسال تنبيه عاجل!`, 'ok');
+  } else if (!result.dictPriceUpdated) {
+    showToast(result.aiScheduled ? `🛒 تمت إضافة "${name}" — جاري التصنيف تلقائياً ✨` : `🛒 تمت إضافة "${name}" لقائمة القضيان`, 'ok');
   }
-  showToast(`🛒 تمت إضافة "${name}" لقائمة القضيان`, 'ok');
 
   if (keepOpen) {
     resetQuickShopForm();

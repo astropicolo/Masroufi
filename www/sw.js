@@ -1,4 +1,4 @@
-const CACHE_NAME = 'masroufi-v2.16.17';
+const CACHE_NAME = 'masroufi-v2.16.18';
 const ASSETS = [
   './',
   './index.html',
@@ -11,7 +11,8 @@ const ASSETS = [
   './icon-maskable-512.png',
   './assets/header-coin-10da-64.png',
   './assets/header-coin-10da-96.png',
-  './assets/header-coin-10da-128.png'
+  './assets/header-coin-10da-128.png',
+  './assets/zellige-pattern.svg'
 ];
 
 self.addEventListener('install', (event) => {

@@ -1601,6 +1601,166 @@
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       margin-top: 2px;
     }
+    .ai-scan-summary-bar {
+      display: flex; flex-direction: column; gap: 4px;
+      margin-bottom: 10px;
+    }
+    .ai-scan-learn-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      align-self: flex-start;
+      padding: 2px 9px; border-radius: 999px;
+      background: #fffbeb; border: 1px solid #fde68a; color: #92400e;
+      font-size: 11px; font-weight: 800;
+    }
+    .ai-scan-item-card {
+      background: #fff; border: 1.5px solid var(--border); border-radius: 13px;
+      padding: 10px; margin-bottom: 9px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .ai-scan-item-card:focus-within {
+      border-color: #34d399;
+      box-shadow: 0 2px 10px rgba(5, 150, 105, 0.1);
+    }
+    .ai-scan-name-row {
+      display: flex; align-items: center; gap: 6px;
+    }
+    .ai-scan-name-wrap {
+      position: relative; flex: 1; min-width: 0;
+    }
+    .ai-scan-name-input {
+      padding: 7px 10px; font-size: 13.5px; font-weight: 800;
+      border-radius: 10px; width: 100%;
+    }
+    .ai-scan-del-btn {
+      flex: 0 0 auto; color: #dc2626;
+      min-width: 30px; height: 32px; padding: 0 7px;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .ai-scan-meta-row {
+      display: flex; align-items: center; gap: 5px; flex-wrap: nowrap;
+      margin-top: 5px; min-height: 20px;
+      font-size: 11px; line-height: 1.35;
+      min-width: 0;
+    }
+    .ai-scan-pill {
+      display: inline-flex; align-items: center; gap: 3px; flex-shrink: 0;
+      padding: 1px 7px; border-radius: 999px;
+      font-size: 10.5px; font-weight: 800; white-space: nowrap;
+    }
+    .ai-scan-pill.auto { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+    .ai-scan-pill.linked { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .ai-scan-pill.learn { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+    .ai-scan-raw-label {
+      flex: 1; min-width: 0;
+      color: var(--muted); font-size: 10.8px; font-weight: 600;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      direction: auto; unicode-bidi: plaintext;
+    }
+    .ai-scan-meta-hint {
+      color: #94a3b8; font-size: 10.8px; font-weight: 600;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .ai-scan-reset-btn {
+      flex-shrink: 0;
+      border: 1px solid var(--border); background: #f8fafc; color: #475569;
+      border-radius: 999px; padding: 1px 6px; font-size: 10.5px; font-weight: 800;
+      cursor: pointer; font-family: inherit; line-height: 1.3;
+    }
+    .ai-scan-reset-btn:active { background: #e2e8f0; }
+    .ai-scan-ac-list {
+      margin-top: 5px;
+      border: 1.5px solid #a7f3d0; border-radius: 11px;
+      background: #ffffff;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+      max-height: 175px; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      padding: 3px;
+    }
+    .ai-scan-ac-head {
+      font-size: 10.5px; font-weight: 800; color: #047857;
+      padding: 3px 7px 4px; border-bottom: 1px dashed #d1fae5;
+      margin-bottom: 2px;
+    }
+    .ai-scan-ac-item {
+      width: 100%; border: none; background: transparent;
+      text-align: right; font-family: inherit;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 7px 8px; border-radius: 8px; cursor: pointer;
+      color: var(--text); font-size: 12.5px; font-weight: 700;
+      transition: background 0.1s ease;
+    }
+    .ai-scan-ac-item:hover,
+    .ai-scan-ac-item.is-active {
+      background: #ecfdf5; color: #065f46;
+    }
+    .ai-scan-ac-main {
+      display: flex; align-items: center; gap: 5px; min-width: 0; flex: 1;
+    }
+    .ai-scan-ac-name {
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      font-weight: 800;
+    }
+    .ai-scan-ac-alias {
+      font-size: 10.5px; color: var(--muted); font-weight: 600;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      max-width: 110px;
+    }
+    .ai-scan-ac-badges {
+      display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0;
+    }
+    .ai-scan-ac-unit {
+      font-size: 10.5px; font-weight: 800; color: #475569;
+      background: #f1f5f9; border-radius: 999px; padding: 1px 6px;
+    }
+    .ai-scan-ac-price {
+      font-size: 10.8px; font-weight: 800; color: #047857;
+      background: #d1fae5; border-radius: 999px; padding: 1px 6px;
+    }
+    .ai-scan-metrics-grid {
+      display: grid; grid-template-columns: minmax(62px, 0.85fr) minmax(86px, 1.05fr) minmax(94px, 1.35fr);
+      gap: 6px; margin-top: 8px; align-items: stretch;
+    }
+    .ai-scan-field-col {
+      display: flex; flex-direction: column; gap: 3px; min-width: 0;
+    }
+    .ai-scan-mini-lbl {
+      font-size: 10.5px; font-weight: 800; color: #64748b;
+      padding-right: 2px; line-height: 1.2;
+    }
+    .ai-scan-compact-input {
+      height: 38px; min-height: 38px; padding: 6px 8px; font-size: 12.5px; line-height: 1.35; border-radius: 9px; width: 100%;
+    }
+    .ai-scan-compact-select {
+      height: 38px; min-height: 38px; padding: 4px 7px; font-size: 12.5px; font-weight: 700; line-height: 1.35; border-radius: 9px; width: 100%;
+    }
+    .ai-scan-metrics-grid .ltr-input-group.compact {
+      height: 38px; min-height: 38px; border-radius: 9px;
+    }
+    .ai-scan-metrics-grid .ltr-input-group.compact .input {
+      height: 100%; min-height: 0; padding: 4px 6px; line-height: 1.35;
+    }
+    .ai-scan-custom-unit-row {
+      display: flex; align-items: center; gap: 5px; margin-top: 6px;
+    }
+    .ai-scan-custom-unit-row .input {
+      padding: 5px 8px; font-size: 12px; border-radius: 8px; flex: 1;
+    }
+    .ai-scan-cat-row {
+      display: flex; align-items: center; gap: 7px; margin-top: 7px;
+      padding-top: 7px; border-top: 1px dashed #e2e8f0;
+    }
+    .ai-scan-cat-label {
+      font-size: 11px; font-weight: 800; color: #64748b; flex-shrink: 0;
+    }
+    .ai-scan-cat-select {
+      flex: 1; min-width: 0; height: 38px; min-height: 38px; padding: 4px 8px; font-size: 12.2px; font-weight: 700; line-height: 1.35;
+      border-radius: 9px; background: #f8fafc;
+    }
+    .ai-scan-line-total {
+      flex-shrink: 0; font-size: 12px; font-weight: 900; color: #065f46;
+      background: #ecfdf5; border: 1px solid #bbf7d0;
+      padding: 5px 8px; border-radius: 9px; white-space: nowrap;
+    }
     #photoModal { z-index: 105; }
     .meal-plan-mini-pill {
       display: inline-flex; align-items: center; gap: 4px;
@@ -5255,10 +5415,29 @@ function expenseCategoryToDictCategory(catId, fallbackName = '') {
   return 'other';
 }
 
-const _BABY_MILK_KW = ['ليكوش', 'حفاضات', 'حفاض', 'بامبرز', 'حليب رضيع', 'حليب بيبي', 'ببرون', 'سيريلاك', 'couche', 'pampers', 'guigoz', 'aptamil', 'celia', 'novalac', 'biberon', 'cerelac', 'lingette'];
+const _BABY_MILK_KW = [
+  'ليكوش', 'حفاضات', 'حفاض', 'بامبرز', 'بامبيرز', 'حليب رضيع', 'حليب بيبي', 'حليب اطفال',
+  'ببرون', 'سيريلاك', 'مناديل مبلله', 'لانجات', 'بيوميل', 'نان', 'سيليا', 'غيقوز', 'نوفالاك',
+  'couche', 'couches', 'pampers', 'guigoz', 'aptamil', 'celia', 'novalac', 'biomil', 'bledina',
+  'gallia', 'nidal', 'biberon', 'cerelac', 'lingette', 'lingettes', 'diaper', 'diapers'
+];
+const _SON_OTHER_KW = [
+  'شامبو بيبي', 'شامبو اطفال', 'شامبوان بيبي', 'شامبوان اطفال', 'شامبو رضيع', 'صابون بيبي',
+  'صابون اطفال', 'كريم بيبي', 'زيت بيبي', 'عطر بيبي', 'لعب اطفال', 'لعبه', 'ملابس اطفال',
+  'ملابس بيبي', 'مريله', 'مصاصه', 'سوسات', 'بيبي', 'رضيع',
+  'shampooing bebe', 'shampoing bebe', 'baby shampoo', 'gel lavant bebe', 'savon bebe',
+  'creme bebe', 'mustela', 'cadum', 'johnson', 'sucette', 'tetine', 'bavoir', 'bebe', 'baby'
+];
 const _BAKERY_KW = ['خبز', 'باقيط', 'باقيت', 'مطلوع', 'كسره', 'كرواسون', 'بريوش', 'باتيسري', 'مخبزه', 'baguette', 'pain', 'croissant', 'brioche', 'boulangerie', 'patisserie'];
 const _HEALTH_KW = ['دواء', 'صيدليه', 'فيتامين', 'دوليبران', 'باراسيتامول', 'مرهم', 'شراب سعال', 'doliprane', 'pharmacie', 'medicament'];
 const _CAR_KW = ['بنزين', 'مازوت', 'ايصونص', 'زيت محرك', 'لافاج', 'essence', 'gasoil', 'vidange'];
+
+function _matchesCategoryKeyword(normText, kw) {
+  if (!normText || !kw) return false;
+  if (/^[a-z0-9]+$/.test(kw)) return _matchesLatinWord(normText, kw);
+  if (/^[a-z0-9\s]+$/.test(kw)) return normText.includes(kw);
+  return normText.includes(kw);
+}
 
 function detectExpenseCategoryForItem(name, categoriesList = null) {
   const cats = getRegisteredCategories(categoriesList);
@@ -5266,22 +5445,28 @@ function detectExpenseCategoryForItem(name, categoriesList = null) {
   if (norm) {
     // 1. Check Baby Milk & Diapers category if registered
     const babyCat = cats.find(c => c && (c.id === 'baby_milk' || /(?:ليكوش|حفاض|رضيع|بيبي|baby|couche)/i.test(String(c.name || ''))));
-    if (babyCat && _BABY_MILK_KW.some(kw => /^[a-z]+$/.test(kw) ? _matchesLatinWord(norm, kw) : norm.includes(kw))) {
+    if (babyCat && _BABY_MILK_KW.some(kw => _matchesCategoryKeyword(norm, kw))) {
       return babyCat.id;
     }
-    // 2. Check Bakery category if registered (e.g. custom Bakery / المخبزة category)
+    // 2. Check Son / Baby Care (Other) category (e.g. baby shampoo, baby lotion, toys)
+    const sonCat = cats.find(c => c && (c.id === 'son_other' || /(?:ابن|طفل|أطفال|اطفال|son|child|kid)/i.test(String(c.name || ''))));
+    const childCareCat = sonCat || babyCat;
+    if (childCareCat && _SON_OTHER_KW.some(kw => _matchesCategoryKeyword(norm, kw))) {
+      return childCareCat.id;
+    }
+    // 3. Check Bakery category if registered (e.g. custom Bakery / المخبزة category)
     const bakeryCat = cats.find(c => c && /(?:مخبز|خبز|boulang|bakery|patiss|باتيسر)/i.test(String(c.name || '')));
-    if (bakeryCat && _BAKERY_KW.some(kw => /^[a-z]+$/.test(kw) ? _matchesLatinWord(norm, kw) : norm.includes(kw))) {
+    if (bakeryCat && _BAKERY_KW.some(kw => _matchesCategoryKeyword(norm, kw))) {
       return bakeryCat.id;
     }
-    // 3. Check Health / Pharmacy category if registered
+    // 4. Check Health / Pharmacy category if registered
     const healthCat = cats.find(c => c && (c.id === 'health' || /(?:صح|دواء|صيدل|health|pharm)/i.test(String(c.name || ''))));
-    if (healthCat && _HEALTH_KW.some(kw => /^[a-z]+$/.test(kw) ? _matchesLatinWord(norm, kw) : norm.includes(kw))) {
+    if (healthCat && _HEALTH_KW.some(kw => _matchesCategoryKeyword(norm, kw))) {
       return healthCat.id;
     }
-    // 4. Check Car / Fuel category if registered
+    // 5. Check Car / Fuel category if registered
     const carCat = cats.find(c => c && (c.id === 'car' || /(?:سيار|بنزين|car|auto)/i.test(String(c.name || ''))));
-    if (carCat && _CAR_KW.some(kw => /^[a-z]+$/.test(kw) ? _matchesLatinWord(norm, kw) : norm.includes(kw))) {
+    if (carCat && _CAR_KW.some(kw => _matchesCategoryKeyword(norm, kw))) {
       return carCat.id;
     }
   }
@@ -5378,12 +5563,23 @@ function isStockCategoryVisible(catId) {
 const DEFAULT_UNITS = [
   'حبة',
   'كغ',
+  'غ',
   'رطل',
   'لتر',
   'علبة',
+  'كيس',
   'بواطة',
   'ربطة',
   'شكارة'
+];
+
+const CORE_RECEIPT_UNITS = [
+  'حبة',
+  'كغ',
+  'غ',
+  'لتر',
+  'علبة',
+  'كيس'
 ];
 
 function normalizeUnitsList(rawArr) {
@@ -5422,17 +5618,53 @@ function resolveUnitValue(rawUnit, unitsList = null) {
   const cleanNorm = _normalizeDetectText(clean);
   const exact = units.find(u => u === clean || _normalizeDetectText(u) === cleanNorm);
   if (exact) return exact;
-  // 2. Common Algerian/metric aliases mapped onto registered units if present
-  const lower = clean.toLowerCase();
-  if (clean === 'كلغ' || clean === 'كيلو' || clean === 'كيلوغرام' || lower === 'kg') {
+  // 2. Common Algerian/French/English/metric OCR aliases mapped onto registered units (or standard Arabic unit)
+  const lower = clean.toLowerCase().replace(/\.+$/, '');
+  if (clean === 'كلغ' || clean === 'كيلو' || clean === 'كيلوغرام' || lower === 'kg' || lower === 'kgs' || lower === 'kilo' || lower === 'kilogram' || lower === 'kilogramme') {
     const kgMatch = units.find(u => u === 'كغ' || u === 'كيلوغرام' || u === 'كلغ' || u === 'كيلو');
-    if (kgMatch) return kgMatch;
+    return kgMatch || 'كغ';
   }
-  if (clean === 'ل' || lower === 'l' || lower === 'litre' || lower === 'liter') {
-    const lMatch = units.find(u => u === 'لتر' || u === 'ل');
-    if (lMatch) return lMatch;
+  if (clean === 'غ' || clean === 'غرام' || clean === 'جرام' || clean === 'جم' || lower === 'g' || lower === 'gr' || lower === 'gram' || lower === 'grams' || lower === 'gramme' || lower === 'grammes') {
+    const gMatch = units.find(u => u === 'غ' || u === 'غرام' || u === 'جرام' || u === 'جم');
+    return gMatch || 'غ';
+  }
+  if (clean === 'ل' || clean === 'لتر' || clean === 'ليتر' || lower === 'l' || lower === 'lt' || lower === 'ltr' || lower === 'litre' || lower === 'litres' || lower === 'liter' || lower === 'liters') {
+    const lMatch = units.find(u => u === 'لتر' || u === 'ل' || u === 'ليتر');
+    return lMatch || 'لتر';
+  }
+  if (clean === 'قطعة' || clean === 'وحدة' || clean === 'حبه' || lower === 'u' || lower === 'un' || lower === 'pc' || lower === 'pcs' || lower === 'pce' || lower === 'piece' || lower === 'pieces' || lower === 'pièce' || lower === 'pièces' || lower === 'unit' || lower === 'unite' || lower === 'unité') {
+    const pcMatch = units.find(u => u === 'حبة' || u === 'قطعة' || u === 'وحدة');
+    return pcMatch || 'حبة';
+  }
+  if (clean === 'علبه' || clean === 'علب' || lower === 'boite' || lower === 'boîte' || lower === 'boites' || lower === 'boîtes' || lower === 'bte' || lower === 'box' || lower === 'can') {
+    const boxMatch = units.find(u => u === 'علبة' || u === 'بواطة');
+    return boxMatch || 'علبة';
+  }
+  if (clean === 'كيس' || clean === 'أكياس' || clean === 'اكياس' || lower === 'sac' || lower === 'sachet' || lower === 'sachets' || lower === 'bag' || lower === 'paquet' || lower === 'paquets' || lower === 'pack' || lower === 'pkt') {
+    const bagMatch = units.find(u => u === 'كيس' || u === 'شكارة');
+    return bagMatch || 'كيس';
   }
   return clean;
+}
+
+function getReceiptUnitOptions(currentUnit = '', unitsList = null) {
+  const registered = getRegisteredUnits(unitsList);
+  const out = [];
+  const seen = new Set();
+  const pushUnique = (raw) => {
+    const clean = String(raw || '').trim().replace(/\s+/g, ' ');
+    if (!clean) return;
+    const key = _normalizeDetectText(clean) || clean.toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    out.push(clean);
+  };
+  CORE_RECEIPT_UNITS.forEach(pushUnique);
+  registered.forEach(pushUnique);
+  if (currentUnit) {
+    pushUnique(resolveUnitValue(currentUnit, out));
+  }
+  return out;
 }
 
 function populateUnitSelect(selectEl, selectedUnit = null, unitsList = null) {
@@ -5755,6 +5987,31 @@ function purgeOldDeleted(list, now = Date.now()) {
   });
 }
 
+function normalizeReceiptAliasKey(raw) {
+  return _normalizeDetectText(raw)
+    .replace(/[^a-z0-9\u0600-\u06FF]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function normalizeReceiptAliases(rawAliases, ownName = '') {
+  if (!Array.isArray(rawAliases) || !rawAliases.length) return [];
+  const ownKey = normalizeReceiptAliasKey(ownName);
+  const byKey = new Map();
+  rawAliases.forEach(raw => {
+    const clean = String(raw || '').trim().replace(/\s+/g, ' ');
+    if (!clean) return;
+    const key = normalizeReceiptAliasKey(clean);
+    if (!key || key.length < 2) return;
+    if (ownKey && key === ownKey) return;
+    if (!byKey.has(key)) byKey.set(key, clean);
+  });
+  return Array.from(byKey.entries())
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .slice(0, 30)
+    .map(entry => entry[1]);
+}
+
 function normalizeCatalogItem(raw) {
   if (!raw || typeof raw !== 'object') return null;
   const cleanName = String(raw.name || '').trim().replace(/\s+/g, ' ');
@@ -5765,6 +6022,8 @@ function normalizeCatalogItem(raw) {
   const sc = dictCategoryToStockCategory(dc);
   const prio = getItemPriority(raw);
   const priceVal = Math.max(0, Number(raw.price ?? raw.lastPrice) || 0);
+  const expCat = normalizeExpenseCatId(raw.expenseCategory || '');
+  const aliases = normalizeReceiptAliases(raw.receiptAliases || raw.aliases, cleanName);
   const copy = {
     id: String(raw.id || uid('cat')),
     name: cleanName,
@@ -5782,6 +6041,8 @@ function normalizeCatalogItem(raw) {
     isLuxury: prio === 'optional',
     updatedAt: Number(raw.updatedAt) || 1
   };
+  if (expCat) copy.expenseCategory = expCat;
+  if (aliases.length) copy.receiptAliases = aliases;
   if (raw.deleted) copy.deleted = true;
   if (!copy.deleted && copy.priceHistory.length >= 2) {
     const prevEntry = copy.priceHistory[copy.priceHistory.length - 2];
@@ -9918,6 +10179,80 @@ function findCatalogItemByName(name) {
   return (state.catalog || []).find(c => c && !c.deleted && _normalizeDetectText(c.name) === norm) || null;
 }
 
+function findCatalogItemByReceiptRawName(rawName, fallbackName = '') {
+  const active = getActiveCatalog();
+  if (!active.length) return null;
+  const candidateKeys = [];
+  [rawName, fallbackName].forEach(val => {
+    const k = normalizeReceiptAliasKey(val);
+    if (k && k.length >= 2 && !candidateKeys.includes(k)) candidateKeys.push(k);
+  });
+  if (!candidateKeys.length) return null;
+
+  // 1. Exact alias match (highest priority: learned raw receipt text -> clean dictionary product)
+  for (let i = 0; i < candidateKeys.length; i++) {
+    const key = candidateKeys[i];
+    const byAlias = active.find(c =>
+      Array.isArray(c.receiptAliases) &&
+      c.receiptAliases.some(a => normalizeReceiptAliasKey(a) === key)
+    );
+    if (byAlias) return { item: byAlias, matchType: 'alias' };
+  }
+
+  // 2. Exact product name match (normalized)
+  for (let i = 0; i < candidateKeys.length; i++) {
+    const key = candidateKeys[i];
+    const byName = active.find(c => normalizeReceiptAliasKey(c.name) === key);
+    if (byName) return { item: byName, matchType: 'name' };
+  }
+  return null;
+}
+
+function registerCatalogReceiptAlias(catalogItem, rawAliasText, now = Date.now()) {
+  if (!catalogItem || catalogItem.deleted) return false;
+  const cleanAlias = String(rawAliasText || '').trim().replace(/\s+/g, ' ');
+  const aliasKey = normalizeReceiptAliasKey(cleanAlias);
+  const ownKey = normalizeReceiptAliasKey(catalogItem.name);
+  if (!aliasKey || aliasKey.length < 2 || (ownKey && aliasKey === ownKey)) return false;
+
+  // Reassign alias away from any other catalog product if it was previously mapped elsewhere
+  (state.catalog || []).forEach(other => {
+    if (!other || other.deleted || other.id === catalogItem.id) return;
+    if (!Array.isArray(other.receiptAliases) || !other.receiptAliases.length) return;
+    const filtered = other.receiptAliases.filter(a => normalizeReceiptAliasKey(a) !== aliasKey);
+    if (filtered.length !== other.receiptAliases.length) {
+      if (filtered.length) other.receiptAliases = filtered;
+      else delete other.receiptAliases;
+      other.updatedAt = nextMutationTimestamp(other.updatedAt, now);
+    }
+  });
+
+  const existing = Array.isArray(catalogItem.receiptAliases) ? catalogItem.receiptAliases : [];
+  if (existing.some(a => normalizeReceiptAliasKey(a) === aliasKey)) {
+    return false;
+  }
+  catalogItem.receiptAliases = normalizeReceiptAliases([...existing, cleanAlias], catalogItem.name);
+  catalogItem.updatedAt = nextMutationTimestamp(catalogItem.updatedAt, now);
+  return true;
+}
+
+function getCatalogPreferredExpenseCategory(catalogItem) {
+  const cats = getRegisteredCategories();
+  if (!catalogItem) return getDefaultExpenseCatId(cats);
+  const catSet = new Set(cats.map(c => c && c.id).filter(Boolean));
+  const explicitExp = normalizeExpenseCatId(catalogItem.expenseCategory || '');
+  if (explicitExp && catSet.has(explicitExp)) return explicitExp;
+  const stockMatch = findStockItemByName(catalogItem.name);
+  if (stockMatch) {
+    const stCat = getItemExpenseCategoryId(stockMatch, cats);
+    if (stCat && catSet.has(stCat)) return stCat;
+  }
+  const detected = detectExpenseCategoryForItem(catalogItem.name, cats);
+  if (detected && catSet.has(detected)) return detected;
+  const itemCat = getItemExpenseCategoryId(catalogItem, cats);
+  return catSet.has(itemCat) ? itemCat : getDefaultExpenseCatId(cats);
+}
+
 function findStockItemByName(name) {
   const norm = _normalizeDetectText(name);
   if (!norm) return null;
@@ -9934,7 +10269,7 @@ function isItemInShoppingList(item) {
 }
 
 /* Catalog-only upsert (NEVER modifies state.stock) */
-function upsertCatalogItem({ name, dictCategory, stockCategory, category, unit, price, priority, isLuxury, purchaseDate }) {
+function upsertCatalogItem({ name, dictCategory, stockCategory, category, expenseCategory, unit, price, priority, isLuxury, purchaseDate, rawReceiptName, receiptAliases }) {
   const now = Date.now();
   const cleanName = String(name || '').trim().replace(/\s+/g, ' ');
   if (!cleanName) return null;
@@ -9944,6 +10279,7 @@ function upsertCatalogItem({ name, dictCategory, stockCategory, category, unit, 
         ? normalizeDictCategory(category, cleanName)
         : normalizeDictCategory(stockCategory, cleanName));
   const resolvedSc = dictCategoryToStockCategory(resolvedDc);
+  const resolvedExpCat = expenseCategory ? normalizeExpenseCatId(expenseCategory) : '';
   const resolvedPriority = (priority === 'optional' || priority === 'luxury' || isLuxury === true)
     ? 'optional'
     : (priority === 'essential' || isLuxury === false ? 'essential' : null);
@@ -9969,6 +10305,7 @@ function upsertCatalogItem({ name, dictCategory, stockCategory, category, unit, 
       isLuxury: prio === 'optional',
       updatedAt: nextMutationTimestamp(0, now)
     };
+    if (resolvedExpCat) item.expenseCategory = resolvedExpCat;
     state.catalog.push(item);
   } else {
     if (dictCategory || stockCategory || category || !item.category) {
@@ -9976,6 +10313,7 @@ function upsertCatalogItem({ name, dictCategory, stockCategory, category, unit, 
       item.dictCategory = resolvedDc;
       item.stockCategory = resolvedSc;
     }
+    if (resolvedExpCat) item.expenseCategory = resolvedExpCat;
     if (unit) item.unit = String(unit).trim() || item.unit || 'حبة';
     if (resolvedPriority) {
       item.priority = resolvedPriority;
@@ -10005,6 +10343,10 @@ function upsertCatalogItem({ name, dictCategory, stockCategory, category, unit, 
   if (purchaseDate) {
     item.purchaseDates.push(purchaseDate);
   }
+  const aliasesToAdd = [];
+  if (rawReceiptName) aliasesToAdd.push(rawReceiptName);
+  if (Array.isArray(receiptAliases)) aliasesToAdd.push(...receiptAliases);
+  aliasesToAdd.forEach(a => registerCatalogReceiptAlias(item, a, now));
   return item;
 }
 
@@ -11387,9 +11729,16 @@ function getVisibleStockItems() {
 function getVisibleCatalogItems() {
   const active = getActiveCatalog();
   const q = _normalizeDetectText(document.getElementById('dictSearch')?.value || '');
+  const qAlias = normalizeReceiptAliasKey(q);
   return active.filter(c => {
     if (dictFilter !== 'all' && getItemDictCategory(c) !== dictFilter) return false;
-    if (q && !_normalizeDetectText(c.name).includes(q)) return false;
+    if (q) {
+      const nameHit = _normalizeDetectText(c.name).includes(q);
+      const aliasHit = Array.isArray(c.receiptAliases) && c.receiptAliases.some(a =>
+        _normalizeDetectText(a).includes(q) || (qAlias && normalizeReceiptAliasKey(a).includes(qAlias))
+      );
+      if (!nameHit && !aliasHit) return false;
+    }
     return true;
   });
 }
@@ -12357,6 +12706,10 @@ function renderDictionary() {
       }
     }
 
+    const aliasesHtml = (Array.isArray(p.receiptAliases) && p.receiptAliases.length)
+      ? `<div class="muted" style="font-size:11px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(p.receiptAliases.join(' • '))}">🧾 تيكي: ${esc(p.receiptAliases.slice(0, 3).join(' • '))}${p.receiptAliases.length > 3 ? ` (+${p.receiptAliases.length - 3})` : ''}</div>`
+      : '';
+
     if (dictSelectMode) {
       const isSelected = dictSelectedIds.has(p.id);
       return `<div class="shop-row select-mode ${isSelected ? 'is-selected' : ''}" onclick="toggleDictSelection('${p.id}')" role="checkbox" aria-checked="${isSelected}" tabindex="0">
@@ -12369,6 +12722,7 @@ function renderDictionary() {
               <span class="type-mini-badge">${dcMeta.label}</span>
             </div>
             <div style="font-size:13px;margin-top:3px;">آخر سعر: <b>${fmt(currPrice)}</b>${trendBadge}</div>
+            ${aliasesHtml}
           </div>
         </div>
       </div>`;
@@ -12383,6 +12737,7 @@ function renderDictionary() {
             <span class="type-mini-badge">${dcMeta.label}</span>
           </div>
           <div style="font-size:13px;margin-top:3px;">آخر سعر: <b>${fmt(currPrice)}</b>${trendBadge}</div>
+          ${aliasesHtml}
         </div>
         <div style="display:flex;gap:5px;align-items:center;flex-shrink:0;">
           <button class="btn btn-xs ${isLux?'btn-accent':'btn-soft'}" onclick="toggleCatalogPriority('${p.id}')">${isLux?'🍿 كماليات':'✅ أساسي'}</button>
@@ -14059,12 +14414,45 @@ function normalizeReceiptDateStr(raw) {
 
 function parseReceiptNumericValue(raw, fallback = 0) {
   if (typeof raw === 'number' && Number.isFinite(raw)) return raw;
-  const cleaned = String(raw || '')
+  const asciiDigits = String(raw || '').replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+  const cleaned = asciiDigits
     .replace(/[^\d.,-]/g, '')
-    .replace(/,(?=\d{1,2}$)/, '.')
+    .replace(/,(?=\d{1,3}$)/, '.')
     .replace(/,/g, '');
   const n = Number(cleaned);
   return Number.isFinite(n) ? n : fallback;
+}
+
+function resolveScannedReceiptCategory(rawCat, ocrName, rawName, categoriesList = null) {
+  const cats = getRegisteredCategories(categoriesList);
+  const byLowerId = new Map();
+  const byNormName = new Map();
+  cats.forEach(c => {
+    if (!c || !c.id) return;
+    byLowerId.set(String(c.id).trim().toLowerCase(), c.id);
+    const nName = _normalizeDetectText(c.name || '');
+    if (nName && !byNormName.has(nName)) byNormName.set(nName, c.id);
+  });
+
+  const cleanCat = normalizeExpenseCatId(rawCat || '');
+  const lowerCat = cleanCat.toLowerCase();
+  const normCat = _normalizeDetectText(cleanCat);
+  const matchedCatId = byLowerId.get(lowerCat) || byNormName.get(normCat) || '';
+  const defaultCatId = getDefaultExpenseCatId(cats);
+
+  // If AI gave a specific non-default category that exists in the app, respect it
+  if (matchedCatId && matchedCatId !== defaultCatId) {
+    return matchedCatId;
+  }
+
+  // Otherwise run smart keyword detection on both OCR name and raw printed text (catches diapers, baby milk, baby shampoo, pharmacy, etc.)
+  const detectedFromName = detectExpenseCategoryForItem(ocrName, cats);
+  if (detectedFromName && detectedFromName !== defaultCatId) return detectedFromName;
+  if (rawName && rawName !== ocrName) {
+    const detectedFromRaw = detectExpenseCategoryForItem(rawName, cats);
+    if (detectedFromRaw && detectedFromRaw !== defaultCatId) return detectedFromRaw;
+  }
+  return matchedCatId || defaultCatId;
 }
 
 function parseReceiptScanJson(parsedOrText) {
@@ -14083,22 +14471,73 @@ function parseReceiptScanJson(parsedOrText) {
     rawDate = normalizeReceiptDateStr(parsed.date || parsed.receiptDate || parsed.receipt_date || '');
   }
 
-  const allowedCats = new Set(['supermarket', 'produce', 'meat']);
+  const cats = getRegisteredCategories();
+  const catIdSet = new Set(cats.map(c => c && c.id).filter(Boolean));
+  const unitOptions = getReceiptUnitOptions();
+  const defaultUnit = getDefaultUnit();
+  const defaultUnitNorm = _normalizeDetectText(defaultUnit);
+
   const items = rawItems
     .map(it => {
       if (!it || typeof it !== 'object') return null;
-      const rawName = String(it.name || it.item || it.label || it.title || '').trim().replace(/\s+/g, ' ');
-      const name = normalizeAlgerianTerms(rawName, { isFoodContext: true });
-      if (!name) return null;
+      const rawReceiptText = String(it.rawName || it.originalName || it.receiptText || it.raw_name || it.name || it.item || it.label || it.title || '').trim().replace(/\s+/g, ' ');
+      const ocrBase = String(it.name || it.item || it.label || it.title || it.rawName || '').trim().replace(/\s+/g, ' ');
+      const ocrName = normalizeAlgerianTerms(ocrBase, { isFoodContext: true });
+      if (!ocrName && !rawReceiptText) return null;
+
       const qtyRaw = parseReceiptNumericValue(it.qty ?? it.quantity, 1);
       const qty = qtyRaw > 0 ? qtyRaw : 1;
       const priceRaw = parseReceiptNumericValue(it.price ?? it.unitPrice ?? it.unit_price, 0);
       const price = priceRaw >= 0 ? Math.round(priceRaw * 100) / 100 : 0;
-      const rawCat = String(it.category || '').trim().toLowerCase();
-      const category = allowedCats.has(rawCat) ? rawCat : 'supermarket';
-      const unit = String(it.unit || '').trim() || 'حبة';
-      const isLuxury = it.isLuxury === true || it.is_luxury === true || it.priority === 'optional';
-      return { name, qty, unit, price, category, isLuxury };
+
+      const rawUnitStr = String(it.unit || it.uom || '').trim();
+      let unit = rawUnitStr ? resolveUnitValue(rawUnitStr, unitOptions) : defaultUnit;
+      const hasExplicitNonDefaultUnit = !!(rawUnitStr && _normalizeDetectText(unit) !== defaultUnitNorm);
+
+      let category = resolveScannedReceiptCategory(it.category, ocrName || rawReceiptText, rawReceiptText, cats);
+      let name = ocrName || rawReceiptText;
+      let matchedCatalogId = null;
+      let autoResolved = false;
+      let isLuxury = it.isLuxury === true || it.is_luxury === true || it.priority === 'optional';
+
+      // Auto-resolve against user's personal product dictionary (learned raw receipt aliases or exact product name)
+      const dictMatch = findCatalogItemByReceiptRawName(rawReceiptText, ocrName);
+      if (dictMatch && dictMatch.item) {
+        const dictItem = dictMatch.item;
+        name = dictItem.name;
+        matchedCatalogId = dictItem.id;
+        autoResolved = (dictMatch.matchType === 'alias') ||
+          (normalizeReceiptAliasKey(dictItem.name) !== normalizeReceiptAliasKey(rawReceiptText));
+        if (!hasExplicitNonDefaultUnit && dictItem.unit) {
+          unit = resolveUnitValue(dictItem.unit, unitOptions);
+        }
+        const dictExpCat = normalizeExpenseCatId(dictItem.expenseCategory || '');
+        if (dictExpCat && catIdSet.has(dictExpCat)) {
+          category = dictExpCat;
+        } else if (category === getDefaultExpenseCatId(cats)) {
+          category = getCatalogPreferredExpenseCategory(dictItem);
+        }
+        if (it.isLuxury === undefined && it.is_luxury === undefined && !it.priority) {
+          isLuxury = getItemPriority(dictItem) === 'optional';
+        }
+      }
+
+      return {
+        name,
+        rawName: rawReceiptText || name,
+        ocrName: ocrName || rawReceiptText || name,
+        qty,
+        unit,
+        unitFromReceipt: hasExplicitNonDefaultUnit,
+        price,
+        category,
+        isLuxury,
+        matchedCatalogId,
+        autoResolved,
+        nameEdited: false,
+        unitManual: false,
+        catManual: false
+      };
     })
     .filter(Boolean);
 
@@ -14122,18 +14561,24 @@ function parseReceiptScanJson(parsedOrText) {
 }
 
 function buildReceiptVisionPrompts() {
-  const systemPrompt = 'You are an expert Algerian grocery receipt OCR & extraction assistant. Always return ONLY valid JSON matching the exact requested schema, with no markdown fences and no extra text.';
-  const userPrompt = `Analyze this grocery/supermarket receipt (from Algeria, prices in DZD). Return ONLY a valid JSON object matching this exact schema:
+  const cats = getRegisteredCategories();
+  const catGuide = cats.map(c => `"${c.id}" (${c.name})`).join(', ');
+  const unitGuide = getReceiptUnitOptions().slice(0, 12).join('", "');
+  const systemPrompt = 'You are an expert Algerian receipt OCR & extraction assistant. Always return ONLY valid JSON matching the exact requested schema, with no markdown fences and no extra text.';
+  const userPrompt = `Analyze this receipt (from Algeria, prices in DZD). Return ONLY a valid JSON object matching this exact schema:
 {
   "date": "YYYY-MM-DD",
   "total": 1500,
   "items": [
-    {"name":"اسم السلعة بالعربية أو كما في التيكي","qty":1,"unit":"حبة","price":150,"category":"supermarket","isLuxury":false}
+    {"rawName":"EXACT PRINTED RECEIPT LINE","name":"اسم السلعة بالعربية أو كما في التيكي","qty":1,"unit":"حبة","price":150,"category":"supermarket","isLuxury":false}
   ]
 }
 Rules:
 - items: array of every purchased product line on the receipt
-- category MUST be one of: "supermarket", "produce", "meat"
+- rawName: exact product text as printed on the receipt (e.g., "EPICE ORIENTAL CUMIN")
+- name: clean product name (Arabic or receipt text)
+- unit: unit of measure when visible, preferring one of: "${unitGuide}" (default "حبة")
+- category: MUST be one of these exact category IDs: ${catGuide} (assign baby diapers/milk/shampoo, pharmacy, coffee, etc. to their matching category ID when applicable)
 - price is the UNIT price in DZD (number)
 - total is the grand total in DZD (number)
 - date is the receipt date formatted as "YYYY-MM-DD" (or "" if not readable on the receipt)
@@ -14842,9 +15287,14 @@ async function handleAiReceiptFile(event) {
   }
 }
 
+const aiScanAcState = { matches: {}, activeIdx: {}, blurTimers: {} };
+
 function setAiScanSource(src) {
   aiScanSource = src === 'ccp' ? 'ccp' : 'cash';
-  renderAiScanReview();
+  const cashBtn = document.getElementById('aiScanSrcCash');
+  const ccpBtn = document.getElementById('aiScanSrcCcp');
+  if (cashBtn) cashBtn.classList.toggle('active', aiScanSource !== 'ccp');
+  if (ccpBtn) ccpBtn.classList.toggle('active', aiScanSource === 'ccp');
 }
 
 function setAiScanDate(val) {
@@ -14853,34 +15303,592 @@ function setAiScanDate(val) {
   else aiReceiptMeta.date = norm || getTodayStr();
 }
 
+function ensureAiScannedItemShape(it) {
+  const cats = getRegisteredCategories();
+  const unitOptions = getReceiptUnitOptions();
+  const defaultUnit = getDefaultUnit();
+  const cleanName = String((it && it.name) || '').trim().replace(/\s+/g, ' ');
+  const rawName = String((it && (it.rawName || it.originalName)) || cleanName).trim().replace(/\s+/g, ' ');
+  const ocrName = String((it && it.ocrName) || cleanName).trim().replace(/\s+/g, ' ');
+  const qtyVal = parseReceiptNumericValue(it && it.qty, 1);
+  const priceVal = parseReceiptNumericValue(it && it.price, 0);
+  const unitVal = (it && it.unit) ? resolveUnitValue(it.unit, unitOptions) : defaultUnit;
+  const catVal = (it && it.category && cats.some(c => c && c.id === normalizeExpenseCatId(it.category)))
+    ? normalizeExpenseCatId(it.category)
+    : resolveScannedReceiptCategory(it && it.category, cleanName || ocrName, rawName, cats);
+
+  it.name = cleanName;
+  it.rawName = rawName || cleanName;
+  it.ocrName = ocrName || cleanName;
+  it.qty = qtyVal > 0 ? qtyVal : 1;
+  it.price = priceVal >= 0 ? Math.round(priceVal * 100) / 100 : 0;
+  it.unit = unitVal || defaultUnit;
+  it.category = catVal;
+  if (typeof it.nameEdited !== 'boolean') it.nameEdited = false;
+  if (typeof it.unitManual !== 'boolean') it.unitManual = false;
+  if (typeof it.catManual !== 'boolean') it.catManual = false;
+  if (typeof it.autoResolved !== 'boolean') it.autoResolved = false;
+  return it;
+}
+
+function getAiScanDictMatches(rawQuery) {
+  const trimmed = String(rawQuery || '').trim();
+  if (!trimmed) return [];
+  const qNorm = _normalizeDetectText(trimmed);
+  const qAlias = normalizeReceiptAliasKey(trimmed);
+  if (!qNorm && !qAlias) return [];
+
+  const scored = [];
+  getActiveCatalog().forEach(p => {
+    const pNorm = _normalizeDetectText(p.name);
+    const pKey = normalizeReceiptAliasKey(p.name);
+    let rank = -1;
+    let matchedAlias = '';
+
+    if (qNorm && pNorm === qNorm) {
+      rank = 0;
+    } else if (qNorm && pNorm.startsWith(qNorm)) {
+      rank = 1;
+    } else if (qNorm && pNorm.includes(qNorm)) {
+      rank = 2;
+    } else if (qAlias && pKey.includes(qAlias)) {
+      rank = 2;
+    } else if (qAlias && Array.isArray(p.receiptAliases) && p.receiptAliases.length) {
+      for (let j = 0; j < p.receiptAliases.length; j++) {
+        const a = p.receiptAliases[j];
+        const aKey = normalizeReceiptAliasKey(a);
+        if (!aKey) continue;
+        if (aKey.startsWith(qAlias)) {
+          rank = 3;
+          matchedAlias = a;
+          break;
+        }
+        if (aKey.includes(qAlias)) {
+          rank = 4;
+          matchedAlias = a;
+        }
+      }
+    }
+
+    if (rank >= 0) {
+      scored.push({ item: p, rank, matchedAlias });
+    }
+  });
+
+  scored.sort((a, b) => {
+    if (a.rank !== b.rank) return a.rank - b.rank;
+    return String(a.item.name || '').localeCompare(String(b.item.name || ''), 'ar');
+  });
+  return scored.slice(0, 7);
+}
+
+function renderAiScanItemMetaHtml(it, idx) {
+  const cleanName = String((it && it.name) || '').trim().replace(/\s+/g, ' ');
+  const rawName = String((it && it.rawName) || '').trim().replace(/\s+/g, ' ');
+  const cleanKey = normalizeReceiptAliasKey(cleanName);
+  const rawKey = normalizeReceiptAliasKey(rawName);
+  const isRenamed = !!(rawKey && cleanKey && rawKey !== cleanKey);
+  const exactDict = cleanName ? findCatalogItemByName(cleanName) : null;
+  const resetBtn = isRenamed
+    ? `<button type="button" class="ai-scan-reset-btn" onclick="restoreAiScanRawName(${idx})" title="إرجاع نص التيكي الأصلي">↩️</button>`
+    : '';
+
+  if (it.autoResolved && !it.nameEdited && isRenamed) {
+    return `<span class="ai-scan-pill auto">✨ من القاموس</span><span class="ai-scan-raw-label" title="${esc(rawName)}">الأصل: ${esc(rawName)}</span>${resetBtn}`;
+  }
+  if (isRenamed && exactDict) {
+    return `<span class="ai-scan-pill linked">📖 مرتبط بالقاموس</span><span class="ai-scan-raw-label" title="${esc(rawName)}">سيُحفظ الربط: ${esc(rawName)}</span>${resetBtn}`;
+  }
+  if (isRenamed && !exactDict) {
+    return `<span class="ai-scan-pill learn">✨ سيُضاف للقاموس</span><span class="ai-scan-raw-label" title="${esc(rawName)}">ربط مع: ${esc(rawName)}</span>${resetBtn}`;
+  }
+  if (exactDict) {
+    return `<span class="ai-scan-pill linked">📖 في القاموس</span>`;
+  }
+  if (it.nameEdited && cleanName) {
+    return `<span class="ai-scan-pill learn">✨ سيُضاف للقاموس عند الحفظ</span>`;
+  }
+  return `<span class="ai-scan-meta-hint">✏️ اضغط لتعديل الاسم أو الاختيار من القاموس</span>`;
+}
+
+function updateAiScanRowMeta(idx) {
+  const it = aiScannedItems[idx];
+  const el = document.getElementById(`aiScanMeta-${idx}`);
+  if (!it || !el) return;
+  el.innerHTML = renderAiScanItemMetaHtml(it, idx);
+}
+
+function computeAiScanLearnStats() {
+  let newDictCount = 0;
+  let newAliasCount = 0;
+  const seenNewNames = new Set();
+
+  aiScannedItems.forEach(it => {
+    const cleanName = String((it && it.name) || '').trim().replace(/\s+/g, ' ');
+    if (!cleanName) return;
+    const cleanKey = normalizeReceiptAliasKey(cleanName);
+    const rawKey = normalizeReceiptAliasKey(it.rawName || '');
+    const ocrKey = normalizeReceiptAliasKey(it.ocrName || '');
+    const existingCat = findCatalogItemByName(cleanName);
+    const hasNewAlias = !!(
+      (rawKey && rawKey.length >= 2 && rawKey !== cleanKey && (!existingCat || !(existingCat.receiptAliases || []).some(a => normalizeReceiptAliasKey(a) === rawKey))) ||
+      (ocrKey && ocrKey.length >= 2 && ocrKey !== cleanKey && ocrKey !== rawKey && (!existingCat || !(existingCat.receiptAliases || []).some(a => normalizeReceiptAliasKey(a) === ocrKey)))
+    );
+    const wasEdited = !!(it.nameEdited || (rawKey && rawKey !== cleanKey) || (ocrKey && ocrKey !== cleanKey));
+    const unitPrice = Math.max(0, parseReceiptNumericValue(it.price, 0));
+
+    if (!existingCat && (wasEdited || unitPrice > 0)) {
+      if (!seenNewNames.has(cleanKey)) {
+        seenNewNames.add(cleanKey);
+        newDictCount++;
+      }
+    }
+    if (hasNewAlias) newAliasCount++;
+  });
+  return { newDictCount, newAliasCount };
+}
+
+function updateAiScanTotalsUI() {
+  let grandTotal = 0;
+  aiScannedItems.forEach((it, idx) => {
+    const qty = parseReceiptNumericValue(it.qty, 1);
+    const safeQty = qty > 0 ? qty : 1;
+    const price = Math.max(0, parseReceiptNumericValue(it.price, 0));
+    const lineTotal = Math.round(safeQty * price * 100) / 100;
+    grandTotal += lineTotal;
+    const lineEl = document.getElementById(`aiScanLineTotal-${idx}`);
+    if (lineEl) lineEl.textContent = fmt(lineTotal);
+  });
+  grandTotal = Math.round(grandTotal * 100) / 100;
+
+  const cntEl = document.getElementById('aiScanSummaryCount');
+  const totEl = document.getElementById('aiScanSummaryTotal');
+  if (cntEl) cntEl.textContent = String(aiScannedItems.length);
+  if (totEl) totEl.textContent = fmt(grandTotal);
+
+  const learnEl = document.getElementById('aiScanLearnSummary');
+  if (learnEl) {
+    const { newDictCount, newAliasCount } = computeAiScanLearnStats();
+    const parts = [];
+    if (newDictCount > 0) parts.push(`+${newDictCount} ${newDictCount === 1 ? 'سلعة جديدة' : 'سلع جديدة'} للقاموس`);
+    if (newAliasCount > 0) parts.push(`${newAliasCount} ${newAliasCount === 1 ? 'ربط تلقائي' : 'روابط تلقائية'} للتيكي`);
+    if (parts.length) {
+      learnEl.style.display = 'inline-flex';
+      learnEl.textContent = `📖 عند الحفظ: ${parts.join(' • ')}`;
+    } else {
+      learnEl.style.display = 'none';
+      learnEl.textContent = '';
+    }
+  }
+}
+
+function hideAiScanAutocomplete(idx) {
+  if (aiScanAcState.blurTimers[idx]) {
+    clearTimeout(aiScanAcState.blurTimers[idx]);
+    delete aiScanAcState.blurTimers[idx];
+  }
+  delete aiScanAcState.matches[idx];
+  delete aiScanAcState.activeIdx[idx];
+  const box = document.getElementById(`aiScanAc-${idx}`);
+  if (box) {
+    box.style.display = 'none';
+    box.innerHTML = '';
+  }
+}
+
+function hideAllAiScanAutocompletes(exceptIdx = -1) {
+  Object.keys(aiScanAcState.matches).forEach(k => {
+    const n = Number(k);
+    if (n !== exceptIdx) hideAiScanAutocomplete(n);
+  });
+}
+
+function renderAiScanAutocomplete(idx, rawQuery, { skipIfOnlyExact = false } = {}) {
+  const box = document.getElementById(`aiScanAc-${idx}`);
+  if (!box) return;
+  const matches = getAiScanDictMatches(rawQuery);
+  if (!matches.length) {
+    hideAiScanAutocomplete(idx);
+    return;
+  }
+  if (skipIfOnlyExact && matches.length === 1 && matches[0].rank === 0) {
+    hideAiScanAutocomplete(idx);
+    return;
+  }
+
+  hideAllAiScanAutocompletes(idx);
+  aiScanAcState.matches[idx] = matches;
+  aiScanAcState.activeIdx[idx] = -1;
+
+  const hidePrices = isKitchenPricesHidden();
+  const rowsHtml = matches.map((m, mIdx) => {
+    const p = m.item;
+    const prefCat = getCatalogPreferredExpenseCategory(p);
+    const catMeta = getExpenseCatDisplayMeta(prefCat);
+    const icon = catMeta ? catMeta.icon : getDictCategoryMeta(getItemDictCategory(p)).icon;
+    const cPrice = Number(p.price ?? p.lastPrice) || 0;
+    const unitHtml = p.unit ? `<span class="ai-scan-ac-unit">${esc(p.unit)}</span>` : '';
+    const priceHtml = (!hidePrices && cPrice > 0)
+      ? `<span class="ai-scan-ac-price">${Math.round(cPrice).toLocaleString('fr-DZ')} دج</span>`
+      : '';
+    const aliasHint = m.matchedAlias
+      ? `<span class="ai-scan-ac-alias" title="${esc(m.matchedAlias)}">(${esc(m.matchedAlias)})</span>`
+      : '';
+    const safeId = esc(p.id).replace(/'/g, '&#39;');
+    return `<button type="button" class="ai-scan-ac-item" data-ac-idx="${mIdx}" role="option" onmousedown="event.preventDefault()" onclick="applyAiScanSuggestion(${idx}, '${safeId}')">
+      <span class="ai-scan-ac-main">
+        <span>${icon}</span>
+        <span class="ai-scan-ac-name">${esc(p.name)}</span>
+        ${aliasHint}
+      </span>
+      <span class="ai-scan-ac-badges">${unitHtml}${priceHtml}</span>
+    </button>`;
+  }).join('');
+
+  box.innerHTML = `<div class="ai-scan-ac-head">📖 اقتراحات القاموس الشخصي</div>${rowsHtml}`;
+  box.style.display = 'block';
+}
+
+function syncAiScanUnitSelect(idx, unitVal) {
+  const it = aiScannedItems[idx];
+  const sel = document.getElementById(`aiScanUnit-${idx}`);
+  const customWrap = document.getElementById(`aiScanCustomUnitWrap-${idx}`);
+  if (!it || !sel) return;
+  const opts = getReceiptUnitOptions(unitVal);
+  const resolved = resolveUnitValue(unitVal, opts);
+  it.unit = resolved;
+  sel.innerHTML = opts.map(u => `<option value="${esc(u)}" ${u === resolved ? 'selected' : ''}>${esc(u)}</option>`).join('')
+    + `<option value="__custom__">✏️ أخرى...</option>`;
+  sel.value = resolved;
+  if (customWrap) customWrap.style.display = 'none';
+}
+
+function syncAiScanCatSelect(idx, catId) {
+  const it = aiScannedItems[idx];
+  const sel = document.getElementById(`aiScanCat-${idx}`);
+  if (!it) return;
+  const validCat = resolveValidExpenseCategoryId(catId);
+  it.category = validCat;
+  if (sel) sel.value = validCat;
+}
+
+function applyAiScanSuggestion(idx, catalogId) {
+  const it = aiScannedItems[idx];
+  const item = (state.catalog || []).find(c => c && !c.deleted && c.id === catalogId);
+  if (!it || !item) return;
+
+  it.name = item.name;
+  it.matchedCatalogId = item.id;
+  it.nameEdited = true;
+  it.autoResolved = false;
+
+  const nameInp = document.getElementById(`aiScanName-${idx}`);
+  if (nameInp) nameInp.value = item.name;
+
+  if (!it.unitManual && !it.unitFromReceipt && item.unit) {
+    syncAiScanUnitSelect(idx, item.unit);
+  }
+  if (!it.catManual) {
+    const prefCat = getCatalogPreferredExpenseCategory(item);
+    syncAiScanCatSelect(idx, prefCat);
+  }
+  hideAiScanAutocomplete(idx);
+  updateAiScanRowMeta(idx);
+  updateAiScanTotalsUI();
+}
+
+function onAiScanNameInput(idx, rawVal) {
+  const it = aiScannedItems[idx];
+  if (!it) return;
+  it.name = rawVal;
+  it.nameEdited = true;
+  it.autoResolved = false;
+
+  const trimmed = String(rawVal || '').trim();
+  const exactDict = trimmed ? findCatalogItemByName(trimmed) : null;
+  it.matchedCatalogId = exactDict ? exactDict.id : null;
+
+  if (exactDict) {
+    if (!it.unitManual && !it.unitFromReceipt && exactDict.unit) {
+      syncAiScanUnitSelect(idx, exactDict.unit);
+    }
+    if (!it.catManual) {
+      syncAiScanCatSelect(idx, getCatalogPreferredExpenseCategory(exactDict));
+    }
+  } else if (!it.catManual && trimmed) {
+    const cats = getRegisteredCategories();
+    const detected = detectExpenseCategoryForItem(trimmed, cats);
+    if (detected && detected !== getDefaultExpenseCatId(cats)) {
+      syncAiScanCatSelect(idx, detected);
+    }
+  }
+
+  renderAiScanAutocomplete(idx, rawVal);
+  updateAiScanRowMeta(idx);
+  updateAiScanTotalsUI();
+}
+
+function onAiScanNameFocus(idx) {
+  if (aiScanAcState.blurTimers[idx]) {
+    clearTimeout(aiScanAcState.blurTimers[idx]);
+    delete aiScanAcState.blurTimers[idx];
+  }
+  const it = aiScannedItems[idx];
+  if (!it) return;
+  renderAiScanAutocomplete(idx, it.name || '', { skipIfOnlyExact: true });
+}
+
+function onAiScanNameBlur(idx) {
+  if (aiScanAcState.blurTimers[idx]) clearTimeout(aiScanAcState.blurTimers[idx]);
+  aiScanAcState.blurTimers[idx] = setTimeout(() => {
+    hideAiScanAutocomplete(idx);
+  }, 150);
+}
+
+function onAiScanNameKeydown(idx, ev) {
+  const matches = aiScanAcState.matches[idx];
+  if (!matches || !matches.length) return;
+  const box = document.getElementById(`aiScanAc-${idx}`);
+  if (!box || box.style.display === 'none') return;
+
+  if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+    ev.preventDefault();
+    const cur = typeof aiScanAcState.activeIdx[idx] === 'number' ? aiScanAcState.activeIdx[idx] : -1;
+    const next = ev.key === 'ArrowDown'
+      ? (cur + 1) % matches.length
+      : (cur <= 0 ? matches.length - 1 : cur - 1);
+    aiScanAcState.activeIdx[idx] = next;
+    box.querySelectorAll('.ai-scan-ac-item').forEach((btn, bIdx) => {
+      btn.classList.toggle('is-active', bIdx === next);
+      if (bIdx === next && typeof btn.scrollIntoView === 'function') {
+        btn.scrollIntoView({ block: 'nearest' });
+      }
+    });
+  } else if (ev.key === 'Enter') {
+    const cur = typeof aiScanAcState.activeIdx[idx] === 'number' ? aiScanAcState.activeIdx[idx] : -1;
+    if (cur >= 0 && matches[cur]) {
+      ev.preventDefault();
+      applyAiScanSuggestion(idx, matches[cur].item.id);
+    } else {
+      hideAiScanAutocomplete(idx);
+    }
+  } else if (ev.key === 'Escape') {
+    ev.preventDefault();
+    hideAiScanAutocomplete(idx);
+  }
+}
+
+function restoreAiScanRawName(idx) {
+  const it = aiScannedItems[idx];
+  if (!it) return;
+  const original = String(it.rawName || it.ocrName || it.name || '').trim();
+  if (!original) return;
+  it.name = original;
+  it.nameEdited = false;
+  it.autoResolved = false;
+  it.matchedCatalogId = null;
+  const inp = document.getElementById(`aiScanName-${idx}`);
+  if (inp) inp.value = original;
+  hideAiScanAutocomplete(idx);
+  updateAiScanRowMeta(idx);
+  updateAiScanTotalsUI();
+}
+
+function onAiScanQtyInput(idx, rawVal) {
+  const it = aiScannedItems[idx];
+  if (!it) return;
+  const parsed = parseReceiptNumericValue(rawVal, NaN);
+  if (Number.isFinite(parsed) && parsed > 0) {
+    it.qty = parsed;
+  }
+  updateAiScanTotalsUI();
+}
+
+function normalizeAiScanQtyInput(idx) {
+  const it = aiScannedItems[idx];
+  const inp = document.getElementById(`aiScanQty-${idx}`);
+  if (!it || !inp) return;
+  const parsed = parseReceiptNumericValue(inp.value, 1);
+  it.qty = parsed > 0 ? parsed : 1;
+  inp.value = String(it.qty);
+  updateAiScanTotalsUI();
+}
+
+function onAiScanPriceInput(idx, rawVal) {
+  const it = aiScannedItems[idx];
+  if (!it) return;
+  const parsed = parseReceiptNumericValue(rawVal, NaN);
+  if (Number.isFinite(parsed) && parsed >= 0) {
+    it.price = Math.round(parsed * 100) / 100;
+  } else if (!String(rawVal || '').trim()) {
+    it.price = 0;
+  }
+  updateAiScanTotalsUI();
+}
+
+function normalizeAiScanPriceInput(idx) {
+  const it = aiScannedItems[idx];
+  const inp = document.getElementById(`aiScanPrice-${idx}`);
+  if (!it || !inp) return;
+  const parsed = parseReceiptNumericValue(inp.value, 0);
+  it.price = parsed >= 0 ? Math.round(parsed * 100) / 100 : 0;
+  inp.value = String(it.price);
+  updateAiScanTotalsUI();
+}
+
+function onAiScanUnitChange(idx, val) {
+  const it = aiScannedItems[idx];
+  if (!it) return;
+  const customWrap = document.getElementById(`aiScanCustomUnitWrap-${idx}`);
+  const customInp = document.getElementById(`aiScanCustomUnit-${idx}`);
+  if (val === '__custom__') {
+    if (customWrap) customWrap.style.display = 'flex';
+    if (customInp) {
+      customInp.value = '';
+      customInp.focus();
+    }
+    return;
+  }
+  it.unit = String(val || getDefaultUnit()).trim() || getDefaultUnit();
+  it.unitManual = true;
+  if (customWrap) customWrap.style.display = 'none';
+}
+
+function onAiScanCustomUnitInput(idx, rawVal) {
+  const it = aiScannedItems[idx];
+  if (!it) return;
+  const clean = String(rawVal || '').trim().replace(/\s+/g, ' ');
+  if (clean) {
+    it.unit = clean;
+    it.unitManual = true;
+  }
+}
+
+function applyAiScanCustomUnit(idx) {
+  const it = aiScannedItems[idx];
+  const customInp = document.getElementById(`aiScanCustomUnit-${idx}`);
+  if (!it || !customInp) return;
+  const clean = String(customInp.value || '').trim().replace(/\s+/g, ' ');
+  if (!clean) {
+    syncAiScanUnitSelect(idx, it.unit || getDefaultUnit());
+    return;
+  }
+  it.unit = clean;
+  it.unitManual = true;
+  syncAiScanUnitSelect(idx, clean);
+}
+
+function onAiScanCategoryChange(idx, val) {
+  const it = aiScannedItems[idx];
+  if (!it) return;
+  it.category = resolveValidExpenseCategoryId(val);
+  it.catManual = true;
+}
+
+function removeAiScanItem(idx) {
+  aiScannedItems.splice(idx, 1);
+  renderAiScanReview();
+}
+
 function renderAiScanReview() {
   const body = document.getElementById('aiScanBody');
-  const total = aiScannedItems.reduce((a, it) => a + (Number(it.qty)||1) * (Number(it.price)||0), 0);
+  if (!body) return;
+  aiScanAcState.matches = {};
+  aiScanAcState.activeIdx = {};
+  Object.keys(aiScanAcState.blurTimers).forEach(k => clearTimeout(aiScanAcState.blurTimers[k]));
+  aiScanAcState.blurTimers = {};
+
+  aiScannedItems.forEach(ensureAiScannedItemShape);
+
+  const allCategories = getRegisteredCategories();
+  const total = Math.round(
+    aiScannedItems.reduce((a, it) => a + (Number(it.qty) || 1) * (Number(it.price) || 0), 0) * 100
+  ) / 100;
   const provBadge = aiReceiptMeta && aiReceiptMeta.provider
     ? `<div class="ai-provider-bar" style="margin-bottom:6px;">${renderAiProviderBadgeHtml(aiReceiptMeta.provider, aiReceiptMeta.providerLabel)}</div>`
     : '';
   const scanDateVal = (aiReceiptMeta && aiReceiptMeta.date) ? aiReceiptMeta.date : getTodayStr();
+
+  if (!aiScannedItems.length) {
+    body.innerHTML = `
+      ${renderAiReceiptPreviewHtml()}
+      <div class="empty-state"><div class="big">🧾</div>تم حذف جميع السلع المستخرجة.</div>
+      <div class="row" style="margin-top:8px;">
+        <button type="button" class="btn btn-accent btn-sm" onclick="triggerAiScan('camera')">📸 صوّر تيكي آخر</button>
+        <button type="button" class="btn btn-soft btn-sm" onclick="closeModal('aiScanModal')">إغلاق</button>
+      </div>
+    `;
+    return;
+  }
+
+  const itemsHtml = aiScannedItems.map((it, i) => {
+    const unitOptions = getReceiptUnitOptions(it.unit);
+    const activeUnit = resolveUnitValue(it.unit, unitOptions);
+    it.unit = activeUnit;
+    const unitOptionsHtml = unitOptions
+      .map(u => `<option value="${esc(u)}" ${u === activeUnit ? 'selected' : ''}>${esc(u)}</option>`)
+      .join('') + `<option value="__custom__">✏️ أخرى...</option>`;
+
+    const activeCatId = resolveValidExpenseCategoryId(it.category, allCategories);
+    it.category = activeCatId;
+    const catOptionsHtml = allCategories
+      .map(c => `<option value="${esc(c.id)}" ${c.id === activeCatId ? 'selected' : ''}>${c.icon || '📌'} ${esc(c.name)}</option>`)
+      .join('');
+
+    const lineTotal = Math.round((Number(it.qty) || 1) * (Number(it.price) || 0) * 100) / 100;
+
+    return `
+      <div class="ai-scan-item-card" data-scan-idx="${i}">
+        <div class="ai-scan-name-row">
+          <div class="ai-scan-name-wrap">
+            <input id="aiScanName-${i}" class="input ai-scan-name-input" type="text" autocomplete="off" placeholder="اسم السلعة (اضغط للتعديل)..." value="${esc(it.name)}" oninput="onAiScanNameInput(${i}, this.value)" onfocus="onAiScanNameFocus(${i})" onblur="onAiScanNameBlur(${i})" onkeydown="onAiScanNameKeydown(${i}, event)" />
+          </div>
+          <button type="button" class="btn btn-xs btn-soft ai-scan-del-btn" onclick="removeAiScanItem(${i})" title="حذف السلعة">✕</button>
+        </div>
+        <div id="aiScanAc-${i}" class="ai-scan-ac-list" style="display:none;" role="listbox" aria-label="اقتراحات القاموس"></div>
+        <div id="aiScanMeta-${i}" class="ai-scan-meta-row">${renderAiScanItemMetaHtml(it, i)}</div>
+        <div class="ai-scan-metrics-grid">
+          <div class="ai-scan-field-col">
+            <label class="ai-scan-mini-lbl" for="aiScanQty-${i}">الكمية</label>
+            <input id="aiScanQty-${i}" class="input ltr-num-input ai-scan-compact-input" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" value="${esc(String(it.qty || 1))}" oninput="onAiScanQtyInput(${i}, this.value)" onblur="normalizeAiScanQtyInput(${i})" />
+          </div>
+          <div class="ai-scan-field-col">
+            <label class="ai-scan-mini-lbl" for="aiScanUnit-${i}">الوحدة</label>
+            <select id="aiScanUnit-${i}" class="input ai-scan-compact-select" aria-label="وحدة القياس" onchange="onAiScanUnitChange(${i}, this.value)">
+              ${unitOptionsHtml}
+            </select>
+          </div>
+          <div class="ai-scan-field-col">
+            <label class="ai-scan-mini-lbl" for="aiScanPrice-${i}">سعر الوحدة</label>
+            <div class="ltr-input-group compact" dir="ltr">
+              <input id="aiScanPrice-${i}" class="input ltr-num-input ai-scan-compact-input" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" value="${esc(String(it.price || 0))}" oninput="onAiScanPriceInput(${i}, this.value)" onblur="normalizeAiScanPriceInput(${i})" />
+              <span class="ltr-input-suffix" aria-hidden="true">DA</span>
+            </div>
+          </div>
+        </div>
+        <div id="aiScanCustomUnitWrap-${i}" class="ai-scan-custom-unit-row" style="display:none;">
+          <input id="aiScanCustomUnit-${i}" class="input" type="text" autocomplete="off" placeholder="اكتب وحدة مخصصة (مثلاً: قرعة، باكي، مل)..." oninput="onAiScanCustomUnitInput(${i}, this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();applyAiScanCustomUnit(${i});}" />
+          <button type="button" class="btn btn-xs btn-primary" onclick="applyAiScanCustomUnit(${i})">✓</button>
+        </div>
+        <div class="ai-scan-cat-row">
+          <label class="ai-scan-cat-label" for="aiScanCat-${i}">التصنيف</label>
+          <select id="aiScanCat-${i}" class="input ai-scan-cat-select" aria-label="تصنيف المصروف" onchange="onAiScanCategoryChange(${i}, this.value)">
+            ${catOptionsHtml}
+          </select>
+          <span id="aiScanLineTotal-${i}" class="ai-scan-line-total">${fmt(lineTotal)}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+
   body.innerHTML = `
     ${renderAiReceiptPreviewHtml()}
     ${provBadge}
-    <div class="alert alert-ok">✅ تم استخراج <b>${aiScannedItems.length}</b> سلعة — المجموع: <b>${fmt(total)}</b></div>
-    ${aiScannedItems.map((it, i) => `
-      <div class="shop-row">
-        <div class="row" style="margin-bottom:6px;">
-          <input class="input" style="padding:6px 8px;font-size:13px;" value="${esc(it.name)}" onchange="aiScannedItems[${i}].name=this.value" />
-          <button class="btn btn-xs btn-soft" style="flex:0 0 auto;color:#dc2626;" onclick="aiScannedItems.splice(${i},1);renderAiScanReview()">✕</button>
-        </div>
-        <div class="row">
-          <input class="input ltr-num-input" style="padding:6px;font-size:12.5px;max-width:72px;" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" value="${it.qty||1}" onchange="aiScannedItems[${i}].qty=Number(this.value)||1;renderAiScanReview()" />
-          <div class="ltr-input-group compact" dir="ltr"><input class="input ltr-num-input" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" value="${it.price||0}" onchange="aiScannedItems[${i}].price=Number(this.value)||0;renderAiScanReview()" /><span class="ltr-input-suffix" aria-hidden="true">DA</span></div>
-          <select class="input" style="padding:6px;font-size:12px;" onchange="aiScannedItems[${i}].category=this.value">
-            <option value="supermarket" ${it.category==='supermarket'?'selected':''}>🛒 سوبيرات</option>
-            <option value="produce" ${it.category==='produce'?'selected':''}>🥬 خضرة</option>
-            <option value="meat" ${it.category==='meat'?'selected':''}>🥩 لحوم</option>
-          </select>
-        </div>
-      </div>
-    `).join('')}
+    <div class="ai-scan-summary-bar">
+      <div class="alert alert-ok" style="margin-bottom:0;">✅ تم استخراج <b id="aiScanSummaryCount">${aiScannedItems.length}</b> سلعة — المجموع: <b id="aiScanSummaryTotal">${fmt(total)}</b></div>
+      <div id="aiScanLearnSummary" class="ai-scan-learn-pill" style="display:none;"></div>
+    </div>
+    ${itemsHtml}
     <div class="field" style="margin-top:8px;">
       <label for="aiScanDateInput">📅 تاريخ التيكي</label>
       <input id="aiScanDateInput" class="input" type="date" value="${esc(scanDateVal)}" onchange="setAiScanDate(this.value)" />
@@ -14888,16 +15896,52 @@ function renderAiScanReview() {
     <div class="field" style="margin-top:8px;">
       <label>مصدر الدفع</label>
       <div class="sec-picker-2">
-        <button type="button" class="sec-btn ${aiScanSource !== 'ccp' ? 'active' : ''}" onclick="setAiScanSource('cash')">💵 الجيب (كاش)</button>
-        <button type="button" class="sec-btn ${aiScanSource === 'ccp' ? 'active' : ''}" onclick="setAiScanSource('ccp')">📮 حساب CCP</button>
+        <button id="aiScanSrcCash" type="button" class="sec-btn ${aiScanSource !== 'ccp' ? 'active' : ''}" onclick="setAiScanSource('cash')">💵 الجيب (كاش)</button>
+        <button id="aiScanSrcCcp" type="button" class="sec-btn ${aiScanSource === 'ccp' ? 'active' : ''}" onclick="setAiScanSource('ccp')">📮 حساب CCP</button>
       </div>
     </div>
-    <button class="btn btn-primary btn-block" style="margin-top:8px;" onclick="saveAiScannedItems()">✅ حفظ السلع في المصاريف والستوك</button>
+    <button type="button" class="btn btn-primary btn-block" style="margin-top:8px;" onclick="saveAiScannedItems()">✅ حفظ السلع في المصاريف والستوك</button>
   `;
+  updateAiScanTotalsUI();
 }
 
 async function saveAiScannedItems() {
   if (!aiScannedItems.length) return closeModal('aiScanModal');
+
+  // Sync any active DOM input values (inline name, qty, price, custom unit, category) before saving
+  aiScannedItems.forEach((it, idx) => {
+    const nameEl = document.getElementById(`aiScanName-${idx}`);
+    if (nameEl) it.name = nameEl.value;
+    const qtyEl = document.getElementById(`aiScanQty-${idx}`);
+    if (qtyEl) {
+      const q = parseReceiptNumericValue(qtyEl.value, it.qty || 1);
+      it.qty = q > 0 ? q : 1;
+    }
+    const priceEl = document.getElementById(`aiScanPrice-${idx}`);
+    if (priceEl) {
+      const p = parseReceiptNumericValue(priceEl.value, it.price || 0);
+      it.price = p >= 0 ? Math.round(p * 100) / 100 : 0;
+    }
+    const customWrap = document.getElementById(`aiScanCustomUnitWrap-${idx}`);
+    const customUnitEl = document.getElementById(`aiScanCustomUnit-${idx}`);
+    const unitSel = document.getElementById(`aiScanUnit-${idx}`);
+    if (customWrap && customWrap.style.display !== 'none' && customUnitEl && String(customUnitEl.value || '').trim()) {
+      it.unit = String(customUnitEl.value).trim().replace(/\s+/g, ' ');
+    } else if (unitSel && unitSel.value && unitSel.value !== '__custom__') {
+      it.unit = unitSel.value;
+    }
+    const catSel = document.getElementById(`aiScanCat-${idx}`);
+    if (catSel && catSel.value) {
+      it.category = catSel.value;
+    }
+  });
+
+  const validItems = aiScannedItems.filter(it => String((it && it.name) || '').trim().replace(/\s+/g, ' '));
+  if (!validItems.length) {
+    showToast('يرجى كتابة اسم سلعة واحدة على الأقل', 'err');
+    return;
+  }
+
   const receiptDateInput = document.getElementById('aiScanDateInput')?.value || (aiReceiptMeta && aiReceiptMeta.date) || '';
   const today = normalizeReceiptDateStr(receiptDateInput) || getTodayStr();
   let photoId = null;
@@ -14905,26 +15949,31 @@ async function saveAiScannedItems() {
     photoId = uid('ph');
     await saveMediaBlob(photoId, 'photo', aiReceiptPhotoData);
   }
+
+  const cats = getRegisteredCategories();
+  const unitOptions = getReceiptUnitOptions();
   const groups = {};
-  aiScannedItems.forEach(it => {
+  let learnedNewCount = 0;
+  let learnedAliasCount = 0;
+
+  validItems.forEach(it => {
     const cleanName = String(it.name || '').trim().replace(/\s+/g, ' ');
     if (!cleanName) return;
-    const dc = normalizeDictCategory(it.category, cleanName);
-    const sc = dictCategoryToStockCategory(dc);
-    const expCat = resolveValidExpenseCategoryId(
-      it.category && state.categories.some(c => c.id === it.category)
-        ? it.category
-        : stockCategoryToExpenseCategory(sc)
-    );
+
+    const expCat = resolveValidExpenseCategoryId(it.category, cats);
+    const dc = normalizeDictCategory(expCat, cleanName);
     const prio = (it.priority === 'optional' || it.isLuxury) ? 'optional' : 'essential';
-    const qty = Number(it.qty) || 1;
-    const unitPrice = Number(it.price) || 0;
-    const lineTotal = unitPrice * qty;
+    const parsedQty = parseReceiptNumericValue(it.qty, 1);
+    const qty = parsedQty > 0 ? parsedQty : 1;
+    const unitPrice = Math.max(0, Math.round(parseReceiptNumericValue(it.price, 0) * 100) / 100);
+    const lineTotal = Math.round(unitPrice * qty * 100) / 100;
+    const cleanUnit = resolveUnitValue(it.unit || getDefaultUnit(), unitOptions) || getDefaultUnit();
+
     if (!groups[expCat]) groups[expCat] = [];
     groups[expCat].push({
       name: cleanName,
       qty,
-      unit: it.unit || 'حبة',
+      unit: cleanUnit,
       unitPrice,
       price: unitPrice,
       total: lineTotal,
@@ -14936,33 +15985,75 @@ async function saveAiScannedItems() {
       priority: prio,
       isLuxury: prio === 'optional'
     });
-    // 1. Add/update in Stock
+
+    // 1. Add/update in Kitchen Stock preserving exact expense category and selected unit
     upsertStockItem({
       name: cleanName,
       category: expCat,
       expenseCategory: expCat,
       dictCategory: dc,
       qty,
-      unit: it.unit || 'حبة',
+      unit: cleanUnit,
       status: 'available'
     });
-    // 2. Update price in Catalog (if priced) without linking deletions
-    if (unitPrice > 0) {
-      upsertCatalogItem({
+
+    // 2. Personal Product Dictionary auto-learning + raw receipt text -> clean name alias mapping
+    const cleanKey = normalizeReceiptAliasKey(cleanName);
+    const rawText = String(it.rawName || '').trim().replace(/\s+/g, ' ');
+    const ocrText = String(it.ocrName || '').trim().replace(/\s+/g, ' ');
+    const rawKey = normalizeReceiptAliasKey(rawText);
+    const ocrKey = normalizeReceiptAliasKey(ocrText);
+
+    const aliasesToSave = [];
+    if (rawText && rawKey && rawKey.length >= 2 && rawKey !== cleanKey) {
+      aliasesToSave.push(rawText);
+    }
+    if (ocrText && ocrKey && ocrKey.length >= 2 && ocrKey !== cleanKey && ocrKey !== rawKey) {
+      aliasesToSave.push(ocrText);
+    }
+
+    const existingCat = findCatalogItemByName(cleanName);
+    const wasEdited = !!(it.nameEdited || aliasesToSave.length > 0);
+    let savedCat = existingCat;
+
+    if (!existingCat && (wasEdited || unitPrice > 0)) {
+      savedCat = upsertCatalogItem({
         name: cleanName,
         dictCategory: dc,
-        unit: it.unit || 'حبة',
+        expenseCategory: expCat,
+        unit: cleanUnit,
+        price: unitPrice,
+        priority: prio,
+        isLuxury: prio === 'optional',
+        purchaseDate: today
+      });
+      if (savedCat) learnedNewCount++;
+    } else if (existingCat) {
+      savedCat = upsertCatalogItem({
+        name: cleanName,
+        dictCategory: existingCat.dictCategory || dc,
+        expenseCategory: expCat,
+        unit: cleanUnit,
         price: unitPrice,
         priority: prio,
         isLuxury: prio === 'optional',
         purchaseDate: today
       });
     }
+
+    if (savedCat && aliasesToSave.length) {
+      aliasesToSave.forEach(aliasStr => {
+        if (registerCatalogReceiptAlias(savedCat, aliasStr)) {
+          learnedAliasCount++;
+        }
+      });
+    }
   });
+
   let first = true;
   const chosenSource = aiScanSource === 'ccp' ? 'ccp' : 'cash';
   Object.entries(groups).forEach(([expCat, items]) => {
-    const total = items.reduce((a, it) => a + Number(it.total || 0), 0);
+    const total = Math.round(items.reduce((a, it) => a + Number(it.total || 0), 0) * 100) / 100;
     state.transactions.push({
       id: uid('tx'),
       type: 'expense',
@@ -14977,18 +16068,25 @@ async function saveAiScannedItems() {
     });
     first = false;
   });
+
   aiScanSource = 'cash';
   aiReceiptPhotoData = null;
   aiScannedItems = [];
   aiReceiptMeta = null;
   aiReceiptFileName = '';
+  aiScanAcState.matches = {};
+  aiScanAcState.activeIdx = {};
   saveState();
   closeModal('aiScanModal');
   populateMonths();
   renderAll();
   checkBudgetCapAlerts();
   scheduleKitchenSync('saveAiScannedItems');
-  showToast('✅ تسجل التيكي وتحدّث الستوك والأسعار!');
+
+  const toastMsg = (learnedNewCount > 0 || learnedAliasCount > 0)
+    ? `✅ تسجل التيكي وتحدّث الستوك والقاموس (+${learnedNewCount || learnedAliasCount})`
+    : '✅ تسجل التيكي وتحدّث الستوك والأسعار!';
+  showToast(toastMsg, 'ok');
 }
 
 /* =========================
@@ -21669,9 +22767,54 @@ function mergeByIdLWW(localArr, remoteArr) {
   return Array.from(map.values());
 }
 
+function mergeCatalogByIdLWW(localArr, remoteArr) {
+  const map = new Map();
+  const all = [...(remoteArr || []), ...(localArr || [])];
+  all.forEach(item => {
+    if (!item || !item.id) return;
+    const normalized = { ...item, updatedAt: Number(item.updatedAt) || 1 };
+    if (normalized.deleted) normalized.deleted = true;
+    const existing = map.get(normalized.id);
+    if (!existing) {
+      map.set(normalized.id, normalized);
+    } else {
+      const exTs = Number(existing.updatedAt) || 1;
+      const newTs = Number(normalized.updatedAt) || 1;
+      let winner = existing;
+      let loser = normalized;
+      if (newTs > exTs) {
+        winner = normalized;
+        loser = existing;
+      } else if (newTs === exTs) {
+        if (existing.deleted && !normalized.deleted) {
+          winner = existing;
+          loser = normalized;
+        } else {
+          winner = normalized;
+          loser = existing;
+        }
+      }
+      const mergedItem = { ...winner };
+      if (!mergedItem.deleted && !loser.deleted) {
+        const unionAliases = normalizeReceiptAliases(
+          [...(Array.isArray(winner.receiptAliases) ? winner.receiptAliases : []), ...(Array.isArray(loser.receiptAliases) ? loser.receiptAliases : [])],
+          mergedItem.name
+        );
+        if (unionAliases.length) mergedItem.receiptAliases = unionAliases;
+        if (!mergedItem.expenseCategory && loser.expenseCategory) {
+          mergedItem.expenseCategory = normalizeExpenseCatId(loser.expenseCategory);
+        }
+      }
+      map.set(normalized.id, mergedItem);
+    }
+  });
+  return Array.from(map.values());
+}
+
 function mergeProductHistories(group) {
   const priceMap = new Map();
   const dateSet = new Set();
+  const aliasRaw = [];
   let maxWasteCount = 0;
   let maxWasteTotal = 0;
 
@@ -21688,13 +22831,18 @@ function mergeProductHistories(group) {
     if (Array.isArray(p.purchaseDates)) {
       p.purchaseDates.forEach(d => { if (d) dateSet.add(String(d)); });
     }
+    if (Array.isArray(p.receiptAliases)) {
+      p.receiptAliases.forEach(a => { if (a) aliasRaw.push(a); });
+    }
     maxWasteCount = Math.max(maxWasteCount, Number(p.wasteCount) || 0);
     maxWasteTotal = Math.max(maxWasteTotal, Number(p.wasteTotal) || 0);
   });
 
   const priceHistory = Array.from(priceMap.values()).sort((a, b) => a.date.localeCompare(b.date));
   const purchaseDates = Array.from(dateSet).sort();
-  return { priceHistory, purchaseDates, wasteCount: maxWasteCount, wasteTotal: maxWasteTotal };
+  const ownName = group[0] ? group[0].name : '';
+  const receiptAliases = normalizeReceiptAliases(aliasRaw, ownName);
+  return { priceHistory, purchaseDates, receiptAliases, wasteCount: maxWasteCount, wasteTotal: maxWasteTotal };
 }
 
 function mergeHouseholdLWW(localHh, remoteHh) {
@@ -21796,6 +22944,11 @@ function dedupeCatalogByName(mergedCatalogRaw, now = Date.now()) {
     const combined = mergeProductHistories(group);
     winner.priceHistory = combined.priceHistory;
     winner.purchaseDates = combined.purchaseDates;
+    if (combined.receiptAliases.length) winner.receiptAliases = combined.receiptAliases;
+    if (!winner.expenseCategory) {
+      const fallbackExp = group.find(g => g && g.expenseCategory);
+      if (fallbackExp) winner.expenseCategory = fallbackExp.expenseCategory;
+    }
     dedupedActive.push(winner);
 
     for (let i = 1; i < group.length; i++) {
@@ -21913,7 +23066,7 @@ function mergeKitchenData(localData, remoteData, now = Date.now()) {
     : getRegisteredCategories();
 
   const mergedStockRaw = mergeByIdLWW(localData.stock, remoteData.stock);
-  const mergedCatalogRaw = mergeByIdLWW(localData.catalog, remoteData.catalog);
+  const mergedCatalogRaw = mergeCatalogByIdLWW(localData.catalog, remoteData.catalog);
   const mergedShoppingRaw = mergeByIdLWW(localData.shoppingList, remoteData.shoppingList);
   const mergedWasteRaw = mergeByIdLWW(localData.wasteLog, remoteData.wasteLog);
 

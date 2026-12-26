@@ -1876,6 +1876,212 @@
       border: 1px solid #fde68a;
       color: #92400e;
     }
+    /* Mutual Exclusivity: Manual CCP Withdrawal vs ALG Poste SMS Tracking */
+    .hero-withdraw-btn.is-locked,
+    .hero-withdraw-btn:disabled {
+      background: rgba(255, 255, 255, 0.22);
+      color: rgba(255, 255, 255, 0.92);
+      border: 1px dashed rgba(255, 255, 255, 0.48);
+      box-shadow: none;
+      cursor: not-allowed;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .hero-withdraw-btn.is-locked:active,
+    .hero-withdraw-btn:disabled:active {
+      transform: none;
+    }
+    .hero-ccp-auto-notice {
+      margin: -2px 0 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .hero-ccp-auto-notice.warn {
+      background: rgba(254, 243, 199, 0.96);
+      border-color: #f59e0b;
+      color: #78350f;
+    }
+    .hero-ccp-notice-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .hero-ccp-notice-link {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .hero-ccp-auto-notice.warn .hero-ccp-notice-link {
+      background: #fff;
+      border-color: #d97706;
+      color: #92400e;
+    }
+    .hero-ccp-auto-notice.warn .hero-ccp-notice-link.primary {
+      background: #b45309;
+      border-color: #b45309;
+      color: #fff;
+    }
+    .ccp-sms-inline-note {
+      margin-top: 7px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      line-height: 1.5;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ccp-sms-inline-note.warn {
+      background: #fffbeb;
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+    .ccp-inline-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .ccp-inline-link {
+      appearance: none;
+      background: #fff;
+      color: #1d4ed8;
+      border: 1px solid #93c5fd;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .ccp-sms-inline-note.warn .ccp-inline-link {
+      color: #92400e;
+      border-color: #f59e0b;
+    }
+    .ccp-sms-inline-note.warn .ccp-inline-link.primary {
+      background: #b45309;
+      border-color: #b45309;
+      color: #fff;
+    }
+    .ccp-locked-btn {
+      opacity: 0.68;
+      cursor: not-allowed;
+    }
+    #withdrawFormFields.is-locked {
+      opacity: 0.56;
+    }
+    #withdrawFormFields.is-locked .withdraw-quick-chip,
+    #withdrawFormFields.is-locked .input,
+    #withdrawFormFields.is-locked #withdrawSubmitBtn {
+      cursor: not-allowed;
+    }
+    .ccp-mode-switcher {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .ccp-mode-option {
+      appearance: none;
+      text-align: right;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 10px;
+      font-family: inherit;
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .ccp-mode-option .mode-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 900;
+    }
+    .ccp-mode-option .mode-desc {
+      font-size: 11px;
+      line-height: 1.4;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .ccp-mode-option .mode-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      border: 2px solid #94a3b8;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #fff;
+    }
+    .ccp-mode-option.active {
+      background: #ecfdf5;
+      border-color: #059669;
+      box-shadow: 0 2px 8px rgba(5, 150, 105, 0.12);
+    }
+    .ccp-mode-option.active .mode-dot {
+      border-color: #059669;
+      background: #059669;
+      box-shadow: inset 0 0 0 2.5px #fff;
+    }
+    .ccp-mode-option.active.sms-active {
+      background: #eff6ff;
+      border-color: #2563eb;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.12);
+    }
+    .ccp-mode-option.active.sms-active .mode-dot {
+      border-color: #2563eb;
+      background: #2563eb;
+      box-shadow: inset 0 0 0 2.5px #fff;
+    }
+    .ccp-mode-option.active.sms-warn {
+      background: #fffbeb;
+      border-color: #d97706;
+      box-shadow: 0 2px 8px rgba(217, 119, 6, 0.12);
+    }
+    .ccp-mode-option.active.sms-warn .mode-dot {
+      border-color: #d97706;
+      background: #d97706;
+      box-shadow: inset 0 0 0 2.5px #fff;
+    }
+    @media (max-width: 390px) {
+      .ccp-mode-switcher {
+        grid-template-columns: 1fr;
+      }
+    }
     .cycle-income-default-toggle {
       display: flex;
       align-items: center;
@@ -2507,9 +2713,10 @@
         <div class="hero-carryover-detail" id="homeCarryoverDetail" style="display:none;"></div>
       </div>
       <div class="hero-actions-row">
-        <button type="button" class="hero-withdraw-btn" onclick="openWithdrawModal(false)">🏧 سحب من CCP</button>
-        <button type="button" class="hero-history-btn" onclick="openWithdrawModal(true)">📜 السحوبات <span id="homeWithdrawCount">(0)</span></button>
+        <button type="button" id="homeWithdrawBtn" class="hero-withdraw-btn" onclick="openWithdrawModal(false)">🏧 سحب من CCP</button>
+        <button type="button" id="homeWithdrawHistoryBtn" class="hero-history-btn" onclick="openWithdrawModal(true)">📜 السحوبات <span id="homeWithdrawCount">(0)</span></button>
       </div>
+      <div id="homeCcpAutoNotice" class="hero-ccp-auto-notice" style="display:none;"></div>
       <div class="hero-grid">
         <div class="hero-stat">
           <div class="lbl">المدخول</div>
@@ -3029,6 +3236,7 @@
         <button type="button" class="sec-btn" id="txSource-ccp" onclick="setTxSource('ccp', true)">📮 حساب CCP</button>
       </div>
       <div id="txSourceHint" class="tx-source-hint">المصاريف اليومية تُخصم من الجيب تلقائياً، والفواتير من CCP</div>
+      <div id="txCcpSmsNote" class="ccp-sms-inline-note" style="display:none;"></div>
     </div>
 
     <div class="row">
@@ -3404,38 +3612,42 @@
       <button type="button" class="close-btn" onclick="closeModal('withdrawModal')">✕</button>
     </div>
 
+    <div id="withdrawAutoLockBanner" style="display:none;margin-bottom:10px;"></div>
+
     <div id="withdrawPreviewBox" class="withdraw-preview-box"></div>
 
-    <div class="field">
-      <label for="withdrawAmount">المبلغ المسحوب (دج)</label>
-      <div class="ltr-input-group" dir="ltr"><input id="withdrawAmount" class="input ltr-num-input ltr-amount-lg" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" placeholder="50000" oninput="updateWithdrawPreview()" /><span class="ltr-input-suffix" aria-hidden="true">DA</span></div>
-    </div>
-
-    <div class="withdraw-quick-chips" aria-label="مبالغ سريعة">
-      <button type="button" class="withdraw-quick-chip" onclick="setWithdrawQuickAmount(5000)">5,000</button>
-      <button type="button" class="withdraw-quick-chip" onclick="setWithdrawQuickAmount(10000)">10,000</button>
-      <button type="button" class="withdraw-quick-chip" onclick="setWithdrawQuickAmount(20000)">20,000</button>
-      <button type="button" class="withdraw-quick-chip" onclick="setWithdrawQuickAmount(50000)">50,000</button>
-    </div>
-
-    <div class="row">
+    <div id="withdrawFormFields">
       <div class="field">
-        <label for="withdrawDate">التاريخ</label>
-        <input id="withdrawDate" class="input" type="date" onchange="updateWithdrawPreview()" />
+        <label for="withdrawAmount">المبلغ المسحوب (دج)</label>
+        <div class="ltr-input-group" dir="ltr"><input id="withdrawAmount" class="input ltr-num-input ltr-amount-lg" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" placeholder="50000" oninput="updateWithdrawPreview()" /><span class="ltr-input-suffix" aria-hidden="true">DA</span></div>
       </div>
-      <div class="field">
-        <label for="withdrawNote">ملاحظة (اختياري)</label>
-        <input id="withdrawNote" class="input" type="text" placeholder="مثلاً: لاپوسط، صراف ATM..." />
+
+      <div class="withdraw-quick-chips" aria-label="مبالغ سريعة">
+        <button type="button" class="withdraw-quick-chip" onclick="setWithdrawQuickAmount(5000)">5,000</button>
+        <button type="button" class="withdraw-quick-chip" onclick="setWithdrawQuickAmount(10000)">10,000</button>
+        <button type="button" class="withdraw-quick-chip" onclick="setWithdrawQuickAmount(20000)">20,000</button>
+        <button type="button" class="withdraw-quick-chip" onclick="setWithdrawQuickAmount(50000)">50,000</button>
       </div>
-    </div>
 
-    <div class="alert alert-info" style="font-size:12px;padding:8px 10px;margin-bottom:10px;">
-      🔄 السحب هو <b>تحويل داخلي</b> من حساب CCP إلى الجيب — ما يتحسبش كمصروف وما يأثرش على إحصائيات الصرف.
-    </div>
+      <div class="row">
+        <div class="field">
+          <label for="withdrawDate">التاريخ</label>
+          <input id="withdrawDate" class="input" type="date" onchange="updateWithdrawPreview()" />
+        </div>
+        <div class="field">
+          <label for="withdrawNote">ملاحظة (اختياري)</label>
+          <input id="withdrawNote" class="input" type="text" placeholder="مثلاً: لاپوسط، صراف ATM..." />
+        </div>
+      </div>
 
-    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
-      <button type="button" id="withdrawSubmitBtn" class="btn btn-primary btn-block" onclick="saveWithdrawal()">✅ تأكيد السحب وتحويل للجيب</button>
-      <button type="button" id="withdrawCancelEditBtn" class="btn btn-soft btn-sm btn-block" style="display:none;" onclick="cancelWithdrawalEdit()">إلغاء التعديل</button>
+      <div class="alert alert-info" style="font-size:12px;padding:8px 10px;margin-bottom:10px;">
+        🔄 السحب هو <b>تحويل داخلي</b> من حساب CCP إلى الجيب — ما يتحسبش كمصروف وما يأثرش على إحصائيات الصرف.
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+        <button type="button" id="withdrawSubmitBtn" class="btn btn-primary btn-block" onclick="saveWithdrawal()">✅ تأكيد السحب وتحويل للجيب</button>
+        <button type="button" id="withdrawCancelEditBtn" class="btn btn-soft btn-sm btn-block" style="display:none;" onclick="cancelWithdrawalEdit()">إلغاء التعديل</button>
+      </div>
     </div>
 
     <div class="divider"></div>
@@ -3770,6 +3982,34 @@
         </div>
       </div>
 
+      <!-- CCP Withdrawal Mode (Mutually Exclusive, Local-Only) -->
+      <div class="card" id="budgetCcpModeCard">
+        <div class="card-title" style="gap:8px;">
+          <span>🏧 طريقة سحوبات CCP</span>
+          <button type="button" class="btn btn-xs btn-soft" style="white-space:nowrap;flex-shrink:0;" onclick="openSettingsSheet('sms')">⚙️ إعدادات SMS</button>
+        </div>
+        <div class="muted" style="margin-bottom:10px;font-size:12px;">
+          لا يمكن تفعيل الوضعين معاً لتفادي تسجيل السحب مرتين — سحوباتك السابقة تبقى محفوظة دائماً.
+        </div>
+        <div class="ccp-mode-switcher" role="radiogroup" aria-label="وضع سحب CCP">
+          <button type="button" id="budgetModeBtn-manual" class="ccp-mode-option active" role="radio" aria-checked="true" onclick="switchCcpWithdrawalMode('manual')">
+            <div class="mode-top">
+              <span>✍️ سحب يدوي</span>
+              <span class="mode-dot" aria-hidden="true"></span>
+            </div>
+            <div class="mode-desc">تسجيل يدوي من الرئيسية</div>
+          </button>
+          <button type="button" id="budgetModeBtn-sms" class="ccp-mode-option" role="radio" aria-checked="false" onclick="switchCcpWithdrawalMode('sms')">
+            <div class="mode-top">
+              <span>📮 تلقائي عبر SMS</span>
+              <span class="mode-dot" aria-hidden="true"></span>
+            </div>
+            <div class="mode-desc">تتبع رسائل ALG Poste</div>
+          </button>
+        </div>
+        <div id="budgetCcpModeNote" class="muted" style="font-size:11.5px;"></div>
+      </div>
+
       <!-- Live Cap vs Savings Calculator -->
       <div class="card" id="settingsCalcCard">
         <div class="card-title"><span>🧮 حاسبة نسبة التسقيف مقابل التخبية</span></div>
@@ -3903,6 +4143,22 @@
         <div class="muted" style="margin-bottom:10px;">
           قراءة محلية 100% أوفلاين (Regex فقط بدون AI وبدون إنترنت) لرسائل إيداع وسحب CCP من المرسل <b>ALG Poste</b> فقط — يتم تجاهل رموز OTP والرسائل الإخبارية تلقائياً.
         </div>
+        <div class="ccp-mode-switcher" role="radiogroup" aria-label="طريقة تسجيل سحوبات CCP">
+          <button type="button" id="smsModeBtn-manual" class="ccp-mode-option active" role="radio" aria-checked="true" onclick="switchCcpWithdrawalMode('manual')">
+            <div class="mode-top">
+              <span>✍️ سحب يدوي من CCP</span>
+              <span class="mode-dot" aria-hidden="true"></span>
+            </div>
+            <div class="mode-desc">تسجيل السحوبات يدوياً من الرئيسية — تتبع رسائل SMS متوقف</div>
+          </button>
+          <button type="button" id="smsModeBtn-sms" class="ccp-mode-option" role="radio" aria-checked="false" onclick="switchCcpWithdrawalMode('sms')">
+            <div class="mode-top">
+              <span>📮 تتبع بريد الجزائر (SMS)</span>
+              <span class="mode-dot" aria-hidden="true"></span>
+            </div>
+            <div class="mode-desc">رصد السحوبات تلقائياً — السحب اليدوي يُقفل لمنع التكرار</div>
+          </button>
+        </div>
         <div class="switch-row" style="margin-bottom:8px;">
           <div>
             <div style="font-weight:700;font-size:13.5px;">📲 تتبع رسائل بريد الجزائر تلقائياً</div>
@@ -3917,6 +4173,7 @@
           <div id="algPosteSmsPermStatus" class="alg-sms-perm-pill info">🌐 وضع المتصفح — يمكنك التجربة بالمحاكي أدناه</div>
           <button type="button" id="algPosteSmsPermBtn" class="btn btn-xs btn-soft" style="display:none;" onclick="requestAlgPosteSmsPermissionsFromUI()">🔐 منح إذن الرسائل</button>
         </div>
+        <div id="algPosteSmsFallbackBox" style="display:none;margin-bottom:8px;"></div>
 
         <!-- Built-in Test SMS Parser Simulator -->
         <div class="alg-sms-sim-box">
@@ -5397,6 +5654,7 @@ function createFreshState() {
       algPosteSms: {
         enabled: false // Local only — NEVER sent in kitchen_sync
       },
+      ccpWithdrawalMode: 'manual', // 'manual' | 'sms' — Local only, NEVER sent in kitchen_sync
       stockVisibleCategories: ['supermarket', 'produce', 'meat'],
       stockVisibleCategoriesUpdatedAt: 0,
       categoriesUpdatedAt: 0,
@@ -6430,8 +6688,10 @@ function migrateStateObject(parsed) {
         backupReminder: typeof parsedNotifs.backupReminder === 'boolean' ? parsedNotifs.backupReminder : true
       },
       algPosteSms: {
+        ...parsedAlgSms,
         enabled: !!parsedAlgSms.enabled
       },
+      ccpWithdrawalMode: parsedAlgSms.enabled ? 'sms' : 'manual',
       stockVisibleCategories: migratedStockVisibleCategories,
       stockVisibleCategoriesUpdatedAt: Number(parsedSettings.stockVisibleCategoriesUpdatedAt) || 0,
       categoriesUpdatedAt: Number(parsedSettings.categoriesUpdatedAt) || 0,
@@ -6572,6 +6832,8 @@ function loadState() {
       !Array.isArray(parsed.withdrawals) ||
       typeof parsed.ccpBalance !== 'number' ||
       typeof parsed.cashBalance !== 'number' ||
+      !parsed.settings ||
+      (parsed.settings.ccpWithdrawalMode !== 'manual' && parsed.settings.ccpWithdrawalMode !== 'sms') ||
       (Array.isArray(parsed.transactions) && parsed.transactions.some(t => t && typeof t === 'object' && !t.source));
     if (needsInPlacePersist) {
       try {
@@ -7483,6 +7745,7 @@ function renderHome() {
   if (wdCountEl) {
     wdCountEl.textContent = `(${bal.withdrawalsCount})`;
   }
+  if (typeof syncHomeCcpWithdrawUI === 'function') syncHomeCcpWithdrawUI();
 
   const coBarEl = document.getElementById('homeCarryoverBar');
   const coTotalEl = document.getElementById('homeCarryoverTotal');
@@ -7641,6 +7904,8 @@ function openWithdrawModal(scrollToHistory = false) {
 
   updateWithdrawPreview();
   renderWithdrawHistory();
+  const isLocked = typeof isCcpManualWithdrawBlocked === 'function' && isCcpManualWithdrawBlocked();
+  syncWithdrawModalLockUI();
   const modal = document.getElementById('withdrawModal');
   if (modal) modal.classList.add('open');
 
@@ -7649,12 +7914,15 @@ function openWithdrawModal(scrollToHistory = false) {
       const hist = document.getElementById('withdrawHistorySection');
       if (hist) hist.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 80);
+  } else if (isLocked) {
+    showToast('🔒 سحوبات CCP تتم تلقائياً عبر SMS — بدّل الوضع من الإعدادات لإضافة سحب يدوي');
   } else if (amtEl) {
     setTimeout(() => amtEl.focus(), 80);
   }
 }
 
 function setWithdrawQuickAmount(amt) {
+  if (!editingWithdrawalId && typeof isCcpManualWithdrawBlocked === 'function' && isCcpManualWithdrawBlocked()) return;
   const amtEl = document.getElementById('withdrawAmount');
   if (amtEl) {
     amtEl.value = String(amt);
@@ -7758,6 +8026,7 @@ function editWithdrawal(id) {
 
   updateWithdrawPreview();
   renderWithdrawHistory();
+  syncWithdrawModalLockUI();
   const modal = document.getElementById('withdrawModal');
   if (modal && !modal.classList.contains('open')) modal.classList.add('open');
   const sheet = document.getElementById('withdrawModalSheet');
@@ -7780,9 +8049,15 @@ function cancelWithdrawalEdit() {
   if (dateEl) dateEl.value = activeCycle.isCurrent ? getTodayStr() : activeCycle.startStr;
   if (noteEl) noteEl.value = '';
   updateWithdrawPreview();
+  syncWithdrawModalLockUI();
 }
 
 function saveWithdrawal() {
+  if (!editingWithdrawalId && typeof isCcpManualWithdrawBlocked === 'function' && isCcpManualWithdrawBlocked()) {
+    syncWithdrawModalLockUI();
+    showToast('🔒 السحب اليدوي من CCP مقفل لأن تتبع رسائل بريد الجزائر (SMS) مفعّل — بدّل الوضع من الإعدادات', 'err');
+    return;
+  }
   const amt = Math.round(Number(document.getElementById('withdrawAmount')?.value) || 0);
   if (!amt || amt <= 0) return showToast('دخل مبلغ سحب صحيح أولاً', 'err');
   const date = normalizeYMD(document.getElementById('withdrawDate')?.value) || getTodayStr();
@@ -7871,14 +8146,20 @@ function renderExpenses() {
       );
     }
     const totalWd = wList.reduce((acc, w) => acc + Number(w.amount || 0), 0);
+    const smsSt = typeof getCcpWithdrawalModeStatus === 'function' ? getCcpWithdrawalModeStatus() : { manualLocked: false };
+    const newWdBtnHtml = smsSt.manualLocked
+      ? `<button type="button" class="btn btn-soft btn-xs ccp-locked-btn" disabled aria-disabled="true" title="سحوبات CCP تُدار تلقائياً عبر تتبع رسائل بريد الجزائر (SMS). بدّل الوضع من الإعدادات لإضافة سحب يدوي.">🔒 تلقائي عبر SMS</button>`
+      : `<button type="button" class="btn btn-primary btn-xs" onclick="openWithdrawModal(false)">➕ سحب جديد</button>`;
+    const smsNoticeHtml = smsSt.manualLocked ? renderCcpAutoNoticeHTML('expenses', smsSt) : '';
     const headerHtml = `<div class="card" style="padding:10px 12px;margin-bottom:10px;">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
         <div>
           <div style="font-weight:900;font-size:13.5px;color:#0369a1;">🏧 سحوبات الكاش (CCP ← الجيب)</div>
           <div class="muted" style="font-size:11.5px;">تحويلات داخلية فقط — لا تُحسب ضمن المصاريف</div>
         </div>
-        <button type="button" class="btn btn-primary btn-xs" onclick="openWithdrawModal(false)">➕ سحب جديد</button>
+        ${newWdBtnHtml}
       </div>
+      ${smsNoticeHtml}
       ${wList.length ? `<div style="margin-top:6px;font-size:12.5px;font-weight:800;color:#0f172a;">المجموع المسحوب: ${fmt(totalWd)}</div>` : ''}
     </div>`;
     if (!wList.length) {
@@ -8699,6 +8980,24 @@ function updateTxSourceUI() {
       hintEl.textContent = selectedTxSource === 'cash'
         ? 'المصاريف اليومية تُخصم من الجيب تلقائياً، والفواتير من CCP'
         : '📮 سيتم خصم هذا المصروف من حساب CCP';
+    }
+  }
+  const ccpSmsNoteEl = document.getElementById('txCcpSmsNote');
+  if (ccpSmsNoteEl) {
+    const showCcpSmsNote = !activeAlgPostePendingTxId &&
+      !isPiggyWithdraw &&
+      selectedTxSource === 'ccp' &&
+      typeof getCcpWithdrawalModeStatus === 'function' &&
+      getCcpWithdrawalModeStatus().manualLocked;
+    if (showCcpSmsNote) {
+      const st = getCcpWithdrawalModeStatus();
+      ccpSmsNoteEl.style.display = 'flex';
+      ccpSmsNoteEl.classList.toggle('warn', st.isPausedNoPerm || st.isReaderUnavailable || st.needsNotifPerm);
+      ccpSmsNoteEl.innerHTML = renderCcpAutoNoticeHTML('tx', st).replace(/^<div class="ccp-sms-inline-note(?:\s+warn)?">([\s\S]*)<\/div>$/, '$1');
+    } else {
+      ccpSmsNoteEl.style.display = 'none';
+      ccpSmsNoteEl.classList.remove('warn');
+      ccpSmsNoteEl.innerHTML = '';
     }
   }
 }
@@ -18079,7 +18378,11 @@ function openBasketCheckModal() {
     verdictHtml = `<div class="alert alert-ok" style="margin:0 0 10px;">✅ <b>راك في الأمان:</b> بعد هاد القفّة يبقالك <b>${fmt(data.afterBasket)}</b> لباقي ${b.currentCycle.remainingDays} يوم من الشهر.</div>`;
   }
   if (b.totalIncome > 0 && !data.isOverBudget && data.estimatedTotal > b.cashBalance && b.ccpBalance > 0) {
-    verdictHtml += `<div class="alert alert-info" style="margin:0 0 10px;">🏧 <b>ملاحظة الكاش:</b> في الجيب حالياً <b>${fmt(b.cashBalance)}</b> فقط بينما في حساب CCP <b>${fmt(b.ccpBalance)}</b> — تقدر تسحب كاش قبل ما تخرج.</div>`;
+    const smsSt = typeof getCcpWithdrawalModeStatus === 'function' ? getCcpWithdrawalModeStatus() : { manualLocked: false };
+    const extraNote = smsSt.manualLocked
+      ? ` — أي سحب من CCP سيُسجَّل تلقائياً عبر تتبع رسائل بريد الجزائر (SMS). <button type="button" class="ccp-inline-link" onclick="openSettingsFromCcpLock('basketCheckModal')">⚙️ الإعدادات</button>`
+      : ' — تقدر تسحب كاش قبل ما تخرج.';
+    verdictHtml += `<div class="alert alert-info" style="margin:0 0 10px;">🏧 <b>ملاحظة الكاش:</b> في الجيب حالياً <b>${fmt(b.cashBalance)}</b> فقط بينما في حساب CCP <b>${fmt(b.ccpBalance)}</b>${extraNote}</div>`;
   }
 
   const guardBoxHtml = (b.totalIncome > 0 && (g.monthlySavingsGoal > 0 || g.fixedBillsReserve > 0))
@@ -21214,15 +21517,19 @@ function saveAllSettings() {
     backupReminder: document.getElementById('setNotifBackup') ? document.getElementById('setNotifBackup').checked : true
   };
   const algSmsEl = document.getElementById('setAlgPosteSmsEnabled');
-  if (algSmsEl) {
-    state.settings.algPosteSms = {
-      enabled: !!algSmsEl.checked
-    };
-    if (hasNativeAlgPosteSmsBridge()) {
-      try {
-        window.MasroufiNative.setAlgPosteSmsEnabled(!!algSmsEl.checked);
-      } catch (e) {}
-    }
+  const currentSmsStatus = typeof getCcpWithdrawalModeStatus === 'function'
+    ? getCcpWithdrawalModeStatus()
+    : { smsEnabled: !!(state.settings.algPosteSms && state.settings.algPosteSms.enabled) };
+  const resolvedSmsEnabled = algSmsEl ? !!algSmsEl.checked : !!currentSmsStatus.smsEnabled;
+  state.settings.algPosteSms = {
+    ...(state.settings.algPosteSms || {}),
+    enabled: resolvedSmsEnabled
+  };
+  state.settings.ccpWithdrawalMode = resolvedSmsEnabled ? 'sms' : 'manual';
+  if (hasNativeAlgPosteSmsBridge()) {
+    try {
+      window.MasroufiNative.setAlgPosteSmsEnabled(resolvedSmsEnabled);
+    } catch (e) {}
   }
 
   document.querySelectorAll('.cap-input').forEach(inp => {
@@ -23066,6 +23373,11 @@ function applyBackupJsonString(rawText, source = 'file') {
       activeShopTab = 'stock';
     }
     applyAppMode();
+    if (hasNativeAlgPosteSmsBridge()) {
+      try {
+        window.MasroufiNative.setAlgPosteSmsEnabled(!!(state.settings.algPosteSms && state.settings.algPosteSms.enabled));
+      } catch (e) {}
+    }
     populateMonths();
     renderAll();
     initPushNotifications();
@@ -23141,6 +23453,9 @@ async function resetAllData() {
   try { localStorage.removeItem(BACKUP_REMINDER_AT_KEY); } catch (e) {}
   try { localStorage.removeItem(ALG_POSTE_AUTO_SALARY_BANNER_KEY); } catch (e) {}
   try { localStorage.removeItem(ALG_POSTE_RECONCILE_STORAGE_KEY); } catch (e) {}
+  if (hasNativeAlgPosteSmsBridge()) {
+    try { window.MasroufiNative.setAlgPosteSmsEnabled(false); } catch (e) {}
+  }
   await clearAllPdfAttachments();
   saveState();
   activeTab = 'home';
@@ -23489,29 +23804,257 @@ function getAlgPosteNativeConfigSafe() {
   }
 }
 
-function renderAlgPosteSmsSettingsUI() {
+function getCcpWithdrawalModeStatus() {
+  const cfg = getAlgPosteNativeConfigSafe();
+  const smsEnabled = cfg.isAndroid
+    ? !!cfg.enabled
+    : !!(state && state.settings && state.settings.algPosteSms && state.settings.algPosteSms.enabled);
+  const mode = smsEnabled ? 'sms' : 'manual';
+  const isPausedNoPerm = smsEnabled && cfg.isAndroid && !cfg.hasSmsPermission;
+  const isReaderUnavailable = smsEnabled && !cfg.isAndroid;
+  const needsNotifPerm = smsEnabled && cfg.isAndroid && cfg.hasSmsPermission && !cfg.hasNotificationPermission;
+  const isSmsHealthy = smsEnabled && cfg.isAndroid && cfg.hasSmsPermission;
+  return {
+    isAndroid: cfg.isAndroid,
+    smsEnabled,
+    mode,
+    manualLocked: smsEnabled,
+    hasSmsPermission: cfg.hasSmsPermission,
+    hasNotificationPermission: cfg.hasNotificationPermission,
+    isPausedNoPerm,
+    isReaderUnavailable,
+    needsNotifPerm,
+    isSmsHealthy
+  };
+}
+
+function isCcpManualWithdrawBlocked() {
+  return getCcpWithdrawalModeStatus().manualLocked;
+}
+
+function setCcpWithdrawalStateLocal(targetMode) {
+  const mode = targetMode === 'sms' ? 'sms' : 'manual';
+  if (!state || !state.settings) return;
+  state.settings.algPosteSms = {
+    ...(state.settings.algPosteSms || {}),
+    enabled: mode === 'sms'
+  };
+  state.settings.ccpWithdrawalMode = mode;
+}
+
+function openSettingsFromCcpLock(modalToClose = '') {
+  if (modalToClose && typeof closeModal === 'function') {
+    closeModal(modalToClose);
+  }
+  openSettingsCategoryDirect('sms');
+}
+
+function renderCcpAutoNoticeHTML(context = 'home', status = null) {
+  const st = status || getCcpWithdrawalModeStatus();
+  if (!st.smsEnabled) return '';
+
+  const isHero = context === 'home';
+  const isWithdrawEditing = context === 'withdraw' && !!editingWithdrawalId;
+  const linkCls = isHero ? 'hero-ccp-notice-link' : 'ccp-inline-link';
+  const actionsWrapCls = isHero ? 'hero-ccp-notice-actions' : 'ccp-inline-actions';
+  const modalToClose = context === 'withdraw' ? 'withdrawModal' : (context === 'tx' ? 'txModal' : '');
+  const openWithdrawAfter = context !== 'withdraw' && context !== 'settings_fallback' && context !== 'tx';
+
+  const settingsBtn = context === 'settings_fallback'
+    ? ''
+    : `<button type="button" class="${linkCls}" onclick="openSettingsFromCcpLock('${modalToClose}')">⚙️ الإعدادات</button>`;
+  const fallbackSwitchBtn = `<button type="button" class="${linkCls} primary" onclick="switchCcpWithdrawalMode('manual', { openWithdrawAfter: ${openWithdrawAfter ? 'true' : 'false'}, stayInWithdrawModal: ${context === 'withdraw' ? 'true' : 'false'} })">✍️ ${openWithdrawAfter ? 'التبديل لليدوي وتسجيل سحب' : 'التبديل للسحب اليدوي'}</button>`;
+  const permBtn = `<button type="button" class="${linkCls}" onclick="requestAlgPosteSmsPermissionsFromUI()">🔐 منح الإذن</button>`;
+
+  if (isWithdrawEditing) {
+    return `<div class="ccp-sms-inline-note">
+      <div>✏️ أنت تعدّل عملية سحب سابقة — إنشاء سحب يدوي جديد مقفل حالياً لأن تتبع رسائل بريد الجزائر (SMS) مفعّل.</div>
+      <div class="${actionsWrapCls}">${settingsBtn}</div>
+    </div>`;
+  }
+
+  if (st.isPausedNoPerm) {
+    const body = `⚠️ <b>تتبع رسائل SMS متوقف مؤقتاً:</b> إذن قراءة الرسائل غير ممنوح على هذا الجهاز، لذلك لن تُسجَّل سحوبات CCP تلقائياً. يمكنك منح الإذن الآن أو التبديل للسحب اليدوي حتى لا تتوقف عن تسجيل تحويلات الكاش.`;
+    if (isHero) {
+      return `<div>${body}</div><div class="${actionsWrapCls}">${permBtn}${fallbackSwitchBtn}${settingsBtn}</div>`;
+    }
+    return `<div class="ccp-sms-inline-note warn"><div>${body}</div><div class="${actionsWrapCls}">${permBtn}${fallbackSwitchBtn}${settingsBtn}</div></div>`;
+  }
+
+  if (st.isReaderUnavailable) {
+    const body = `ℹ️ <b>قارئ SMS غير متاح في المتصفح:</b> التتبع التلقائي يعمل داخل تطبيق أندرويد (APK) فقط (المحاكي في الإعدادات يعمل هنا). لتسجيل سحوبات الكاش يدوياً، بدّل إلى الوضع اليدوي.`;
+    if (isHero) {
+      return `<div>${body}</div><div class="${actionsWrapCls}">${fallbackSwitchBtn}${settingsBtn}</div>`;
+    }
+    return `<div class="ccp-sms-inline-note warn"><div>${body}</div><div class="${actionsWrapCls}">${fallbackSwitchBtn}${settingsBtn}</div></div>`;
+  }
+
+  if (context === 'settings_fallback') {
+    if (st.needsNotifPerm) {
+      return `<div class="ccp-sms-inline-note warn">
+        <div>⚠️ إذن SMS مفعّل لكن إذن الإشعارات معطّل — ستصل العمليات إلى الشريط المعلّق داخل التطبيق فقط.</div>
+        <div class="${actionsWrapCls}"><button type="button" class="ccp-inline-link" onclick="requestAlgPosteSmsPermissionsFromUI()">🔔 تفعيل الإشعارات</button></div>
+      </div>`;
+    }
+    return '';
+  }
+
+  if (st.needsNotifPerm) {
+    const body = `📮 السحب اليدوي مقفل لأن <b>تتبع بريد الجزائر (SMS)</b> مفعّل. (الإشعارات معطّلة حالياً — ستظهر السحوبات داخل الرئيسية).`;
+    if (isHero) {
+      return `<div>${body}</div><div class="${actionsWrapCls}"><button type="button" class="${linkCls}" onclick="requestAlgPosteSmsPermissionsFromUI()">🔔 الإشعارات</button>${settingsBtn}</div>`;
+    }
+    return `<div class="ccp-sms-inline-note warn"><div>${body}</div><div class="${actionsWrapCls}"><button type="button" class="${linkCls}" onclick="requestAlgPosteSmsPermissionsFromUI()">🔔 الإشعارات</button>${settingsBtn}</div></div>`;
+  }
+
+  const healthyBody = context === 'tx'
+    ? `📮 تتبع بريد الجزائر (SMS) مفعّل: سحوبات CCP للجيب تُسجَّل تلقائياً لتفادي التكرار — سجّل هنا المصاريف أو التحويلات المباشرة فقط.`
+    : `📮 سحوبات CCP تُدار تلقائياً عبر تتبع رسائل بريد الجزائر (SMS) لتفادي التكرار. سحوباتك السابقة تبقى ظاهرة في السجل.`;
+  if (isHero) {
+    return `<div>${healthyBody}</div><div class="${actionsWrapCls}">${settingsBtn}</div>`;
+  }
+  return `<div class="ccp-sms-inline-note"><div>${healthyBody}</div><div class="${actionsWrapCls}">${settingsBtn}</div></div>`;
+}
+
+function syncCcpModeSwitcherCards(prefix, status) {
+  const manualBtn = document.getElementById(`${prefix}ModeBtn-manual`);
+  const smsBtn = document.getElementById(`${prefix}ModeBtn-sms`);
+  const isSms = status.mode === 'sms';
+  const hasWarn = isSms && (status.isPausedNoPerm || status.isReaderUnavailable || status.needsNotifPerm);
+
+  if (manualBtn) {
+    manualBtn.classList.toggle('active', !isSms);
+    manualBtn.classList.remove('sms-active', 'sms-warn');
+    manualBtn.setAttribute('aria-checked', !isSms ? 'true' : 'false');
+  }
+  if (smsBtn) {
+    smsBtn.classList.toggle('active', isSms);
+    smsBtn.classList.toggle('sms-active', isSms && !hasWarn);
+    smsBtn.classList.toggle('sms-warn', hasWarn);
+    smsBtn.setAttribute('aria-checked', isSms ? 'true' : 'false');
+  }
+}
+
+function syncHomeCcpWithdrawUI(status = null) {
+  const st = status || getCcpWithdrawalModeStatus();
+  const btn = document.getElementById('homeWithdrawBtn');
+  const noticeEl = document.getElementById('homeCcpAutoNotice');
+  if (btn) {
+    btn.disabled = st.manualLocked;
+    btn.setAttribute('aria-disabled', st.manualLocked ? 'true' : 'false');
+    btn.classList.toggle('is-locked', st.manualLocked);
+    if (st.manualLocked) {
+      btn.textContent = st.isPausedNoPerm || st.isReaderUnavailable
+        ? '🔒 سحب CCP (SMS متوقف)'
+        : '🔒 سحب CCP (تلقائي SMS)';
+      btn.title = 'سحوبات CCP تُدار عبر تتبع رسائل بريد الجزائر (SMS). بدّل الوضع من الإعدادات لتسجيل سحب يدوي.';
+    } else {
+      btn.textContent = '🏧 سحب من CCP';
+      btn.title = '';
+    }
+  }
+  if (noticeEl) {
+    if (st.manualLocked) {
+      noticeEl.style.display = 'flex';
+      noticeEl.classList.toggle('warn', st.isPausedNoPerm || st.isReaderUnavailable || st.needsNotifPerm);
+      noticeEl.innerHTML = renderCcpAutoNoticeHTML('home', st);
+    } else {
+      noticeEl.style.display = 'none';
+      noticeEl.classList.remove('warn');
+      noticeEl.innerHTML = '';
+    }
+  }
+}
+
+function syncWithdrawModalLockUI(status = null) {
+  const st = status || getCcpWithdrawalModeStatus();
+  const locked = st.manualLocked && !editingWithdrawalId;
+  const bannerEl = document.getElementById('withdrawAutoLockBanner');
+  const fieldsEl = document.getElementById('withdrawFormFields');
+  const amtEl = document.getElementById('withdrawAmount');
+  const dateEl = document.getElementById('withdrawDate');
+  const noteEl = document.getElementById('withdrawNote');
+  const submitBtn = document.getElementById('withdrawSubmitBtn');
+
+  if (bannerEl) {
+    if (st.manualLocked) {
+      bannerEl.style.display = 'block';
+      bannerEl.innerHTML = renderCcpAutoNoticeHTML('withdraw', st);
+    } else {
+      bannerEl.style.display = 'none';
+      bannerEl.innerHTML = '';
+    }
+  }
+  if (fieldsEl) fieldsEl.classList.toggle('is-locked', locked);
+  if (amtEl) amtEl.disabled = locked;
+  if (dateEl) dateEl.disabled = locked;
+  if (noteEl) noteEl.disabled = locked;
+  document.querySelectorAll('#withdrawModal .withdraw-quick-chip').forEach(chip => {
+    chip.disabled = locked;
+  });
+  if (submitBtn) {
+    submitBtn.disabled = locked;
+    submitBtn.classList.toggle('ccp-locked-btn', locked);
+    if (locked) {
+      submitBtn.textContent = '🔒 معطّل أثناء تتبع رسائل SMS';
+      submitBtn.title = 'بدّل الوضع إلى «سحب يدوي» من الإعدادات لإضافة سحب جديد';
+    } else if (editingWithdrawalId) {
+      submitBtn.textContent = '💾 حفظ تعديل السحب';
+      submitBtn.title = '';
+    } else {
+      submitBtn.textContent = '✅ تأكيد السحب وتحويل للجيب';
+      submitBtn.title = '';
+    }
+  }
+}
+
+function syncCcpWithdrawalModeUI() {
+  const st = getCcpWithdrawalModeStatus();
+  syncHomeCcpWithdrawUI(st);
+  syncWithdrawModalLockUI(st);
+  renderAlgPosteSmsSettingsUI(st);
+  if (typeof updateTxSourceUI === 'function') updateTxSourceUI();
+  if (typeof updateSettingsListMeta === 'function') updateSettingsListMeta();
+}
+
+function renderAlgPosteSmsSettingsUI(precomputedStatus = null) {
   const toggleEl = document.getElementById('setAlgPosteSmsEnabled');
   const statusEl = document.getElementById('algPosteSmsPermStatus');
   const permBtn = document.getElementById('algPosteSmsPermBtn');
-  if (!toggleEl && !statusEl) return;
+  const fallbackEl = document.getElementById('algPosteSmsFallbackBox');
+  const budgetNoteEl = document.getElementById('budgetCcpModeNote');
 
-  const cfg = getAlgPosteNativeConfigSafe();
-  const isEnabled = cfg.isAndroid
-    ? cfg.enabled
-    : !!(state && state.settings && state.settings.algPosteSms && state.settings.algPosteSms.enabled);
+  const st = precomputedStatus || getCcpWithdrawalModeStatus();
+  const isEnabled = st.smsEnabled;
 
+  syncCcpModeSwitcherCards('sms', st);
+  syncCcpModeSwitcherCards('budget', st);
   if (toggleEl) toggleEl.checked = isEnabled;
+
+  if (budgetNoteEl) {
+    if (st.smsEnabled) {
+      if (st.isPausedNoPerm) {
+        budgetNoteEl.innerHTML = '⚠️ تتبع SMS مفعّل لكن إذن الرسائل متوقف — <button type="button" class="ccp-inline-link" onclick="openSettingsSheet(\'sms\')">إدارة الأذونات</button>';
+      } else if (st.isReaderUnavailable) {
+        budgetNoteEl.textContent = 'ℹ️ قارئ SMS غير متاح في المتصفح (يعمل في تطبيق أندرويد APK) — السحب اليدوي مقفل حالياً.';
+      } else {
+        budgetNoteEl.textContent = '📮 النشط الآن: تتبع بريد الجزائر (SMS) — السحب اليدوي من CCP مقفل لمنع التكرار.';
+      }
+    } else {
+      budgetNoteEl.textContent = '✍️ النشط الآن: السحب اليدوي من CCP — تتبع رسائل SMS متوقف.';
+    }
+  }
 
   if (statusEl) {
     statusEl.classList.remove('ok', 'warn', 'info');
-    if (cfg.isAndroid) {
-      if (cfg.hasSmsPermission && cfg.hasNotificationPermission) {
+    if (st.isAndroid) {
+      if (st.hasSmsPermission && st.hasNotificationPermission) {
         statusEl.classList.add('ok');
         statusEl.textContent = isEnabled
           ? '✅ إذن الرسائل والإشعارات مفعّل — المستمع جاهز'
-          : '✅ الأذونات ممنوحة (فعّل الزر أعلاه لبدء التتبع)';
+          : '✅ الأذونات ممنوحة (اختر «تتبع بريد الجزائر» أعلاه لبدء التتبع)';
         if (permBtn) permBtn.style.display = 'none';
-      } else if (!cfg.hasSmsPermission) {
+      } else if (!st.hasSmsPermission) {
         statusEl.classList.add('warn');
         statusEl.textContent = '⚠️ يحتاج إذن استقبال رسائل SMS على أندرويد';
         if (permBtn) permBtn.style.display = 'inline-flex';
@@ -23526,15 +24069,25 @@ function renderAlgPosteSmsSettingsUI() {
       if (permBtn) permBtn.style.display = 'none';
     }
   }
+
+  if (fallbackEl) {
+    const html = renderCcpAutoNoticeHTML('settings_fallback', st);
+    if (html) {
+      fallbackEl.style.display = 'block';
+      fallbackEl.innerHTML = html;
+    } else {
+      fallbackEl.style.display = 'none';
+      fallbackEl.innerHTML = '';
+    }
+  }
+
   if (typeof updateSettingsListMeta === 'function') updateSettingsListMeta();
 }
 
-function onAlgPosteSmsToggleChange() {
-  if (isKitchenMode()) return;
-  const toggleEl = document.getElementById('setAlgPosteSmsEnabled');
-  const wantEnabled = !!(toggleEl && toggleEl.checked);
-  const prev = state.settings.algPosteSms || {};
-  state.settings.algPosteSms = { ...prev, enabled: wantEnabled };
+function applyCcpWithdrawalMode(targetMode, options = {}) {
+  const mode = targetMode === 'sms' ? 'sms' : 'manual';
+  const wantEnabled = mode === 'sms';
+  setCcpWithdrawalStateLocal(mode);
 
   if (hasNativeAlgPosteSmsBridge()) {
     try {
@@ -23543,21 +24096,76 @@ function onAlgPosteSmsToggleChange() {
         algPostePermissionRequestPendingToggle = true;
         window.MasroufiNative.setAlgPosteSmsEnabled(true);
         saveState();
+        syncCcpWithdrawalModeUI();
+        if (typeof renderAll === 'function') renderAll();
         window.MasroufiNative.requestAlgPosteSmsPermissions();
         return;
       }
       window.MasroufiNative.setAlgPosteSmsEnabled(wantEnabled);
-    } catch (e) {}
+    } catch (e) {
+      if (wantEnabled) {
+        setCcpWithdrawalStateLocal('manual');
+        saveState();
+        syncCcpWithdrawalModeUI();
+        showToast('⚠️ تعذر تشغيل قارئ رسائل SMS على هذا الجهاز — تم الإبقاء على السحب اليدوي', 'err');
+        return;
+      }
+    }
   }
 
   saveState();
-  renderAlgPosteSmsSettingsUI();
+  syncCcpWithdrawalModeUI();
+  if (typeof renderAll === 'function') renderAll();
+
   showToast(
     wantEnabled
-      ? '✅ تم تفعيل تتبع رسائل بريد الجزائر (ALG Poste) محلياً'
-      : '⏸️ تم إيقاف تتبع رسائل بريد الجزائر',
-    wantEnabled ? 'ok' : ''
+      ? '✅ تم تفعيل تتبع رسائل بريد الجزائر وإيقاف السحب اليدوي من CCP'
+      : '✍️ تم تفعيل السحب اليدوي من CCP وإيقاف تتبع رسائل بريد الجزائر',
+    'ok'
   );
+
+  if (options && options.stayInWithdrawModal && mode === 'manual') {
+    const amtEl = document.getElementById('withdrawAmount');
+    if (amtEl && !amtEl.disabled) setTimeout(() => amtEl.focus(), 80);
+  } else if (options && options.openWithdrawAfter && mode === 'manual') {
+    if (activeSettingsSheetKey && typeof closeSettingsSheet === 'function') closeSettingsSheet();
+    setTimeout(() => openWithdrawModal(false), 60);
+  }
+}
+
+function switchCcpWithdrawalMode(targetMode, options = {}) {
+  if (isKitchenMode()) return false;
+  const nextMode = targetMode === 'sms' ? 'sms' : 'manual';
+  const current = getCcpWithdrawalModeStatus();
+  const toggleEl = document.getElementById('setAlgPosteSmsEnabled');
+
+  if (current.mode === nextMode) {
+    if (toggleEl) toggleEl.checked = nextMode === 'sms';
+    syncCcpModeSwitcherCards('sms', current);
+    syncCcpModeSwitcherCards('budget', current);
+    return true;
+  }
+
+  const msg = nextMode === 'sms'
+    ? 'تفعيل «تتبع بريد الجزائر (SMS)» سيوقف خيار «السحب اليدوي من CCP» تلقائياً لمنع تكرار السحوبات.\n\n• سحوباتك السابقة تبقى محفوظة وظاهرة في السجل.\n• يمكنك الرجوع للسحب اليدوي من الإعدادات في أي وقت.\n\nهل تريد المتابعة؟'
+    : 'التبديل إلى «السحب اليدوي من CCP» سيوقف «تتبع بريد الجزائر (SMS)» تلقائياً.\n\n• لن تُلتقط رسائل بريد الجزائر الجديدة تلقائياً حتى تعيد التفعيل.\n• سحوباتك السابقة تبقى محفوظة كما هي.\n\nهل تريد المتابعة؟';
+
+  if (!confirm(msg)) {
+    if (toggleEl) toggleEl.checked = current.smsEnabled;
+    syncCcpModeSwitcherCards('sms', current);
+    syncCcpModeSwitcherCards('budget', current);
+    return false;
+  }
+
+  applyCcpWithdrawalMode(nextMode, options);
+  return true;
+}
+
+function onAlgPosteSmsToggleChange() {
+  if (isKitchenMode()) return;
+  const toggleEl = document.getElementById('setAlgPosteSmsEnabled');
+  const wantEnabled = !!(toggleEl && toggleEl.checked);
+  switchCcpWithdrawalMode(wantEnabled ? 'sms' : 'manual');
 }
 
 function requestAlgPosteSmsPermissionsFromUI() {
@@ -23582,28 +24190,30 @@ window.__onMasroufiSmsPermissionsResult = function (jsonStr) {
 
   if (algPostePermissionRequestPendingToggle) {
     algPostePermissionRequestPendingToggle = false;
-    const prev = state.settings.algPosteSms || {};
     if (!cfg.hasSmsPermission) {
-      state.settings.algPosteSms = { ...prev, enabled: false };
+      setCcpWithdrawalStateLocal('manual');
       try {
         window.MasroufiNative.setAlgPosteSmsEnabled(false);
       } catch (e) {}
       saveState();
-      renderAlgPosteSmsSettingsUI();
-      showToast('⚠️ لم يتم منح إذن قراءة الرسائل (SMS) — يرجى تفعيله من إعدادات الهاتف', 'err');
+      syncCcpWithdrawalModeUI();
+      if (typeof renderAll === 'function') renderAll();
+      showToast('⚠️ لم يتم منح إذن قراءة الرسائل (SMS) — تم إبقاء السحب اليدوي مفعّلاً حتى لا تتوقف', 'err');
       return;
     }
-    state.settings.algPosteSms = { ...prev, enabled: true };
+    setCcpWithdrawalStateLocal('sms');
     try {
       window.MasroufiNative.setAlgPosteSmsEnabled(true);
     } catch (e) {}
     saveState();
-    renderAlgPosteSmsSettingsUI();
-    showToast('✅ تم منح الإذن وتفعيل تتبع رسائل ALG Poste!', 'ok');
+    syncCcpWithdrawalModeUI();
+    if (typeof renderAll === 'function') renderAll();
+    showToast('✅ تم منح الإذن وتفعيل تتبع رسائل ALG Poste (السحب اليدوي مقفل)!', 'ok');
     return;
   }
 
-  renderAlgPosteSmsSettingsUI();
+  syncCcpWithdrawalModeUI();
+  if (typeof renderAll === 'function') renderAll();
   if (cfg.hasSmsPermission) {
     showToast('✅ تم منح إذن رسائل بريد الجزائر بنجاح!', 'ok');
   } else {
@@ -24186,6 +24796,7 @@ function syncAlgPosteSmsFromNative() {
   if (!hasNativeAlgPosteSmsBridge() || typeof window.MasroufiNative.getAlgPosteSmsSyncBundle !== 'function') {
     renderAlgPostePendingBanner();
     renderCcpReconciliationBanner();
+    syncCcpWithdrawalModeUI();
     return;
   }
 
@@ -24197,9 +24808,16 @@ function syncAlgPosteSmsFromNative() {
   }
   if (!bundle || typeof bundle !== 'object') return;
 
-  // Keep enabled flag synced
+  // Keep enabled flag and mutually exclusive withdrawal mode strictly synced
   if (typeof bundle.enabled === 'boolean') {
-    state.settings.algPosteSms = { enabled: bundle.enabled };
+    const prevEnabled = !!(state.settings && state.settings.algPosteSms && state.settings.algPosteSms.enabled);
+    const prevMode = state.settings && state.settings.ccpWithdrawalMode;
+    const nextMode = bundle.enabled ? 'sms' : 'manual';
+    state.settings.algPosteSms = { ...(state.settings.algPosteSms || {}), enabled: bundle.enabled };
+    state.settings.ccpWithdrawalMode = nextMode;
+    if (prevEnabled !== bundle.enabled || prevMode !== nextMode) {
+      saveState();
+    }
   }
 
   // 1. Apply background actions executed from Android notification buttons while app was closed/backgrounded
@@ -24251,7 +24869,7 @@ function syncAlgPosteSmsFromNative() {
 
   renderAlgPostePendingBanner();
   renderCcpReconciliationBanner();
-  renderAlgPosteSmsSettingsUI();
+  syncCcpWithdrawalModeUI();
 
   // 3. Handle notification action tap deep-links (OPEN_EXPENSE / OPEN_CREDIT / OPEN_PENDING)
   const openIntent = bundle.openIntent && typeof bundle.openIntent === 'object' ? bundle.openIntent : null;
@@ -24446,10 +25064,29 @@ function updateSettingsListMeta() {
   const kUnitsSub = document.getElementById('settingsSub-kunits');
   if (kUnitsSub) kUnitsSub.textContent = `${getRegisteredUnits().length} وحدة قياس متاحة`;
 
-  // BaridiMob / ALG Poste SMS status
-  const smsCfg = typeof getAlgPosteNativeConfigSafe === 'function' ? getAlgPosteNativeConfigSafe() : { isAndroid: false, enabled: false };
-  const smsOn = smsCfg.isAndroid ? !!smsCfg.enabled : !!(s.algPosteSms && s.algPosteSms.enabled);
-  setStatusPill('settingsStatus-sms', smsOn ? 'مفعّل' : 'معطّل', smsOn ? 'on' : 'off');
+  // BaridiMob / ALG Poste SMS status (mutually exclusive with manual CCP withdrawal)
+  const smsStatus = typeof getCcpWithdrawalModeStatus === 'function'
+    ? getCcpWithdrawalModeStatus()
+    : { smsEnabled: !!(s.algPosteSms && s.algPosteSms.enabled), isPausedNoPerm: false, isReaderUnavailable: false, needsNotifPerm: false };
+  const smsSubEl = document.getElementById('settingsSub-sms');
+  if (smsStatus.smsEnabled) {
+    if (smsStatus.isPausedNoPerm) {
+      setStatusPill('settingsStatus-sms', 'يحتاج إذن', 'warn');
+      if (smsSubEl) smsSubEl.textContent = 'SMS متوقف مؤقتاً — يمكنك التبديل للسحب اليدوي';
+    } else if (smsStatus.isReaderUnavailable) {
+      setStatusPill('settingsStatus-sms', 'وضع المتصفح', 'warn');
+      if (smsSubEl) smsSubEl.textContent = 'القارئ غير متاح بالمتصفح — المحاكي جاهز أو بدّل لليدوي';
+    } else if (smsStatus.needsNotifPerm) {
+      setStatusPill('settingsStatus-sms', 'مفعّل • تنبيه', 'warn');
+      if (smsSubEl) smsSubEl.textContent = 'تلقائي عبر SMS (السحب اليدوي مقفل) • الإشعارات معطّلة';
+    } else {
+      setStatusPill('settingsStatus-sms', 'مفعّل', 'on');
+      if (smsSubEl) smsSubEl.textContent = 'تلقائي عبر SMS — السحب اليدوي مقفل لمنع التكرار';
+    }
+  } else {
+    setStatusPill('settingsStatus-sms', 'معطّل', 'off');
+    if (smsSubEl) smsSubEl.textContent = 'الوضع النشط: سحب يدوي من CCP';
+  }
 
   // AI / API status
   const primaryProvider = typeof getConfiguredPrimaryAiProvider === 'function' ? getConfiguredPrimaryAiProvider() : 'gemini';

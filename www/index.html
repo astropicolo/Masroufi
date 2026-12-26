@@ -6778,10 +6778,34 @@ let recSeconds = 0;
 let isSyncing = false;
 let syncQueued = false;
 let syncDebounceTimer = null;
+let localKitchenMutationSeq = 0;
+let hasPendingLocalSync = false;
+let lastKitchenSyncCompletedAt = 0;
+let kitchenAutoSyncTimer = null;
+const remoteStockParamSupportByUrl = new Map();
 let syncRuntime = {
   status: 'idle', // 'idle' | 'syncing' | 'ok' | 'offline' | 'error'
   lastError: ''
 };
+
+// Monotonic mutation timestamp helper (prevents device clock skew from letting older remote edits revert newer local mutations)
+function nextMutationTimestamp(prevTs = 0, now = Date.now()) {
+  const baseNow = Number(now) || Date.now();
+  const prev = Number(prevTs) || 0;
+  return Math.max(baseNow, prev + 1);
+}
+
+function touchStockItem(item, now = Date.now()) {
+  if (!item || typeof item !== 'object') return nextMutationTimestamp(0, now);
+  const ts = nextMutationTimestamp(item.updatedAt, now);
+  item.updatedAt = ts;
+  return ts;
+}
+
+function markLocalKitchenMutation() {
+  localKitchenMutationSeq++;
+  hasPendingLocalSync = true;
+}
 
 function loadState() {
   let raw = null;
@@ -7581,6 +7605,9 @@ function switchTab(tab) {
   applyAppMode();
   renderAll();
   window.scrollTo({ top: 0, behavior: 'instant' });
+  if (tab === 'shop') {
+    triggerThrottledKitchenPull('tab_focus', 5000);
+  }
 }
 
 function switchKitchenTab(ktab) {
@@ -7596,6 +7623,9 @@ function switchKitchenTab(ktab) {
   applyAppMode();
   renderAll();
   window.scrollTo({ top: 0, behavior: 'instant' });
+  if (ktab === 'stock' || ktab === 'list') {
+    triggerThrottledKitchenPull('tab_focus', 5000);
+  }
 }
 
 function switchShopTab(sub) {
@@ -7619,6 +7649,9 @@ function switchShopTab(sub) {
   });
   if (isKitchenMode()) updateKitchenNavActive();
   renderShop();
+  if (sub === 'stock' || sub === 'list' || sub === 'dict') {
+    triggerThrottledKitchenPull('tab_focus', 5000);
+  }
 }
 
 function exitKitchenMode() {
@@ -8389,7 +8422,7 @@ function syncEditedTxItemToStock({ oldName, newName, qty, unit, catId, createIfM
       existingNew.dictCategory = dc;
       if (Number.isFinite(qty) && qty > 0) existingNew.qty = qty;
       if (unit) existingNew.unit = unit;
-      existingNew.updatedAt = now;
+      touchStockItem(existingNew, now);
     } else {
       existingOld.name = cleanNew;
       existingOld.category = validCat;
@@ -8398,7 +8431,7 @@ function syncEditedTxItemToStock({ oldName, newName, qty, unit, catId, createIfM
       existingOld.dictCategory = dc;
       if (Number.isFinite(qty) && qty > 0) existingOld.qty = qty;
       if (unit) existingOld.unit = unit;
-      existingOld.updatedAt = now;
+      touchStockItem(existingOld, now);
     }
     return true;
   }
@@ -8410,7 +8443,7 @@ function syncEditedTxItemToStock({ oldName, newName, qty, unit, catId, createIfM
     existingNew.dictCategory = dc;
     if (Number.isFinite(qty) && qty > 0) existingNew.qty = qty;
     if (unit) existingNew.unit = unit;
-    existingNew.updatedAt = now;
+    touchStockItem(existingNew, now);
     return true;
   }
 
@@ -9482,7 +9515,6 @@ async function saveEditedTx() {
   tx.source = normalizeTxSource(selectedTxSource, tx.type || 'expense', isExp ? selectedTxCat : tx.category);
   tx.date = document.getElementById('txDate').value || tx.date || getTodayStr();
   tx.note = (document.getElementById('txNote').value || '').trim();
-  if (stockCatSynced) scheduleKitchenSync('editTxCategory');
 
   if ((tx.type === 'save' || tx.type === 'piggy_withdraw') && tx.piggyRefId) {
     const pg = (state.piggyLog || []).find(p => p && p.id === tx.piggyRefId);
@@ -9537,6 +9569,7 @@ async function saveEditedTx() {
   }
 
   saveState();
+  if (stockCatSynced) scheduleKitchenSync('editTxCategory');
   clearPendingMedia();
   closeModal('txModal');
   populateMonths();
@@ -9704,7 +9737,7 @@ function reassignDeletedCategoryReferences(deletedCatId, fallbackCatId) {
       s.expenseCategory = fallbackCatId;
       s.stockCategory = fallbackCatId;
       s.dictCategory = expenseCategoryToDictCategory(fallbackCatId, s.name);
-      s.updatedAt = now;
+      s.updatedAt = nextMutationTimestamp(s.updatedAt, now);
     }
   });
   (state.stock || []).forEach(s => {
@@ -9714,14 +9747,14 @@ function reassignDeletedCategoryReferences(deletedCatId, fallbackCatId) {
       s.expenseCategory = fallbackCatId;
       s.stockCategory = fallbackCatId;
       s.dictCategory = expenseCategoryToDictCategory(fallbackCatId, s.name);
-      s.updatedAt = now;
+      touchStockItem(s, now);
     }
   });
   if (Array.isArray(state.settings.stockVisibleCategories)) {
     const hadDeleted = state.settings.stockVisibleCategories.includes(deletedCatId);
     state.settings.stockVisibleCategories = state.settings.stockVisibleCategories.filter(id => id !== deletedCatId);
     if (hadDeleted) {
-      state.settings.stockVisibleCategoriesUpdatedAt = now;
+      state.settings.stockVisibleCategoriesUpdatedAt = nextMutationTimestamp(state.settings.stockVisibleCategoriesUpdatedAt, now);
     }
   }
   if (shopListFilter === deletedCatId) shopListFilter = 'all';
@@ -9746,7 +9779,7 @@ function saveNewCategory() {
       existing.icon = icon;
       existing.color = color;
       existing.cap = cap;
-      state.settings.categoriesUpdatedAt = Date.now();
+      state.settings.categoriesUpdatedAt = nextMutationTimestamp(state.settings.categoriesUpdatedAt);
       saveState();
       closeModal('catModal');
       renderAll();
@@ -9765,7 +9798,7 @@ function saveNewCategory() {
     custom: true
   };
   state.categories.push(newCat);
-  state.settings.categoriesUpdatedAt = Date.now();
+  state.settings.categoriesUpdatedAt = nextMutationTimestamp(state.settings.categoriesUpdatedAt);
   saveState();
   closeModal('catModal');
   if (catModalSource === 'tx') {
@@ -9804,7 +9837,7 @@ function openDeleteCategoryFlow(catId) {
       if (it.category === cat.id && state.categories.length) it.category = state.categories[0].id;
     });
     reassignDeletedCategoryReferences(cat.id, fallbackId);
-    state.settings.categoriesUpdatedAt = Date.now();
+    state.settings.categoriesUpdatedAt = nextMutationTimestamp(state.settings.categoriesUpdatedAt);
     saveState();
     renderAll();
     scheduleKitchenSync('deleteCategory');
@@ -9863,7 +9896,7 @@ function confirmDeleteCategoryWithReassign() {
   if (expFilter === cat.id) expFilter = 'all';
   if (selectedTxCat === cat.id) selectedTxCat = targetCat.id;
   reassignDeletedCategoryReferences(cat.id, targetCat.id);
-  state.settings.categoriesUpdatedAt = Date.now();
+  state.settings.categoriesUpdatedAt = nextMutationTimestamp(state.settings.categoriesUpdatedAt);
 
   saveState();
   closeModal('catDeleteModal');
@@ -9934,7 +9967,7 @@ function upsertCatalogItem({ name, dictCategory, stockCategory, category, unit, 
       purchaseDates: [],
       priority: prio,
       isLuxury: prio === 'optional',
-      updatedAt: now
+      updatedAt: nextMutationTimestamp(0, now)
     };
     state.catalog.push(item);
   } else {
@@ -9950,7 +9983,7 @@ function upsertCatalogItem({ name, dictCategory, stockCategory, category, unit, 
     }
     if (!Array.isArray(item.priceHistory)) item.priceHistory = [];
     if (!Array.isArray(item.purchaseDates)) item.purchaseDates = [];
-    item.updatedAt = now;
+    item.updatedAt = nextMutationTimestamp(item.updatedAt, now);
   }
 
   if (numPrice > 0) {
@@ -10007,7 +10040,7 @@ function upsertStockItem({ name, expenseCategory, dictCategory, stockCategory, c
       status: resolvedStatus,
       wasteCount: 0,
       wasteTotal: 0,
-      updatedAt: now
+      updatedAt: nextMutationTimestamp(0, now)
     };
     state.stock.push(item);
   } else {
@@ -10021,7 +10054,7 @@ function upsertStockItem({ name, expenseCategory, dictCategory, stockCategory, c
     if (unit) item.unit = String(unit).trim() || item.unit || 'حبة';
     if (typeof stockNote === 'string' && stockNote.trim()) item.stockNote = stockNote.trim();
     if (status) item.status = resolvedStatus;
-    item.updatedAt = now;
+    touchStockItem(item, now);
   }
   return item;
 }
@@ -10084,7 +10117,7 @@ function undoLastDictPriceUpdate() {
   if (Array.isArray(item.priceHistory) && item.priceHistory.length > snap.oldHistoryLen) {
     item.priceHistory = item.priceHistory.slice(0, snap.oldHistoryLen);
   }
-  item.updatedAt = Date.now();
+  item.updatedAt = nextMutationTimestamp(item.updatedAt);
   saveState();
   renderShop();
   scheduleKitchenSync('undoDictPriceUpdate');
@@ -10099,7 +10132,7 @@ function syncDictPriceIfChanged(catalogItem, newPrice, purchaseDate = null) {
     if (purchaseDate) {
       if (!Array.isArray(catalogItem.purchaseDates)) catalogItem.purchaseDates = [];
       catalogItem.purchaseDates.push(purchaseDate);
-      catalogItem.updatedAt = Date.now();
+      catalogItem.updatedAt = nextMutationTimestamp(catalogItem.updatedAt);
     }
     return false;
   }
@@ -10126,7 +10159,7 @@ function syncDictPriceIfChanged(catalogItem, newPrice, purchaseDate = null) {
     if (!Array.isArray(catalogItem.purchaseDates)) catalogItem.purchaseDates = [];
     catalogItem.purchaseDates.push(purchaseDate);
   }
-  catalogItem.updatedAt = Date.now();
+  catalogItem.updatedAt = nextMutationTimestamp(catalogItem.updatedAt);
   showPriceUndoSnackbar(undoSnap);
   return true;
 }
@@ -10520,7 +10553,7 @@ function updateShopItemCategory(id, newCatId) {
   item.expenseCategory = validCat;
   item.stockCategory = validCat;
   item.dictCategory = dc;
-  item.updatedAt = now;
+  item.updatedAt = nextMutationTimestamp(item.updatedAt, now);
   if (item.checked) {
     syncEditedTxItemToStock({
       oldName: item.name,
@@ -10545,7 +10578,7 @@ function updateShopRow(id, field, val) {
   if (field === 'checked') {
     const isNowChecked = !!val;
     item.checked = isNowChecked;
-    item.updatedAt = now;
+    item.updatedAt = nextMutationTimestamp(item.updatedAt, now);
     if (isNowChecked) {
       item.urgent = false;
       const expCat = getItemExpenseCategoryId(item);
@@ -10609,7 +10642,7 @@ function updateShopRow(id, field, val) {
   } else if (field === 'unit') {
     const cleanUnit = String(val || '').trim() || getDefaultUnit();
     item.unit = cleanUnit;
-    item.updatedAt = now;
+    item.updatedAt = nextMutationTimestamp(item.updatedAt, now);
     if (item.checked) {
       syncEditedTxItemToStock({
         oldName: item.name,
@@ -10624,7 +10657,17 @@ function updateShopRow(id, field, val) {
     item[field] = Number(val) || 0;
     if (field === 'price') item.unitPrice = Number(val) || 0;
     item.total = (Number(item.qty) || 1) * (Number(item.price) || 0);
-    item.updatedAt = now;
+    item.updatedAt = nextMutationTimestamp(item.updatedAt, now);
+    if (field === 'qty' && item.checked && Number(item.qty) > 0) {
+      syncEditedTxItemToStock({
+        oldName: item.name,
+        newName: item.name,
+        qty: Number(item.qty),
+        unit: item.unit || 'حبة',
+        catId: getItemExpenseCategoryId(item),
+        createIfMissing: false
+      });
+    }
   }
   saveState();
   renderShop();
@@ -10636,7 +10679,7 @@ function toggleShopItemUrgent(id) {
   if (!item || item.checked) return;
   const nextUrgent = !item.urgent;
   item.urgent = nextUrgent;
-  item.updatedAt = Date.now();
+  item.updatedAt = nextMutationTimestamp(item.updatedAt);
   saveState();
   renderShop();
   scheduleKitchenSync('toggleShopItemUrgent');
@@ -10653,7 +10696,7 @@ function removeShopRow(id) {
   const item = state.shoppingList.find(s => s && !s.deleted && s.id === id);
   if (!item) return;
   item.deleted = true;
-  item.updatedAt = Date.now();
+  item.updatedAt = nextMutationTimestamp(item.updatedAt);
   saveState();
   renderShop();
   scheduleKitchenSync('removeShopRow');
@@ -10665,7 +10708,7 @@ function clearCheckedShoppingItems() {
   state.shoppingList.forEach(s => {
     if (s && !s.deleted && s.checked) {
       s.deleted = true;
-      s.updatedAt = now;
+      s.updatedAt = nextMutationTimestamp(s.updatedAt, now);
       count++;
     }
   });
@@ -10754,7 +10797,7 @@ function checkoutShoppingList() {
   state.shoppingList.forEach(s => {
     if (s && !s.deleted && s.checked) {
       s.deleted = true;
-      s.updatedAt = now;
+      s.updatedAt = nextMutationTimestamp(s.updatedAt, now);
     }
   });
   saveState();
@@ -11085,7 +11128,7 @@ function saveEditStockItem() {
   s.qty = (Number.isFinite(qtyVal) && qtyVal > 0) ? qtyVal : 1;
   s.unit = (document.getElementById('stockEditUnit')?.value || s.unit || 'حبة').trim() || 'حبة';
   s.stockNote = (document.getElementById('stockEditNote').value || '').trim();
-  s.updatedAt = Date.now();
+  touchStockItem(s);
   saveState();
   closeModal('stockEditModal');
   renderShop();
@@ -11156,7 +11199,7 @@ function applyStockVisibleCategoriesUpdate(nextIds) {
   const cats = getRegisteredCategories();
   const cleaned = normalizeStockVisibleCategories(nextIds, cats, getActiveStock());
   state.settings.stockVisibleCategories = cleaned;
-  state.settings.stockVisibleCategoriesUpdatedAt = Date.now();
+  state.settings.stockVisibleCategoriesUpdatedAt = nextMutationTimestamp(state.settings.stockVisibleCategoriesUpdatedAt);
   if (stockFilter !== 'all' && !cleaned.includes(stockFilter)) {
     stockFilter = 'all';
   }
@@ -11208,7 +11251,7 @@ function deleteProductFromModal() {
   if (!s) return closeModal('stockEditModal');
   if (!confirm(`تحذف "${s.name}" من الستوك؟ (القاموس والأسعار ما يتأثروش)`)) return;
   s.deleted = true;
-  s.updatedAt = Date.now();
+  touchStockItem(s);
   saveState();
   closeModal('stockEditModal');
   renderShop();
@@ -11259,7 +11302,7 @@ function cycleStockStatus(stockId) {
   const cur = normalizeStockStatus(s.status);
   const next = cur === 'available' ? 'low' : (cur === 'low' ? 'out' : 'available');
   s.status = next;
-  s.updatedAt = Date.now();
+  touchStockItem(s);
   saveState();
   renderStock();
   scheduleKitchenSync('cycleStockStatus');
@@ -11293,8 +11336,8 @@ function markStockWasted(stockId) {
   const now = Date.now();
   s.wasteCount = (s.wasteCount || 0) + 1;
   s.wasteTotal = (s.wasteTotal || 0) + amt;
-  s.updatedAt = now;
-  state.wasteLog.push({ id: uid('ws'), productId: s.id, name: s.name, amount: amt, date: getTodayStr(), updatedAt: now });
+  const ts = touchStockItem(s, now);
+  state.wasteLog.push({ id: uid('ws'), productId: s.id, name: s.name, amount: amt, date: getTodayStr(), updatedAt: ts });
   saveState();
   renderShop();
   scheduleKitchenSync('markStockWasted');
@@ -11308,7 +11351,7 @@ function toggleCatalogPriority(catalogId) {
   const nextOpt = getItemPriority(c) !== 'optional';
   c.priority = nextOpt ? 'optional' : 'essential';
   c.isLuxury = nextOpt;
-  c.updatedAt = Date.now();
+  c.updatedAt = nextMutationTimestamp(c.updatedAt);
   saveState();
   renderDictionary();
   scheduleKitchenSync('toggleCatalogPriority');
@@ -11319,7 +11362,7 @@ function deleteCatalogItem(catalogId) {
   if (!c) return;
   if (!confirm(`تحذف "${c.name}" من القاموس؟ (الستوك الحالي لن يتأثر)`)) return;
   c.deleted = true;
-  c.updatedAt = Date.now();
+  c.updatedAt = nextMutationTimestamp(c.updatedAt);
   saveState();
   renderShop();
   scheduleKitchenSync('deleteCatalogItem');
@@ -11393,7 +11436,7 @@ function bulkDeleteSelectedStock() {
   (state.stock || []).forEach(s => {
     if (s && !s.deleted && delSet.has(s.id)) {
       s.deleted = true;
-      s.updatedAt = now;
+      touchStockItem(s, now);
       deletedCount++;
     }
   });
@@ -11418,7 +11461,7 @@ function clearAllStock() {
   (state.stock || []).forEach(s => {
     if (s && !s.deleted && targetIds.has(s.id)) {
       s.deleted = true;
-      s.updatedAt = now;
+      touchStockItem(s, now);
     }
   });
   stockSelectMode = false;
@@ -11471,7 +11514,7 @@ function bulkDeleteSelectedDict() {
   (state.catalog || []).forEach(c => {
     if (c && !c.deleted && delSet.has(c.id)) {
       c.deleted = true;
-      c.updatedAt = now;
+      c.updatedAt = nextMutationTimestamp(c.updatedAt, now);
       deletedCount++;
     }
   });
@@ -20111,19 +20154,19 @@ function propagateUnitRename(oldUnit, newUnit) {
   (state.shoppingList || []).forEach(s => {
     if (s && !s.deleted && matchesOld(s.unit)) {
       s.unit = newUnit;
-      s.updatedAt = now;
+      s.updatedAt = nextMutationTimestamp(s.updatedAt, now);
     }
   });
   (state.stock || []).forEach(s => {
     if (s && !s.deleted && matchesOld(s.unit)) {
       s.unit = newUnit;
-      s.updatedAt = now;
+      touchStockItem(s, now);
     }
   });
   (state.catalog || []).forEach(c => {
     if (c && !c.deleted && matchesOld(c.unit)) {
       c.unit = newUnit;
-      c.updatedAt = now;
+      c.updatedAt = nextMutationTimestamp(c.updatedAt, now);
     }
   });
   (state.transactions || []).forEach(t => {
@@ -20154,7 +20197,7 @@ function saveMeasurementUnit() {
       propagateUnitRename(oldUnit, cleanName);
     }
     state.settings.units = units;
-    state.settings.unitsUpdatedAt = Date.now();
+    state.settings.unitsUpdatedAt = nextMutationTimestamp(state.settings.unitsUpdatedAt);
     editingUnitIndex = null;
     saveState();
     closeModal('unitModal');
@@ -20173,7 +20216,7 @@ function saveMeasurementUnit() {
 
   units.push(cleanName);
   state.settings.units = units;
-  state.settings.unitsUpdatedAt = Date.now();
+  state.settings.unitsUpdatedAt = nextMutationTimestamp(state.settings.unitsUpdatedAt);
   saveState();
   closeModal('unitModal');
   refreshAllUnitSelects();
@@ -20193,7 +20236,7 @@ function deleteMeasurementUnit(idx) {
   if (!confirm(`تحذف وحدة "${target}" من قائمة الوحدات؟`)) return;
   units.splice(idx, 1);
   state.settings.units = units;
-  state.settings.unitsUpdatedAt = Date.now();
+  state.settings.unitsUpdatedAt = nextMutationTimestamp(state.settings.unitsUpdatedAt);
   saveState();
   refreshAllUnitSelects();
   renderUnitsSettingsList();
@@ -20205,7 +20248,7 @@ function deleteMeasurementUnit(idx) {
 function resetDefaultUnits() {
   if (!confirm('تسترجع قائمة الوحدات الافتراضية؟')) return;
   state.settings.units = DEFAULT_UNITS.slice();
-  state.settings.unitsUpdatedAt = Date.now();
+  state.settings.unitsUpdatedAt = nextMutationTimestamp(state.settings.unitsUpdatedAt);
   saveState();
   refreshAllUnitSelects();
   renderUnitsSettingsList();
@@ -21383,6 +21426,8 @@ function activateKitchenWithPairingCode(inputId) {
   initPushNotifications();
   syncLocalNotificationSchedules();
   showToast('✅ تم ربط وتفعيل وضع الكوزينة! جاري المزامنة...');
+  remoteStockParamSupportByUrl.clear();
+  startKitchenAutoSyncLoop();
   syncKitchenData('pairing');
 }
 
@@ -21476,7 +21521,7 @@ function saveAllSettings() {
     prevHh.notes !== nextHh.notes ||
     prevHh.fridayTraditional !== nextHh.fridayTraditional ||
     JSON.stringify(prevHh.cuisineRegions) !== JSON.stringify(nextHh.cuisineRegions);
-  nextHh.updatedAt = hhChanged ? Date.now() : (prevHh.updatedAt || Date.now());
+  nextHh.updatedAt = hhChanged ? nextMutationTimestamp(prevHh.updatedAt) : (prevHh.updatedAt || Date.now());
   state.settings.household = nextHh;
 
   state.settings.primaryAiProvider = rawPrimaryAi;
@@ -21538,11 +21583,15 @@ function saveAllSettings() {
   syncLocalNotificationSchedules();
   showToast('✅ تم حفظ كل الإعدادات والأسقف بنجاح!');
 
+  remoteStockParamSupportByUrl.clear();
   if (isSyncConfigValid(state.settings.sync)) {
     initPushNotifications();
   }
   if (state.settings.sync.enabled && isSyncConfigValid(state.settings.sync)) {
+    startKitchenAutoSyncLoop();
     syncKitchenData('settings_save');
+  } else {
+    stopKitchenAutoSyncLoop();
   }
   return true;
 }
@@ -21658,19 +21707,19 @@ function mergeHouseholdLWW(localHh, remoteHh) {
   return loc;
 }
 
-function dedupeStockByName(mergedStockRaw) {
+function dedupeStockByName(mergedStockRaw, now = Date.now(), categoriesList = null) {
   const deletedStock = [];
   const activeByName = new Map();
   mergedStockRaw.forEach(raw => {
-    const s = normalizeStockItem(raw);
+    const s = normalizeStockItem(raw, categoriesList);
     if (!s) return;
     if (s.deleted) {
       deletedStock.push(s);
       return;
     }
-    const normName = String(s.name || '').trim().toLowerCase();
+    const normName = _normalizeDetectText(s.name) || String(s.name || '').trim().toLowerCase();
     if (!normName) {
-      deletedStock.push({ ...s, deleted: true });
+      deletedStock.push({ ...s, deleted: true, updatedAt: Math.max(now, Number(s.updatedAt) || 1) + 1 });
       return;
     }
     if (!activeByName.has(normName)) activeByName.set(normName, []);
@@ -21683,7 +21732,11 @@ function dedupeStockByName(mergedStockRaw) {
       dedupedActive.push(group[0]);
       return;
     }
-    group.sort((a, b) => (Number(b.updatedAt) || 1) - (Number(a.updatedAt) || 1));
+    group.sort((a, b) => {
+      const diff = (Number(b.updatedAt) || 1) - (Number(a.updatedAt) || 1);
+      if (diff !== 0) return diff;
+      return String(a.id || '').localeCompare(String(b.id || ''));
+    });
     const winner = { ...group[0] };
     let maxWasteCount = 0;
     let maxWasteTotal = 0;
@@ -21700,7 +21753,7 @@ function dedupeStockByName(mergedStockRaw) {
       deletedStock.push({
         ...loser,
         deleted: true,
-        updatedAt: Math.max(Number(winner.updatedAt) || 1, Number(loser.updatedAt) || 1) + 1
+        updatedAt: Math.max(now, Number(winner.updatedAt) || 1, Number(loser.updatedAt) || 1) + 1
       });
     }
   });
@@ -21708,7 +21761,7 @@ function dedupeStockByName(mergedStockRaw) {
   return [...dedupedActive, ...deletedStock];
 }
 
-function dedupeCatalogByName(mergedCatalogRaw) {
+function dedupeCatalogByName(mergedCatalogRaw, now = Date.now()) {
   const deletedCatalog = [];
   const activeByName = new Map();
   mergedCatalogRaw.forEach(raw => {
@@ -21718,9 +21771,9 @@ function dedupeCatalogByName(mergedCatalogRaw) {
       deletedCatalog.push(c);
       return;
     }
-    const normName = String(c.name || '').trim().toLowerCase();
+    const normName = _normalizeDetectText(c.name) || String(c.name || '').trim().toLowerCase();
     if (!normName) {
-      deletedCatalog.push({ ...c, deleted: true });
+      deletedCatalog.push({ ...c, deleted: true, updatedAt: Math.max(now, Number(c.updatedAt) || 1) + 1 });
       return;
     }
     if (!activeByName.has(normName)) activeByName.set(normName, []);
@@ -21734,7 +21787,11 @@ function dedupeCatalogByName(mergedCatalogRaw) {
       dedupedActive.push(group[0]);
       return;
     }
-    group.sort((a, b) => (Number(b.updatedAt) || 1) - (Number(a.updatedAt) || 1));
+    group.sort((a, b) => {
+      const diff = (Number(b.updatedAt) || 1) - (Number(a.updatedAt) || 1);
+      if (diff !== 0) return diff;
+      return String(a.id || '').localeCompare(String(b.id || ''));
+    });
     const winner = { ...group[0] };
     const combined = mergeProductHistories(group);
     winner.priceHistory = combined.priceHistory;
@@ -21747,7 +21804,7 @@ function dedupeCatalogByName(mergedCatalogRaw) {
       deletedCatalog.push({
         ...loser,
         deleted: true,
-        updatedAt: Math.max(Number(winner.updatedAt) || 1, Number(loser.updatedAt) || 1) + 1
+        updatedAt: Math.max(now, Number(winner.updatedAt) || 1, Number(loser.updatedAt) || 1) + 1
       });
     }
   });
@@ -21813,8 +21870,10 @@ function mergeCategoriesMetaLWW(localMeta, remoteMeta, isAdmin) {
   const loc = norm(localMeta);
   const rem = norm(remoteMeta);
   if (isAdmin) {
-    if (loc) return loc;
-    return rem;
+    if (rem && (!loc || rem.updatedAt > loc.updatedAt)) {
+      return rem;
+    }
+    return loc || rem;
   }
   if (rem && (!loc || rem.updatedAt >= loc.updatedAt)) {
     return rem;
@@ -21858,8 +21917,8 @@ function mergeKitchenData(localData, remoteData, now = Date.now()) {
   const mergedShoppingRaw = mergeByIdLWW(localData.shoppingList, remoteData.shoppingList);
   const mergedWasteRaw = mergeByIdLWW(localData.wasteLog, remoteData.wasteLog);
 
-  const dedupedStock = dedupeStockByName(mergedStockRaw);
-  const { list: dedupedCatalog, idRemap } = dedupeCatalogByName(mergedCatalogRaw);
+  const dedupedStock = dedupeStockByName(mergedStockRaw, now, effectiveCats);
+  const { list: dedupedCatalog, idRemap } = dedupeCatalogByName(mergedCatalogRaw, now);
 
   const remappedShopping = mergedShoppingRaw.map(s => {
     if (!s) return s;
@@ -21900,33 +21959,25 @@ function mergeKitchenData(localData, remoteData, now = Date.now()) {
   };
 }
 
-/* Wire packing/unpacking for Supabase kitchen_sync (keeps 4-param RPC & old APK 100% compatible) */
+function parseSyncMetaTimestamp(payloadObj, envelopeObj) {
+  if (payloadObj && typeof payloadObj === 'object' && Object.prototype.hasOwnProperty.call(payloadObj, 'updatedAt')) {
+    const v = Number(payloadObj.updatedAt);
+    if (Number.isFinite(v) && v >= 0) return v;
+  }
+  const envTs = Number(envelopeObj && envelopeObj.updatedAt);
+  return Number.isFinite(envTs) && envTs > 0 ? envTs : 0;
+}
+
+/* Wire packing/unpacking for Supabase kitchen_sync (supports both native stock column and 4-param RPC / old APKs) */
 function unpackKitchenRemoteRow(remoteRow, now = Date.now()) {
   const remoteProducts = Array.isArray(remoteRow && remoteRow.products) ? remoteRow.products : [];
   const remoteShoppingList = Array.isArray(remoteRow && remoteRow.shopping_list) ? remoteRow.shopping_list : [];
   const remoteWasteLog = Array.isArray(remoteRow && remoteRow.waste_log) ? remoteRow.waste_log : [];
-
-  // Optional native separated columns if Supabase schema adds them in the future
-  if (Array.isArray(remoteRow?.stock) || Array.isArray(remoteRow?.catalog)) {
-    const rawCap = remoteRow.weekly_grocery_cap ?? remoteRow.weeklyGroceryCap;
-    return {
-      stock: migrateStockArray(remoteRow.stock || [], now),
-      catalog: migrateCatalogArray(remoteRow.catalog || [], now),
-      shoppingList: remoteShoppingList,
-      wasteLog: remoteWasteLog,
-      household: (remoteRow && remoteRow.household && typeof remoteRow.household === 'object')
-        ? normalizeHousehold(remoteRow.household)
-        : null,
-      mealPlan: normalizeMealPlan(remoteRow.meal_plan || remoteRow.mealPlan),
-      weeklyCapMeta: rawCap !== undefined && rawCap !== null
-        ? { weeklyGroceryCap: Math.max(0, Math.round(Number(rawCap) || 0)), updatedAt: Number(remoteRow.updated_at_ms || now) }
-        : null,
-      categoriesMeta: null,
-      stockVisibleCatsMeta: null,
-      unitsMeta: null,
-      rawProducts: remoteProducts
-    };
-  }
+  const hasNativeStockColumn = !!(remoteRow && Object.prototype.hasOwnProperty.call(remoteRow, 'stock') && Array.isArray(remoteRow.stock));
+  const rawNativeStock = hasNativeStockColumn
+    ? remoteRow.stock
+    : (Array.isArray(remoteRow && remoteRow.kitchen_stock) ? remoteRow.kitchen_stock : null);
+  const rawNativeCatalog = Array.isArray(remoteRow && remoteRow.catalog) ? remoteRow.catalog : null;
 
   const taggedStockRaw = [];
   const taggedCatalog = [];
@@ -21955,14 +22006,14 @@ function unpackKitchenRemoteRow(remoteRow, now = Date.now()) {
       hasV2Tags = true;
       remoteWeeklyCapMeta = {
         weeklyGroceryCap: Math.max(0, Math.round(Number(entry.payload.weeklyGroceryCap) || 0)),
-        updatedAt: Number(entry.payload.updatedAt) || Number(entry.updatedAt) || 0
+        updatedAt: parseSyncMetaTimestamp(entry.payload, entry)
       };
     } else if (entry._syncKind === 'categoriesMeta' && entry.payload && typeof entry.payload === 'object') {
       hasV2Tags = true;
       if (Array.isArray(entry.payload.categories) && entry.payload.categories.length) {
         remoteCategoriesMeta = {
           categories: sanitizeCategoriesMetaForSync(entry.payload.categories),
-          updatedAt: Number(entry.payload.updatedAt) || Number(entry.updatedAt) || 0
+          updatedAt: parseSyncMetaTimestamp(entry.payload, entry)
         };
       }
     } else if (entry._syncKind === 'stockVisibleCats' && entry.payload && typeof entry.payload === 'object') {
@@ -21970,7 +22021,7 @@ function unpackKitchenRemoteRow(remoteRow, now = Date.now()) {
       if (Array.isArray(entry.payload.ids)) {
         remoteStockVisibleCatsMeta = {
           ids: entry.payload.ids.map(normalizeExpenseCatId).filter(Boolean),
-          updatedAt: Number(entry.payload.updatedAt) || Number(entry.updatedAt) || 0
+          updatedAt: parseSyncMetaTimestamp(entry.payload, entry)
         };
       }
     } else if (entry._syncKind === 'unitsMeta' && entry.payload && typeof entry.payload === 'object') {
@@ -21978,7 +22029,7 @@ function unpackKitchenRemoteRow(remoteRow, now = Date.now()) {
       if (Array.isArray(entry.payload.units) && entry.payload.units.length) {
         remoteUnitsMeta = {
           units: normalizeUnitsList(entry.payload.units),
-          updatedAt: Number(entry.payload.updatedAt) || Number(entry.updatedAt) || 0
+          updatedAt: parseSyncMetaTimestamp(entry.payload, entry)
         };
       }
     } else if (entry._syncKind === 'stock') {
@@ -21989,24 +22040,38 @@ function unpackKitchenRemoteRow(remoteRow, now = Date.now()) {
     }
   });
 
+  // Also absorb optional native metadata columns if present alongside wire-packed entries
+  if (!remoteHousehold && remoteRow && remoteRow.household && typeof remoteRow.household === 'object') {
+    remoteHousehold = normalizeHousehold(remoteRow.household);
+  }
+  if (!remoteMealPlan && remoteRow && (remoteRow.meal_plan || remoteRow.mealPlan)) {
+    remoteMealPlan = normalizeMealPlan(remoteRow.meal_plan || remoteRow.mealPlan);
+  }
+  const rawNativeCap = remoteRow ? (remoteRow.weekly_grocery_cap ?? remoteRow.weeklyGroceryCap) : undefined;
+  if (!remoteWeeklyCapMeta && rawNativeCap !== undefined && rawNativeCap !== null) {
+    remoteWeeklyCapMeta = {
+      weeklyGroceryCap: Math.max(0, Math.round(Number(rawNativeCap) || 0)),
+      updatedAt: Number(remoteRow.updated_at_ms || 0)
+    };
+  }
+  const rawNativeStockVis = remoteRow ? (remoteRow.stock_visible_categories ?? remoteRow.stockVisibleCategories) : null;
+  if (!remoteStockVisibleCatsMeta && Array.isArray(rawNativeStockVis)) {
+    remoteStockVisibleCatsMeta = {
+      ids: rawNativeStockVis.map(normalizeExpenseCatId).filter(Boolean),
+      updatedAt: Number(remoteRow.stock_visible_categories_updated_at || remoteRow.stockVisibleCategoriesUpdatedAt || 0)
+    };
+  }
+
   const unpackCats = (remoteCategoriesMeta && remoteCategoriesMeta.categories.length)
     ? remoteCategoriesMeta.categories
     : getRegisteredCategories();
 
-  if (hasV2Tags) {
-    const taggedStock = [];
-    taggedStockRaw.forEach(raw => {
-      const item = normalizeStockItem(raw, unpackCats);
-      if (item) taggedStock.push(item);
-    });
-    // Any untagged items alongside V2 tags came from an older APK's Stock screen -> map ONLY to stock (never pollute catalog)
-    untaggedLegacy.forEach(raw => {
-      const item = normalizeStockItem(raw, unpackCats);
-      if (item) taggedStock.push(item);
-    });
+  // First sync from a pure legacy v1 DB row (no V2 tags and no native stock/catalog columns): split safely
+  if (!hasV2Tags && rawNativeStock === null && rawNativeCatalog === null) {
+    const split = splitLegacyProductsToCatalogAndStock(untaggedLegacy, now);
     return {
-      stock: taggedStock,
-      catalog: taggedCatalog,
+      stock: split.stock,
+      catalog: split.catalog,
       shoppingList: remoteShoppingList,
       wasteLog: remoteWasteLog,
       household: remoteHousehold,
@@ -22015,25 +22080,78 @@ function unpackKitchenRemoteRow(remoteRow, now = Date.now()) {
       categoriesMeta: remoteCategoriesMeta,
       stockVisibleCatsMeta: remoteStockVisibleCatsMeta,
       unitsMeta: remoteUnitsMeta,
-      rawProducts: remoteProducts
+      rawProducts: remoteProducts,
+      rawStock: null,
+      hasNativeStockColumn: false
     };
   }
 
-  // First sync from a legacy DB row (no V2 tags yet): split safely into stock + catalog
-  const split = splitLegacyProductsToCatalogAndStock(untaggedLegacy, now);
+  const wireStock = [];
+  taggedStockRaw.forEach(raw => {
+    const item = normalizeStockItem(raw, unpackCats);
+    if (item) wireStock.push(item);
+  });
+  // Any untagged items alongside V2 tags came from an older APK's Stock screen -> map ONLY to stock (never pollute catalog)
+  untaggedLegacy.forEach(raw => {
+    const item = normalizeStockItem(raw, unpackCats);
+    if (item) wireStock.push(item);
+  });
+
+  const nativeStock = Array.isArray(rawNativeStock)
+    ? rawNativeStock.map(raw => normalizeStockItem(raw, unpackCats)).filter(Boolean)
+    : [];
+  const mergedRemoteStock = (nativeStock.length && wireStock.length)
+    ? mergeByIdLWW(nativeStock, wireStock)
+    : (nativeStock.length ? nativeStock : wireStock);
+
+  const nativeCatalog = Array.isArray(rawNativeCatalog)
+    ? rawNativeCatalog.map(normalizeCatalogItem).filter(Boolean)
+    : [];
+  const mergedRemoteCatalog = (nativeCatalog.length && taggedCatalog.length)
+    ? mergeByIdLWW(nativeCatalog, taggedCatalog)
+    : (nativeCatalog.length ? nativeCatalog : taggedCatalog);
+
   return {
-    stock: split.stock,
-    catalog: split.catalog,
+    stock: mergedRemoteStock,
+    catalog: mergedRemoteCatalog,
     shoppingList: remoteShoppingList,
     wasteLog: remoteWasteLog,
-    household: null,
-    mealPlan: null,
-    weeklyCapMeta: null,
-    categoriesMeta: null,
-    stockVisibleCatsMeta: null,
-    unitsMeta: null,
-    rawProducts: remoteProducts
+    household: remoteHousehold,
+    mealPlan: remoteMealPlan,
+    weeklyCapMeta: remoteWeeklyCapMeta,
+    categoriesMeta: remoteCategoriesMeta,
+    stockVisibleCatsMeta: remoteStockVisibleCatsMeta,
+    unitsMeta: remoteUnitsMeta,
+    rawProducts: remoteProducts,
+    rawStock: hasNativeStockColumn ? remoteRow.stock : null,
+    hasNativeStockColumn
   };
+}
+
+function packKitchenStockForRemote(stock, categoriesList = null) {
+  const out = [];
+  (stock || []).forEach(raw => {
+    const s = normalizeStockItem(raw, categoriesList);
+    if (!s) return;
+    const obj = {
+      id: s.id,
+      name: s.name,
+      category: s.expenseCategory,
+      expenseCategory: s.expenseCategory,
+      dictCategory: s.dictCategory,
+      stockCategory: s.expenseCategory,
+      qty: s.qty,
+      unit: s.unit,
+      stockNote: s.stockNote,
+      status: s.status,
+      wasteCount: s.wasteCount,
+      wasteTotal: s.wasteTotal,
+      updatedAt: s.updatedAt
+    };
+    if (s.deleted) obj.deleted = true;
+    out.push(obj);
+  });
+  return out;
 }
 
 function packKitchenProductsWire(stock, catalog, household, mealPlan, weeklyCapMeta, now = Date.now(), categoriesMeta = null, stockVisibleCatsMeta = null, unitsMeta = null) {
@@ -22044,15 +22162,18 @@ function packKitchenProductsWire(stock, catalog, household, mealPlan, weeklyCapM
     if (isDeleted) return ts;
     return (now - ts) > (14 * 86400000) ? Math.max(ts, weekBucketTs) : ts;
   };
+  const effectiveCats = (categoriesMeta && Array.isArray(categoriesMeta.categories) && categoriesMeta.categories.length)
+    ? categoriesMeta.categories
+    : getRegisteredCategories();
 
   const wire = [];
 
   // 1. Stock items (visible to old APKs with 'ok' instead of 'available' and 4-way stockCategory, while preserving exact expenseCategory)
   (stock || []).forEach(raw => {
-    const s = normalizeStockItem(raw);
+    const s = normalizeStockItem(raw, effectiveCats);
     if (!s) return;
     const wireStatus = s.status === 'available' ? 'ok' : s.status;
-    const expCat = getItemExpenseCategoryId(s);
+    const expCat = getItemExpenseCategoryId(s, effectiveCats);
     const wireStockCat = (expCat === 'supermarket')
       ? 'superette'
       : ((expCat === 'produce' || expCat === 'meat' || expCat === 'other') ? expCat : 'other');
@@ -22114,12 +22235,12 @@ function packKitchenProductsWire(stock, catalog, household, mealPlan, weeklyCapM
   // 5. Privacy-safe weeklyGroceryCap number ONLY (NEVER salary, global expenses, monthlySavingsGoal, or fixedBillsReserve!)
   if (weeklyCapMeta && typeof weeklyCapMeta === 'object' && (Number(weeklyCapMeta.updatedAt) > 0 || Number(weeklyCapMeta.weeklyGroceryCap) > 0)) {
     const capVal = Math.max(0, Math.round(Number(weeklyCapMeta.weeklyGroceryCap) || 0));
-    const capTs = Number(weeklyCapMeta.updatedAt) || 1;
+    const capTs = Number(weeklyCapMeta.updatedAt) || 0;
     wire.push({
       id: '__meta__:weeklyGroceryCap',
       _syncKind: 'weeklyGroceryCap',
       deleted: true,
-      updatedAt: keepAliveTs(capTs, false),
+      updatedAt: keepAliveTs(capTs || 1, false),
       payload: {
         weeklyGroceryCap: capVal,
         updatedAt: capTs
@@ -22129,12 +22250,12 @@ function packKitchenProductsWire(stock, catalog, household, mealPlan, weeklyCapM
 
   // 6. Privacy-safe Expense Categories Metadata ONLY (id, name, icon, color, isFood, custom — NEVER cap or budget amounts!)
   if (categoriesMeta && Array.isArray(categoriesMeta.categories) && categoriesMeta.categories.length) {
-    const catTs = Number(categoriesMeta.updatedAt) || 1;
+    const catTs = Number(categoriesMeta.updatedAt) || 0;
     wire.push({
       id: '__meta__:categoriesMeta',
       _syncKind: 'categoriesMeta',
       deleted: true,
-      updatedAt: keepAliveTs(catTs, false),
+      updatedAt: keepAliveTs(catTs || 1, false),
       payload: {
         categories: sanitizeCategoriesMetaForSync(categoriesMeta.categories),
         updatedAt: catTs
@@ -22144,12 +22265,12 @@ function packKitchenProductsWire(stock, catalog, household, mealPlan, weeklyCapM
 
   // 7. Configurable Kitchen Stock Visible Categories (bidirectional LWW)
   if (stockVisibleCatsMeta && Array.isArray(stockVisibleCatsMeta.ids)) {
-    const svTs = Number(stockVisibleCatsMeta.updatedAt) || 1;
+    const svTs = Number(stockVisibleCatsMeta.updatedAt) || 0;
     wire.push({
       id: '__meta__:stockVisibleCats',
       _syncKind: 'stockVisibleCats',
       deleted: true,
-      updatedAt: keepAliveTs(svTs, false),
+      updatedAt: keepAliveTs(svTs || 1, false),
       payload: {
         ids: stockVisibleCatsMeta.ids.map(normalizeExpenseCatId).filter(Boolean),
         updatedAt: svTs
@@ -22159,12 +22280,12 @@ function packKitchenProductsWire(stock, catalog, household, mealPlan, weeklyCapM
 
   // 8. Unified Measurement Units (bidirectional LWW)
   if (unitsMeta && Array.isArray(unitsMeta.units) && unitsMeta.units.length) {
-    const uTs = Number(unitsMeta.updatedAt) || 1;
+    const uTs = Number(unitsMeta.updatedAt) || 0;
     wire.push({
       id: '__meta__:unitsMeta',
       _syncKind: 'unitsMeta',
       deleted: true,
-      updatedAt: keepAliveTs(uTs, false),
+      updatedAt: keepAliveTs(uTs || 1, false),
       payload: {
         units: normalizeUnitsList(unitsMeta.units),
         updatedAt: uTs
@@ -22175,13 +22296,35 @@ function packKitchenProductsWire(stock, catalog, household, mealPlan, weeklyCapM
   return wire;
 }
 
-function canonicalKitchenPayload(productsWire, shoppingList, wasteLog) {
+// Deterministic recursive key-sorted canonicalizer (PostgreSQL jsonb reorders object keys by length/lex)
+function canonicalizeJsonValue(val) {
+  if (val === null || val === undefined) return null;
+  if (Array.isArray(val)) {
+    return val.map(canonicalizeJsonValue);
+  }
+  if (typeof val === 'object') {
+    const out = {};
+    Object.keys(val).sort().forEach(k => {
+      if (val[k] !== undefined) {
+        out[k] = canonicalizeJsonValue(val[k]);
+      }
+    });
+    return out;
+  }
+  return val;
+}
+
+function canonicalKitchenPayload(productsWire, shoppingList, wasteLog, stockArr = null) {
   const sortById = (arr) => (arr || []).slice().sort((a, b) => String((a && a.id) || '').localeCompare(String((b && b.id) || '')));
-  return JSON.stringify({
+  const obj = {
     products: sortById(productsWire),
     shopping_list: sortById(shoppingList),
     waste_log: sortById(wasteLog)
-  });
+  };
+  if (Array.isArray(stockArr)) {
+    obj.stock = sortById(stockArr);
+  }
+  return JSON.stringify(canonicalizeJsonValue(obj));
 }
 
 function formatSyncTime(ts) {
@@ -22269,12 +22412,158 @@ function handleSyncBadgeClick() {
 }
 
 function scheduleKitchenSync(reason = 'mutation') {
+  markLocalKitchenMutation();
   const sync = state.settings.sync || {};
   if (!sync.enabled || !isSyncConfigValid(sync)) return;
   clearTimeout(syncDebounceTimer);
   syncDebounceTimer = setTimeout(() => {
+    syncDebounceTimer = null;
     syncKitchenData(reason);
-  }, 1500);
+  }, 1000);
+}
+
+function flushPendingKitchenSync(reason = 'background_flush') {
+  if (!syncDebounceTimer && !hasPendingLocalSync) return;
+  clearTimeout(syncDebounceTimer);
+  syncDebounceTimer = null;
+  const sync = state.settings.sync || {};
+  if (!sync.enabled || !isSyncConfigValid(sync)) return;
+  syncKitchenData(reason);
+}
+
+function triggerThrottledKitchenPull(reason = 'tab_focus', minIntervalMs = 5000) {
+  const sync = state.settings.sync || {};
+  if (!sync.enabled || !isSyncConfigValid(sync)) return;
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+  if (isSyncing) return;
+  if (!hasPendingLocalSync && (Date.now() - lastKitchenSyncCompletedAt) < minIntervalMs) return;
+  syncKitchenData(reason);
+}
+
+function startKitchenAutoSyncLoop() {
+  stopKitchenAutoSyncLoop();
+  kitchenAutoSyncTimer = setInterval(() => {
+    if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+    const sync = (state && state.settings && state.settings.sync) ? state.settings.sync : {};
+    if (!sync.enabled || !isSyncConfigValid(sync)) return;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+    if (isSyncing) return;
+    const isKitchenScreen = isKitchenMode() || activeTab === 'shop';
+    const minInterval = isKitchenScreen ? 15000 : 45000;
+    if (!hasPendingLocalSync && (Date.now() - lastKitchenSyncCompletedAt) < minInterval) return;
+    syncKitchenData('auto_poll');
+  }, 15000);
+}
+
+function stopKitchenAutoSyncLoop() {
+  if (kitchenAutoSyncTimer) {
+    clearInterval(kitchenAutoSyncTimer);
+    kitchenAutoSyncTimer = null;
+  }
+}
+
+function isRpcNotFoundResponse(status, errText) {
+  if (status !== 404) return false;
+  const text = String(errText || '');
+  return !text || text.includes('PGRST202') || text.includes('Could not find the function') || text.includes('not found');
+}
+
+function getUtf8ByteLength(str) {
+  try {
+    if (typeof TextEncoder !== 'undefined') return new TextEncoder().encode(str).length;
+  } catch (e) {}
+  return String(str || '').length * 2;
+}
+
+async function fetchKitchenSyncRow(cleanUrl, headers, familyKey) {
+  const pullResp = await fetch(`${cleanUrl}/rest/v1/rpc/get_kitchen_sync`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ p_family_key: familyKey })
+  });
+  if (pullResp.ok) {
+    const rows = await pullResp.json();
+    return Array.isArray(rows)
+      ? (rows.length > 0 ? rows[0] : null)
+      : (rows && typeof rows === 'object' ? rows : null);
+  }
+  const errText = await pullResp.text().catch(() => '');
+  if (isRpcNotFoundResponse(pullResp.status, errText)) {
+    const tableResp = await fetch(
+      `${cleanUrl}/rest/v1/kitchen_sync?family_key=eq.${encodeURIComponent(familyKey)}&select=*&limit=1`,
+      { method: 'GET', headers }
+    );
+    if (tableResp.ok) {
+      const rows = await tableResp.json();
+      return Array.isArray(rows) && rows.length > 0 ? rows[0] : null;
+    }
+  }
+  throw new Error(`HTTP ${pullResp.status}${errText ? ': ' + errText.slice(0, 120) : ''}`);
+}
+
+async function pushKitchenSyncRow(cleanUrl, headers, familyKey, packedWire, packedStock, shoppingList, wasteLog, opts = {}) {
+  const { shouldSendStockParam = false, isBackground = false } = opts;
+  const buildOpts = (bodyStr, extraHeaders = null) => {
+    const reqOpts = {
+      method: 'POST',
+      headers: extraHeaders ? { ...headers, ...extraHeaders } : headers,
+      body: bodyStr
+    };
+    if (isBackground && getUtf8ByteLength(bodyStr) < 58000) {
+      reqOpts.keepalive = true;
+    }
+    return reqOpts;
+  };
+
+  if (shouldSendStockParam) {
+    const body5 = JSON.stringify({
+      p_family_key: familyKey,
+      p_products: packedWire,
+      p_stock: packedStock,
+      p_shopping_list: shoppingList,
+      p_waste_log: wasteLog
+    });
+    const resp5 = await fetch(`${cleanUrl}/rest/v1/rpc/upsert_kitchen_sync`, buildOpts(body5));
+    if (resp5.ok) {
+      remoteStockParamSupportByUrl.set(cleanUrl, true);
+      return resp5;
+    }
+    const err5 = await resp5.text().catch(() => '');
+    if (!isRpcNotFoundResponse(resp5.status, err5)) {
+      throw new Error(`HTTP ${resp5.status}${err5 ? ': ' + err5.slice(0, 120) : ''}`);
+    }
+    remoteStockParamSupportByUrl.set(cleanUrl, false);
+  }
+
+  const body4 = JSON.stringify({
+    p_family_key: familyKey,
+    p_products: packedWire,
+    p_shopping_list: shoppingList,
+    p_waste_log: wasteLog
+  });
+  const resp4 = await fetch(`${cleanUrl}/rest/v1/rpc/upsert_kitchen_sync`, buildOpts(body4));
+  if (resp4.ok) return resp4;
+  const err4 = await resp4.text().catch(() => '');
+
+  if (isRpcNotFoundResponse(resp4.status, err4)) {
+    const bodyTable = JSON.stringify({
+      family_key: familyKey,
+      products: packedWire,
+      stock: packedStock,
+      shopping_list: shoppingList,
+      waste_log: wasteLog,
+      updated_at: new Date().toISOString()
+    });
+    const tableResp = await fetch(
+      `${cleanUrl}/rest/v1/kitchen_sync?on_conflict=family_key`,
+      buildOpts(bodyTable, { 'Prefer': 'resolution=merge-duplicates,return=minimal' })
+    );
+    if (tableResp.ok) return tableResp;
+    const tableErr = await tableResp.text().catch(() => '');
+    throw new Error(`HTTP ${tableResp.status}${tableErr ? ': ' + tableErr.slice(0, 120) : ''}`);
+  }
+
+  throw new Error(`HTTP ${resp4.status}${err4 ? ': ' + err4.slice(0, 120) : ''}`);
 }
 
 async function syncKitchenData(reason = 'auto') {
@@ -22296,10 +22585,14 @@ async function syncKitchenData(reason = 'auto') {
     return false;
   }
 
+  clearTimeout(syncDebounceTimer);
+  syncDebounceTimer = null;
+
   const cleanUrl = cleanSupabaseUrl(sync.supabaseUrl);
   const apiKey = String(sync.supabaseKey || '').trim();
   const familyKey = String(sync.familyKey || '').trim();
   const headers = buildSupabaseHeaders(apiKey);
+  const isBackground = reason === 'background_flush' || reason === 'visibility_hidden' || reason === 'app_background' || reason === 'pagehide';
 
   isSyncing = true;
   syncQueued = false;
@@ -22308,24 +22601,30 @@ async function syncKitchenData(reason = 'auto') {
 
   try {
     const now = Date.now();
-    // 1. Pull remote kitchen data
-    const pullResp = await fetch(`${cleanUrl}/rest/v1/rpc/get_kitchen_sync`, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify({ p_family_key: familyKey })
-    });
-    if (!pullResp.ok) {
-      const errText = await pullResp.text().catch(() => '');
-      throw new Error(`HTTP ${pullResp.status}${errText ? ': ' + errText.slice(0, 120) : ''}`);
-    }
-    const rows = await pullResp.json();
-    const remoteRow = Array.isArray(rows) && rows.length > 0 ? rows[0] : null;
+    // 1. Pull remote kitchen data (includes full kitchen stock, shopping list, catalog, metadata, waste log)
+    const remoteRow = await fetchKitchenSyncRow(cleanUrl, headers, familyKey);
     const unpacked = unpackKitchenRemoteRow(remoteRow, now);
 
-    // 2. Merge locally with strict separation between stock and catalog + LWW household, mealPlan & weeklyGroceryCap
+    // 2. Capture live local state AFTER pull completes so concurrent local edits made during network fetch are preserved
+    const preMergeMutationSeq = localKitchenMutationSeq;
     const prevHhUpdatedAt = Number(state.settings.household && state.settings.household.updatedAt) || 0;
     const prevPlanUpdatedAt = Number(state.mealPlan && state.mealPlan.updatedAt) || 0;
     const prevCapVal = Number(state.settings.syncedWeeklyGroceryCap) || 0;
+    const prevCategoriesUpdatedAt = Number(state.settings.categoriesUpdatedAt) || 0;
+    const prevStockVisUpdatedAt = Number(state.settings.stockVisibleCategoriesUpdatedAt) || 0;
+    const beforeLocalSnapshot = JSON.stringify(canonicalizeJsonValue({
+      stock: state.stock || [],
+      catalog: state.catalog || [],
+      shoppingList: state.shoppingList || [],
+      wasteLog: state.wasteLog || [],
+      household: state.settings.household || null,
+      mealPlan: state.mealPlan || null,
+      weeklyCap: state.settings.syncedWeeklyGroceryCap || 0,
+      categories: sanitizeCategoriesMetaForSync(state.categories),
+      stockVisibleCategories: getStockVisibleCategoryIds(),
+      units: getRegisteredUnits()
+    }));
+
     const merged = mergeKitchenData(
       {
         stock: state.stock,
@@ -22340,11 +22639,11 @@ async function syncKitchenData(reason = 'auto') {
         },
         categoriesMeta: {
           categories: sanitizeCategoriesMetaForSync(state.categories),
-          updatedAt: Number(state.settings.categoriesUpdatedAt) || 0
+          updatedAt: prevCategoriesUpdatedAt
         },
         stockVisibleCatsMeta: {
           ids: getStockVisibleCategoryIds(),
-          updatedAt: Number(state.settings.stockVisibleCategoriesUpdatedAt) || 0
+          updatedAt: prevStockVisUpdatedAt
         },
         unitsMeta: {
           units: getRegisteredUnits(),
@@ -22376,7 +22675,11 @@ async function syncKitchenData(reason = 'auto') {
       state.settings.syncedWeeklyGroceryCap = Math.max(0, Math.round(Number(merged.weeklyCapMeta.weeklyGroceryCap) || 0));
       state.settings.syncedWeeklyGroceryCapUpdatedAt = Number(merged.weeklyCapMeta.updatedAt) || 0;
     }
-    if (isKitchenMode() && merged.categoriesMeta && Array.isArray(merged.categoriesMeta.categories) && merged.categoriesMeta.categories.length) {
+    const shouldApplyCategories = merged.categoriesMeta &&
+      Array.isArray(merged.categoriesMeta.categories) &&
+      merged.categoriesMeta.categories.length &&
+      (isKitchenMode() || (Number(merged.categoriesMeta.updatedAt) || 0) > prevCategoriesUpdatedAt);
+    if (shouldApplyCategories) {
       const capById = new Map((state.categories || []).map(c => [c.id, Number(c.cap) || 0]));
       state.categories = merged.categoriesMeta.categories.map(c => ({
         ...c,
@@ -22392,41 +22695,69 @@ async function syncKitchenData(reason = 'auto') {
       );
       state.settings.stockVisibleCategoriesUpdatedAt = Number(merged.stockVisibleCatsMeta.updatedAt) || 0;
     }
+    const prevUnitsKey = JSON.stringify(getRegisteredUnits());
     if (merged.unitsMeta && Array.isArray(merged.unitsMeta.units) && merged.unitsMeta.units.length) {
       state.settings.units = normalizeUnitsList(merged.unitsMeta.units);
       state.settings.unitsUpdatedAt = Number(merged.unitsMeta.updatedAt) || 0;
-      refreshAllUnitSelects();
-    }
-    saveState();
-
-    // Refresh visible view without wiping unsaved Settings form inputs
-    if (activeTab === 'settings') {
-      updateSyncUI();
-      renderUnitsSettingsList(isKitchenMode() ? 'kitchen' : 'admin');
-      if ((Number(merged.household && merged.household.updatedAt) || 0) > prevHhUpdatedAt) {
-        renderHouseholdForm(isKitchenMode() ? 'kitchen' : 'admin');
+      if (JSON.stringify(state.settings.units) !== prevUnitsKey) {
+        refreshAllUnitSelects();
       }
-    } else {
-      renderAll();
     }
 
-    // Refresh open planner/quick meal modal if synced mealPlan, household, or weeklyGroceryCap updated
-    const mealModalEl = document.getElementById('mealSuggestModal');
-    const hhChangedSync = (Number(merged.household && merged.household.updatedAt) || 0) > prevHhUpdatedAt;
-    const planChanged = (Number(merged.mealPlan && merged.mealPlan.updatedAt) || 0) > prevPlanUpdatedAt;
-    const capChanged = (Number(state.settings.syncedWeeklyGroceryCap) || 0) !== prevCapVal;
-    if (mealModalEl && mealModalEl.classList.contains('open')) {
-      if (hhChangedSync) {
+    const afterLocalSnapshot = JSON.stringify(canonicalizeJsonValue({
+      stock: state.stock || [],
+      catalog: state.catalog || [],
+      shoppingList: state.shoppingList || [],
+      wasteLog: state.wasteLog || [],
+      household: state.settings.household || null,
+      mealPlan: state.mealPlan || null,
+      weeklyCap: state.settings.syncedWeeklyGroceryCap || 0,
+      categories: sanitizeCategoriesMetaForSync(state.categories),
+      stockVisibleCategories: getStockVisibleCategoryIds(),
+      units: getRegisteredUnits()
+    }));
+    const localDataChanged = beforeLocalSnapshot !== afterLocalSnapshot;
+
+    if (localDataChanged) {
+      saveState();
+
+      // Refresh visible view without wiping unsaved Settings form inputs
+      if (activeTab === 'settings') {
+        updateSyncUI();
+        renderUnitsSettingsList(isKitchenMode() ? 'kitchen' : 'admin');
+        if ((Number(merged.household && merged.household.updatedAt) || 0) > prevHhUpdatedAt) {
+          renderHouseholdForm(isKitchenMode() ? 'kitchen' : 'admin');
+        }
+      } else {
+        renderAll();
+      }
+
+      if (document.getElementById('stockCatsConfigModal')?.classList.contains('open')) {
+        renderStockCatsConfigModal();
+      }
+
+      // Refresh open planner/quick meal modal if synced stock, mealPlan, household, or weeklyGroceryCap updated
+      const mealModalEl = document.getElementById('mealSuggestModal');
+      const hhChangedSync = (Number(merged.household && merged.household.updatedAt) || 0) > prevHhUpdatedAt;
+      const planChanged = (Number(merged.mealPlan && merged.mealPlan.updatedAt) || 0) > prevPlanUpdatedAt;
+      const capChanged = (Number(state.settings.syncedWeeklyGroceryCap) || 0) !== prevCapVal;
+      if (mealModalEl && mealModalEl.classList.contains('open')) {
         updateMealStockSummary();
-        renderMealCuisineControls();
-      }
-      if (activeMealModalMode === 'planner' && (planChanged || capChanged || hhChangedSync)) {
-        refreshPlannerConfigUI(false);
-        renderMealPlanner();
+        if (hhChangedSync) {
+          renderMealCuisineControls();
+        }
+        if (activeMealModalMode === 'planner' && (planChanged || capChanged || hhChangedSync)) {
+          refreshPlannerConfigUI(false);
+          renderMealPlanner();
+        }
       }
     }
 
-    // 3. Conditional Push (only if merged wire payload differs from remote or remote row did not exist)
+    // 3. Conditional Push (only if merged canonical payload actually differs from remote or remote row did not exist)
+    const effectiveMergedCats = (merged.categoriesMeta && merged.categoriesMeta.categories && merged.categoriesMeta.categories.length)
+      ? merged.categoriesMeta.categories
+      : getRegisteredCategories();
+    const packedStock = packKitchenStockForRemote(merged.stock, effectiveMergedCats);
     const packedWire = packKitchenProductsWire(
       merged.stock,
       merged.catalog,
@@ -22438,30 +22769,48 @@ async function syncKitchenData(reason = 'auto') {
       merged.stockVisibleCatsMeta,
       merged.unitsMeta
     );
+    const stockParamCached = remoteStockParamSupportByUrl.get(cleanUrl);
+    const compareStockInPayload = unpacked.hasNativeStockColumn && stockParamCached !== false;
     const needsPush = !remoteRow ||
-      canonicalKitchenPayload(packedWire, merged.shoppingList, merged.wasteLog) !==
-      canonicalKitchenPayload(unpacked.rawProducts, unpacked.shoppingList, unpacked.wasteLog);
+      canonicalKitchenPayload(
+        packedWire,
+        merged.shoppingList,
+        merged.wasteLog,
+        compareStockInPayload ? packedStock : null
+      ) !==
+      canonicalKitchenPayload(
+        unpacked.rawProducts,
+        unpacked.shoppingList,
+        unpacked.wasteLog,
+        compareStockInPayload ? unpacked.rawStock : null
+      );
 
     if (needsPush) {
-      const pushResp = await fetch(`${cleanUrl}/rest/v1/rpc/upsert_kitchen_sync`, {
-        method: 'POST',
+      const shouldSendStockParam =
+        stockParamCached === true ||
+        (stockParamCached !== false && (unpacked.hasNativeStockColumn || !remoteRow));
+      await pushKitchenSyncRow(
+        cleanUrl,
         headers,
-        body: JSON.stringify({
-          p_family_key: familyKey,
-          p_products: packedWire,
-          p_shopping_list: merged.shoppingList,
-          p_waste_log: merged.wasteLog
-        })
-      });
-      if (!pushResp.ok) {
-        const errText = await pushResp.text().catch(() => '');
-        throw new Error(`HTTP ${pushResp.status}${errText ? ': ' + errText.slice(0, 120) : ''}`);
-      }
+        familyKey,
+        packedWire,
+        packedStock,
+        merged.shoppingList,
+        merged.wasteLog,
+        { shouldSendStockParam, isBackground }
+      );
     }
 
-    state.settings.sync.lastSyncAt = Date.now();
+    const doneAt = Date.now();
+    lastKitchenSyncCompletedAt = doneAt;
+    state.settings.sync.lastSyncAt = doneAt;
     syncRuntime.status = 'ok';
     syncRuntime.lastError = '';
+    if (localKitchenMutationSeq === preMergeMutationSeq) {
+      hasPendingLocalSync = false;
+    } else {
+      syncQueued = true;
+    }
     saveState();
     updateSyncUI();
 
@@ -23209,7 +23558,10 @@ function initAppStateListeners() {
     CapApp.addListener('appStateChange', ({ isActive }) => {
       if (!isActive) {
         flushPendingFamilyPushes();
+        flushPendingKitchenSync('app_background');
+        stopKitchenAutoSyncLoop();
       } else {
+        startKitchenAutoSyncLoop();
         syncKitchenData('app_resume');
       }
     });
@@ -23427,6 +23779,12 @@ async function resetAllData() {
   hidePriceUndoSnackbar();
   hideCatalogAddSnackbar();
   hideStockOutSnackbar();
+  clearTimeout(syncDebounceTimer);
+  syncDebounceTimer = null;
+  hasPendingLocalSync = false;
+  lastKitchenSyncCompletedAt = 0;
+  remoteStockParamSupportByUrl.clear();
+  stopKitchenAutoSyncLoop();
   syncRuntime.status = 'idle';
   syncRuntime.lastError = '';
   mealCurrentDishes = [];
@@ -24884,7 +25242,10 @@ function renderAll() {
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') {
     flushPendingFamilyPushes();
+    flushPendingKitchenSync('visibility_hidden');
+    stopKitchenAutoSyncLoop();
   } else if (document.visibilityState === 'visible') {
+    startKitchenAutoSyncLoop();
     syncKitchenData('visibility');
     syncAlgPosteSmsFromNative();
   }
@@ -24892,10 +25253,13 @@ document.addEventListener('visibilitychange', () => {
 
 window.addEventListener('pagehide', () => {
   flushPendingFamilyPushes();
+  flushPendingKitchenSync('pagehide');
+  stopKitchenAutoSyncLoop();
 });
 
 window.addEventListener('online', () => {
   updateSyncUI();
+  startKitchenAutoSyncLoop();
   syncKitchenData('online');
 });
 
@@ -25713,6 +26077,7 @@ window.addEventListener('DOMContentLoaded', () => {
   updateSettingsListMeta();
   syncAlgPosteSmsFromNative();
   syncKitchenData('startup');
+  startKitchenAutoSyncLoop();
   initAppStateListeners();
   initPushNotifications();
   syncLocalNotificationSchedules();

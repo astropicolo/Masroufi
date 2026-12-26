@@ -1761,6 +1761,30 @@
       background: #ecfdf5; border: 1px solid #bbf7d0;
       padding: 5px 8px; border-radius: 9px; white-space: nowrap;
     }
+    .ai-scan-date-notice {
+      margin-top: 6px; padding: 8px 10px; border-radius: 10px;
+      font-size: 11.8px; font-weight: 700; line-height: 1.45;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .ai-scan-date-notice.warn {
+      background: #fffbeb; border: 1px solid #fde68a; color: #92400e;
+    }
+    .ai-scan-date-notice.info {
+      background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af;
+    }
+    .ai-scan-date-notice-actions {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    }
+    .ai-scan-balance-preview {
+      margin-top: 6px; padding: 8px 10px; border-radius: 10px;
+      background: #f8fafc; border: 1px solid #e2e8f0;
+      font-size: 12px; font-weight: 800; color: #0f172a;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap;
+    }
+    .ai-scan-balance-preview.neg {
+      background: #fef2f2; border-color: #fecaca; color: #991b1b;
+    }
     #photoModal { z-index: 105; }
     .meal-plan-mini-pill {
       display: inline-flex; align-items: center; gap: 4px;
@@ -6582,6 +6606,7 @@ function computeCycleBalances(cycle = null, overrides = null, targetState = null
       b = {
         hasCcpTx: false,
         hasCashTx: false,
+        hasExplicitCashTx: false,
         hasRecordedIncome: false,
         extraCcp: 0,
         spentCcp: 0,
@@ -6646,6 +6671,7 @@ function computeCycleBalances(cycle = null, overrides = null, targetState = null
         else if (t.type === 'save') b.savedCcp += amt;
       } else {
         b.hasCashTx = true;
+        if (t.sourceExplicit === true) b.hasExplicitCashTx = true;
         if (t.type === 'income') b.extraCash += amt;
         else if (t.type === 'expense') b.spentCash += amt;
         else if (t.type === 'save') b.savedCash += amt;
@@ -6691,7 +6717,8 @@ function computeCycleBalances(cycle = null, overrides = null, targetState = null
   //     (one-time initialCashOnHand seeds the earliest non-legacy tracked period;
   //      Cash Extra Incomes and Piggy Bank Transfers NEVER touch CCP!)
   // - Legacy pre-split period (before any split cash history existed, initialCash === 0,
-  //   withdrawals === 0, Cash Extra Incomes === 0, Piggy Bank Transfers === 0, and daily expenses/savings > 0):
+  //   withdrawals === 0, Cash Extra Incomes === 0, Piggy Bank Transfers === 0, priorBaseIncome > 0,
+  //   no explicitly chosen split-account cash tx, and daily expenses/savings > 0):
   //     CCP delta  = PriorCycleIncome + CCP Extra Incomes - CCP Expenses - CCP Savings - Cash Expenses - Cash Savings
   //     Cash delta = 0 (historical pre-split expenses were deducted from the single monthly budget)
   const sortedPriorKeys = Array.from(priorCyclesMap.keys()).sort();
@@ -6710,7 +6737,7 @@ function computeCycleBalances(cycle = null, overrides = null, targetState = null
     const hasCcpActivity = c.hasCcpTx || c.withdrawals > 0 || (c.hasRecordedIncome && priorBaseIncome > 0);
     const hasCashInflow = c.withdrawals > 0 || c.extraCash > 0 || c.piggyWithdrawCash > 0;
     const hasCashOutflow = (c.spentCash + c.savedCash) > 0;
-    const isLegacyPreSplit = !hasSplitCashHistory && initialCash === 0 && !hasCashInflow && hasCashOutflow;
+    const isLegacyPreSplit = !hasSplitCashHistory && initialCash === 0 && !hasCashInflow && hasCashOutflow && !c.hasExplicitCashTx && priorBaseIncome > 0;
 
     if (isLegacyPreSplit) {
       priorActiveCyclesCount += 1;
@@ -6728,7 +6755,7 @@ function computeCycleBalances(cycle = null, overrides = null, targetState = null
         carryoverCcp += priorBaseIncome + c.extraCcp - c.spentCcp - c.savedCcp - c.withdrawals;
       }
 
-      if (hasCashInflow || (hasSplitCashHistory && (c.hasCashTx || hasCashOutflow))) {
+      if (hasCashInflow || hasCashOutflow || (hasSplitCashHistory && c.hasCashTx)) {
         hasSplitCashHistory = true;
         priorCashCyclesCount += 1;
         carryoverCash += c.withdrawals + c.extraCash + c.piggyWithdrawCash - c.spentCash - c.savedCash;
@@ -7028,6 +7055,7 @@ let aiReceiptPhotoData = null;
 let aiReceiptSourceMode = 'camera';
 let aiReceiptFileName = '';
 let aiScanSource = 'cash';
+let aiScanSaving = false;
 
 // Voice recording variables
 let mediaRecorder = null;
@@ -7249,26 +7277,41 @@ function openMediaDB() {
   return new Promise((resolve) => {
     if (mediaDB) return resolve(mediaDB);
     if (!window.indexedDB) return resolve(null);
-    const req = indexedDB.open('masroufi_media_v1', 1);
-    req.onupgradeneeded = (e) => {
-      const db = e.target.result;
-      if (!db.objectStoreNames.contains('media')) {
-        db.createObjectStore('media', { keyPath: 'id' });
-      }
-    };
-    req.onsuccess = (e) => { mediaDB = e.target.result; resolve(mediaDB); };
-    req.onerror = () => resolve(null);
+    try {
+      const req = indexedDB.open('masroufi_media_v1', 1);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains('media')) {
+          db.createObjectStore('media', { keyPath: 'id' });
+        }
+      };
+      req.onsuccess = (e) => {
+        mediaDB = e.target.result;
+        mediaDB.onclose = () => { mediaDB = null; };
+        resolve(mediaDB);
+      };
+      req.onerror = () => resolve(null);
+      req.onblocked = () => resolve(null);
+    } catch (e) {
+      resolve(null);
+    }
   });
 }
 
 async function saveMediaBlob(id, type, dataUrl) {
   const db = await openMediaDB();
-  if (!db) return;
+  if (!db) return false;
   return new Promise((resolve) => {
-    const tx = db.transaction('media', 'readwrite');
-    tx.objectStore('media').put({ id, type, dataUrl });
-    tx.oncomplete = () => resolve(true);
-    tx.onerror = () => resolve(false);
+    try {
+      const tx = db.transaction('media', 'readwrite');
+      tx.objectStore('media').put({ id, type, dataUrl });
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
+      tx.onabort = () => resolve(false);
+    } catch (e) {
+      mediaDB = null;
+      resolve(false);
+    }
   });
 }
 
@@ -8101,9 +8144,9 @@ function renderHome() {
   txs.filter(t => t.type === 'expense').forEach(t => {
     byCat[t.category] = (byCat[t.category] || 0) + Number(t.amount || 0);
   });
-  const entries = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+  const entries = Object.entries(byCat).filter(([, val]) => val > 0).sort((a, b) => b[1] - a[1]);
   const donutEl = document.getElementById('homeDonutContainer');
-  if (!entries.length) {
+  if (!entries.length || totalSpent <= 0) {
     donutEl.innerHTML = `<div class="empty-state"><div class="big">📊</div>مازال ما سجلت حتى مصروف في <b>${esc(activeCycle.label)}</b>.<br/>اضغط على زر <b>(+)</b> لتحت باش تبدا!</div>`;
   } else {
     const r = 56, circ = 2 * Math.PI * r;
@@ -9713,6 +9756,7 @@ async function commitAllTransactions() {
       amount: item.amount,
       category: item.category,
       source: normalizeTxSource(item.source, 'expense', item.category),
+      sourceExplicit: true,
       date: item.date,
       note: item.note,
       photoId,
@@ -11128,6 +11172,7 @@ function checkoutShoppingList() {
       amount: total,
       category: expCat,
       source: 'cash',
+      sourceExplicit: true,
       date: today,
       note: 'قضيان من الليستة (' + items.length + ' سلع)',
       items,
@@ -14388,22 +14433,32 @@ const RECEIPT_IMAGE_MAX_BYTES = 25 * 1024 * 1024;
 const RECEIPT_IMAGE_EXT_RE = /\.(jpe?g|png|webp|gif|bmp|heic|heif|avif)$/i;
 
 function normalizeReceiptDateStr(raw) {
-  const s = String(raw || '').trim();
-  if (!s) return '';
+  const ascii = String(raw || '')
+    .replace(/[٠-٩]/g, ch => String(ch.charCodeAt(0) - 0x0660))
+    .replace(/[۰-۹]/g, ch => String(ch.charCodeAt(0) - 0x06F0))
+    .trim();
+  if (!ascii) return '';
   let y = 0, m = 0, d = 0;
-  let match = s.match(/\b(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})\b/);
+  let match = ascii.match(/\b(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})\b/);
   if (match) {
     y = Number(match[1]);
     m = Number(match[2]);
     d = Number(match[3]);
   } else {
-    match = s.match(/\b(\d{1,2})[-/.](\d{1,2})[-/.](20\d{2})\b/);
+    match = ascii.match(/\b(\d{1,2})[-/.](\d{1,2})[-/.](20\d{2})\b/);
     if (match) {
       d = Number(match[1]);
       m = Number(match[2]);
       y = Number(match[3]);
     } else {
-      return '';
+      match = ascii.match(/\b(\d{1,2})[-/.](\d{1,2})[-/.](\d{2})\b/);
+      if (match) {
+        d = Number(match[1]);
+        m = Number(match[2]);
+        y = 2000 + Number(match[3]);
+      } else {
+        return '';
+      }
     }
   }
   if (y < 2000 || y > 2100 || m < 1 || m > 12 || d < 1 || d > 31) return '';
@@ -14412,14 +14467,92 @@ function normalizeReceiptDateStr(raw) {
   return `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 }
 
-function parseReceiptNumericValue(raw, fallback = 0) {
+function resolveOcrReceiptDate(rawDateStr) {
+  const rawNorm = normalizeReceiptDateStr(rawDateStr);
+  if (!rawNorm) {
+    return { date: '', rawDate: '', autoCorrected: false, reason: '' };
+  }
+  const todayStr = getTodayStr();
+  const toUtcDayMs = (ymd) => {
+    const [yy, mm, dd] = ymd.split('-').map(Number);
+    return Date.UTC(yy, mm - 1, dd);
+  };
+  const todayMs = toUtcDayMs(todayStr);
+  const rawMs = toUtcDayMs(rawNorm);
+  const ageDays = Math.round((todayMs - rawMs) / 86400000);
+
+  // If OCR returned a future date (often caused by DD/MM vs MM/DD swap on Algerian receipts)
+  if (rawNorm > todayStr) {
+    const [yy, mm, dd] = rawNorm.split('-').map(Number);
+    if (dd >= 1 && dd <= 12 && mm >= 1 && mm <= 31 && mm !== dd) {
+      const swappedCandidate = `${String(yy).padStart(4, '0')}-${String(dd).padStart(2, '0')}-${String(mm).padStart(2, '0')}`;
+      const swappedNorm = normalizeReceiptDateStr(swappedCandidate);
+      if (swappedNorm && swappedNorm <= todayStr) {
+        const swappedAge = Math.round((todayMs - toUtcDayMs(swappedNorm)) / 86400000);
+        if (swappedAge >= 0 && swappedAge <= 365) {
+          return { date: swappedNorm, rawDate: rawNorm, autoCorrected: true, reason: 'swapped_dm' };
+        }
+      }
+    }
+    return { date: '', rawDate: rawNorm, autoCorrected: true, reason: 'future' };
+  }
+
+  // Guard against broken POS printer clocks (e.g. > 1 year old)
+  if (ageDays > 365) {
+    return { date: '', rawDate: rawNorm, autoCorrected: true, reason: 'stale' };
+  }
+
+  return { date: rawNorm, rawDate: rawNorm, autoCorrected: false, reason: '' };
+}
+
+function parseReceiptNumericValue(raw, fallback = 0, options = null) {
   if (typeof raw === 'number' && Number.isFinite(raw)) return raw;
-  const asciiDigits = String(raw || '').replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
-  const cleaned = asciiDigits
-    .replace(/[^\d.,-]/g, '')
-    .replace(/,(?=\d{1,3}$)/, '.')
-    .replace(/,/g, '');
-  const n = Number(cleaned);
+  if (raw === null || raw === undefined) return fallback;
+  const isQty = !!(options && options.isQty);
+  const asciiDigits = String(raw)
+    .replace(/[٠-٩]/g, ch => String(ch.charCodeAt(0) - 0x0660))
+    .replace(/[۰-۹]/g, ch => String(ch.charCodeAt(0) - 0x06F0))
+    .replace(/\u066B/g, '.')
+    .replace(/\u066C/g, ',');
+
+  let cleaned = asciiDigits.replace(/[^\d.,-]/g, '');
+  if (!/\d/.test(cleaned)) return fallback;
+
+  const isNeg = cleaned.startsWith('-');
+  cleaned = cleaned.replace(/-/g, '');
+  const hasDot = cleaned.includes('.');
+  const hasComma = cleaned.includes(',');
+
+  if (hasDot && hasComma) {
+    // Both separators present: whichever appears last is the decimal separator (e.g. "1.200,00" or "1,200.50")
+    if (cleaned.lastIndexOf(',') > cleaned.lastIndexOf('.')) {
+      cleaned = cleaned.replace(/\./g, '').replace(',', '.');
+    } else {
+      cleaned = cleaned.replace(/,/g, '');
+    }
+  } else if (hasComma) {
+    const parts = cleaned.split(',');
+    if (parts.length > 2) {
+      // Multiple commas -> thousands separators (e.g. "1,200,000")
+      cleaned = parts.join('');
+    } else {
+      const [intPart, fracPart] = parts;
+      // Treat "1,500" as 1500 for prices/amounts, while preserving "0,250" or "150,50" or decimal quantities
+      if (!isQty && fracPart.length === 3 && intPart.length >= 1 && intPart !== '0') {
+        cleaned = intPart + fracPart;
+      } else {
+        cleaned = intPart + '.' + fracPart;
+      }
+    }
+  } else if (hasDot) {
+    const parts = cleaned.split('.');
+    if (parts.length > 2) {
+      // Multiple dots -> thousands separators (e.g. "1.200.000")
+      cleaned = parts.join('');
+    }
+  }
+
+  const n = Number((isNeg ? '-' : '') + cleaned);
   return Number.isFinite(n) ? n : fallback;
 }
 
@@ -14459,7 +14592,7 @@ function parseReceiptScanJson(parsedOrText) {
   const parsed = typeof parsedOrText === 'string' ? extractJsonFromAiText(parsedOrText) : parsedOrText;
   let rawItems = [];
   let rawTotal = 0;
-  let rawDate = '';
+  let ocrDateInfo = { date: '', rawDate: '', autoCorrected: false, reason: '' };
 
   if (Array.isArray(parsed)) {
     rawItems = parsed;
@@ -14467,8 +14600,8 @@ function parseReceiptScanJson(parsedOrText) {
     if (Array.isArray(parsed.items)) rawItems = parsed.items;
     else if (Array.isArray(parsed.products)) rawItems = parsed.products;
     else if (Array.isArray(parsed.lines)) rawItems = parsed.lines;
-    rawTotal = parseReceiptNumericValue(parsed.total ?? parsed.grandTotal ?? parsed.totalAmount, 0);
-    rawDate = normalizeReceiptDateStr(parsed.date || parsed.receiptDate || parsed.receipt_date || '');
+    rawTotal = parseReceiptNumericValue(parsed.total ?? parsed.grandTotal ?? parsed.totalAmount ?? parsed.montant ?? parsed.amount, 0);
+    ocrDateInfo = resolveOcrReceiptDate(parsed.date || parsed.receiptDate || parsed.receipt_date || '');
   }
 
   const cats = getRegisteredCategories();
@@ -14476,6 +14609,8 @@ function parseReceiptScanJson(parsedOrText) {
   const unitOptions = getReceiptUnitOptions();
   const defaultUnit = getDefaultUnit();
   const defaultUnitNorm = _normalizeDetectText(defaultUnit);
+
+  let anyExplicitUnitPriceField = false;
 
   const items = rawItems
     .map(it => {
@@ -14485,9 +14620,22 @@ function parseReceiptScanJson(parsedOrText) {
       const ocrName = normalizeAlgerianTerms(ocrBase, { isFoodContext: true });
       if (!ocrName && !rawReceiptText) return null;
 
-      const qtyRaw = parseReceiptNumericValue(it.qty ?? it.quantity, 1);
+      const qtyRaw = parseReceiptNumericValue(it.qty ?? it.quantity ?? it.qte, 1, { isQty: true });
       const qty = qtyRaw > 0 ? qtyRaw : 1;
-      const priceRaw = parseReceiptNumericValue(it.price ?? it.unitPrice ?? it.unit_price, 0);
+
+      if (it.unitPrice !== undefined || it.unit_price !== undefined || it.pu !== undefined || it.p_u !== undefined) {
+        anyExplicitUnitPriceField = true;
+      }
+      let priceRaw = parseReceiptNumericValue(it.price ?? it.unitPrice ?? it.unit_price ?? it.prix ?? it.pu ?? it.p_u, 0);
+      if (!(priceRaw > 0)) {
+        const lineTotalRaw = parseReceiptNumericValue(
+          it.total ?? it.lineTotal ?? it.line_total ?? it.amount ?? it.montant ?? it.subtotal ?? it.sub_total ?? it.cost,
+          0
+        );
+        if (lineTotalRaw > 0) {
+          priceRaw = lineTotalRaw / qty;
+        }
+      }
       const price = priceRaw >= 0 ? Math.round(priceRaw * 100) / 100 : 0;
 
       const rawUnitStr = String(it.unit || it.uom || '').trim();
@@ -14548,6 +14696,21 @@ function parseReceiptScanJson(parsedOrText) {
     throw err;
   }
 
+  // If AI returned line totals in `price` instead of unit prices on multi-qty items, reconcile cleanly against receipt grand total
+  if (!anyExplicitUnitPriceField && rawTotal > 0 && items.some(it => it.qty > 1 && it.price > 0)) {
+    const sumAsUnitPrice = items.reduce((acc, it) => acc + (Number(it.qty) || 1) * (Number(it.price) || 0), 0);
+    const sumAsLineTotal = items.reduce((acc, it) => acc + (Number(it.price) || 0), 0);
+    const lineDiff = Math.abs(sumAsLineTotal - rawTotal);
+    const unitDiff = Math.abs(sumAsUnitPrice - rawTotal);
+    if (lineDiff <= Math.max(1, rawTotal * 0.01) && unitDiff > Math.max(2, rawTotal * 0.05)) {
+      items.forEach(it => {
+        if (it.qty > 1 && it.price > 0) {
+          it.price = Math.round((it.price / it.qty) * 100) / 100;
+        }
+      });
+    }
+  }
+
   const computedTotal = Math.round(
     items.reduce((acc, it) => acc + (Number(it.qty) || 1) * (Number(it.price) || 0), 0) * 100
   ) / 100;
@@ -14556,7 +14719,10 @@ function parseReceiptScanJson(parsedOrText) {
   return {
     items,
     total,
-    date: rawDate
+    date: ocrDateInfo.date,
+    rawDate: ocrDateInfo.rawDate,
+    dateAutoCorrected: ocrDateInfo.autoCorrected,
+    dateAutoCorrectReason: ocrDateInfo.reason
   };
 }
 
@@ -14564,8 +14730,9 @@ function buildReceiptVisionPrompts() {
   const cats = getRegisteredCategories();
   const catGuide = cats.map(c => `"${c.id}" (${c.name})`).join(', ');
   const unitGuide = getReceiptUnitOptions().slice(0, 12).join('", "');
+  const todayRef = getTodayStr();
   const systemPrompt = 'You are an expert Algerian receipt OCR & extraction assistant. Always return ONLY valid JSON matching the exact requested schema, with no markdown fences and no extra text.';
-  const userPrompt = `Analyze this receipt (from Algeria, prices in DZD). Return ONLY a valid JSON object matching this exact schema:
+  const userPrompt = `Analyze this receipt (from Algeria, prices in DZD, today's date is ${todayRef}). Return ONLY a valid JSON object matching this exact schema:
 {
   "date": "YYYY-MM-DD",
   "total": 1500,
@@ -14579,9 +14746,9 @@ Rules:
 - name: clean product name (Arabic or receipt text)
 - unit: unit of measure when visible, preferring one of: "${unitGuide}" (default "حبة")
 - category: MUST be one of these exact category IDs: ${catGuide} (assign baby diapers/milk/shampoo, pharmacy, coffee, etc. to their matching category ID when applicable)
-- price is the UNIT price in DZD (number)
-- total is the grand total in DZD (number)
-- date is the receipt date formatted as "YYYY-MM-DD" (or "" if not readable on the receipt)
+- price is the UNIT price in DZD as a plain JSON number (if a line only shows total price for qty > 1, divide by qty so qty * price equals the line total)
+- total is the grand total in DZD as a plain JSON number
+- date: Algerian receipts print dates as DD/MM/YYYY (day FIRST, then month, then year). Convert accurately to "YYYY-MM-DD" without swapping day and month (return "" if not readable; never return a future date after ${todayRef})
 - isLuxury is true for snacks/soda/chips/chocolate/sweets, false for essentials.`;
   return { systemPrompt, userPrompt };
 }
@@ -15214,6 +15381,8 @@ async function handleAiReceiptFile(event) {
   aiScannedItems = [];
   aiReceiptMeta = null;
   aiReceiptPhotoData = null;
+  aiScanSource = 'cash';
+  aiScanSaving = false;
   aiReceiptSourceMode = (input && input.id === 'aiReceiptUploadInput') ? 'upload' : 'camera';
   aiReceiptFileName = String(file.name || '').trim();
 
@@ -15242,6 +15411,9 @@ async function handleAiReceiptFile(event) {
     aiReceiptMeta = {
       date: receiptData.date || getTodayStr(),
       detectedDate: receiptData.date || '',
+      rawDetectedDate: receiptData.rawDate || receiptData.date || '',
+      dateAutoCorrected: !!receiptData.dateAutoCorrected,
+      dateAutoCorrectReason: receiptData.dateAutoCorrectReason || '',
       total: Number(receiptData.total) || 0,
       provider: result.provider || 'gemini',
       providerLabel: result.providerLabel || 'Gemini',
@@ -15295,12 +15467,107 @@ function setAiScanSource(src) {
   const ccpBtn = document.getElementById('aiScanSrcCcp');
   if (cashBtn) cashBtn.classList.toggle('active', aiScanSource !== 'ccp');
   if (ccpBtn) ccpBtn.classList.toggle('active', aiScanSource === 'ccp');
+  updateAiScanBalancePreviewUI();
 }
 
 function setAiScanDate(val) {
   const norm = normalizeReceiptDateStr(val);
-  if (!aiReceiptMeta) aiReceiptMeta = { date: norm || getTodayStr() };
-  else aiReceiptMeta.date = norm || getTodayStr();
+  const nextDate = norm || getTodayStr();
+  if (!aiReceiptMeta) aiReceiptMeta = { date: nextDate };
+  else {
+    aiReceiptMeta.date = nextDate;
+    aiReceiptMeta.dateAutoCorrected = false;
+  }
+  updateAiScanDateNoticeUI();
+  updateAiScanBalancePreviewUI();
+}
+
+function useTodayForAiScanDate() {
+  const todayStr = getTodayStr();
+  const dateEl = document.getElementById('aiScanDateInput');
+  if (dateEl) dateEl.value = todayStr;
+  setAiScanDate(todayStr);
+}
+
+function getAiScanComputedGrandTotal() {
+  let grandTotal = 0;
+  aiScannedItems.forEach(it => {
+    const qty = parseReceiptNumericValue(it && it.qty, 1, { isQty: true });
+    const safeQty = qty > 0 ? qty : 1;
+    const price = Math.max(0, parseReceiptNumericValue(it && it.price, 0));
+    grandTotal += Math.round(safeQty * price * 100) / 100;
+  });
+  return Math.round(grandTotal * 100) / 100;
+}
+
+function getActiveAiScanDate() {
+  const inputVal = document.getElementById('aiScanDateInput')?.value || (aiReceiptMeta && aiReceiptMeta.date) || '';
+  return normalizeReceiptDateStr(inputVal) || getTodayStr();
+}
+
+function updateAiScanDateNoticeUI() {
+  const el = document.getElementById('aiScanDateNotice');
+  if (!el) return;
+  const scanDate = getActiveAiScanDate();
+  const activeCycle = getActiveCycle();
+  const todayStr = getTodayStr();
+  const inActiveCycle = isDateInCycle(scanDate, activeCycle);
+
+  if (!inActiveCycle) {
+    el.className = 'ai-scan-date-notice warn';
+    el.style.display = 'flex';
+    const isFuture = scanDate > activeCycle.endStr;
+    const msg = isFuture
+      ? `⚠️ التاريخ المختار (<b>${esc(scanDate)}</b>) يقع بعد نهاية الدورة الحالية (<b>${esc(activeCycle.label)}</b>) — لن يظهر في مصاريف أو إحصائيات هذا الشهر إلا إذا غيّرت التاريخ.`
+      : `⚠️ التاريخ المختار (<b>${esc(scanDate)}</b>) يقع خارج الدورة الحالية (<b>${esc(activeCycle.label)}</b>) — سيُخصم من رصيدك المرحّل لكنه سيظهر في مصاريف وإحصائيات دورته السابقة.`;
+    el.innerHTML = `<div>${msg}</div>
+      <div class="ai-scan-date-notice-actions">
+        <button type="button" class="btn btn-xs btn-primary" onclick="useTodayForAiScanDate()">📅 استعمل تاريخ اليوم (${esc(todayStr)})</button>
+      </div>`;
+    return;
+  }
+
+  if (aiReceiptMeta && aiReceiptMeta.dateAutoCorrected && aiReceiptMeta.rawDetectedDate && aiReceiptMeta.rawDetectedDate !== scanDate) {
+    el.className = 'ai-scan-date-notice info';
+    el.style.display = 'flex';
+    const reasonText = aiReceiptMeta.dateAutoCorrectReason === 'swapped_dm'
+      ? `📅 تم تصحيح تنسيق تاريخ التيكي تلقائياً (يوم/شهر) من <b>${esc(aiReceiptMeta.rawDetectedDate)}</b> إلى <b>${esc(scanDate)}</b>.`
+      : `📅 التاريخ المقروء من التيكي (<b>${esc(aiReceiptMeta.rawDetectedDate)}</b>) كان غير صالح أو قديم جداً، لذلك تم ضبطه تلقائياً على تاريخ اليوم <b>${esc(scanDate)}</b> (تقدر تعدّلو فوق إذا حبيت).`;
+    el.innerHTML = `<div>${reasonText}</div>`;
+    return;
+  }
+
+  el.style.display = 'none';
+  el.innerHTML = '';
+}
+
+function updateAiScanBalancePreviewUI() {
+  const el = document.getElementById('aiScanBalancePreview');
+  if (!el) return;
+  const grandTotal = getAiScanComputedGrandTotal();
+  const scanDate = getActiveAiScanDate();
+  const currentCycle = getFinancialCycle(new Date(), 0, getCycleStartDay());
+  const targetCycle = scanDate > currentCycle.endStr
+    ? getFinancialCycle(new Date(scanDate + 'T12:00:00'), 0, getCycleStartDay())
+    : currentCycle;
+  const bal = computeCycleBalances(targetCycle, null, state);
+  const isCcp = aiScanSource === 'ccp';
+  const beforeBal = isCcp ? bal.ccpBalance : bal.cashBalance;
+  const afterBal = Math.round((beforeBal - grandTotal) * 100) / 100;
+  const srcLabel = isCcp ? '📮 رصيد CCP' : '💵 رصيد الجيب';
+
+  el.style.display = 'flex';
+  if (grandTotal <= 0 && aiReceiptMeta && Number(aiReceiptMeta.total) > 0) {
+    el.className = 'ai-scan-balance-preview neg';
+    el.innerHTML = `<span>⚠️ المجموع الحالي 0 دج (إجمالي التيكي المقروء: ${fmt(aiReceiptMeta.total)}) — تأكد من أسعار السلع فوق</span>`;
+    return;
+  }
+
+  el.className = `ai-scan-balance-preview${afterBal < 0 ? ' neg' : ''}`;
+  el.innerHTML = `
+    <span>${srcLabel}: <b>${fmt(beforeBal)}</b></span>
+    <span>← <b>${fmt(afterBal)}</b> ${grandTotal > 0 ? `<span style="opacity:0.85;">(-${fmt(grandTotal)})</span>` : ''}</span>
+  `;
 }
 
 function ensureAiScannedItemShape(it) {
@@ -15310,7 +15577,7 @@ function ensureAiScannedItemShape(it) {
   const cleanName = String((it && it.name) || '').trim().replace(/\s+/g, ' ');
   const rawName = String((it && (it.rawName || it.originalName)) || cleanName).trim().replace(/\s+/g, ' ');
   const ocrName = String((it && it.ocrName) || cleanName).trim().replace(/\s+/g, ' ');
-  const qtyVal = parseReceiptNumericValue(it && it.qty, 1);
+  const qtyVal = parseReceiptNumericValue(it && it.qty, 1, { isQty: true });
   const priceVal = parseReceiptNumericValue(it && it.price, 0);
   const unitVal = (it && it.unit) ? resolveUnitValue(it.unit, unitOptions) : defaultUnit;
   const catVal = (it && it.category && cats.some(c => c && c.id === normalizeExpenseCatId(it.category)))
@@ -15451,7 +15718,7 @@ function computeAiScanLearnStats() {
 function updateAiScanTotalsUI() {
   let grandTotal = 0;
   aiScannedItems.forEach((it, idx) => {
-    const qty = parseReceiptNumericValue(it.qty, 1);
+    const qty = parseReceiptNumericValue(it.qty, 1, { isQty: true });
     const safeQty = qty > 0 ? qty : 1;
     const price = Math.max(0, parseReceiptNumericValue(it.price, 0));
     const lineTotal = Math.round(safeQty * price * 100) / 100;
@@ -15480,6 +15747,8 @@ function updateAiScanTotalsUI() {
       learnEl.textContent = '';
     }
   }
+
+  updateAiScanBalancePreviewUI();
 }
 
 function hideAiScanAutocomplete(idx) {
@@ -15697,7 +15966,7 @@ function restoreAiScanRawName(idx) {
 function onAiScanQtyInput(idx, rawVal) {
   const it = aiScannedItems[idx];
   if (!it) return;
-  const parsed = parseReceiptNumericValue(rawVal, NaN);
+  const parsed = parseReceiptNumericValue(rawVal, NaN, { isQty: true });
   if (Number.isFinite(parsed) && parsed > 0) {
     it.qty = parsed;
   }
@@ -15708,7 +15977,7 @@ function normalizeAiScanQtyInput(idx) {
   const it = aiScannedItems[idx];
   const inp = document.getElementById(`aiScanQty-${idx}`);
   if (!it || !inp) return;
-  const parsed = parseReceiptNumericValue(inp.value, 1);
+  const parsed = parseReceiptNumericValue(inp.value, 1, { isQty: true });
   it.qty = parsed > 0 ? parsed : 1;
   inp.value = String(it.qty);
   updateAiScanTotalsUI();
@@ -15892,6 +16161,7 @@ function renderAiScanReview() {
     <div class="field" style="margin-top:8px;">
       <label for="aiScanDateInput">📅 تاريخ التيكي</label>
       <input id="aiScanDateInput" class="input" type="date" value="${esc(scanDateVal)}" onchange="setAiScanDate(this.value)" />
+      <div id="aiScanDateNotice" style="display:none;"></div>
     </div>
     <div class="field" style="margin-top:8px;">
       <label>مصدر الدفع</label>
@@ -15899,13 +16169,16 @@ function renderAiScanReview() {
         <button id="aiScanSrcCash" type="button" class="sec-btn ${aiScanSource !== 'ccp' ? 'active' : ''}" onclick="setAiScanSource('cash')">💵 الجيب (كاش)</button>
         <button id="aiScanSrcCcp" type="button" class="sec-btn ${aiScanSource === 'ccp' ? 'active' : ''}" onclick="setAiScanSource('ccp')">📮 حساب CCP</button>
       </div>
+      <div id="aiScanBalancePreview" class="ai-scan-balance-preview" style="display:none;"></div>
     </div>
-    <button type="button" class="btn btn-primary btn-block" style="margin-top:8px;" onclick="saveAiScannedItems()">✅ حفظ السلع في المصاريف والستوك</button>
+    <button id="aiScanSaveBtn" type="button" class="btn btn-primary btn-block" style="margin-top:8px;" onclick="saveAiScannedItems()">✅ حفظ السلع في المصاريف والستوك</button>
   `;
+  updateAiScanDateNoticeUI();
   updateAiScanTotalsUI();
 }
 
 async function saveAiScannedItems() {
+  if (aiScanSaving) return;
   if (!aiScannedItems.length) return closeModal('aiScanModal');
 
   // Sync any active DOM input values (inline name, qty, price, custom unit, category) before saving
@@ -15914,7 +16187,7 @@ async function saveAiScannedItems() {
     if (nameEl) it.name = nameEl.value;
     const qtyEl = document.getElementById(`aiScanQty-${idx}`);
     if (qtyEl) {
-      const q = parseReceiptNumericValue(qtyEl.value, it.qty || 1);
+      const q = parseReceiptNumericValue(qtyEl.value, it.qty || 1, { isQty: true });
       it.qty = q > 0 ? q : 1;
     }
     const priceEl = document.getElementById(`aiScanPrice-${idx}`);
@@ -15942,151 +16215,202 @@ async function saveAiScannedItems() {
     return;
   }
 
-  const receiptDateInput = document.getElementById('aiScanDateInput')?.value || (aiReceiptMeta && aiReceiptMeta.date) || '';
-  const today = normalizeReceiptDateStr(receiptDateInput) || getTodayStr();
-  let photoId = null;
-  if (aiReceiptPhotoData) {
-    photoId = uid('ph');
-    await saveMediaBlob(photoId, 'photo', aiReceiptPhotoData);
-  }
+  aiScanSaving = true;
+  const saveBtn = document.getElementById('aiScanSaveBtn');
+  if (saveBtn) saveBtn.disabled = true;
 
-  const cats = getRegisteredCategories();
-  const unitOptions = getReceiptUnitOptions();
-  const groups = {};
-  let learnedNewCount = 0;
-  let learnedAliasCount = 0;
+  try {
+    const receiptDateInput = document.getElementById('aiScanDateInput')?.value || (aiReceiptMeta && aiReceiptMeta.date) || '';
+    const receiptDate = normalizeReceiptDateStr(receiptDateInput) || getTodayStr();
 
-  validItems.forEach(it => {
-    const cleanName = String(it.name || '').trim().replace(/\s+/g, ' ');
-    if (!cleanName) return;
+    const ccpBtn = document.getElementById('aiScanSrcCcp');
+    const cashBtn = document.getElementById('aiScanSrcCash');
+    const selectedRawSource = (ccpBtn && ccpBtn.classList.contains('active'))
+      ? 'ccp'
+      : ((cashBtn && cashBtn.classList.contains('active')) ? 'cash' : (aiScanSource === 'ccp' ? 'ccp' : 'cash'));
+    const chosenSource = selectedRawSource === 'ccp' ? 'ccp' : 'cash';
 
-    const expCat = resolveValidExpenseCategoryId(it.category, cats);
-    const dc = normalizeDictCategory(expCat, cleanName);
-    const prio = (it.priority === 'optional' || it.isLuxury) ? 'optional' : 'essential';
-    const parsedQty = parseReceiptNumericValue(it.qty, 1);
-    const qty = parsedQty > 0 ? parsedQty : 1;
-    const unitPrice = Math.max(0, Math.round(parseReceiptNumericValue(it.price, 0) * 100) / 100);
-    const lineTotal = Math.round(unitPrice * qty * 100) / 100;
-    const cleanUnit = resolveUnitValue(it.unit || getDefaultUnit(), unitOptions) || getDefaultUnit();
-
-    if (!groups[expCat]) groups[expCat] = [];
-    groups[expCat].push({
-      name: cleanName,
-      qty,
-      unit: cleanUnit,
-      unitPrice,
-      price: unitPrice,
-      total: lineTotal,
-      date: today,
-      category: expCat,
-      expenseCategory: expCat,
-      dictCategory: dc,
-      stockCategory: expCat,
-      priority: prio,
-      isLuxury: prio === 'optional'
-    });
-
-    // 1. Add/update in Kitchen Stock preserving exact expense category and selected unit
-    upsertStockItem({
-      name: cleanName,
-      category: expCat,
-      expenseCategory: expCat,
-      dictCategory: dc,
-      qty,
-      unit: cleanUnit,
-      status: 'available'
-    });
-
-    // 2. Personal Product Dictionary auto-learning + raw receipt text -> clean name alias mapping
-    const cleanKey = normalizeReceiptAliasKey(cleanName);
-    const rawText = String(it.rawName || '').trim().replace(/\s+/g, ' ');
-    const ocrText = String(it.ocrName || '').trim().replace(/\s+/g, ' ');
-    const rawKey = normalizeReceiptAliasKey(rawText);
-    const ocrKey = normalizeReceiptAliasKey(ocrText);
-
-    const aliasesToSave = [];
-    if (rawText && rawKey && rawKey.length >= 2 && rawKey !== cleanKey) {
-      aliasesToSave.push(rawText);
-    }
-    if (ocrText && ocrKey && ocrKey.length >= 2 && ocrKey !== cleanKey && ocrKey !== rawKey) {
-      aliasesToSave.push(ocrText);
+    let photoId = null;
+    if (aiReceiptPhotoData) {
+      const candidatePhotoId = uid('ph');
+      try {
+        const stored = await saveMediaBlob(candidatePhotoId, 'photo', aiReceiptPhotoData);
+        if (stored !== false) photoId = candidatePhotoId;
+      } catch (mediaErr) {
+        console.warn('[Masroufi] Failed saving receipt photo blob; continuing with expense & stock save:', mediaErr);
+        photoId = null;
+      }
     }
 
-    const existingCat = findCatalogItemByName(cleanName);
-    const wasEdited = !!(it.nameEdited || aliasesToSave.length > 0);
-    let savedCat = existingCat;
+    if (!Array.isArray(state.transactions)) state.transactions = [];
+    if (!Array.isArray(state.stock)) state.stock = [];
+    if (!Array.isArray(state.catalog)) state.catalog = [];
 
-    if (!existingCat && (wasEdited || unitPrice > 0)) {
-      savedCat = upsertCatalogItem({
+    const cats = getRegisteredCategories();
+    const unitOptions = getReceiptUnitOptions();
+    const groups = {};
+    let learnedNewCount = 0;
+    let learnedAliasCount = 0;
+
+    validItems.forEach(it => {
+      const cleanName = String(it.name || '').trim().replace(/\s+/g, ' ');
+      if (!cleanName) return;
+
+      const expCat = resolveValidExpenseCategoryId(it.category, cats);
+      const dc = normalizeDictCategory(expCat, cleanName);
+      const prio = (it.priority === 'optional' || it.isLuxury) ? 'optional' : 'essential';
+      const parsedQty = parseReceiptNumericValue(it.qty, 1, { isQty: true });
+      const qty = parsedQty > 0 ? parsedQty : 1;
+      const unitPrice = Math.max(0, Math.round(parseReceiptNumericValue(it.price, 0) * 100) / 100);
+      const lineTotal = Math.round(unitPrice * qty * 100) / 100;
+      const cleanUnit = resolveUnitValue(it.unit || getDefaultUnit(), unitOptions) || getDefaultUnit();
+
+      if (!groups[expCat]) groups[expCat] = [];
+      groups[expCat].push({
         name: cleanName,
+        qty,
+        unit: cleanUnit,
+        unitPrice,
+        price: unitPrice,
+        total: lineTotal,
+        date: receiptDate,
+        category: expCat,
+        expenseCategory: expCat,
         dictCategory: dc,
-        expenseCategory: expCat,
-        unit: cleanUnit,
-        price: unitPrice,
+        stockCategory: expCat,
         priority: prio,
-        isLuxury: prio === 'optional',
-        purchaseDate: today
+        isLuxury: prio === 'optional'
       });
-      if (savedCat) learnedNewCount++;
-    } else if (existingCat) {
-      savedCat = upsertCatalogItem({
+
+      // 1. Add/update in Kitchen Stock preserving exact expense category and selected unit (stock-only; never touches balances)
+      upsertStockItem({
         name: cleanName,
-        dictCategory: existingCat.dictCategory || dc,
+        category: expCat,
         expenseCategory: expCat,
+        dictCategory: dc,
+        qty,
         unit: cleanUnit,
-        price: unitPrice,
-        priority: prio,
-        isLuxury: prio === 'optional',
-        purchaseDate: today
+        status: 'available'
       });
-    }
 
-    if (savedCat && aliasesToSave.length) {
-      aliasesToSave.forEach(aliasStr => {
-        if (registerCatalogReceiptAlias(savedCat, aliasStr)) {
-          learnedAliasCount++;
+      // 2. Personal Product Dictionary auto-learning + raw receipt text -> clean name alias mapping (isolated so it can never abort expense recording)
+      try {
+        const cleanKey = normalizeReceiptAliasKey(cleanName);
+        const rawText = String(it.rawName || '').trim().replace(/\s+/g, ' ');
+        const ocrText = String(it.ocrName || '').trim().replace(/\s+/g, ' ');
+        const rawKey = normalizeReceiptAliasKey(rawText);
+        const ocrKey = normalizeReceiptAliasKey(ocrText);
+
+        const aliasesToSave = [];
+        if (rawText && rawKey && rawKey.length >= 2 && rawKey !== cleanKey) {
+          aliasesToSave.push(rawText);
         }
-      });
-    }
-  });
+        if (ocrText && ocrKey && ocrKey.length >= 2 && ocrKey !== cleanKey && ocrKey !== rawKey) {
+          aliasesToSave.push(ocrText);
+        }
 
-  let first = true;
-  const chosenSource = aiScanSource === 'ccp' ? 'ccp' : 'cash';
-  Object.entries(groups).forEach(([expCat, items]) => {
-    const total = Math.round(items.reduce((a, it) => a + Number(it.total || 0), 0) * 100) / 100;
-    state.transactions.push({
-      id: uid('tx'),
-      type: 'expense',
-      amount: total,
-      category: expCat,
-      source: chosenSource,
-      date: today,
-      note: 'سكان تيكي AI (' + items.length + ' سلع)',
-      photoId: first ? photoId : null,
-      items,
-      createdAt: Date.now()
+        const existingCat = findCatalogItemByName(cleanName);
+        const wasEdited = !!(it.nameEdited || aliasesToSave.length > 0);
+        let savedCat = existingCat;
+
+        if (!existingCat && (wasEdited || unitPrice > 0)) {
+          savedCat = upsertCatalogItem({
+            name: cleanName,
+            dictCategory: dc,
+            expenseCategory: expCat,
+            unit: cleanUnit,
+            price: unitPrice,
+            priority: prio,
+            isLuxury: prio === 'optional',
+            purchaseDate: receiptDate
+          });
+          if (savedCat) learnedNewCount++;
+        } else if (existingCat) {
+          savedCat = upsertCatalogItem({
+            name: cleanName,
+            dictCategory: existingCat.dictCategory || dc,
+            expenseCategory: expCat,
+            unit: cleanUnit,
+            price: unitPrice,
+            priority: prio,
+            isLuxury: prio === 'optional',
+            purchaseDate: receiptDate
+          });
+        }
+
+        if (savedCat && aliasesToSave.length) {
+          aliasesToSave.forEach(aliasStr => {
+            if (registerCatalogReceiptAlias(savedCat, aliasStr)) {
+              learnedAliasCount++;
+            }
+          });
+        }
+      } catch (dictErr) {
+        console.warn('[Masroufi] Dictionary auto-learning failed for receipt item:', cleanName, dictErr);
+      }
     });
-    first = false;
-  });
 
-  aiScanSource = 'cash';
-  aiReceiptPhotoData = null;
-  aiScannedItems = [];
-  aiReceiptMeta = null;
-  aiReceiptFileName = '';
-  aiScanAcState.matches = {};
-  aiScanAcState.activeIdx = {};
-  saveState();
-  closeModal('aiScanModal');
-  populateMonths();
-  renderAll();
-  checkBudgetCapAlerts();
-  scheduleKitchenSync('saveAiScannedItems');
+    // 3. Create one expense transaction per assigned category using the exact same source/balance model as manual expense entry
+    const baseNow = Date.now();
+    let txIdx = 0;
+    let totalDeducted = 0;
+    Object.entries(groups).forEach(([expCat, items]) => {
+      const total = Math.round(items.reduce((a, it) => a + Number(it.total || 0), 0) * 100) / 100;
+      const txSource = normalizeTxSource(chosenSource, 'expense', expCat);
+      state.transactions.push({
+        id: uid('tx'),
+        type: 'expense',
+        amount: total,
+        category: expCat,
+        source: txSource,
+        sourceExplicit: true,
+        date: receiptDate,
+        note: 'سكان تيكي AI (' + items.length + ' سلع)',
+        photoId: txIdx === 0 ? photoId : null,
+        items,
+        createdAt: baseNow + txIdx
+      });
+      totalDeducted = Math.round((totalDeducted + total) * 100) / 100;
+      txIdx++;
+    });
 
-  const toastMsg = (learnedNewCount > 0 || learnedAliasCount > 0)
-    ? `✅ تسجل التيكي وتحدّث الستوك والقاموس (+${learnedNewCount || learnedAliasCount})`
-    : '✅ تسجل التيكي وتحدّث الستوك والأسعار!';
-  showToast(toastMsg, 'ok');
+    // If user was browsing another cycle while recording a receipt in the current cycle, snap back to current cycle so it's immediately visible
+    const currentCycle = getFinancialCycle(new Date(), 0, getCycleStartDay());
+    if (cycleOffset !== 0 && isDateInCycle(receiptDate, currentCycle)) {
+      cycleOffset = 0;
+    }
+
+    aiScanSource = 'cash';
+    aiReceiptPhotoData = null;
+    aiScannedItems = [];
+    aiReceiptMeta = null;
+    aiReceiptFileName = '';
+    aiScanAcState.matches = {};
+    aiScanAcState.activeIdx = {};
+
+    // Persist state & recompute Pocket/CCP balances via syncCurrentCycleBalancesToState -> computeCycleBalances
+    saveState();
+    closeModal('aiScanModal');
+    populateMonths();
+    refreshAllAppViews();
+    checkBudgetCapAlerts();
+    scheduleKitchenSync('saveAiScannedItems');
+
+    const sourceAr = chosenSource === 'ccp' ? 'حساب CCP' : 'الجيب';
+    const dictSuffix = (learnedNewCount > 0 || learnedAliasCount > 0)
+      ? ` (+${learnedNewCount || learnedAliasCount} للقاموس)`
+      : '';
+    const activeCyc = getActiveCycle();
+    const dateSuffix = isDateInCycle(receiptDate, activeCyc) ? '' : ` • بتاريخ ${receiptDate}`;
+    const toastMsg = totalDeducted > 0
+      ? `✅ تم خصم ${fmt(totalDeducted)} من ${sourceAr} وتسجيل المصاريف والستوك${dictSuffix}${dateSuffix}`
+      : `✅ تسجل التيكي وتحدّث الستوك${dictSuffix}${dateSuffix}`;
+    showToast(toastMsg, 'ok');
+  } finally {
+    aiScanSaving = false;
+    const btn = document.getElementById('aiScanSaveBtn');
+    if (btn) btn.disabled = false;
+  }
 }
 
 /* =========================
@@ -20646,6 +20970,7 @@ function commitDarjaQuickExpenses() {
       amount: sum,
       category: catId,
       source,
+      sourceExplicit: true,
       date: today,
       note: items.length > 3 ? `${noteNames}... (${items.length} سلع)` : noteNames,
       items,
@@ -26390,6 +26715,24 @@ function renderAll() {
   else if (activeTab === 'piggy') renderPiggy();
   else if (activeTab === 'settings') renderSettings();
   else if (activeTab === 'analysis') renderGlobalAnalysis();
+}
+
+function refreshAllAppViews() {
+  if (isKitchenMode()) {
+    renderShopList();
+    renderStock();
+    if (activeTab === 'settings') renderSettings();
+    return;
+  }
+  renderHome();
+  renderExpenses();
+  renderShopList();
+  renderStock();
+  renderDictionary();
+  renderFoodStats();
+  renderGlobalAnalysis();
+  renderPiggy();
+  if (activeTab === 'settings') renderSettings();
 }
 
 document.addEventListener('visibilitychange', () => {

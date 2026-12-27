@@ -1433,6 +1433,19 @@
       font-size: 11px; font-weight: 700;
       background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0;
     }
+    .dict-cat-select {
+      appearance: none; -webkit-appearance: none;
+      padding: 3px 10px 3px 22px; border-radius: 999px;
+      border: 1px solid #cbd5e1; background-color: #f8fafc;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='%23475569' d='M1 1l4 4 4-4'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: left 8px center;
+      color: #334155; font-family: inherit; font-size: 11.5px; font-weight: 800;
+      cursor: pointer; max-width: 155px; line-height: 1.4;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .dict-cat-select:focus {
+      outline: none; border-color: var(--primary); background-color: #ecfdf5;
+    }
 
     /* Market Explorer Checklist */
     .explorer-row {
@@ -3865,13 +3878,6 @@
       <div id="stockNameChipsBar" class="shop-chips-bar" style="display:none;" aria-label="اقتراحات القاموس"></div>
     </div>
     <div class="field">
-      <div class="dyn-cat-label-row">
-        <label>النوع</label>
-        <button type="button" class="dyn-cat-manage-link" onclick="openStockCatsConfigModal('stockAdd')">⚙️ تخصيص الفئات</button>
-      </div>
-      <div class="dyn-cat-picker" id="stockAddCatPicker"></div>
-    </div>
-    <div class="field">
       <label>الحالة</label>
       <div class="sec-picker-2">
         <button type="button" class="sec-btn active" id="stockAddStatus-available" onclick="selectStockAddStatus('available')">🟢 متوفر</button>
@@ -3979,7 +3985,7 @@
       <input id="dictItemCustomUnit" class="input" type="text" placeholder="اكتب الوحدة الجديدة (مثلاً: قارورة، فاردو...)" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();applyDictItemCustomUnit();}" />
       <button type="button" class="btn btn-primary btn-sm" style="flex:0 0 auto;" onclick="applyDictItemCustomUnit()">✓ اعتماد</button>
     </div>
-    <div class="field">
+    <div id="dictItemCatField" class="field">
       <label>التصنيف</label>
       <div class="sec-picker-4">
         <button type="button" class="sec-btn active" id="dictItemCat-supermarket" onclick="selectDictItemCategory('supermarket', true)">🛒 سوبيرات</button>
@@ -3988,7 +3994,7 @@
         <button type="button" class="sec-btn" id="dictItemCat-other" onclick="selectDictItemCategory('other', true)">📦 أخرى</button>
       </div>
     </div>
-    <div class="field">
+    <div id="dictItemPrioField" class="field">
       <label>الأولوية</label>
       <div class="sec-picker-2">
         <button type="button" class="sec-btn active" id="dictItemPrio-essential" onclick="selectDictItemPriority('essential')">✅ أساسي</button>
@@ -7979,8 +7985,6 @@ let lastDictPriceUndo = null;
 let priceUndoTimer = null;
 let pendingCatalogAddItem = null;
 let catalogAddSnackbarTimer = null;
-let stockAddSelectedCat = getDefaultExpenseCatId();
-let stockAddCatManual = false;
 let stockAddUnitManual = false;
 let stockAddSelectedStatus = 'available';
 let stockEditItemId = null;
@@ -11083,7 +11087,6 @@ function reassignDeletedCategoryReferences(deletedCatId, fallbackCatId) {
   }
   if (shopListFilter === deletedCatId) shopListFilter = 'all';
   if (stockFilter === deletedCatId) stockFilter = 'all';
-  if (stockAddSelectedCat === deletedCatId) stockAddSelectedCat = fallbackCatId;
   if (stockEditSelectedCat === deletedCatId) stockEditSelectedCat = fallbackCatId;
 }
 
@@ -12773,43 +12776,28 @@ function getStockPickerCategories(includeCatId = null) {
   return base;
 }
 
-function renderStockAddCatPicker() {
-  const picker = document.getElementById('stockAddCatPicker');
-  const opts = getStockPickerCategories();
-  const normSel = normalizeExpenseCatId(stockAddSelectedCat);
-  if (!opts.some(c => c.id === normSel)) {
-    stockAddSelectedCat = opts.length ? opts[0].id : getDefaultExpenseCatId();
-  } else {
-    stockAddSelectedCat = normSel;
+function resolveAutoStockExpenseCategory(cleanName, unit, existingStockItem = null) {
+  const existing = existingStockItem || findStockItemByComposite(cleanName, unit);
+  if (existing) {
+    return resolveValidExpenseCategoryId(getItemExpenseCategoryId(existing), null, true);
   }
-  if (!picker) return;
-  picker.innerHTML = opts.map(c => {
-    const isAct = c.id === stockAddSelectedCat;
-    const safeId = esc(c.id).replace(/'/g, '&#39;');
-    return `<button type="button" class="dyn-cat-btn ${isAct ? 'active' : ''}" data-cat-id="${esc(c.id)}" onclick="selectStockAddCat('${safeId}', true)"><span>${c.icon}</span><span>${esc(c.name)}</span></button>`;
-  }).join('');
-  scrollActiveBtnIntoPicker(picker);
-}
-
-function selectStockAddCat(catId, isManual = false) {
-  const opts = getStockPickerCategories();
-  const norm = normalizeExpenseCatId(catId);
-  const matched = opts.find(c => c.id === norm);
-  const valid = matched ? matched.id : (opts.length ? opts[0].id : getDefaultExpenseCatId());
-  stockAddSelectedCat = valid;
-  if (isManual) stockAddCatManual = true;
-  const picker = document.getElementById('stockAddCatPicker');
-  if (picker) {
-    const btns = picker.querySelectorAll('.dyn-cat-btn');
-    if (!btns.length) {
-      renderStockAddCatPicker();
-    } else {
-      btns.forEach(btn => {
-        btn.classList.toggle('active', btn.getAttribute('data-cat-id') === valid);
-      });
-      scrollActiveBtnIntoPicker(picker);
-    }
+  let autoExp = '';
+  const catMatch = findCatalogItemByComposite(cleanName, unit) || findCatalogItemByName(cleanName);
+  if (catMatch) {
+    const catExp = getItemExpenseCategoryId(catMatch);
+    if (catExp && catExp !== 'other') autoExp = catExp;
   }
+  if (!autoExp) {
+    const sameNameStock = findStockItemByName(cleanName);
+    if (sameNameStock) autoExp = getItemExpenseCategoryId(sameNameStock);
+  }
+  if (!autoExp) {
+    autoExp = detectExpenseCategoryForItem(cleanName);
+  }
+  const validAuto = resolveValidExpenseCategoryId(autoExp, null, true);
+  const opts = getStockPickerCategories();
+  if (opts.some(c => c.id === validAuto)) return validAuto;
+  return (opts.find(c => c.id === 'supermarket') || opts[0])?.id || validAuto;
 }
 
 function selectStockAddStatus(st) {
@@ -12902,14 +12890,6 @@ function applyStockChipSuggestion(catalogId) {
   const safeUnit = ensureSafeUnit(item.unit, getDefaultUnit());
   const nameInp = document.getElementById('stockAddName');
   if (nameInp) nameInp.value = item.name;
-  const stockMatch = findStockItemByComposite(item.name, safeUnit);
-  const detected = stockMatch
-    ? getItemExpenseCategoryId(stockMatch)
-    : (getItemExpenseCategoryId(item) !== 'other' ? getItemExpenseCategoryId(item) : detectExpenseCategoryForItem(item.name));
-  const opts = getStockPickerCategories();
-  if (opts.some(c => c.id === detected)) {
-    selectStockAddCat(detected, false);
-  }
   const unitEl = document.getElementById('stockAddUnit');
   if (unitEl) {
     setStockUnitSelectValue(unitEl, safeUnit);
@@ -12968,11 +12948,8 @@ function onStockAddNameInput() {
   const val = cleanProductDisplayText(document.getElementById('stockAddName').value || '');
   clearTimeout(stockChipsDebounceTimer);
 
-  const opts = getStockPickerCategories();
   if (!val) {
-    stockAddCatManual = false;
     stockAddUnitManual = false;
-    selectStockAddCat(opts.length ? opts[0].id : getDefaultExpenseCatId(), false);
     hideStockNameChips();
     return;
   }
@@ -12980,16 +12957,6 @@ function onStockAddNameInput() {
   const existingStock = findStockItemByName(val);
   const existingCat = !existingStock ? findCatalogItemByName(val) : null;
   const hint = existingStock || existingCat;
-  if (!stockAddCatManual) {
-    const detected = existingStock
-      ? getItemExpenseCategoryId(existingStock)
-      : (existingCat && getItemExpenseCategoryId(existingCat) !== 'other'
-          ? getItemExpenseCategoryId(existingCat)
-          : detectExpenseCategoryForItem(val));
-    if (opts.some(c => c.id === detected)) {
-      selectStockAddCat(detected, false);
-    }
-  }
   const unitEl = document.getElementById('stockAddUnit');
   if (unitEl && !stockAddUnitManual && hint && hint.unit) {
     setStockUnitSelectValue(unitEl, hint.unit);
@@ -13011,7 +12978,6 @@ function onStockAddNameInput() {
 }
 
 function resetStockAddForm() {
-  stockAddCatManual = false;
   stockAddUnitManual = false;
   hideStockNameChips();
   const nameEl = document.getElementById('stockAddName');
@@ -13026,13 +12992,6 @@ function resetStockAddForm() {
   if (customWrap) customWrap.style.display = 'none';
   if (customInp) customInp.value = '';
   if (noteEl) noteEl.value = '';
-  const opts = getStockPickerCategories();
-  const initialCat = (stockFilter !== 'all' && opts.some(c => c.id === stockFilter))
-    ? stockFilter
-    : (opts.length ? opts[0].id : getDefaultExpenseCatId());
-  stockAddSelectedCat = initialCat;
-  renderStockAddCatPicker();
-  selectStockAddCat(initialCat, false);
   selectStockAddStatus('available');
 }
 
@@ -13064,11 +13023,7 @@ function saveDirectStockItem(keepOpen = false) {
 
   const note = (document.getElementById('stockAddNote').value || '').trim();
   const existing = findStockItemByComposite(cleanName, unit);
-  const opts = getStockPickerCategories();
-  const autoExp = existing ? getItemExpenseCategoryId(existing) : detectExpenseCategoryForItem(cleanName);
-  const resolvedExpCat = stockAddCatManual
-    ? resolveValidExpenseCategoryId(stockAddSelectedCat, null, true)
-    : (opts.some(c => c.id === autoExp) ? autoExp : resolveValidExpenseCategoryId(stockAddSelectedCat, null, true));
+  const resolvedExpCat = resolveAutoStockExpenseCategory(cleanName, unit, existing);
   const dc = expenseCategoryToDictCategory(resolvedExpCat, cleanName);
   const status = stockAddSelectedStatus === 'low' ? 'low' : 'available';
 
@@ -13090,7 +13045,7 @@ function saveDirectStockItem(keepOpen = false) {
   showToast(
     existing
       ? `✅ تم زيادة كمية "${saved.name} (${saved.unit})" إلى ${saved.qty} في الستوك`
-      : `✅ تزاد "${cleanName} (${unit})" للستوك`,
+      : `✅ تزاد "${cleanName} (${unit})" للستوك (${getExpenseCatDisplayMeta(resolvedExpCat).label})`,
     'ok'
   );
 
@@ -13306,9 +13261,6 @@ function applyStockVisibleCategoriesUpdate(nextIds) {
   saveState();
   renderStockCatsConfigModal();
   renderStock();
-  if (document.getElementById('stockAddModal')?.classList.contains('open')) {
-    renderStockAddCatPicker();
-  }
   if (document.getElementById('stockEditModal')?.classList.contains('open')) {
     renderStockEditCatPicker(stockEditSelectedCat);
   }
@@ -13519,7 +13471,7 @@ function updateDictItemExistingHint() {
 
 function onDictItemNameInput() {
   const rawName = cleanProductDisplayText(document.getElementById('dictItemName')?.value || '');
-  if (!dictItemCatManual && rawName) {
+  if (dictEditItemId && !dictItemCatManual && rawName) {
     selectDictItemCategory(detectDictCategory(rawName), false);
   }
   updateDictItemExistingHint();
@@ -13550,6 +13502,8 @@ function openDictItemModal(catalogId = null) {
   const explorerShortcut = document.getElementById('dictItemExplorerShortcut');
   const addActions = document.getElementById('dictItemAddActions');
   const editActions = document.getElementById('dictItemEditActions');
+  const catField = document.getElementById('dictItemCatField');
+  const prioField = document.getElementById('dictItemPrioField');
 
   resetDictItemForm();
 
@@ -13561,6 +13515,8 @@ function openDictItemModal(catalogId = null) {
     if (explorerShortcut) explorerShortcut.style.display = 'none';
     if (addActions) addActions.style.display = 'none';
     if (editActions) editActions.style.display = 'block';
+    if (catField) catField.style.display = 'block';
+    if (prioField) prioField.style.display = 'block';
     const nameEl = document.getElementById('dictItemName');
     const unitEl = document.getElementById('dictItemUnit');
     const priceEl = document.getElementById('dictItemPrice');
@@ -13576,6 +13532,8 @@ function openDictItemModal(catalogId = null) {
     if (explorerShortcut) explorerShortcut.style.display = 'block';
     if (addActions) addActions.style.display = 'flex';
     if (editActions) editActions.style.display = 'none';
+    if (catField) catField.style.display = 'none';
+    if (prioField) prioField.style.display = 'none';
   }
 
   modal.classList.add('open');
@@ -13603,13 +13561,13 @@ function saveDictItemModal(keepOpen = false) {
 
   const rawPrice = Number(document.getElementById('dictItemPrice')?.value);
   const price = (Number.isFinite(rawPrice) && rawPrice >= 0) ? Math.round(rawPrice * 100) / 100 : 0;
-  const dc = normalizeDictCategory(dictItemCategory, cleanName);
-  const expCat = stockCategoryToExpenseCategory(dictCategoryToStockCategory(dc));
-  const prio = dictItemPriority === 'optional' ? 'optional' : 'essential';
   const today = getTodayStr();
   const now = Date.now();
 
   if (dictEditItemId) {
+    const dc = normalizeDictCategory(dictItemCategory, cleanName);
+    const expCat = stockCategoryToExpenseCategory(dictCategoryToStockCategory(dc));
+    const prio = dictItemPriority === 'optional' ? 'optional' : 'essential';
     const target = (state.catalog || []).find(c => c && !c.deleted && c.id === dictEditItemId);
     if (!target) {
       dictEditItemId = null;
@@ -13703,24 +13661,24 @@ function saveDictItemModal(keepOpen = false) {
     return;
   }
 
-  const existed = !!findCatalogItemByComposite(cleanName, cleanUnit);
+  const existingItem = findCatalogItemByComposite(cleanName, cleanUnit);
+  const autoDc = existingItem ? getItemDictCategory(existingItem) : detectDictCategory(cleanName);
+  const autoExpCat = stockCategoryToExpenseCategory(dictCategoryToStockCategory(autoDc));
   const saved = upsertCatalogItem({
     name: cleanName,
-    dictCategory: dc,
-    expenseCategory: expCat,
+    dictCategory: autoDc,
+    expenseCategory: autoExpCat,
     unit: cleanUnit,
     price,
-    priority: prio,
-    isLuxury: prio === 'optional',
     purchaseDate: price > 0 ? today : undefined
   });
   saveState();
   renderShop();
-  scheduleKitchenSync(existed ? 'updateCatalogItemDirect' : 'addCatalogItemDirect');
+  scheduleKitchenSync(existingItem ? 'updateCatalogItemDirect' : 'addCatalogItemDirect');
   showToast(
-    existed
+    existingItem
       ? `✅ تم تحديث "${saved.name} (${saved.unit})" في القاموس`
-      : `📖 تمت إضافة "${saved.name} (${saved.unit})" للقاموس`,
+      : `📖 تمت إضافة "${saved.name} (${saved.unit})" للقاموس (${getDictCategoryMeta(autoDc).label})`,
     'ok'
   );
 
@@ -13733,16 +13691,21 @@ function saveDictItemModal(keepOpen = false) {
   }
 }
 
-function toggleCatalogPriority(catalogId) {
+function updateCatalogCategory(catalogId, newCat) {
   const c = (state.catalog || []).find(x => x && !x.deleted && x.id === catalogId);
   if (!c) return;
-  const nextOpt = getItemPriority(c) !== 'optional';
-  c.priority = nextOpt ? 'optional' : 'essential';
-  c.isLuxury = nextOpt;
+  const dc = normalizeDictCategory(newCat, c.name);
+  const sc = dictCategoryToStockCategory(dc);
+  const expCat = stockCategoryToExpenseCategory(sc);
+  c.dictCategory = dc;
+  c.category = dc;
+  c.stockCategory = sc;
+  c.expenseCategory = expCat;
   c.updatedAt = nextMutationTimestamp(c.updatedAt);
   saveState();
   renderDictionary();
-  scheduleKitchenSync('toggleCatalogPriority');
+  scheduleKitchenSync('updateCatalogCategory');
+  showToast(`✅ تم تغيير تصنيف "${c.name}" إلى ${getDictCategoryMeta(dc).label}`, 'ok');
 }
 
 function deleteCatalogItem(catalogId) {
@@ -14745,9 +14708,9 @@ function renderDictionary() {
   }
 
   el.innerHTML = list.map(p => {
-    const dcMeta = getDictCategoryMeta(getItemDictCategory(p));
+    const dc = getItemDictCategory(p);
+    const dcMeta = getDictCategoryMeta(dc);
     const safeUnit = ensureSafeUnit(p.unit, getDefaultUnit());
-    const isLux = getItemPriority(p) === 'optional';
     const currPrice = Number(p.price ?? p.lastPrice) || 0;
     const delta = getProductPriceDelta(p);
     let trendBadge = '';
@@ -14783,19 +14746,24 @@ function renderDictionary() {
       </div>`;
     }
 
+    const catSelectOpts = DICT_CATEGORIES.map(opt =>
+      `<option value="${opt.id}" ${dc === opt.id ? 'selected' : ''}>${opt.label}</option>`
+    ).join('');
+
     return `<div class="shop-row">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
         <div style="min-width:0;flex:1;">
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
             <b>${dcMeta.icon} ${esc(p.name)}</b>
             <span class="muted">(${esc(safeUnit)})</span>
-            <span class="type-mini-badge">${dcMeta.label}</span>
           </div>
-          <div style="font-size:13px;margin-top:3px;">آخر سعر: <b>${fmt(currPrice)}</b>${trendBadge}</div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;margin-top:4px;">
+            <span>آخر سعر: <b>${fmt(currPrice)}</b>${trendBadge}</span>
+            <select class="dict-cat-select" aria-label="تصنيف ${esc(p.name)}" title="تغيير التصنيف" onchange="updateCatalogCategory('${p.id}', this.value)">${catSelectOpts}</select>
+          </div>
           ${aliasesHtml}
         </div>
-        <div style="display:flex;gap:5px;align-items:center;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;">
-          <button type="button" class="btn btn-xs ${isLux?'btn-accent':'btn-soft'}" onclick="toggleCatalogPriority('${p.id}')">${isLux?'🍿 كماليات':'✅ أساسي'}</button>
+        <div style="display:flex;gap:5px;align-items:center;flex-shrink:0;justify-content:flex-end;">
           <button type="button" class="btn btn-xs btn-soft" onclick="openDictItemModal('${p.id}')" title="تعديل السلعة">✏️</button>
           <button type="button" class="btn btn-xs btn-outline" onclick="sendCatalogToList('${p.id}')" title="أضف لليستة">🛒</button>
           <button type="button" class="btn btn-xs btn-soft" style="color:#dc2626;" onclick="deleteCatalogItem('${p.id}')" title="حذف من القاموس">🗑️</button>

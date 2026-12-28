@@ -2258,56 +2258,6 @@
     .hero-withdraw-btn:disabled:active {
       transform: none;
     }
-    .hero-ccp-auto-notice {
-      margin: -2px 0 10px;
-      padding: 8px 10px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.26);
-      color: #fff;
-      font-size: 11.5px;
-      font-weight: 600;
-      line-height: 1.5;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .hero-ccp-auto-notice.warn {
-      background: rgba(254, 243, 199, 0.96);
-      border-color: #f59e0b;
-      color: #78350f;
-    }
-    .hero-ccp-notice-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .hero-ccp-notice-link {
-      appearance: none;
-      border: 1px solid rgba(255, 255, 255, 0.45);
-      background: rgba(255, 255, 255, 0.2);
-      color: #fff;
-      border-radius: 999px;
-      padding: 3px 9px;
-      font-family: inherit;
-      font-size: 11px;
-      font-weight: 800;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-    .hero-ccp-auto-notice.warn .hero-ccp-notice-link {
-      background: #fff;
-      border-color: #d97706;
-      color: #92400e;
-    }
-    .hero-ccp-auto-notice.warn .hero-ccp-notice-link.primary {
-      background: #b45309;
-      border-color: #b45309;
-      color: #fff;
-    }
     .ccp-sms-inline-note {
       margin-top: 7px;
       padding: 8px 10px;
@@ -3200,7 +3150,6 @@
         <button type="button" id="homeWithdrawBtn" class="hero-withdraw-btn" onclick="openWithdrawModal(false)">🏧 سحب من CCP</button>
         <button type="button" id="homeWithdrawHistoryBtn" class="hero-history-btn" onclick="openWithdrawModal(true)">📜 السحوبات <span id="homeWithdrawCount">(0)</span></button>
       </div>
-      <div id="homeCcpAutoNotice" class="hero-ccp-auto-notice" style="display:none;"></div>
       <div class="hero-grid">
         <div class="hero-stat">
           <div class="lbl">المدخول</div>
@@ -27757,14 +27706,14 @@ function openSettingsFromCcpLock(modalToClose = '') {
   openSettingsCategoryDirect('sms');
 }
 
-function renderCcpAutoNoticeHTML(context = 'home', status = null) {
+function renderCcpAutoNoticeHTML(context = 'expenses', status = null) {
+  if (context === 'home') return '';
   const st = status || getCcpWithdrawalModeStatus();
   if (!st.smsEnabled) return '';
 
-  const isHero = context === 'home';
   const isWithdrawEditing = context === 'withdraw' && !!editingWithdrawalId;
-  const linkCls = isHero ? 'hero-ccp-notice-link' : 'ccp-inline-link';
-  const actionsWrapCls = isHero ? 'hero-ccp-notice-actions' : 'ccp-inline-actions';
+  const linkCls = 'ccp-inline-link';
+  const actionsWrapCls = 'ccp-inline-actions';
   const modalToClose = context === 'withdraw' ? 'withdrawModal' : (context === 'tx' ? 'txModal' : '');
   const openWithdrawAfter = context !== 'withdraw' && context !== 'settings_fallback' && context !== 'tx';
 
@@ -27783,17 +27732,11 @@ function renderCcpAutoNoticeHTML(context = 'home', status = null) {
 
   if (st.isPausedNoPerm) {
     const body = `⚠️ <b>تتبع رسائل بريد الجزائر SMS متوقف مؤقتاً:</b> إذن قراءة الرسائل غير ممنوح على هذا الجهاز، لذلك لن تُسجَّل سحوبات CCP تلقائياً. يمكنك منح الإذن الآن أو التبديل للسحب اليدوي حتى لا تتوقف عن تسجيل تحويلات الكاش.`;
-    if (isHero) {
-      return `<div>${body}</div><div class="${actionsWrapCls}">${permBtn}${fallbackSwitchBtn}${settingsBtn}</div>`;
-    }
     return `<div class="ccp-sms-inline-note warn"><div>${body}</div><div class="${actionsWrapCls}">${permBtn}${fallbackSwitchBtn}${settingsBtn}</div></div>`;
   }
 
   if (st.isReaderUnavailable) {
     const body = `ℹ️ <b>قارئ SMS غير متاح في المتصفح:</b> التتبع التلقائي يعمل داخل تطبيق أندرويد (APK) فقط (المحاكي في الإعدادات يعمل هنا). لتسجيل سحوبات الكاش يدوياً، بدّل إلى الوضع اليدوي.`;
-    if (isHero) {
-      return `<div>${body}</div><div class="${actionsWrapCls}">${fallbackSwitchBtn}${settingsBtn}</div>`;
-    }
     return `<div class="ccp-sms-inline-note warn"><div>${body}</div><div class="${actionsWrapCls}">${fallbackSwitchBtn}${settingsBtn}</div></div>`;
   }
 
@@ -27809,18 +27752,12 @@ function renderCcpAutoNoticeHTML(context = 'home', status = null) {
 
   if (st.needsNotifPerm) {
     const body = `📮 السحب اليدوي مقفل لأن <b>تتبع رسائل بريد الجزائر SMS</b> مفعّل. (الإشعارات معطّلة حالياً — ستظهر السحوبات داخل الرئيسية).`;
-    if (isHero) {
-      return `<div>${body}</div><div class="${actionsWrapCls}"><button type="button" class="${linkCls}" onclick="requestAlgPosteSmsPermissionsFromUI()">🔔 الإشعارات</button>${settingsBtn}</div>`;
-    }
     return `<div class="ccp-sms-inline-note warn"><div>${body}</div><div class="${actionsWrapCls}"><button type="button" class="${linkCls}" onclick="requestAlgPosteSmsPermissionsFromUI()">🔔 الإشعارات</button>${settingsBtn}</div></div>`;
   }
 
   const healthyBody = context === 'tx'
     ? `📮 تتبع رسائل بريد الجزائر SMS مفعّل: سحوبات CCP للجيب تُسجَّل تلقائياً لتفادي التكرار — سجّل هنا المصاريف أو التحويلات المباشرة فقط.`
     : `📮 سحوبات CCP تُدار تلقائياً عبر تتبع رسائل بريد الجزائر SMS لتفادي التكرار. سحوباتك السابقة تبقى ظاهرة في السجل.`;
-  if (isHero) {
-    return `<div>${healthyBody}</div><div class="${actionsWrapCls}">${settingsBtn}</div>`;
-  }
   return `<div class="ccp-sms-inline-note"><div>${healthyBody}</div><div class="${actionsWrapCls}">${settingsBtn}</div></div>`;
 }
 
@@ -27846,7 +27783,6 @@ function syncCcpModeSwitcherCards(prefix, status) {
 function syncHomeCcpWithdrawUI(status = null) {
   const st = status || getCcpWithdrawalModeStatus();
   const btn = document.getElementById('homeWithdrawBtn');
-  const noticeEl = document.getElementById('homeCcpAutoNotice');
   if (btn) {
     btn.disabled = st.manualLocked;
     btn.setAttribute('aria-disabled', st.manualLocked ? 'true' : 'false');
@@ -27859,17 +27795,6 @@ function syncHomeCcpWithdrawUI(status = null) {
     } else {
       btn.textContent = '🏧 سحب من CCP';
       btn.title = '';
-    }
-  }
-  if (noticeEl) {
-    if (st.manualLocked) {
-      noticeEl.style.display = 'flex';
-      noticeEl.classList.toggle('warn', st.isPausedNoPerm || st.isReaderUnavailable || st.needsNotifPerm);
-      noticeEl.innerHTML = renderCcpAutoNoticeHTML('home', st);
-    } else {
-      noticeEl.style.display = 'none';
-      noticeEl.classList.remove('warn');
-      noticeEl.innerHTML = '';
     }
   }
 }

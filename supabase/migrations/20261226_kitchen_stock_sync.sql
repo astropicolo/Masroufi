@@ -176,6 +176,7 @@ LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = public
 AS $$
+#variable_conflict use_column
 DECLARE
   v_family_key text := trim(COALESCE(p_family_key, ''));
 BEGIN
@@ -187,13 +188,13 @@ BEGIN
 
   RETURN QUERY
   SELECT
-    ks.family_key,
+    ks.family_key AS family_key,
     COALESCE(ks.products, '[]'::jsonb) AS products,
     COALESCE(ks.stock, '[]'::jsonb) AS stock,
     COALESCE(ks.shopping_list, '[]'::jsonb) AS shopping_list,
     COALESCE(ks.waste_log, '[]'::jsonb) AS waste_log,
-    ks.updated_at
-  FROM public.kitchen_sync ks
+    ks.updated_at AS updated_at
+  FROM public.kitchen_sync AS ks
   WHERE ks.family_key = v_family_key;
 END;
 $$;
@@ -223,6 +224,7 @@ LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = public
 AS $$
+#variable_conflict use_column
 DECLARE
   v_family_key text := trim(COALESCE(p_family_key, ''));
   v_products jsonb := CASE WHEN p_products IS NOT NULL AND jsonb_typeof(p_products) = 'array' THEN p_products ELSE '[]'::jsonb END;
@@ -254,14 +256,14 @@ BEGIN
     ELSE
       SELECT COALESCE(ks.stock, '[]'::jsonb)
       INTO v_stock
-      FROM public.kitchen_sync ks
+      FROM public.kitchen_sync AS ks
       WHERE ks.family_key = v_family_key;
       v_stock := COALESCE(v_stock, '[]'::jsonb);
     END IF;
   END IF;
 
   RETURN QUERY
-  INSERT INTO public.kitchen_sync (family_key, products, stock, shopping_list, waste_log, updated_at)
+  INSERT INTO public.kitchen_sync AS ks (family_key, products, stock, shopping_list, waste_log, updated_at)
   VALUES (v_family_key, v_products, v_stock, v_shopping, v_waste, now())
   ON CONFLICT (family_key) DO UPDATE SET
     products = EXCLUDED.products,
@@ -270,12 +272,12 @@ BEGIN
     waste_log = EXCLUDED.waste_log,
     updated_at = now()
   RETURNING
-    public.kitchen_sync.family_key,
-    public.kitchen_sync.products,
-    public.kitchen_sync.stock,
-    public.kitchen_sync.shopping_list,
-    public.kitchen_sync.waste_log,
-    public.kitchen_sync.updated_at;
+    ks.family_key,
+    ks.products,
+    ks.stock,
+    ks.shopping_list,
+    ks.waste_log,
+    ks.updated_at;
 END;
 $$;
 
@@ -293,6 +295,7 @@ LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = public
 AS $$
+#variable_conflict use_column
 DECLARE
   v_family_key text := trim(COALESCE(p_family_key, ''));
   v_device_id text := trim(COALESCE(p_device_id, ''));
@@ -305,7 +308,7 @@ BEGIN
 
   PERFORM set_config('app.family_key', v_family_key, true);
 
-  INSERT INTO public.device_tokens (family_key, device_id, role, fcm_token, updated_at)
+  INSERT INTO public.device_tokens AS dt (family_key, device_id, role, fcm_token, updated_at)
   VALUES (v_family_key, v_device_id, v_role, v_token, now())
   ON CONFLICT (family_key, device_id) DO UPDATE SET
     role = EXCLUDED.role,

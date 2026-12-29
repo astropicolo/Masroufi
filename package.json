@@ -1,7 +1,7 @@
 {
   "name": "masroufi-app",
   "version": "1.0.0",
-  "description": "مصروفي - تطبيق تسيير المصاريف والقضيان والستوك",
+  "description": "مصروفي - تطبيق تسيير المصاريف والمشتريات والكوزينة",
   "private": true,
   "scripts": {
     "sync": "npx cap sync android",

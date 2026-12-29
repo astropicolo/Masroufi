@@ -1756,19 +1756,54 @@
     }
     .meal-cta-btn-alt:active { background: rgba(255,255,255,0.28); }
 
+    /* Kitchen Dual Action Bar ("عمر السلعة" أو "طلع التيكي") */
+    .stock-dual-action-bar {
+      display: flex; align-items: center; gap: 7px;
+      margin-bottom: 12px;
+    }
+    .stock-dual-btn {
+      flex: 1 1 0; min-width: 0; white-space: nowrap;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 11px 10px; font-size: 13.5px; font-weight: 800; line-height: 1.2;
+      border-radius: 13px; letter-spacing: -0.01em;
+    }
+    .stock-dual-ico {
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0; line-height: 0;
+    }
+    .stock-dual-add-btn {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #fff; border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 3px 10px rgba(5, 150, 105, 0.22);
+      text-shadow: 0 1px 2px rgba(2, 44, 34, 0.34);
+    }
+    .stock-dual-scan-btn {
+      background: #090d16;
+      color: #fff; border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 3px 10px rgba(9, 13, 22, 0.26);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+    }
+    .stock-dual-or {
+      flex: 0 0 auto; width: 28px; height: 28px; border-radius: 999px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: #f1f5f9; border: 1px solid var(--border);
+      color: var(--muted); font-size: 11px; font-weight: 800; line-height: 1;
+      user-select: none;
+    }
+    @media (max-width: 360px) {
+      .stock-dual-action-bar { gap: 5px; }
+      .stock-dual-btn { padding: 10px 7px; font-size: 12.5px; gap: 4px; }
+      .stock-dual-or { width: 24px; height: 24px; font-size: 10.5px; }
+    }
+
     /* AI Receipt Scanner (Camera + Device Storage Upload) */
-    .ai-receipt-actions {
+    .ai-scan-source-grid {
       display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
-      margin-top: 10px;
+      margin-top: 12px;
     }
-    .ai-receipt-actions .btn {
-      padding: 8px 10px; font-size: 12.5px; white-space: nowrap;
+    .ai-scan-source-grid .btn {
+      white-space: nowrap; font-size: 13px; padding: 11px 10px;
     }
-    .ai-receipt-upload-btn {
-      background: rgba(255,255,255,0.14); color: #fff;
-      border: 1.5px solid rgba(255,255,255,0.34);
-    }
-    .ai-receipt-upload-btn:active { background: rgba(255,255,255,0.24); }
     .ai-scan-preview-bar {
       display: flex; align-items: center; gap: 10px;
       padding: 8px 10px; border-radius: 12px;
@@ -3003,42 +3038,8 @@
     }
 
     /* =========================
-       ZELLIGE BANNER & BUTTONS OVERLAY
+       ZELLIGE BUTTONS OVERLAY
        ========================= */
-    .ai-receipt-banner {
-      background: #090d16;
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.10);
-      position: relative;
-      overflow: hidden;
-      isolation: isolate;
-      box-shadow: 0 6px 20px rgba(9, 13, 22, 0.28);
-    }
-    .ai-receipt-banner::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      background-image: url('assets/zellige-pattern.svg');
-      background-repeat: repeat;
-      background-size: 74px 74px;
-      background-position: center top;
-      opacity: 0.24;
-    }
-    .ai-receipt-banner::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      background: linear-gradient(135deg, rgba(9, 13, 22, 0.70) 0%, rgba(15, 23, 42, 0.38) 52%, rgba(9, 13, 22, 0.68) 100%);
-    }
-    .ai-receipt-banner > * {
-      position: relative;
-      z-index: 1;
-    }
-
     /* Keep .fab as position: fixed (never override with position: relative) */
     .btn,
     .fab-dial-ico,
@@ -3071,14 +3072,21 @@
       background-position: center;
       opacity: 0.17;
     }
+    .stock-dual-add-btn::before {
+      opacity: 0.22;
+      background-size: 64px 64px;
+    }
+    .stock-dual-scan-btn::before {
+      opacity: 0.24;
+      background-size: 64px 64px;
+    }
     .btn-primary,
     .btn-dark,
     .btn-danger,
     .fab,
     .fab-dial-ico,
     .hero-history-btn,
-    .snackbar-btn,
-    .ai-receipt-upload-btn {
+    .snackbar-btn {
       text-shadow: 0 1px 2px rgba(15, 23, 42, 0.30);
     }
     .btn-accent::before {
@@ -3361,19 +3369,8 @@
 
     <!-- Subtab 2: Kitchen Stock -->
     <div id="shop-panel-stock" style="display:none;">
-      <!-- AI Receipt Scanner Banner (Stock screen only) -->
-      <div id="aiReceiptBanner" class="card ai-receipt-banner">
-        <div>
-          <div style="font-weight:800;font-size:15px;">🤖 سكان التيكي بالذكاء الاصطناعي</div>
-          <div style="font-size:12px;opacity:0.88;margin-top:2px;">صوّر تيكي السوبيرات أو ارفع صورة محفوظة باش يخرجلك السلع والأسعار أوتوماتيكياً</div>
-        </div>
-        <div class="ai-receipt-actions">
-          <button type="button" class="btn btn-accent btn-sm" onclick="triggerAiScan('camera')">📸 تصوير بالكاميرا</button>
-          <button type="button" class="btn btn-sm ai-receipt-upload-btn" onclick="triggerAiScan('upload')">🖼️ رفع صورة محفوظة</button>
-        </div>
-        <input type="file" id="aiReceiptInput" accept="image/*" capture="environment" style="display:none;" onchange="handleAiReceiptFile(event)" />
-        <input type="file" id="aiReceiptUploadInput" accept="image/*" style="display:none;" onchange="handleAiReceiptFile(event)" />
-      </div>
+      <input type="file" id="aiReceiptInput" accept="image/*" capture="environment" style="display:none;" onchange="handleAiReceiptFile(event)" />
+      <input type="file" id="aiReceiptUploadInput" accept="image/*" style="display:none;" onchange="handleAiReceiptFile(event)" />
 
       <div class="card meal-cta-card meal-cta-dual">
         <div class="meal-cta-dual-head">
@@ -3389,12 +3386,26 @@
         </div>
       </div>
       <div class="card">
+        <div id="stockDualActionBar" class="stock-dual-action-bar">
+          <button type="button" id="stockManualAddBtn" class="btn btn-primary stock-dual-btn stock-dual-add-btn" onclick="openAddStockModal()">
+            <span class="stock-dual-ico" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            </span>
+            <span>عمر السلعة</span>
+          </button>
+          <span id="stockDualOrSep" class="stock-dual-or" aria-hidden="true">أو</span>
+          <button type="button" id="stockScanReceiptBtn" class="btn stock-dual-btn stock-dual-scan-btn" onclick="openAiReceiptScannerModal()">
+            <span class="stock-dual-ico" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="3.6"></circle><path d="M19.5 2.5l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z" fill="#fbbf24" stroke="none"></path></svg>
+            </span>
+            <span>طلع التيكي</span>
+          </button>
+        </div>
         <div class="card-title" style="flex-wrap:wrap;gap:6px;">
           <span>🏠 الكوزينة</span>
           <div class="card-title-actions">
             <button type="button" id="stockCatsConfigBtn" class="btn btn-soft btn-xs" onclick="openStockCatsConfigModal()" title="اختيار فئات الكوزينة">⚙️ الفئات</button>
             <button type="button" id="stockMultiSelectBtn" class="btn btn-soft btn-xs multi-select-toggle" onclick="toggleStockSelectMode()">☑️ تحديد متعدد</button>
-            <button type="button" class="btn btn-primary btn-xs" onclick="openAddStockModal()">➕ إضافة للكوزينة</button>
           </div>
         </div>
         <div class="chips" id="stockFilterChips" style="margin-bottom:10px;"></div>
@@ -4234,7 +4245,7 @@
 <div id="aiScanModal" class="modal-backdrop">
   <div class="modal-sheet">
     <div class="modal-header">
-      <h3>🤖 مراجعة السلع المستخرجة من التيكي</h3>
+      <h3 id="aiScanModalTitle">🤖 مراجعة السلع المستخرجة من التيكي</h3>
       <button class="close-btn" onclick="closeModal('aiScanModal')">✕</button>
     </div>
     <div id="aiScanBody"></div>
@@ -8837,8 +8848,10 @@ function applyAppMode() {
   if (typeof updateFabUI === 'function') updateFabUI();
   if (activeTab !== 'settings' && typeof closeSettingsSheet === 'function') closeSettingsSheet();
 
-  const aiBanner = document.getElementById('aiReceiptBanner');
-  if (aiBanner) aiBanner.style.display = (!kitchen && activeShopTab === 'stock') ? 'block' : 'none';
+  const stockScanBtn = document.getElementById('stockScanReceiptBtn');
+  const stockDualOr = document.getElementById('stockDualOrSep');
+  if (stockScanBtn) stockScanBtn.style.display = kitchen ? 'none' : '';
+  if (stockDualOr) stockDualOr.style.display = kitchen ? 'none' : '';
 
   const homeAnalysisCta = document.getElementById('homeGlobalAnalysisCta');
   if (homeAnalysisCta) homeAnalysisCta.style.display = kitchen ? 'none' : 'flex';
@@ -8952,8 +8965,11 @@ function switchShopTab(sub) {
     dictSelectedIds.clear();
   }
   activeShopTab = sub;
-  const aiBanner = document.getElementById('aiReceiptBanner');
-  if (aiBanner) aiBanner.style.display = (!isKitchenMode() && sub === 'stock') ? 'block' : 'none';
+  const stockScanBtn = document.getElementById('stockScanReceiptBtn');
+  const stockDualOr = document.getElementById('stockDualOrSep');
+  const kitchen = isKitchenMode();
+  if (stockScanBtn) stockScanBtn.style.display = kitchen ? 'none' : '';
+  if (stockDualOr) stockDualOr.style.display = kitchen ? 'none' : '';
   ['list','stock','dict','stats'].forEach(k => {
     const subBtn = document.getElementById('subtab-' + k);
     if (subBtn) subBtn.classList.toggle('active', k === sub);
@@ -14567,7 +14583,7 @@ function renderStock() {
     if (hiddenCount > 0) {
       el.innerHTML = `<div class="empty-state"><div class="big">🏠</div>ما كاين حتى منتج ضمن الفئات المختارة حالياً.<br/><span class="muted" style="font-size:12px;">توجد ${hiddenCount} منتجات في فئات أخرى مخفية.</span><br/><button type="button" class="btn btn-soft btn-sm" style="margin-top:10px;" onclick="openStockCatsConfigModal()">⚙️ تخصيص فئات الكوزينة</button></div>`;
     } else {
-      el.innerHTML = `<div class="empty-state"><div class="big">🏠</div>الكوزينة فارغة حالياً.<br/>اضغط على <b>➕ إضافة للكوزينة</b> الفوق باش تزيد السلع المتوفرة عندك.</div>`;
+      el.innerHTML = `<div class="empty-state"><div class="big">🏠</div>الكوزينة فارغة حالياً.<br/>اضغط على ${isKitchenMode() ? '<b>➕ عمر السلعة</b>' : '<b>➕ عمر السلعة</b> أو <b>طلع التيكي</b>'} الفوق باش تزيد السلع المتوفرة عندك.</div>`;
     }
     return;
   }
@@ -17333,6 +17349,27 @@ function validateReceiptImageFile(file) {
   return { ok: true };
 }
 
+function openAiReceiptScannerModal() {
+  if (!state.settings.aiEnabled || !hasVisionAiConfigured()) {
+    showToast('فعّل السكان وحط مفتاح Gemini أو Groq في الإعدادات أولاً');
+    openSettingsCategoryDirect('ai', 'setAiKey');
+    return;
+  }
+  const modal = document.getElementById('aiScanModal');
+  const titleEl = document.getElementById('aiScanModalTitle');
+  const body = document.getElementById('aiScanBody');
+  if (!modal || !body) return;
+  if (titleEl) titleEl.textContent = '🤖 سكان التيكي بالذكاء الاصطناعي';
+  body.innerHTML = `
+    <div class="muted" style="font-size:13px;line-height:1.55;">صوّر تيكي السوبيرات أو ارفع صورة محفوظة باش يخرجلك السلع والأسعار أوتوماتيكياً</div>
+    <div class="ai-scan-source-grid">
+      <button type="button" class="btn btn-accent btn-sm" onclick="triggerAiScan('camera')">📸 تصوير بالكاميرا</button>
+      <button type="button" class="btn btn-dark btn-sm" onclick="triggerAiScan('upload')">🖼️ رفع صورة محفوظة</button>
+    </div>
+  `;
+  modal.classList.add('open');
+}
+
 function triggerAiScan(mode = 'camera') {
   if (!state.settings.aiEnabled || !hasVisionAiConfigured()) {
     showToast('فعّل السكان وحط مفتاح Gemini أو Groq في الإعدادات أولاً');
@@ -17399,7 +17436,9 @@ async function handleAiReceiptFile(event) {
   aiReceiptFileName = String(file.name || '').trim();
 
   const modal = document.getElementById('aiScanModal');
+  const titleEl = document.getElementById('aiScanModalTitle');
   const body = document.getElementById('aiScanBody');
+  if (titleEl) titleEl.textContent = '🤖 مراجعة السلع المستخرجة من التيكي';
   modal.classList.add('open');
   body.innerHTML = `<div class="empty-state"><div class="big">🤖</div>راهو يجهّز الصورة ويقرأ التيكي بالذكاء الاصطناعي... استنى ثواني برك!</div>`;
 

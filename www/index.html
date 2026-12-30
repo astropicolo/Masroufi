@@ -540,6 +540,436 @@
       border: 1px solid #fde68a;
     }
 
+    /* Virtual Reserve Fund (احتياطي الصرف) */
+    .hero-virtual-split {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+    .hero-virtual-box {
+      border-radius: 12px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      text-align: right;
+      font-family: inherit;
+      color: #fff;
+      -webkit-backdrop-filter: blur(4px);
+      backdrop-filter: blur(4px);
+    }
+    .hero-virtual-box.available {
+      background: rgba(16, 185, 129, 0.24);
+      border: 1px solid rgba(167, 243, 208, 0.42);
+    }
+    .hero-virtual-box.reserve {
+      background: rgba(245, 158, 11, 0.26);
+      border: 1px solid rgba(253, 230, 138, 0.54);
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+    .hero-virtual-box.reserve:active {
+      transform: scale(0.98);
+      background: rgba(245, 158, 11, 0.36);
+    }
+    .hero-virtual-lbl {
+      font-size: 11px;
+      font-weight: 800;
+      opacity: 0.94;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hero-virtual-val {
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: -0.2px;
+      line-height: 1.25;
+      text-shadow: 0 1px 2px rgba(2, 44, 34, 0.34);
+      word-break: break-word;
+    }
+    .hero-virtual-val.neg { color: #fecaca; }
+    .hero-virtual-sub {
+      font-size: 10px;
+      opacity: 0.88;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .reserve-sweep-banner {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border: 1px solid #fcd34d;
+      border-radius: 12px;
+      padding: 9px 10px;
+      margin-bottom: 10px;
+      color: #78350f;
+    }
+    .reserve-sweep-banner-body {
+      flex: 1;
+      min-width: 0;
+    }
+    .reserve-sweep-banner-title {
+      font-size: 12.5px;
+      font-weight: 900;
+      line-height: 1.35;
+    }
+    .reserve-sweep-banner-sub {
+      font-size: 11px;
+      color: #92400e;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+    .reserve-sweep-dismiss {
+      background: transparent;
+      border: none;
+      color: #92400e;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      padding: 2px 5px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .cap-reserve-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 5px;
+    }
+    .cap-covered-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #065f46;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      border-radius: 999px;
+      padding: 2px 8px;
+    }
+    .cap-cover-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: 1px solid #fcd34d;
+      background: #fffbeb;
+      color: #92400e;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .cap-cover-btn:active {
+      transform: scale(0.97);
+      background: #fef3c7;
+    }
+    .networth-card {
+      background: linear-gradient(135deg, #064e3b 0%, #0f766e 100%);
+      color: #fff;
+      border: none;
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      box-shadow: 0 6px 20px rgba(4, 120, 87, 0.22);
+    }
+    .networth-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image: url('assets/zellige-pattern.svg');
+      background-repeat: repeat;
+      background-size: 88px 88px;
+      background-position: center;
+      opacity: 0.16;
+    }
+    .networth-card > * {
+      position: relative;
+      z-index: 1;
+    }
+    .networth-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .networth-amount {
+      font-size: 28px;
+      font-weight: 900;
+      margin: 4px 0 10px;
+      letter-spacing: -0.4px;
+      text-shadow: 0 1px 2px rgba(2, 44, 34, 0.34);
+    }
+    .networth-bar-track {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      overflow: hidden;
+      display: flex;
+      margin-bottom: 10px;
+    }
+    .networth-bar-seg {
+      height: 100%;
+      transition: width 0.25s ease;
+    }
+    .networth-bar-seg.available { background: #34d399; }
+    .networth-bar-seg.locked { background: #fbbf24; }
+    .networth-bar-seg.piggy { background: #60a5fa; }
+    .networth-split-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 9px;
+    }
+    .networth-pill {
+      background: rgba(2, 44, 34, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 11px;
+      padding: 7px 6px;
+      text-align: center;
+      min-width: 0;
+    }
+    .networth-pill.locked {
+      background: rgba(245, 158, 11, 0.26);
+      border-color: rgba(253, 230, 138, 0.56);
+    }
+    .networth-pill .lbl {
+      font-size: 10px;
+      font-weight: 800;
+      opacity: 0.9;
+      line-height: 1.3;
+    }
+    .networth-pill .val {
+      font-size: 12.5px;
+      font-weight: 900;
+      margin-top: 2px;
+      word-break: break-word;
+    }
+    .networth-pill .pct {
+      font-size: 9.5px;
+      font-weight: 700;
+      opacity: 0.85;
+      margin-top: 1px;
+    }
+    .networth-physical-foot {
+      font-size: 11px;
+      font-weight: 700;
+      opacity: 0.92;
+      background: rgba(2, 44, 34, 0.28);
+      border: 1px dashed rgba(255, 255, 255, 0.25);
+      border-radius: 9px;
+      padding: 6px 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .reserve-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+      white-space: nowrap;
+    }
+    .reserve-status-pill.on {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #fcd34d;
+    }
+    .reserve-actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .reserve-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .reserve-summary-box {
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+    }
+    .reserve-summary-box.available {
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+    }
+    .reserve-summary-box.locked {
+      background: #fffbeb;
+      border-color: #fcd34d;
+    }
+    .reserve-summary-box .lbl {
+      font-size: 11px;
+      font-weight: 800;
+      color: #475569;
+    }
+    .reserve-summary-box .val {
+      font-size: 17px;
+      font-weight: 900;
+      margin-top: 2px;
+      color: #0f172a;
+    }
+    .reserve-summary-box.available .val { color: #065f46; }
+    .reserve-summary-box.locked .val { color: #92400e; }
+    .reserve-auto-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px 11px;
+      margin-bottom: 12px;
+      cursor: pointer;
+    }
+    .reserve-auto-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #d97706;
+      flex-shrink: 0;
+    }
+    .reserve-cycle-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .reserve-cycle-tab {
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 7px 8px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+    .reserve-cycle-tab.active {
+      background: #fffbeb;
+      border-color: #d97706;
+      color: #92400e;
+    }
+    .reserve-cat-check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      border-radius: 11px;
+      padding: 8px 10px;
+      margin-bottom: 6px;
+      cursor: pointer;
+    }
+    .reserve-cat-check-row.checked {
+      background: #fffbeb;
+      border-color: #fcd34d;
+    }
+    .reserve-cat-check-row input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: #d97706;
+      flex-shrink: 0;
+    }
+    .reserve-over-chips {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .reserve-over-chip {
+      width: 100%;
+      border: 1.5px solid #fecaca;
+      background: #fef2f2;
+      color: #991b1b;
+      border-radius: 11px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: right;
+    }
+    .reserve-over-chip.active {
+      border-color: #d97706;
+      background: #fffbeb;
+      color: #92400e;
+    }
+    .reserve-log-item {
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 9px 11px;
+      margin-bottom: 7px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .reserve-log-item.is-cover {
+      border-color: #bbf7d0;
+      background: #f0fdf4;
+    }
+    .reserve-log-item.is-sweep {
+      border-color: #fde68a;
+      background: #fffbeb;
+    }
+    .reserve-log-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+      line-height: 1.4;
+    }
+    .reserve-log-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      font-size: 10px;
+      font-weight: 800;
+      border-radius: 999px;
+      padding: 1px 6px;
+      white-space: nowrap;
+    }
+    .reserve-log-tag.auto { background: #e0e7ff; color: #3730a3; }
+    .reserve-log-tag.manual { background: #f1f5f9; color: #475569; }
+    .reserve-log-tag.cover { background: #dcfce7; color: #166534; }
+    .reserve-log-tag.sweep { background: #fef3c7; color: #92400e; }
+
     /* Buttons */
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
@@ -3198,6 +3628,18 @@
         <span class="lbl">المجموع المتبقي (الجيب + CCP)</span>
         <span class="val" id="homeRemaining">0 دج</span>
       </div>
+      <div id="homeVirtualSplit" class="hero-virtual-split">
+        <div class="hero-virtual-box available">
+          <div class="hero-virtual-lbl">🔓 الرصيد المتاح للصرف</div>
+          <div class="hero-virtual-val" id="homeAvailableSpending">0 دج</div>
+          <div class="hero-virtual-sub" id="homeAvailableSub">للمصاريف الشهرية الجارية</div>
+        </div>
+        <button type="button" class="hero-virtual-box reserve" onclick="openReserveModal()">
+          <div class="hero-virtual-lbl">🔒 احتياطي الصرف</div>
+          <div class="hero-virtual-val" id="homeLockedReserve">0 دج</div>
+          <div class="hero-virtual-sub" id="homeLockedSub">فائض مقفول • اضغط للإدارة ◂</div>
+        </button>
+      </div>
       <div id="homeCarryoverBar" class="hero-carryover-bar" style="display:none;">
         <div class="hero-carryover-top">
           <span class="hero-carryover-lbl">↩️ المتبقي من الأشهر السابقة (مرحّل تلقائياً)</span>
@@ -3273,6 +3715,7 @@
         <button class="btn btn-xs btn-soft" onclick="openSettingsCategoryDirect('categories')">تعديل الأسقف</button>
       </div>
       <div id="homeCapAlert" class="home-cap-status-strip"></div>
+      <div id="homeSurplusBanner" style="display:none;"></div>
       <div id="homeCapsList"></div>
     </div>
 
@@ -3443,6 +3886,29 @@
 
   <!-- PAGE 4: PIGGY BANK -->
   <section id="page-piggy" class="page">
+    <div id="walletNetWorthCard" class="card networth-card"></div>
+
+    <div id="piggyReserveCard" class="card">
+      <div class="card-title">
+        <span>🔒 احتياطي الصرف (فائض الميزانية)</span>
+        <span id="piggyReserveAutoPill" class="reserve-status-pill">يدوي</span>
+      </div>
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px;">
+        <span class="muted" style="font-size:12px;font-weight:700;">الرصيد المقفول حالياً (افتراضياً)</span>
+        <span id="piggyReserveTotal" style="font-size:20px;font-weight:900;color:#b45309;">0 دج</span>
+      </div>
+      <div class="reserve-actions-row">
+        <button type="button" class="btn btn-accent btn-sm" onclick="openReserveSweepModal()">📥 تحويل فائض الميزانية</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="openReserveCoverModal()">🔓 تغطية مصروف زائد</button>
+      </div>
+      <div class="divider"></div>
+      <div class="card-title" style="margin-bottom:8px;">
+        <span>📜 سجل احتياطي الصرف</span>
+        <button type="button" class="btn btn-xs btn-soft" onclick="openReserveModal()">عرض الكل والإدارة</button>
+      </div>
+      <div id="piggyReserveLogList"></div>
+    </div>
+
     <div class="card hero-card" style="background:linear-gradient(135deg,#1e3a8a,#2563eb);">
       <div class="hero-label">رصيد الحصّالة (صندوق الطوارئ)</div>
       <div class="hero-amount" id="piggyTotal">0 دج</div>
@@ -4225,6 +4691,130 @@
   </div>
 </div>
 
+<!-- MODAL: RESERVE FUND HUB & AUDIT LOG -->
+<div id="reserveModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('reserveModal')">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h3>🔒 احتياطي الصرف (الصندوق الافتراضي)</h3>
+      <button type="button" class="close-btn" onclick="closeModal('reserveModal')">✕</button>
+    </div>
+
+    <div class="reserve-summary-grid">
+      <div class="reserve-summary-box available">
+        <div class="lbl">🔓 الرصيد المتاح للصرف</div>
+        <div class="val" id="reserveModalAvailableVal">0 دج</div>
+      </div>
+      <div class="reserve-summary-box locked">
+        <div class="lbl">🔒 احتياطي الصرف (مقفول)</div>
+        <div class="val" id="reserveModalLockedVal">0 دج</div>
+      </div>
+    </div>
+
+    <div class="alert alert-info" style="font-size:11.5px;padding:8px 10px;margin-bottom:10px;">
+      💡 التقسيم افتراضي بالكامل — رصيد <b>الجيب</b> و<b>CCP</b> الفعليين وسجل العمليات ما يتبدلوش أبداً. <span id="reserveModalPhysicalNote"></span>
+    </div>
+
+    <div class="reserve-actions-row">
+      <button type="button" class="btn btn-accent btn-sm" onclick="openReserveSweepModal()">📥 تحويل فائض الميزانية</button>
+      <button type="button" class="btn btn-primary btn-sm" onclick="openReserveCoverModal()">🔓 تغطية مصروف متجاوز</button>
+    </div>
+
+    <label class="reserve-auto-row" for="reserveModalAutoSweep">
+      <div style="min-width:0;">
+        <div style="font-weight:800;font-size:12.5px;">⚡ التحويل التلقائي لفائض نهاية الشهر</div>
+        <div class="muted" style="font-size:11px;margin-top:2px;">يقفل تلقائياً ما تبقى من أسقف الدورة المنتهية عند بداية الشهر الجديد.</div>
+      </div>
+      <input id="reserveModalAutoSweep" type="checkbox" onchange="toggleReserveAutoSweep(this.checked)" />
+    </label>
+
+    <div class="divider"></div>
+    <div class="card-title" style="margin-bottom:8px;">
+      <span>📜 سجل تحويلات الاحتياطي</span>
+      <span id="reserveModalLogCount" class="muted" style="font-weight:800;">(0)</span>
+    </div>
+    <div id="reserveModalLogList"></div>
+  </div>
+</div>
+
+<!-- MODAL: END-OF-MONTH SURPLUS SWEEP -->
+<div id="reserveSweepModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('reserveSweepModal')">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h3>📥 تحويل فائض الميزانية للاحتياطي</h3>
+      <button type="button" class="close-btn" onclick="closeModal('reserveSweepModal')">✕</button>
+    </div>
+
+    <div id="reserveSweepCycleTabs" class="reserve-cycle-tabs"></div>
+    <div id="reserveSweepPreviewBox" class="withdraw-preview-box"></div>
+
+    <div id="reserveSweepCatsSection" style="margin-bottom:10px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+        <span style="font-size:12.5px;font-weight:800;">📂 فائض الفئات غير المصروف</span>
+        <button type="button" id="reserveSweepSelectAllBtn" class="btn btn-xs btn-soft" onclick="toggleAllReserveSweepCats()">تحديد الكل</button>
+      </div>
+      <div id="reserveSweepCatsList"></div>
+    </div>
+
+    <div class="field">
+      <label for="reserveSweepAmount">المبلغ المراد قفله في احتياطي الصرف (دج)</label>
+      <div class="ltr-input-group" dir="ltr">
+        <input id="reserveSweepAmount" class="input ltr-num-input ltr-amount-lg" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" placeholder="0" oninput="onReserveSweepAmountInput()" />
+        <span class="ltr-input-suffix" aria-hidden="true">DA</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="reserveSweepNote">ملاحظة (اختياري)</label>
+      <input id="reserveSweepNote" class="input" type="text" placeholder="مثلاً: فائض نهاية الشهر" />
+    </div>
+
+    <button type="button" id="reserveSweepConfirmBtn" class="btn btn-accent btn-block" onclick="confirmReserveSweep()">🔒 تأكيد التحويل إلى احتياطي الصرف</button>
+  </div>
+</div>
+
+<!-- MODAL: COVER EXCESS EXPENSE FROM RESERVE -->
+<div id="reserveCoverModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('reserveCoverModal')">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h3>🔓 تغطية مصروف متجاوز من الاحتياطي</h3>
+      <button type="button" class="close-btn" onclick="closeModal('reserveCoverModal')">✕</button>
+    </div>
+
+    <div id="reserveCoverPreviewBox" class="withdraw-preview-box"></div>
+
+    <div id="reserveCoverOverSection" style="display:none;margin-bottom:8px;">
+      <div style="font-size:12px;font-weight:800;margin-bottom:6px;color:#991b1b;">🚨 فئات تجاوزت السقف هذا الشهر (اضغط للاختيار السريع)</div>
+      <div id="reserveCoverOverChips" class="reserve-over-chips"></div>
+    </div>
+
+    <div class="field">
+      <label for="reserveCoverCategory">الفئة المراد تغطيتها</label>
+      <select id="reserveCoverCategory" class="input" onchange="onReserveCoverCategoryChange()"></select>
+    </div>
+
+    <div class="field">
+      <label for="reserveCoverAmount">المبلغ المسحوب من الاحتياطي (دج)</label>
+      <div class="ltr-input-group" dir="ltr">
+        <input id="reserveCoverAmount" class="input ltr-num-input ltr-amount-lg" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" placeholder="0" oninput="updateReserveCoverPreview()" />
+        <span class="ltr-input-suffix" aria-hidden="true">DA</span>
+      </div>
+    </div>
+
+    <div id="reserveCoverQuickChips" class="withdraw-quick-chips" style="grid-template-columns:repeat(3,1fr);"></div>
+
+    <div class="field">
+      <label for="reserveCoverNote">السبب / الملاحظة (يُسجّل في سجل الشفافية)</label>
+      <input id="reserveCoverNote" class="input" type="text" placeholder="مثلاً: تغطية مصاريف أثاث المنزل" />
+    </div>
+
+    <div class="alert alert-info" style="font-size:11.5px;padding:8px 10px;margin-bottom:10px;">
+      ✅ السحب ينقص <b>احتياطي الصرف</b> ويزيد <b>الرصيد المتاح للصرف</b> بنفس المبلغ مع الاحتفاظ بسجل شفاف، دون تعديل أرصدة الجيب/CCP أو المعاملات.
+    </div>
+
+    <button type="button" id="reserveCoverConfirmBtn" class="btn btn-primary btn-block" onclick="confirmReserveCover()">🔓 تأكيد التغطية من الاحتياطي</button>
+  </div>
+</div>
+
 <!-- MODAL: PHOTO LIGHTBOX -->
 <div id="photoModal" class="modal-backdrop">
   <div class="modal-sheet">
@@ -4596,6 +5186,21 @@
         </div>
         <div class="muted" style="font-size:11.5px;margin-bottom:6px;">احتياطي الفواتير والالتزامات الثابتة المتبقية في الشهر (كراء، كهرباء، ماء، أنترنت... اختياري).</div>
         <div id="budgetGuardPreviewBox"></div>
+      </div>
+
+      <!-- Virtual Reserve Fund Auto-Sweep Setting (Admin Only, Local Only) -->
+      <div class="card" id="budgetReserveCard">
+        <div class="card-title">
+          <span>🔒 احتياطي الصرف (تسيير الفائض)</span>
+        </div>
+        <label class="reserve-auto-row" for="setReserveAutoSweep">
+          <div style="min-width:0;">
+            <div style="font-weight:800;font-size:13px;">التحويل التلقائي لفائض نهاية الشهر</div>
+            <div class="muted" style="font-size:11.5px;margin-top:2px;">عند بداية دورة مالية جديدة، يُحوَّل الفائض غير المصروف من الأسقف تلقائياً إلى احتياطي الصرف المقفول (دون تغيير أرصدة الجيب أو CCP).</div>
+          </div>
+          <input id="setReserveAutoSweep" type="checkbox" />
+        </label>
+        <button type="button" class="btn btn-soft btn-sm btn-block" onclick="closeSettingsSheet(); openReserveModal();">⚙️ إدارة احتياطي الصرف والسجل</button>
       </div>
 
 
@@ -5299,6 +5904,7 @@ const AR_MONTHS = [
 ];
 const MEAL_SUGGESTIONS_CACHE_KEY = 'masroufi_meal_suggestions_v1';
 const GLOBAL_ANALYSIS_CACHE_KEY = 'masroufi_global_analysis_v1';
+const RESERVE_BANNER_DISMISS_KEY = 'masroufi_reserve_banner_dismiss_v1';
 const DEFAULT_AI_MODEL = 'gemini-2.5-flash';
 const GEMINI_LITE_MODEL = 'gemini-2.5-flash-lite';
 const GEMINI_VISION_RETRY_DELAY_MS = 2000;
@@ -6426,6 +7032,7 @@ function createFreshState() {
     ccpBalance: 0,      // Persisted derived current-cycle CCP balance
     cashBalance: 0,     // Persisted derived current-cycle Pocket (الجيب) cash balance
     piggyLog: [],
+    reserveFund: createDefaultReserveFund(),
     catalog: [],        // Permanent product & price reference: { id, name, category:'supermarket'|'produce'|'meat'|'other', dictCategory, stockCategory, unit, price, lastPrice, previousPrice, priceUpdatedAt, priceHistory, purchaseDates, priority:'essential'|'optional', isLuxury, updatedAt, deleted? }
     stock: [],          // Physical kitchen/fridge inventory today: { id, name, category, expenseCategory, dictCategory, stockCategory, qty, unit, stockNote, status:'available'|'low', wasteCount, wasteTotal, updatedAt, deleted? }
     shoppingList: [],   // { id, catalogId?, productId?, name, category, expenseCategory, dictCategory, stockCategory, unit, qty, price, priority, isLuxury, checked, urgent?, updatedAt, deleted? }
@@ -7348,9 +7955,529 @@ function syncCurrentCycleBalancesToState(targetState = null) {
     const bal = computeCycleBalances(currentCycle, null, st);
     st.ccpBalance = bal.ccpBalance;
     st.cashBalance = bal.cashBalance;
+    if (!st.reserveFund || typeof st.reserveFund !== 'object') {
+      st.reserveFund = createDefaultReserveFund();
+    } else {
+      st.reserveFund.balance = recomputeReserveFundBalanceFromLog(st.reserveFund.log);
+    }
   } catch (e) {
     console.error('[Masroufi] syncCurrentCycleBalancesToState failed:', e);
   }
+}
+
+/* =========================
+   1D. VIRTUAL RESERVE FUND (احتياطي الصرف)
+   Strictly virtual layer sitting on top of physical CCP & Pocket balances.
+   NEVER alters cashBalance, ccpBalance, transactions, withdrawals, piggyLog,
+   expense tagging, or ALG Poste SMS deposit automation.
+   Admin-only & local-only (NEVER sent in kitchen_sync).
+   ========================= */
+function createDefaultReserveFund() {
+  return {
+    balance: 0,
+    autoSweepEnabled: false,
+    sweptCycles: {},
+    log: []
+  };
+}
+
+function recomputeReserveFundBalanceFromLog(log) {
+  if (!Array.isArray(log) || !log.length) return 0;
+  let total = 0;
+  log.forEach(entry => {
+    if (!entry || typeof entry !== 'object') return;
+    const amt = Math.max(0, Math.round(Number(entry.amount) || 0));
+    if (amt <= 0) return;
+    if (entry.type === 'cover') total -= amt;
+    else if (entry.type === 'sweep' || entry.type === 'manual_lock') total += amt;
+  });
+  return Math.max(0, Math.round(total));
+}
+
+function normalizeReserveLogEntry(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const type = (raw.type === 'sweep' || raw.type === 'manual_lock' || raw.type === 'cover')
+    ? raw.type
+    : '';
+  if (!type) return null;
+  const amount = Math.max(0, Math.round(Number(raw.amount) || 0));
+  if (!Number.isFinite(amount) || amount <= 0) return null;
+  const mode = raw.mode === 'auto' ? 'auto' : 'manual';
+  const cats = Array.isArray(raw.categories)
+    ? raw.categories
+        .filter(c => c && typeof c === 'object' && String(c.id || '').trim())
+        .map(c => ({
+          id: String(c.id || '').trim(),
+          name: String(c.name || '').trim(),
+          icon: String(c.icon || '').trim(),
+          amount: Math.max(0, Math.round(Number(c.amount) || 0))
+        }))
+        .filter(c => c.amount > 0)
+    : [];
+  const dateStr = normalizeYMD(raw.date || '') || getTodayStr();
+  return {
+    id: String(raw.id || '').trim() || uid('rsv'),
+    type,
+    mode,
+    amount,
+    date: dateStr,
+    cycleKey: String(raw.cycleKey || '').trim(),
+    cycleLabel: String(raw.cycleLabel || '').trim(),
+    cycleEndStr: raw.cycleEndStr ? normalizeYMD(raw.cycleEndStr) : '',
+    categoryId: String(raw.categoryId || '').trim(),
+    categoryName: String(raw.categoryName || '').trim(),
+    categories: cats,
+    excessBefore: Math.max(0, Math.round(Number(raw.excessBefore) || 0)),
+    balanceBefore: Math.max(0, Math.round(Number(raw.balanceBefore) || 0)),
+    balanceAfter: Math.max(0, Math.round(Number(raw.balanceAfter) || 0)),
+    note: String(raw.note || '').trim(),
+    createdAt: Number(raw.createdAt) || Date.now()
+  };
+}
+
+function normalizeReserveFund(raw) {
+  const def = createDefaultReserveFund();
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return def;
+  const log = Array.isArray(raw.log)
+    ? raw.log.map(normalizeReserveLogEntry).filter(Boolean)
+    : [];
+  const sweptCycles = {};
+  if (raw.sweptCycles && typeof raw.sweptCycles === 'object' && !Array.isArray(raw.sweptCycles)) {
+    Object.keys(raw.sweptCycles).forEach(ck => {
+      const entry = raw.sweptCycles[ck];
+      if (!entry || typeof entry !== 'object') return;
+      const amt = Math.max(0, Math.round(Number(entry.amount) || 0));
+      if (amt <= 0) return;
+      sweptCycles[ck] = {
+        sweepId: String(entry.sweepId || '').trim(),
+        amount: amt,
+        sweptAt: Number(entry.sweptAt) || Date.now(),
+        mode: entry.mode === 'auto' ? 'auto' : 'manual',
+        categories: Array.isArray(entry.categories)
+          ? entry.categories
+              .filter(c => c && typeof c === 'object' && String(c.id || '').trim())
+              .map(c => ({
+                id: String(c.id || '').trim(),
+                name: String(c.name || '').trim(),
+                icon: String(c.icon || '').trim(),
+                amount: Math.max(0, Math.round(Number(c.amount) || 0))
+              }))
+              .filter(c => c.amount > 0)
+          : []
+      };
+    });
+  }
+  return {
+    balance: recomputeReserveFundBalanceFromLog(log),
+    autoSweepEnabled: !!raw.autoSweepEnabled,
+    sweptCycles,
+    log
+  };
+}
+
+function ensureReserveFundOnState(targetState = null) {
+  const st = targetState || (typeof state !== 'undefined' ? state : null);
+  if (!st || typeof st !== 'object') return createDefaultReserveFund();
+  if (!st.reserveFund || typeof st.reserveFund !== 'object' || Array.isArray(st.reserveFund)) {
+    st.reserveFund = createDefaultReserveFund();
+  }
+  if (!Array.isArray(st.reserveFund.log)) st.reserveFund.log = [];
+  if (!st.reserveFund.sweptCycles || typeof st.reserveFund.sweptCycles !== 'object' || Array.isArray(st.reserveFund.sweptCycles)) {
+    st.reserveFund.sweptCycles = {};
+  }
+  st.reserveFund.autoSweepEnabled = !!st.reserveFund.autoSweepEnabled;
+  st.reserveFund.balance = recomputeReserveFundBalanceFromLog(st.reserveFund.log);
+  return st.reserveFund;
+}
+
+function getReserveFundBalance(targetState = null) {
+  const rf = ensureReserveFundOnState(targetState);
+  return recomputeReserveFundBalanceFromLog(rf.log);
+}
+
+function getReserveFundBalanceForCycle(cycle, targetState = null) {
+  const st = targetState || (typeof state !== 'undefined' ? state : null);
+  const rf = ensureReserveFundOnState(st);
+  const todayStr = getTodayStr();
+  if (!cycle || cycle.isCurrent || !cycle.endStr || cycle.endStr >= todayStr) {
+    return recomputeReserveFundBalanceFromLog(rf.log);
+  }
+  let total = 0;
+  rf.log.forEach(entry => {
+    if (!entry || typeof entry !== 'object') return;
+    const amt = Math.max(0, Math.round(Number(entry.amount) || 0));
+    if (amt <= 0) return;
+    const effDate = (entry.type === 'sweep' && entry.cycleEndStr)
+      ? normalizeYMD(entry.cycleEndStr)
+      : normalizeYMD(entry.date);
+    if (!effDate || effDate <= cycle.endStr) {
+      if (entry.type === 'cover') total -= amt;
+      else if (entry.type === 'sweep' || entry.type === 'manual_lock') total += amt;
+    }
+  });
+  return Math.max(0, Math.round(total));
+}
+
+function getVirtualBalanceSplit(bal, cycle = null, targetState = null) {
+  const totalLiquid = Math.round(Number(bal && bal.totalRemaining) || 0);
+  const lockedReserve = getReserveFundBalanceForCycle(cycle, targetState);
+  const availableForSpending = totalLiquid - lockedReserve;
+  const lockedPct = totalLiquid > 0
+    ? Math.min(100, Math.max(0, Math.round((lockedReserve / totalLiquid) * 100)))
+    : 0;
+  return {
+    totalLiquid,
+    lockedReserve,
+    availableForSpending,
+    lockedPct
+  };
+}
+
+function getCategoryReserveCoverage(cycleKey, categoryId, targetState = null) {
+  if (!cycleKey || !categoryId) return 0;
+  const rf = ensureReserveFundOnState(targetState);
+  let total = 0;
+  rf.log.forEach(entry => {
+    if (entry && entry.type === 'cover' && entry.cycleKey === cycleKey && entry.categoryId === categoryId) {
+      total += Math.max(0, Math.round(Number(entry.amount) || 0));
+    }
+  });
+  return total;
+}
+
+function getCycleCategorySweptMap(cycleKey, targetState = null) {
+  const out = {};
+  if (!cycleKey) return out;
+  const rf = ensureReserveFundOnState(targetState);
+  rf.log.forEach(entry => {
+    if (!entry || entry.type !== 'sweep' || entry.cycleKey !== cycleKey) return;
+    if (!Array.isArray(entry.categories)) return;
+    entry.categories.forEach(c => {
+      if (!c || !c.id) return;
+      out[c.id] = (out[c.id] || 0) + Math.max(0, Math.round(Number(c.amount) || 0));
+    });
+  });
+  return out;
+}
+
+function computeCycleSurplusBreakdown(cycle, targetState = null) {
+  const st = targetState || (typeof state !== 'undefined' ? state : null);
+  const activeCyc = cycle || getActiveCycle();
+  const cats = st && Array.isArray(st.categories) ? st.categories : DEFAULT_CATEGORIES;
+  const txs = st && Array.isArray(st.transactions) ? st.transactions : [];
+  const byCat = {};
+  let hasActivity = false;
+
+  txs.forEach(t => {
+    if (!t || typeof t !== 'object') return;
+    if (!isDateInCycle(t.date, activeCyc)) return;
+    hasActivity = true;
+    if (t.type === 'expense') {
+      const cid = t.category || 'other';
+      byCat[cid] = (byCat[cid] || 0) + Math.max(0, Number(t.amount) || 0);
+    }
+  });
+
+  const sweptByCat = getCycleCategorySweptMap(activeCyc.key, st);
+  const surplusCategories = [];
+  const overBudgetCategories = [];
+  let totalRawSurplus = 0;
+  let totalRemainingSurplus = 0;
+  let totalUncoveredExcess = 0;
+
+  cats.forEach(c => {
+    const cap = Math.max(0, Math.round(Number(c && c.cap) || 0));
+    if (!c || cap <= 0) return;
+    const spent = Math.round(byCat[c.id] || 0);
+    if (spent < cap) {
+      const rawSurplus = cap - spent;
+      const alreadySwept = sweptByCat[c.id] || 0;
+      const remainingSurplus = Math.max(0, rawSurplus - alreadySwept);
+      totalRawSurplus += rawSurplus;
+      totalRemainingSurplus += remainingSurplus;
+      surplusCategories.push({
+        id: c.id,
+        name: c.name,
+        icon: c.icon || '📂',
+        color: c.color || '#059669',
+        cap,
+        spent,
+        rawSurplus,
+        alreadySwept,
+        remainingSurplus
+      });
+    } else if (spent > cap) {
+      const excess = spent - cap;
+      const rawPct = Math.round((spent / cap) * 100);
+      const coveredFromReserve = getCategoryReserveCoverage(activeCyc.key, c.id, st);
+      const uncoveredExcess = Math.max(0, excess - coveredFromReserve);
+      totalUncoveredExcess += uncoveredExcess;
+      overBudgetCategories.push({
+        id: c.id,
+        name: c.name,
+        icon: c.icon || '📂',
+        color: c.color || '#dc2626',
+        cap,
+        spent,
+        rawPct,
+        excess,
+        coveredFromReserve,
+        uncoveredExcess
+      });
+    }
+  });
+
+  surplusCategories.sort((a, b) => b.remainingSurplus - a.remainingSurplus);
+  overBudgetCategories.sort((a, b) => b.uncoveredExcess - a.uncoveredExcess || b.excess - a.excess);
+
+  return {
+    cycle: activeCyc,
+    surplusCategories,
+    overBudgetCategories,
+    totalRawSurplus,
+    totalRemainingSurplus,
+    totalUncoveredExcess,
+    hasActivity
+  };
+}
+
+function rebuildReserveSweptCyclesFromLog(rf) {
+  const next = {};
+  (rf.log || []).forEach(entry => {
+    if (!entry || entry.type !== 'sweep' || !entry.cycleKey) return;
+    const ck = entry.cycleKey;
+    if (!next[ck]) {
+      next[ck] = {
+        sweepId: entry.id,
+        amount: 0,
+        sweptAt: entry.createdAt || Date.now(),
+        mode: entry.mode || 'manual',
+        categories: []
+      };
+    }
+    next[ck].amount += Math.max(0, Math.round(Number(entry.amount) || 0));
+    next[ck].sweptAt = Math.max(next[ck].sweptAt, Number(entry.createdAt) || 0);
+    if (Array.isArray(entry.categories)) {
+      entry.categories.forEach(c => {
+        if (!c || !c.id) return;
+        const existing = next[ck].categories.find(x => x.id === c.id);
+        if (existing) existing.amount += Math.max(0, Math.round(Number(c.amount) || 0));
+        else next[ck].categories.push({ id: c.id, name: c.name || '', icon: c.icon || '', amount: Math.max(0, Math.round(Number(c.amount) || 0)) });
+      });
+    }
+  });
+  rf.sweptCycles = next;
+}
+
+function executeReserveSweep({ cycle = null, amount = 0, categories = [], note = '', mode = 'manual', type = 'sweep', silent = false } = {}) {
+  const rf = ensureReserveFundOnState(state);
+  const startDay = getCycleStartDay();
+  const currentCycle = getFinancialCycle(new Date(), 0, startDay);
+  const targetCycle = cycle || currentCycle;
+  const currentBal = computeCycleBalances(currentCycle, null, state);
+  const lockedBefore = getReserveFundBalance(state);
+  const availableNow = Math.round(currentBal.totalRemaining - lockedBefore);
+  const roundedAmt = Math.round(Number(amount) || 0);
+
+  if (!Number.isFinite(roundedAmt) || roundedAmt <= 0) {
+    if (!silent) showToast('⚠️ أدخل مبلغاً صحيحاً أكبر من 0', 'err');
+    return null;
+  }
+  if (availableNow <= 0) {
+    if (!silent) showToast('⚠️ لا يوجد رصيد متاح للصرف لتحويله إلى الاحتياطي حالياً', 'err');
+    return null;
+  }
+  if (roundedAmt > availableNow) {
+    if (!silent) showToast(`⚠️ المبلغ أكبر من الرصيد المتاح للصرف (${fmt(availableNow)})`, 'err');
+    return null;
+  }
+
+  const normalizedType = type === 'manual_lock' ? 'manual_lock' : 'sweep';
+  const normalizedMode = mode === 'auto' ? 'auto' : 'manual';
+  const cleanCats = Array.isArray(categories)
+    ? categories
+        .filter(c => c && c.id && Math.round(Number(c.amount) || 0) > 0)
+        .map(c => ({
+          id: String(c.id),
+          name: String(c.name || ''),
+          icon: String(c.icon || ''),
+          amount: Math.round(Number(c.amount) || 0)
+        }))
+    : [];
+  const resolvedNote = String(note || '').trim() || (
+    normalizedMode === 'auto'
+      ? `تحويل تلقائي لفائض ${targetCycle.label}`
+      : (normalizedType === 'manual_lock' ? 'قفل مبلغ في احتياطي الصرف' : `تحويل فائض ميزانية ${targetCycle.label}`)
+  );
+
+  const entry = {
+    id: uid('rsv'),
+    type: normalizedType,
+    mode: normalizedMode,
+    amount: roundedAmt,
+    date: getTodayStr(),
+    cycleKey: targetCycle.key,
+    cycleLabel: targetCycle.label,
+    cycleEndStr: targetCycle.endStr || '',
+    categoryId: '',
+    categoryName: '',
+    categories: cleanCats,
+    excessBefore: 0,
+    balanceBefore: lockedBefore,
+    balanceAfter: lockedBefore + roundedAmt,
+    note: resolvedNote,
+    createdAt: Date.now()
+  };
+
+  rf.log.push(entry);
+  rf.balance = recomputeReserveFundBalanceFromLog(rf.log);
+  if (normalizedType === 'sweep') {
+    rebuildReserveSweptCyclesFromLog(rf);
+  }
+  saveState();
+  return entry;
+}
+
+function executeReserveCover({ cycle = null, amount = 0, categoryId = '', categoryName = '', excessBefore = 0, note = '', silent = false } = {}) {
+  const rf = ensureReserveFundOnState(state);
+  const startDay = getCycleStartDay();
+  const targetCycle = cycle || getActiveCycle() || getFinancialCycle(new Date(), 0, startDay);
+  const lockedBefore = getReserveFundBalance(state);
+  const roundedAmt = Math.round(Number(amount) || 0);
+
+  if (!Number.isFinite(roundedAmt) || roundedAmt <= 0) {
+    if (!silent) showToast('⚠️ أدخل مبلغاً صحيحاً أكبر من 0', 'err');
+    return null;
+  }
+  if (lockedBefore <= 0) {
+    if (!silent) showToast('⚠️ احتياطي الصرف فارغ حالياً', 'err');
+    return null;
+  }
+  if (roundedAmt > lockedBefore) {
+    if (!silent) showToast(`⚠️ المبلغ أكبر من رصيد احتياطي الصرف (${fmt(lockedBefore)})`, 'err');
+    return null;
+  }
+
+  const catObj = categoryId ? (state.categories || []).find(c => c.id === categoryId) : null;
+  const finalCatName = String(categoryName || (catObj ? catObj.name : '') || '').trim();
+  const resolvedNote = String(note || '').trim() || (
+    finalCatName ? `تغطية تجاوز سقف ${finalCatName}` : 'تغطية مصروف زائد من احتياطي الصرف'
+  );
+
+  const entry = {
+    id: uid('rsv'),
+    type: 'cover',
+    mode: 'manual',
+    amount: roundedAmt,
+    date: getTodayStr(),
+    cycleKey: targetCycle.key,
+    cycleLabel: targetCycle.label,
+    cycleEndStr: targetCycle.endStr || '',
+    categoryId: String(categoryId || '').trim(),
+    categoryName: finalCatName,
+    categories: [],
+    excessBefore: Math.max(0, Math.round(Number(excessBefore) || 0)),
+    balanceBefore: lockedBefore,
+    balanceAfter: lockedBefore - roundedAmt,
+    note: resolvedNote,
+    createdAt: Date.now()
+  };
+
+  rf.log.push(entry);
+  rf.balance = recomputeReserveFundBalanceFromLog(rf.log);
+  saveState();
+  return entry;
+}
+
+function canSafelyDeleteReserveEntry(entryId, targetState = null) {
+  const rf = ensureReserveFundOnState(targetState);
+  const remaining = rf.log
+    .filter(e => e && e.id !== entryId)
+    .slice()
+    .sort((a, b) => (Number(a.createdAt) || 0) - (Number(b.createdAt) || 0));
+  let running = 0;
+  for (const e of remaining) {
+    const amt = Math.max(0, Math.round(Number(e.amount) || 0));
+    running += (e.type === 'cover' ? -amt : amt);
+    if (running < 0) return false;
+  }
+  return running >= 0;
+}
+
+function deleteReserveLogEntry(entryId, { skipConfirm = false } = {}) {
+  const rf = ensureReserveFundOnState(state);
+  const entry = rf.log.find(e => e && e.id === entryId);
+  if (!entry) return false;
+
+  if (!canSafelyDeleteReserveEntry(entryId, state)) {
+    showToast('⚠️ لا يمكن حذف هذا التحويل لأن جزءاً منه استُخدم في تغطية مصروف متجاوز (احذف التغطية أولاً).', 'err');
+    return false;
+  }
+
+  const label = entry.type === 'cover'
+    ? `تغطية (${fmt(entry.amount)})`
+    : `تحويل للاحتياطي (${fmt(entry.amount)})`;
+  if (!skipConfirm && !confirm(`تحذف ${label} من سجل احتياطي الصرف؟ سيتم إعادة ضبط الرصيد الافتراضي فقط دون لمس رصيد الجيب أو CCP.`)) {
+    return false;
+  }
+
+  rf.log = rf.log.filter(e => e && e.id !== entryId);
+  rf.balance = recomputeReserveFundBalanceFromLog(rf.log);
+  rebuildReserveSweptCyclesFromLog(rf);
+  saveState();
+  renderAll();
+  if (typeof renderReserveModal === 'function') {
+    const modal = document.getElementById('reserveModal');
+    if (modal && modal.classList.contains('open')) renderReserveModal();
+  }
+  showToast('🗑️ تم حذف العملية من سجل احتياطي الصرف');
+  return true;
+}
+
+function runAutoReserveSweepIfDue() {
+  if (isKitchenMode()) return null;
+  const rf = ensureReserveFundOnState(state);
+  if (!rf.autoSweepEnabled) return null;
+
+  const startDay = getCycleStartDay();
+  const todayStr = getTodayStr();
+  const prevCycle = getFinancialCycle(new Date(), -1, startDay);
+  if (!prevCycle || prevCycle.endStr >= todayStr) return null;
+  if (rf.sweptCycles && rf.sweptCycles[prevCycle.key]) return null;
+
+  const breakdown = computeCycleSurplusBreakdown(prevCycle, state);
+  if (!breakdown.hasActivity || breakdown.totalRemainingSurplus <= 0) return null;
+
+  const currentCycle = getFinancialCycle(new Date(), 0, startDay);
+  const currentBal = computeCycleBalances(currentCycle, null, state);
+  const availableNow = Math.max(0, Math.round(currentBal.totalRemaining - getReserveFundBalance(state)));
+  const sweepAmt = Math.min(Math.round(breakdown.totalRemainingSurplus), availableNow);
+  if (sweepAmt <= 0) return null;
+
+  let rem = sweepAmt;
+  const cats = [];
+  breakdown.surplusCategories.forEach(c => {
+    if (rem <= 0 || c.remainingSurplus <= 0) return;
+    const take = Math.min(rem, Math.round(c.remainingSurplus));
+    if (take > 0) {
+      cats.push({ id: c.id, name: c.name, icon: c.icon, amount: take });
+      rem -= take;
+    }
+  });
+
+  const entry = executeReserveSweep({
+    cycle: prevCycle,
+    amount: sweepAmt,
+    categories: cats,
+    note: `تحويل تلقائي لفائض ${prevCycle.label}`,
+    mode: 'auto',
+    type: 'sweep',
+    silent: true
+  });
+  if (entry) {
+    showToast(`🔒 تم تحويل فائض ${prevCycle.label} (${fmt(sweepAmt)}) تلقائياً إلى احتياطي الصرف!`, 'ok');
+  }
+  return entry;
 }
 
 function dedupeCatalogByComposite(mergedCatalogRaw, now = Date.now(), defaultUnit = FALLBACK_DEFAULT_UNIT, { keepTombstones = true } = {}) {
@@ -7968,6 +9095,7 @@ function migrateStateObject(parsed) {
     ccpBalance: Number(parsed.ccpBalance) || 0,
     cashBalance: Number(parsed.cashBalance) || 0,
     piggyLog: Array.isArray(parsed.piggyLog) ? parsed.piggyLog : [],
+    reserveFund: normalizeReserveFund(parsed.reserveFund),
     catalog,
     stock,
     shoppingList,
@@ -8149,6 +9277,8 @@ function loadState() {
       !Array.isArray(parsed.withdrawals) ||
       typeof parsed.ccpBalance !== 'number' ||
       typeof parsed.cashBalance !== 'number' ||
+      !parsed.reserveFund ||
+      typeof parsed.reserveFund !== 'object' ||
       !parsed.settings ||
       (parsed.settings.ccpWithdrawalMode !== 'manual' && parsed.settings.ccpWithdrawalMode !== 'sms') ||
       Object.prototype.hasOwnProperty.call(parsed.settings, 'algPosteSms') ||
@@ -8191,6 +9321,7 @@ function loadState() {
       transactions: fallbackTransactions,
       withdrawals: Array.isArray(parsed.withdrawals) ? parsed.withdrawals : [],
       piggyLog: Array.isArray(parsed.piggyLog) ? parsed.piggyLog : [],
+      reserveFund: normalizeReserveFund(parsed.reserveFund),
       catalog: Array.isArray(parsed.catalog) ? parsed.catalog : [],
       stock: Array.isArray(parsed.stock) ? parsed.stock : [],
       shoppingList: Array.isArray(parsed.shoppingList) ? parsed.shoppingList : [],
@@ -8255,7 +9386,9 @@ function getBudgetGuardStats(overrides = null) {
     ? Math.max(0, Math.round(Number(overrides.fixedBillsReserve) || 0))
     : Math.max(0, Math.round(Number(state.settings.fixedBillsReserve) || 0));
 
-  const availableForSpending = Math.max(0, remainingInMonth - monthlySavingsGoal - fixedBillsReserve);
+  const lockedReserve = getReserveFundBalance(state);
+  const virtualSpendableBase = remainingInMonth - lockedReserve;
+  const availableForSpending = Math.max(0, virtualSpendableBase - monthlySavingsGoal - fixedBillsReserve);
   const remainingDays = Math.max(0, Number(currentCycle.remainingDays) || 0);
   const weeksRemaining = Math.max(1, remainingDays / 7);
   const rawWeeklyCap = Math.round(availableForSpending / weeksRemaining);
@@ -8271,6 +9404,7 @@ function getBudgetGuardStats(overrides = null) {
     remainingInMonth,
     ccpBalance: bal.ccpBalance,
     cashBalance: bal.cashBalance,
+    lockedReserve,
     monthlySavingsGoal,
     fixedBillsReserve,
     availableForSpending,
@@ -9138,6 +10272,30 @@ function renderHome() {
   document.getElementById('homeSaved').textContent = fmt(totalSaved);
   document.getElementById('homeRateBadge').textContent = `نسبة التخبية: ${saveRate}%`;
 
+  // Virtual Allocation Split: Available for Spending vs Locked Reserve
+  const vSplit = getVirtualBalanceSplit(bal, activeCycle, state);
+  const availEl = document.getElementById('homeAvailableSpending');
+  if (availEl) {
+    availEl.textContent = fmt(vSplit.availableForSpending);
+    availEl.classList.toggle('neg', vSplit.availableForSpending < 0);
+  }
+  const availSubEl = document.getElementById('homeAvailableSub');
+  if (availSubEl) {
+    availSubEl.textContent = vSplit.availableForSpending < 0
+      ? 'تجاوزت المتاح — غطِّ من الاحتياطي!'
+      : 'للمصاريف الشهرية الجارية';
+  }
+  const lockedEl = document.getElementById('homeLockedReserve');
+  if (lockedEl) {
+    lockedEl.textContent = fmt(vSplit.lockedReserve);
+  }
+  const lockedSubEl = document.getElementById('homeLockedSub');
+  if (lockedSubEl) {
+    lockedSubEl.textContent = vSplit.lockedReserve > 0
+      ? `${vSplit.lockedPct}% مقفول • اضغط للإدارة ◂`
+      : '0% مقفول • تحويل الفائض ◂';
+  }
+
   renderAlgPostePendingBanner();
   renderCcpReconciliationBanner();
 
@@ -9164,6 +10322,11 @@ function renderHome() {
         capAlertEl.innerHTML = `<div class="alert alert-ok">✅ <b>راك في الأمان:</b> التسقيف ${capPct}% وهدف التخبية ${targetPct}% راهم متوازنين مع مدخول الدورة (${fmt(baseIncome)})!</div>`;
       }
     }
+  }
+
+  // End-of-month / Unswept prior cycle surplus banner
+  if (typeof renderHomeSurplusBanner === 'function') {
+    renderHomeSurplusBanner(activeCycle, vSplit);
   }
 
   // Donut Chart
@@ -9225,12 +10388,32 @@ function renderHome() {
       const statusBadge = isOver
         ? `<span class="cap-inline-badge over">🚨 ${rawPct}%</span>`
         : (isNear ? `<span class="cap-inline-badge near">⚠️ ${rawPct}%</span>` : '');
+      let reserveRowHtml = '';
+      if (isOver) {
+        const excess = Math.round(sp - cap);
+        const covered = getCategoryReserveCoverage(activeCycle.key, c.id, state);
+        const uncovered = Math.max(0, excess - covered);
+        const safeCatId = esc(c.id).replace(/'/g, '&#39;');
+        const badges = [];
+        if (covered > 0) {
+          badges.push(`<span class="cap-covered-badge">🛡️ مغطّى من الاحتياطي: ${fmt(covered)}</span>`);
+        }
+        if (uncovered === 0 && covered > 0) {
+          badges.push(`<span class="cap-covered-badge">✅ التجاوز مغطّى بالكامل</span>`);
+        } else if (uncovered > 0 && vSplit.lockedReserve > 0) {
+          badges.push(`<button type="button" class="cap-cover-btn" onclick="openReserveCoverModal('${safeCatId}')">🔓 تغطية من الاحتياطي (${fmt(Math.min(uncovered, vSplit.lockedReserve))})</button>`);
+        }
+        if (badges.length) {
+          reserveRowHtml = `<div class="cap-reserve-row">${badges.join('')}</div>`;
+        }
+      }
       return `<div style="margin-bottom:10px;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:13px;font-weight:700;">
           <span style="min-width:0;">${c.icon} ${esc(c.name)}${statusBadge}</span>
           <span style="color:${isOver ? '#dc2626' : (isNear ? '#b45309' : '#334155')};white-space:nowrap;">${fmt(sp)} ${cap > 0 ? '/ ' + fmt(cap) : ''}</span>
         </div>
         ${cap > 0 ? `<div class="progress-track"><div class="progress-fill" style="width:${pct}%;background:${barCol};"></div></div>` : ''}
+        ${reserveRowHtml}
       </div>`;
     }).join('');
   }
@@ -9243,6 +10426,593 @@ function renderHome() {
   } else {
     recEl.innerHTML = recent.map(t => renderTxCardHTML(t, true)).join('');
   }
+}
+
+/* =========================
+   5C. VIRTUAL RESERVE FUND (احتياطي الصرف) UI & MODALS
+   ========================= */
+let reserveSweepCycleKey = '';
+let reserveSweepSelectedIds = new Set();
+let reserveSweepAmountManual = false;
+let reserveCoverSelectedCatId = '';
+
+function getReserveBannerDismissMap() {
+  try {
+    const raw = localStorage.getItem(RESERVE_BANNER_DISMISS_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return (parsed && typeof parsed === 'object') ? parsed : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function dismissReserveSurplusBanner(cycleKey) {
+  if (!cycleKey) return;
+  try {
+    const map = getReserveBannerDismissMap();
+    map[cycleKey] = Date.now();
+    localStorage.setItem(RESERVE_BANNER_DISMISS_KEY, JSON.stringify(map));
+  } catch (e) {}
+  const el = document.getElementById('homeSurplusBanner');
+  if (el) {
+    el.style.display = 'none';
+    el.innerHTML = '';
+  }
+}
+
+function renderHomeSurplusBanner(activeCycle, vSplit) {
+  const el = document.getElementById('homeSurplusBanner');
+  if (!el) return;
+  if (isKitchenMode() || !activeCycle || !activeCycle.isCurrent) {
+    el.style.display = 'none';
+    el.innerHTML = '';
+    return;
+  }
+
+  const dismissMap = getReserveBannerDismissMap();
+  const startDay = getCycleStartDay();
+  const prevCycle = getFinancialCycle(new Date(), -1, startDay);
+  const availNow = Math.max(0, Math.round(vSplit.availableForSpending));
+  let bannerCycle = null;
+  let bannerSurplus = 0;
+  let bannerReason = '';
+
+  if (prevCycle && !dismissMap[prevCycle.key]) {
+    const prevBd = computeCycleSurplusBreakdown(prevCycle, state);
+    if (prevBd.hasActivity && prevBd.totalRemainingSurplus > 0 && availNow > 0) {
+      bannerCycle = prevCycle;
+      bannerSurplus = Math.min(prevBd.totalRemainingSurplus, availNow);
+      bannerReason = `فائض غير محوّل من الشهر السابق (${esc(prevCycle.label)})`;
+    }
+  }
+
+  if (!bannerCycle && activeCycle.remainingDays <= 3 && !dismissMap[activeCycle.key]) {
+    const currBd = computeCycleSurplusBreakdown(activeCycle, state);
+    if (currBd.hasActivity && currBd.totalRemainingSurplus > 0 && availNow > 0) {
+      bannerCycle = activeCycle;
+      bannerSurplus = Math.min(currBd.totalRemainingSurplus, availNow);
+      bannerReason = activeCycle.remainingDays === 0
+        ? `اليوم نهاية الدورة (${esc(activeCycle.label)})`
+        : `اقتربت نهاية الشهر (باقي ${activeCycle.remainingDays} يوم)`;
+    }
+  }
+
+  if (!bannerCycle || bannerSurplus <= 0) {
+    el.style.display = 'none';
+    el.innerHTML = '';
+    return;
+  }
+
+  const safeKey = esc(bannerCycle.key).replace(/'/g, '&#39;');
+  el.style.display = 'block';
+  el.innerHTML = `
+    <div class="reserve-sweep-banner">
+      <div style="font-size:20px;line-height:1;flex-shrink:0;">🔒</div>
+      <div class="reserve-sweep-banner-body">
+        <div class="reserve-sweep-banner-title">${bannerReason}: <b>${fmt(bannerSurplus)}</b></div>
+        <div class="reserve-sweep-banner-sub">حوّل ما تبقى من الأسقف إلى احتياطي الصرف دون تغيير رصيد الجيب أو CCP</div>
+      </div>
+      <button type="button" class="btn btn-xs btn-accent" style="white-space:nowrap;flex-shrink:0;" onclick="openReserveSweepModal('${safeKey}')">📥 تحويل الفائض</button>
+      <button type="button" class="reserve-sweep-dismiss" aria-label="إخفاء" onclick="dismissReserveSurplusBanner('${safeKey}')">✕</button>
+    </div>
+  `;
+}
+
+function renderReserveLogListHTML(entries, limit = 0) {
+  const sorted = (Array.isArray(entries) ? entries : [])
+    .slice()
+    .sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
+  if (!sorted.length) {
+    return `<div class="muted" style="text-align:center;padding:8px;">لا توجد تحويلات في سجل احتياطي الصرف بعد.</div>`;
+  }
+  const shown = limit > 0 ? sorted.slice(0, limit) : sorted;
+  return shown.map(e => {
+    const isCover = e.type === 'cover';
+    const safeId = esc(e.id).replace(/'/g, '&#39;');
+    const titleIcon = isCover ? '🔓' : '🔒';
+    const modeTag = e.mode === 'auto'
+      ? '<span class="reserve-log-tag auto">⚡ تلقائي</span>'
+      : '<span class="reserve-log-tag manual">✋ يدوي</span>';
+    const kindTag = isCover
+      ? '<span class="reserve-log-tag cover">تغطية</span>'
+      : '<span class="reserve-log-tag sweep">تحويل فائض</span>';
+    const catMeta = (isCover && e.categoryName)
+      ? ` • الفئة: <b>${esc(e.categoryName)}</b>`
+      : '';
+    const cycMeta = e.cycleLabel ? ` • ${esc(e.cycleLabel)}` : '';
+    const catBreakdown = (!isCover && Array.isArray(e.categories) && e.categories.length)
+      ? `<div class="reserve-log-meta">الفئات: ${e.categories.slice(0, 4).map(c => `${c.icon ? c.icon + ' ' : ''}${esc(c.name)} (${fmt(c.amount)})`).join('، ')}${e.categories.length > 4 ? ` +${e.categories.length - 4}` : ''}</div>`
+      : '';
+    return `
+      <div class="reserve-log-item ${isCover ? 'is-cover' : 'is-sweep'}">
+        <div style="min-width:0;flex:1;">
+          <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+            <b style="font-size:12.5px;">${titleIcon} ${esc(e.note || (isCover ? 'تغطية مصروف متجاوز' : 'تحويل للاحتياطي'))}</b>
+            ${kindTag}
+            ${modeTag}
+          </div>
+          <div class="reserve-log-meta">${esc(e.date)}${cycMeta}${catMeta}</div>
+          <div class="reserve-log-meta">الاحتياطي: <bdi dir="ltr">${esc(fmt(e.balanceBefore))}</bdi> ← <bdi dir="ltr"><b>${esc(fmt(e.balanceAfter))}</b></bdi></div>
+          ${catBreakdown}
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0;">
+          <b style="color:${isCover ? '#059669' : '#b45309'};white-space:nowrap;">${isCover ? '-' : '+'}${fmt(e.amount)}</b>
+          <button type="button" class="btn btn-xs btn-soft" title="حذف العملية" onclick="deleteReserveLogEntry('${safeId}')">🗑️</button>
+        </div>
+      </div>
+    `;
+  }).join('') + (limit > 0 && sorted.length > limit
+    ? `<button type="button" class="btn btn-xs btn-soft btn-block" onclick="openReserveModal()">عرض كل السجل (${sorted.length})</button>`
+    : '');
+}
+
+function toggleReserveAutoSweep(enabled) {
+  const rf = ensureReserveFundOnState(state);
+  rf.autoSweepEnabled = !!enabled;
+  const setAutoEl = document.getElementById('setReserveAutoSweep');
+  if (setAutoEl) setAutoEl.checked = rf.autoSweepEnabled;
+  saveState();
+  if (rf.autoSweepEnabled && !isKitchenMode()) {
+    runAutoReserveSweepIfDue();
+  }
+  renderReserveModal();
+  renderAll();
+  showToast(rf.autoSweepEnabled ? '⚡ تم تفعيل التحويل التلقائي لفائض نهاية الشهر' : '✋ تم تحويل احتياطي الصرف للوضع اليدوي', 'ok');
+}
+
+function renderReserveModal() {
+  const startDay = getCycleStartDay();
+  const currentCycle = getFinancialCycle(new Date(), 0, startDay);
+  const bal = computeCycleBalances(currentCycle, null, state);
+  const vSplit = getVirtualBalanceSplit(bal, currentCycle, state);
+  const rf = ensureReserveFundOnState(state);
+
+  const availEl = document.getElementById('reserveModalAvailableVal');
+  if (availEl) {
+    availEl.textContent = fmt(vSplit.availableForSpending);
+    availEl.style.color = vSplit.availableForSpending < 0 ? '#dc2626' : '#065f46';
+  }
+  const lockedEl = document.getElementById('reserveModalLockedVal');
+  if (lockedEl) lockedEl.textContent = fmt(vSplit.lockedReserve);
+  const physNoteEl = document.getElementById('reserveModalPhysicalNote');
+  if (physNoteEl) {
+    physNoteEl.textContent = `(الجيب: ${fmt(bal.cashBalance)} • CCP: ${fmt(bal.ccpBalance)})`;
+  }
+  const autoToggleEl = document.getElementById('reserveModalAutoSweep');
+  if (autoToggleEl) autoToggleEl.checked = !!rf.autoSweepEnabled;
+  const countEl = document.getElementById('reserveModalLogCount');
+  if (countEl) countEl.textContent = `(${rf.log.length})`;
+  const logListEl = document.getElementById('reserveModalLogList');
+  if (logListEl) logListEl.innerHTML = renderReserveLogListHTML(rf.log, 0);
+}
+
+function openReserveModal() {
+  if (isKitchenMode()) return;
+  renderReserveModal();
+  const modal = document.getElementById('reserveModal');
+  if (modal) modal.classList.add('open');
+}
+
+function getReserveSweepCycleOptions() {
+  const startDay = getCycleStartDay();
+  const currentCycle = getFinancialCycle(new Date(), 0, startDay);
+  const prevCycle = getFinancialCycle(new Date(), -1, startDay);
+  const prevBd = computeCycleSurplusBreakdown(prevCycle, state);
+  const opts = [];
+  if (prevBd.hasActivity) {
+    opts.push({ cycle: prevCycle, isPrev: true, breakdown: prevBd });
+  }
+  opts.push({ cycle: currentCycle, isPrev: false, breakdown: computeCycleSurplusBreakdown(currentCycle, state) });
+  return opts;
+}
+
+function openReserveSweepModal(preferredCycleKey = '') {
+  if (isKitchenMode()) return;
+  const opts = getReserveSweepCycleOptions();
+  let chosen = null;
+  if (preferredCycleKey) {
+    chosen = opts.find(o => o.cycle.key === preferredCycleKey);
+  }
+  if (!chosen) {
+    chosen = opts.find(o => o.isPrev && o.breakdown.totalRemainingSurplus > 0) || opts[opts.length - 1];
+  }
+  reserveSweepCycleKey = chosen ? chosen.cycle.key : getFinancialCycle(new Date(), 0, getCycleStartDay()).key;
+  reserveSweepAmountManual = false;
+  reserveSweepSelectedIds = new Set(
+    (chosen ? chosen.breakdown.surplusCategories : [])
+      .filter(c => c.remainingSurplus > 0)
+      .map(c => c.id)
+  );
+  const noteEl = document.getElementById('reserveSweepNote');
+  if (noteEl) noteEl.value = '';
+  renderReserveSweepModal(true);
+  const modal = document.getElementById('reserveSweepModal');
+  if (modal) modal.classList.add('open');
+}
+
+function selectReserveSweepCycle(cycleKey) {
+  const opts = getReserveSweepCycleOptions();
+  const chosen = opts.find(o => o.cycle.key === cycleKey);
+  if (!chosen) return;
+  reserveSweepCycleKey = chosen.cycle.key;
+  reserveSweepAmountManual = false;
+  reserveSweepSelectedIds = new Set(
+    chosen.breakdown.surplusCategories
+      .filter(c => c.remainingSurplus > 0)
+      .map(c => c.id)
+  );
+  renderReserveSweepModal(true);
+}
+
+function toggleReserveSweepCat(catId) {
+  if (reserveSweepSelectedIds.has(catId)) reserveSweepSelectedIds.delete(catId);
+  else reserveSweepSelectedIds.add(catId);
+  reserveSweepAmountManual = false;
+  renderReserveSweepModal(true);
+}
+
+function toggleAllReserveSweepCats() {
+  const opts = getReserveSweepCycleOptions();
+  const chosen = opts.find(o => o.cycle.key === reserveSweepCycleKey) || opts[opts.length - 1];
+  const eligible = (chosen ? chosen.breakdown.surplusCategories : []).filter(c => c.remainingSurplus > 0);
+  if (!eligible.length) return;
+  const allSelected = eligible.every(c => reserveSweepSelectedIds.has(c.id));
+  if (allSelected) reserveSweepSelectedIds.clear();
+  else reserveSweepSelectedIds = new Set(eligible.map(c => c.id));
+  reserveSweepAmountManual = false;
+  renderReserveSweepModal(true);
+}
+
+function onReserveSweepAmountInput() {
+  reserveSweepAmountManual = true;
+  updateReserveSweepPreview();
+}
+
+function updateReserveSweepPreview() {
+  const box = document.getElementById('reserveSweepPreviewBox');
+  if (!box) return;
+  const startDay = getCycleStartDay();
+  const currentCycle = getFinancialCycle(new Date(), 0, startDay);
+  const currentBal = computeCycleBalances(currentCycle, null, state);
+  const lockedBefore = getReserveFundBalance(state);
+  const availBefore = Math.round(currentBal.totalRemaining - lockedBefore);
+  const entered = Math.max(0, Math.round(Number(document.getElementById('reserveSweepAmount')?.value) || 0));
+  const availAfter = availBefore - entered;
+  const lockedAfter = lockedBefore + entered;
+  const overAvail = entered > 0 && entered > Math.max(0, availBefore);
+
+  box.innerHTML = `
+    <div class="withdraw-preview-grid">
+      <div class="withdraw-preview-col">
+        <div class="lbl">🔓 المتاح للصرف</div>
+        <div class="val" style="color:${availBefore < 0 ? '#dc2626' : '#065f46'};">${fmt(availBefore)}</div>
+        ${entered > 0 ? `<div class="after" style="color:${overAvail ? '#dc2626' : '#475569'};">← ${fmt(availAfter)}</div>` : ''}
+      </div>
+      <div style="font-size:18px;font-weight:900;color:#d97706;">⬅️</div>
+      <div class="withdraw-preview-col">
+        <div class="lbl">🔒 احتياطي الصرف</div>
+        <div class="val" style="color:#b45309;">${fmt(lockedBefore)}</div>
+        ${entered > 0 ? `<div class="after" style="color:#b45309;">← ${fmt(lockedAfter)}</div>` : ''}
+      </div>
+    </div>
+    <div style="margin-top:6px;font-size:11px;color:var(--muted);text-align:center;">
+      رصيد الجيب (${fmt(currentBal.cashBalance)}) و CCP (${fmt(currentBal.ccpBalance)}) يبقيان دون أي تغيير.
+    </div>
+    ${overAvail ? `<div style="margin-top:6px;font-size:11.5px;font-weight:700;color:#b91c1c;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:6px 8px;">⚠️ المبلغ المطلوب أكبر من الرصيد المتاح للصرف حالياً (${fmt(Math.max(0, availBefore))}).</div>` : ''}
+  `;
+}
+
+function renderReserveSweepModal(recomputeAmount = false) {
+  const opts = getReserveSweepCycleOptions();
+  const chosen = opts.find(o => o.cycle.key === reserveSweepCycleKey) || opts[opts.length - 1];
+  const tabsEl = document.getElementById('reserveSweepCycleTabs');
+  if (tabsEl) {
+    tabsEl.style.display = opts.length > 1 ? 'grid' : 'none';
+    tabsEl.innerHTML = opts.map(o => {
+      const safeKey = esc(o.cycle.key).replace(/'/g, '&#39;');
+      const isAct = o.cycle.key === chosen.cycle.key;
+      const lbl = o.isPrev ? `📅 السابق: ${esc(o.cycle.label)}` : `📅 الحالي: ${esc(o.cycle.label)}`;
+      return `<button type="button" class="reserve-cycle-tab ${isAct ? 'active' : ''}" onclick="selectReserveSweepCycle('${safeKey}')">${lbl}</button>`;
+    }).join('');
+  }
+
+  const eligible = chosen.breakdown.surplusCategories.filter(c => c.remainingSurplus > 0);
+  const selAllBtn = document.getElementById('reserveSweepSelectAllBtn');
+  if (selAllBtn) {
+    selAllBtn.style.display = eligible.length ? 'inline-flex' : 'none';
+    const allSelected = eligible.length > 0 && eligible.every(c => reserveSweepSelectedIds.has(c.id));
+    selAllBtn.textContent = allSelected ? 'إلغاء الكل' : 'تحديد الكل';
+  }
+
+  const listEl = document.getElementById('reserveSweepCatsList');
+  if (listEl) {
+    if (!eligible.length) {
+      listEl.innerHTML = `<div class="muted" style="font-size:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;">لا يوجد فائض متبقٍ غير محوّل في أسقف هذه الدورة — يمكنك قفل مبلغ مخصص يدوياً أدناه.</div>`;
+    } else {
+      listEl.innerHTML = eligible.map(c => {
+        const checked = reserveSweepSelectedIds.has(c.id);
+        const safeId = esc(c.id).replace(/'/g, '&#39;');
+        return `
+          <label class="reserve-cat-check-row ${checked ? 'checked' : ''}">
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleReserveSweepCat('${safeId}')" />
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:12.5px;font-weight:800;">${esc(c.icon)} ${esc(c.name)}</div>
+              <div class="muted" style="font-size:11px;">مصروف: ${fmt(c.spent)} / السقف: ${fmt(c.cap)}${c.alreadySwept > 0 ? ` • حُوّل سابقاً: ${fmt(c.alreadySwept)}` : ''}</div>
+            </div>
+            <b style="color:#b45309;white-space:nowrap;font-size:12.5px;">+${fmt(c.remainingSurplus)}</b>
+          </label>
+        `;
+      }).join('');
+    }
+  }
+
+  if (recomputeAmount && !reserveSweepAmountManual) {
+    const selectedSum = eligible
+      .filter(c => reserveSweepSelectedIds.has(c.id))
+      .reduce((acc, c) => acc + c.remainingSurplus, 0);
+    const startDay = getCycleStartDay();
+    const currentCycle = getFinancialCycle(new Date(), 0, startDay);
+    const currentBal = computeCycleBalances(currentCycle, null, state);
+    const availNow = Math.max(0, Math.round(currentBal.totalRemaining - getReserveFundBalance(state)));
+    const amtEl = document.getElementById('reserveSweepAmount');
+    if (amtEl) {
+      amtEl.value = selectedSum > 0 ? String(Math.min(selectedSum, availNow > 0 ? availNow : selectedSum)) : '';
+    }
+  }
+  updateReserveSweepPreview();
+}
+
+function confirmReserveSweep() {
+  const opts = getReserveSweepCycleOptions();
+  const chosen = opts.find(o => o.cycle.key === reserveSweepCycleKey) || opts[opts.length - 1];
+  const amt = Math.round(Number(document.getElementById('reserveSweepAmount')?.value) || 0);
+  const note = (document.getElementById('reserveSweepNote')?.value || '').trim();
+  const eligible = chosen.breakdown.surplusCategories.filter(c => c.remainingSurplus > 0 && reserveSweepSelectedIds.has(c.id));
+
+  let rem = amt;
+  const catsToLog = [];
+  let isSweep = false;
+  if (eligible.length > 0 && !reserveSweepAmountManual) {
+    isSweep = true;
+    eligible.forEach(c => {
+      if (rem <= 0) return;
+      const take = Math.min(rem, c.remainingSurplus);
+      if (take > 0) {
+        catsToLog.push({ id: c.id, name: c.name, icon: c.icon, amount: take });
+        rem -= take;
+      }
+    });
+  } else if (eligible.length > 0) {
+    const selectedSum = eligible.reduce((a, c) => a + c.remainingSurplus, 0);
+    if (amt <= selectedSum) {
+      isSweep = true;
+      eligible.forEach(c => {
+        if (rem <= 0) return;
+        const take = Math.min(rem, c.remainingSurplus);
+        if (take > 0) {
+          catsToLog.push({ id: c.id, name: c.name, icon: c.icon, amount: take });
+          rem -= take;
+        }
+      });
+    }
+  }
+
+  const entry = executeReserveSweep({
+    cycle: chosen.cycle,
+    amount: amt,
+    categories: catsToLog,
+    note,
+    mode: 'manual',
+    type: isSweep ? 'sweep' : 'manual_lock'
+  });
+  if (!entry) return;
+
+  closeModal('reserveSweepModal');
+  renderAll();
+  const hubModal = document.getElementById('reserveModal');
+  if (hubModal && hubModal.classList.contains('open')) renderReserveModal();
+  showToast(`🔒 تم قفل ${fmt(entry.amount)} في احتياطي الصرف (دون تغيير أرصدة الجيب/CCP)!`, 'ok');
+}
+
+function openReserveCoverModal(preselectedCatId = '') {
+  if (isKitchenMode()) return;
+  const startDay = getCycleStartDay();
+  const activeCycle = getActiveCycle() || getFinancialCycle(new Date(), 0, startDay);
+  const bd = computeCycleSurplusBreakdown(activeCycle, state);
+  const lockedBefore = getReserveFundBalance(state);
+
+  const selectEl = document.getElementById('reserveCoverCategory');
+  const overList = bd.overBudgetCategories;
+  if (selectEl) {
+    const overIds = new Set(overList.map(c => c.id));
+    const overOpts = overList.map(c =>
+      `<option value="${esc(c.id)}">${esc(c.icon)} ${esc(c.name)} — تجاوز ${fmt(c.uncoveredExcess)} (${c.rawPct}%)</option>`
+    ).join('');
+    const otherOpts = (state.categories || [])
+      .filter(c => !overIds.has(c.id))
+      .map(c => `<option value="${esc(c.id)}">${esc(c.icon)} ${esc(c.name)}</option>`)
+      .join('');
+    selectEl.innerHTML =
+      (overOpts ? `<optgroup label="🚨 فئات تجاوزت السقف">${overOpts}</optgroup>` : '') +
+      `<optgroup label="📂 كل الفئات">${otherOpts}<option value="">💸 تغطية مصروف زائد عام</option></optgroup>`;
+  }
+
+  let initialCatId = preselectedCatId;
+  if (!initialCatId && overList.length > 0) {
+    const firstUncovered = overList.find(c => c.uncoveredExcess > 0) || overList[0];
+    initialCatId = firstUncovered.id;
+  }
+  reserveCoverSelectedCatId = initialCatId || '';
+  if (selectEl) selectEl.value = reserveCoverSelectedCatId;
+
+  const overSec = document.getElementById('reserveCoverOverSection');
+  const overChips = document.getElementById('reserveCoverOverChips');
+  if (overSec && overChips) {
+    if (overList.length > 0) {
+      overSec.style.display = 'block';
+      overChips.innerHTML = overList.map(c => {
+        const safeId = esc(c.id).replace(/'/g, '&#39;');
+        const activeCls = c.id === reserveCoverSelectedCatId ? 'active' : '';
+        const rightTxt = c.uncoveredExcess > 0
+          ? `متبقي للتغطية: ${fmt(c.uncoveredExcess)}`
+          : `مغطّى بالكامل ✅`;
+        return `
+          <button type="button" class="reserve-over-chip ${activeCls}" onclick="selectReserveCoverChip('${safeId}')">
+            <span>${esc(c.icon)} ${esc(c.name)} (${c.rawPct}%)</span>
+            <span style="white-space:nowrap;">${rightTxt}</span>
+          </button>
+        `;
+      }).join('');
+    } else {
+      overSec.style.display = 'none';
+      overChips.innerHTML = '';
+    }
+  }
+
+  const noteEl = document.getElementById('reserveCoverNote');
+  if (noteEl) noteEl.value = '';
+  applyReserveCoverDefaultsForCategory(reserveCoverSelectedCatId, lockedBefore, bd);
+  const modal = document.getElementById('reserveCoverModal');
+  if (modal) modal.classList.add('open');
+}
+
+function selectReserveCoverChip(catId) {
+  reserveCoverSelectedCatId = catId;
+  const selectEl = document.getElementById('reserveCoverCategory');
+  if (selectEl) selectEl.value = catId;
+  document.querySelectorAll('#reserveCoverOverChips .reserve-over-chip').forEach(btn => {
+    const attr = btn.getAttribute('onclick') || '';
+    btn.classList.toggle('active', attr.includes(`'${catId}'`));
+  });
+  const activeCycle = getActiveCycle() || getFinancialCycle(new Date(), 0, getCycleStartDay());
+  applyReserveCoverDefaultsForCategory(catId, getReserveFundBalance(state), computeCycleSurplusBreakdown(activeCycle, state));
+}
+
+function onReserveCoverCategoryChange() {
+  const catId = document.getElementById('reserveCoverCategory')?.value || '';
+  reserveCoverSelectedCatId = catId;
+  document.querySelectorAll('#reserveCoverOverChips .reserve-over-chip').forEach(btn => {
+    const attr = btn.getAttribute('onclick') || '';
+    btn.classList.toggle('active', !!catId && attr.includes(`'${catId}'`));
+  });
+  const activeCycle = getActiveCycle() || getFinancialCycle(new Date(), 0, getCycleStartDay());
+  applyReserveCoverDefaultsForCategory(catId, getReserveFundBalance(state), computeCycleSurplusBreakdown(activeCycle, state));
+}
+
+function applyReserveCoverDefaultsForCategory(catId, lockedBefore, bd) {
+  const amtEl = document.getElementById('reserveCoverAmount');
+  const overObj = (bd && bd.overBudgetCategories || []).find(c => c.id === catId);
+  const suggested = overObj && overObj.uncoveredExcess > 0
+    ? Math.min(overObj.uncoveredExcess, lockedBefore)
+    : (lockedBefore > 0 ? Math.min(lockedBefore, 5000) : 0);
+  if (amtEl) amtEl.value = suggested > 0 ? String(suggested) : '';
+
+  const chipsEl = document.getElementById('reserveCoverQuickChips');
+  if (chipsEl) {
+    const chipItems = [];
+    if (overObj && overObj.uncoveredExcess > 0 && lockedBefore > 0) {
+      const fullCov = Math.min(overObj.uncoveredExcess, lockedBefore);
+      chipItems.push({ label: `تغطية كاملة (${Math.round(fullCov).toLocaleString('fr-DZ')})`, amt: fullCov });
+      if (fullCov >= 2000) {
+        const half = Math.round(fullCov / 2);
+        chipItems.push({ label: `نصف (${half.toLocaleString('fr-DZ')})`, amt: half });
+      }
+    }
+    if (lockedBefore > 0) {
+      chipItems.push({ label: `كل الاحتياطي (${Math.round(lockedBefore).toLocaleString('fr-DZ')})`, amt: lockedBefore });
+    }
+    chipsEl.innerHTML = chipItems.slice(0, 3).map(it =>
+      `<button type="button" class="withdraw-quick-chip" onclick="setReserveCoverQuickAmount(${Math.round(it.amt)})">${esc(it.label)}</button>`
+    ).join('');
+  }
+  updateReserveCoverPreview();
+}
+
+function setReserveCoverQuickAmount(amt) {
+  const amtEl = document.getElementById('reserveCoverAmount');
+  if (amtEl) {
+    amtEl.value = String(Math.max(0, Math.round(Number(amt) || 0)));
+    updateReserveCoverPreview();
+  }
+}
+
+function updateReserveCoverPreview() {
+  const box = document.getElementById('reserveCoverPreviewBox');
+  if (!box) return;
+  const startDay = getCycleStartDay();
+  const currentCycle = getFinancialCycle(new Date(), 0, startDay);
+  const currentBal = computeCycleBalances(currentCycle, null, state);
+  const lockedBefore = getReserveFundBalance(state);
+  const availBefore = Math.round(currentBal.totalRemaining - lockedBefore);
+  const entered = Math.max(0, Math.round(Number(document.getElementById('reserveCoverAmount')?.value) || 0));
+  const lockedAfter = lockedBefore - entered;
+  const availAfter = availBefore + entered;
+  const overLocked = entered > 0 && entered > lockedBefore;
+
+  box.innerHTML = `
+    <div class="withdraw-preview-grid">
+      <div class="withdraw-preview-col">
+        <div class="lbl">🔒 احتياطي الصرف</div>
+        <div class="val" style="color:#b45309;">${fmt(lockedBefore)}</div>
+        ${entered > 0 ? `<div class="after" style="color:${overLocked ? '#dc2626' : '#b45309'};">← ${fmt(lockedAfter)}</div>` : ''}
+      </div>
+      <div style="font-size:18px;font-weight:900;color:#059669;">⬅️</div>
+      <div class="withdraw-preview-col">
+        <div class="lbl">🔓 المتاح للصرف</div>
+        <div class="val" style="color:${availBefore < 0 ? '#dc2626' : '#065f46'};">${fmt(availBefore)}</div>
+        ${entered > 0 ? `<div class="after" style="color:#059669;">← ${fmt(availAfter)}</div>` : ''}
+      </div>
+    </div>
+    ${lockedBefore <= 0 ? `<div style="margin-top:6px;font-size:11.5px;font-weight:700;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:6px 8px;">ℹ️ احتياطي الصرف فارغ حالياً — حوّل فائض الميزانية أولاً لتغطية المصاريف الزائدة.</div>` : ''}
+    ${overLocked ? `<div style="margin-top:6px;font-size:11.5px;font-weight:700;color:#b91c1c;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:6px 8px;">⚠️ المبلغ أكبر من رصيد احتياطي الصرف (${fmt(lockedBefore)}).</div>` : ''}
+  `;
+}
+
+function confirmReserveCover() {
+  const activeCycle = getActiveCycle() || getFinancialCycle(new Date(), 0, getCycleStartDay());
+  const catId = document.getElementById('reserveCoverCategory')?.value || '';
+  const amt = Math.round(Number(document.getElementById('reserveCoverAmount')?.value) || 0);
+  const note = (document.getElementById('reserveCoverNote')?.value || '').trim();
+  const bd = computeCycleSurplusBreakdown(activeCycle, state);
+  const overObj = bd.overBudgetCategories.find(c => c.id === catId);
+  const catObj = catId ? (state.categories || []).find(c => c.id === catId) : null;
+
+  const entry = executeReserveCover({
+    cycle: activeCycle,
+    amount: amt,
+    categoryId: catId,
+    categoryName: catObj ? catObj.name : '',
+    excessBefore: overObj ? overObj.uncoveredExcess : 0,
+    note
+  });
+  if (!entry) return;
+
+  closeModal('reserveCoverModal');
+  renderAll();
+  const hubModal = document.getElementById('reserveModal');
+  if (hubModal && hubModal.classList.contains('open')) renderReserveModal();
+  showToast(`🔓 تم تغطية ${fmt(entry.amount)} من احتياطي الصرف وزيادة المتاح للصرف!`, 'ok');
 }
 
 /* =========================
@@ -21426,7 +23196,42 @@ function renderGlobalAnalysis() {
     </div>
   `;
 
-  localEl.innerHTML = cycleBannerHtml + momCardHtml + projectionCardHtml + top5CardHtml + kitchenCardHtml;
+  const currBalForSplit = computeCycleBalances(snap.currCycle, null, state);
+  const vSplit = getVirtualBalanceSplit(currBalForSplit, snap.currCycle, state);
+  const vAvailBarPct = vSplit.totalLiquid > 0
+    ? Math.max(0, Math.min(100, Math.round((Math.max(0, vSplit.availableForSpending) / vSplit.totalLiquid) * 100)))
+    : 0;
+  const vLockedBarPct = vSplit.totalLiquid > 0
+    ? Math.max(0, Math.min(100 - vAvailBarPct, vSplit.lockedPct))
+    : 0;
+  const virtualSplitCardHtml = `
+    <div class="card">
+      <div class="card-title">
+        <span>🔒 التوزيع الافتراضي للرصيد</span>
+        <button type="button" class="btn btn-xs btn-soft" onclick="openReserveModal()">⚙️ إدارة الاحتياطي</button>
+      </div>
+      <div class="reserve-summary-grid" style="margin-bottom:8px;">
+        <div class="reserve-summary-box available">
+          <div class="lbl">🔓 الرصيد المتاح للصرف</div>
+          <div class="val" style="${vSplit.availableForSpending < 0 ? 'color:#dc2626;' : ''}">${fmt(vSplit.availableForSpending)}</div>
+        </div>
+        <div class="reserve-summary-box locked">
+          <div class="lbl">🔒 احتياطي الصرف (مقفول)</div>
+          <div class="val">${fmt(vSplit.lockedReserve)}</div>
+        </div>
+      </div>
+      <div class="networth-bar-track" style="background:#e2e8f0;height:8px;margin-bottom:7px;">
+        <div class="networth-bar-seg available" style="width:${vAvailBarPct}%;background:#059669;"></div>
+        <div class="networth-bar-seg locked" style="width:${vLockedBarPct}%;background:#d97706;"></div>
+      </div>
+      <div class="muted" style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;font-weight:700;">
+        <span>💰 مجموع الجيب + CCP (بدون تغيير): <b style="color:var(--text);">${fmt(vSplit.totalLiquid)}</b></span>
+        <span>${vSplit.lockedPct}% مقفول</span>
+      </div>
+    </div>
+  `;
+
+  localEl.innerHTML = cycleBannerHtml + virtualSplitCardHtml + momCardHtml + projectionCardHtml + top5CardHtml + kitchenCardHtml;
 
   // Render Level 2 cached/loading AI diagnosis
   renderGlobalAnalysisAiCard();
@@ -23290,6 +25095,73 @@ function renderPiggy() {
   const bal = getPiggyBalance();
   document.getElementById('piggyTotal').textContent = fmt(bal);
 
+  // Net Worth & Virtual Reserve Fund Card
+  const currentCycle = getFinancialCycle(new Date(), 0, getCycleStartDay());
+  const cycBal = computeCycleBalances(currentCycle, null, state);
+  const vSplit = getVirtualBalanceSplit(cycBal, currentCycle, state);
+  const rf = ensureReserveFundOnState(state);
+  const totalNetWorth = vSplit.availableForSpending + vSplit.lockedReserve + bal;
+
+  const nwCardEl = document.getElementById('walletNetWorthCard');
+  if (nwCardEl) {
+    const posAvail = Math.max(0, vSplit.availableForSpending);
+    const posLocked = Math.max(0, vSplit.lockedReserve);
+    const posPiggy = Math.max(0, bal);
+    const barTotal = posAvail + posLocked + posPiggy;
+    const availPct = barTotal > 0 ? Math.round((posAvail / barTotal) * 100) : 0;
+    const lockedSharePct = barTotal > 0 ? Math.round((posLocked / barTotal) * 100) : 0;
+    const piggySharePct = barTotal > 0 ? Math.max(0, 100 - availPct - lockedSharePct) : 0;
+    const totalLockedPct = barTotal > 0 ? Math.round(((posLocked + posPiggy) / barTotal) * 100) : 0;
+
+    nwCardEl.innerHTML = `
+      <div class="networth-top">
+        <span class="hero-label">💎 إجمالي صافي الرصيد (المتاح + المقفول + الحصّالة)</span>
+        <span class="hero-cycle-badge">🔒 مقفول / محفوظ: ${totalLockedPct}%</span>
+      </div>
+      <div class="networth-amount">${fmt(totalNetWorth)}</div>
+      <div class="networth-bar-track" aria-label="توزيع صافي الرصيد">
+        <div class="networth-bar-seg available" style="width:${availPct}%;" title="المتاح للصرف"></div>
+        <div class="networth-bar-seg locked" style="width:${lockedSharePct}%;" title="احتياطي الصرف (مقفول)"></div>
+        <div class="networth-bar-seg piggy" style="width:${piggySharePct}%;" title="الحصّالة"></div>
+      </div>
+      <div class="networth-split-grid">
+        <div class="networth-pill">
+          <div class="lbl">🔓 متاح للصرف</div>
+          <div class="val" style="color:${vSplit.availableForSpending < 0 ? '#fecaca' : '#a7f3d0'};">${fmt(vSplit.availableForSpending)}</div>
+          <div class="pct">${availPct}%</div>
+        </div>
+        <div class="networth-pill locked">
+          <div class="lbl">🔒 احتياطي مقفول</div>
+          <div class="val" style="color:#fef3c7;">${fmt(vSplit.lockedReserve)}</div>
+          <div class="pct">${lockedSharePct}% محجوز</div>
+        </div>
+        <div class="networth-pill">
+          <div class="lbl">🏦 الحصّالة</div>
+          <div class="val" style="color:#bfdbfe;">${fmt(bal)}</div>
+          <div class="pct">${piggySharePct}%</div>
+        </div>
+      </div>
+      <div class="networth-physical-foot">
+        <span>الحسابات الفعلية (دون تغيير):</span>
+        <span>💵 الجيب: <bdi dir="ltr">${esc(fmt(cycBal.cashBalance))}</bdi> • 📮 CCP: <bdi dir="ltr">${esc(fmt(cycBal.ccpBalance))}</bdi></span>
+      </div>
+    `;
+  }
+
+  const rsvTotalEl = document.getElementById('piggyReserveTotal');
+  if (rsvTotalEl) rsvTotalEl.textContent = fmt(vSplit.lockedReserve);
+  const rsvAutoPillEl = document.getElementById('piggyReserveAutoPill');
+  if (rsvAutoPillEl) {
+    rsvAutoPillEl.textContent = rf.autoSweepEnabled ? '⚡ تلقائي نهاية الشهر' : 'يدوي';
+    rsvAutoPillEl.classList.toggle('on', !!rf.autoSweepEnabled);
+  }
+  const rsvLogEl = document.getElementById('piggyReserveLogList');
+  if (rsvLogEl) {
+    rsvLogEl.innerHTML = typeof renderReserveLogListHTML === 'function'
+      ? renderReserveLogListHTML(rf.log, 5)
+      : '';
+  }
+
   const totalCaps = state.categories.reduce((a, c) => a + Number(c.cap || 0), 0);
   const goal6 = Number(state.settings.emergencyGoal || 0) || (totalCaps * 6);
   const goal3 = Math.round(goal6 / 2);
@@ -23531,6 +25403,8 @@ function renderSettings() {
     const setFbrEl = document.getElementById('setFixedBillsReserve');
     if (setMsgEl) setMsgEl.value = state.settings.monthlySavingsGoal || 0;
     if (setFbrEl) setFbrEl.value = state.settings.fixedBillsReserve || 0;
+    const setReserveAutoEl = document.getElementById('setReserveAutoSweep');
+    if (setReserveAutoEl) setReserveAutoEl.checked = !!ensureReserveFundOnState(state).autoSweepEnabled;
     populateCycleStartDaySelect(startDay);
     updateCycleStartPreview();
     renderHouseholdForm('admin');
@@ -24684,7 +26558,7 @@ function updateBudgetGuardPreview() {
     return;
   }
 
-  const isTight = stats.remainingInMonth < (stats.monthlySavingsGoal + stats.fixedBillsReserve);
+  const isTight = (stats.remainingInMonth - stats.lockedReserve) < (stats.monthlySavingsGoal + stats.fixedBillsReserve);
   const weeksLabel = stats.weeksRemaining.toFixed(1).replace(/\.0$/, '');
 
   box.innerHTML = `
@@ -24693,6 +26567,11 @@ function updateBudgetGuardPreview() {
         <span class="muted">💰 الباقي الفعلي في الشهر (${esc(stats.currentCycle.label)})</span>
         <b style="color:${stats.remainingInMonth >= 0 ? '#0f172a' : '#dc2626'};">${fmt(stats.remainingInMonth)}</b>
       </div>
+      ${stats.lockedReserve > 0 ? `
+      <div class="stats-reconcile-row">
+        <span class="muted">🔒 احتياطي الصرف (مقفول)</span>
+        <b style="color:#b45309;">-${fmt(stats.lockedReserve)}</b>
+      </div>` : ''}
       <div class="stats-reconcile-row">
         <span class="muted">🎯 المتاح للصرف بعد الادخار والفواتير</span>
         <b style="color:${stats.availableForSpending > 0 ? '#065f46' : '#dc2626'};">${fmt(stats.availableForSpending)}</b>
@@ -25182,7 +27061,15 @@ function saveAllSettings() {
     cycleOffset = 0;
   }
 
+  const setReserveAutoEl = document.getElementById('setReserveAutoSweep');
+  if (setReserveAutoEl) {
+    ensureReserveFundOnState(state).autoSweepEnabled = !!setReserveAutoEl.checked;
+  }
+
   saveState();
+  if (!isKitchenMode() && ensureReserveFundOnState(state).autoSweepEnabled) {
+    runAutoReserveSweepIfDue();
+  }
   applyAppMode();
   updateCycleNavUI();
   renderAll();
@@ -27412,6 +29299,7 @@ async function resetAllData() {
   try { localStorage.removeItem(BACKUP_REMINDER_AT_KEY); } catch (e) {}
   try { localStorage.removeItem(ALG_POSTE_AUTO_SALARY_BANNER_KEY); } catch (e) {}
   try { localStorage.removeItem(ALG_POSTE_RECONCILE_STORAGE_KEY); } catch (e) {}
+  try { localStorage.removeItem(RESERVE_BANNER_DISMISS_KEY); } catch (e) {}
   if (hasNativeAlgPosteSmsBridge()) {
     try { window.MasroufiNative.setAlgPosteSmsEnabled(false); } catch (e) {}
   }
@@ -28854,6 +30742,9 @@ document.addEventListener('visibilitychange', () => {
     startKitchenAutoSyncLoop();
     syncKitchenData('visibility');
     syncAlgPosteSmsFromNative();
+    if (!isKitchenMode() && typeof runAutoReserveSweepIfDue === 'function' && runAutoReserveSweepIfDue()) {
+      renderAll();
+    }
   }
 });
 
@@ -29641,6 +31532,21 @@ document.addEventListener('keydown', (ev) => {
     closeQuickShopModal();
     return;
   }
+  const rCover = document.getElementById('reserveCoverModal');
+  if (rCover && rCover.classList.contains('open')) {
+    closeModal('reserveCoverModal');
+    return;
+  }
+  const rSweep = document.getElementById('reserveSweepModal');
+  if (rSweep && rSweep.classList.contains('open')) {
+    closeModal('reserveSweepModal');
+    return;
+  }
+  const rHub = document.getElementById('reserveModal');
+  if (rHub && rHub.classList.contains('open')) {
+    closeModal('reserveModal');
+    return;
+  }
   const sSheet = document.getElementById('settingsSheetModal');
   if (sSheet && sSheet.classList.contains('open')) {
     closeSettingsSheet();
@@ -29658,6 +31564,9 @@ window.addEventListener('DOMContentLoaded', () => {
   applyAppMode();
   refreshAllUnitSelects();
   populateMonths();
+  if (!isKitchenMode() && typeof runAutoReserveSweepIfDue === 'function') {
+    runAutoReserveSweepIfDue();
+  }
   renderAll();
   updateSettingsListMeta();
   syncAlgPosteSmsFromNative();

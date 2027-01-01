@@ -2,8 +2,11 @@
 /**
  * Capacitor post-sync hook (`capacitor:sync:after`):
  * 1. Generates/patches MainActivity.java with:
+ *    - Seamless native splash screen lifecycle (`androidx.core.splashscreen.SplashScreen` +
+ *      in-Activity DecorView overlay held until WebView UI signals ready)
  *    - WebView media autoplay (`setMediaPlaybackRequiresUserGesture(false)`)
  *    - Native `@JavascriptInterface` (`MasroufiNative`) on Capacitor's WebView:
+ *      * Splash screen dismissal bridge (`hideSplashScreen()`)
  *      * Floating YouTube mini-window Dialog blocking external App Links redirection
  *      * Real-time local ALG Poste SMS listener bridge (runtime permissions, pending queue sync,
  *        background notification actions sync, deep-link intent handoff, and simulator trigger)
@@ -48,7 +51,7 @@ const manifestPath = process.env.MASROUFI_MANIFEST_PATH
   ? path.resolve(process.env.MASROUFI_MANIFEST_PATH)
   : path.join(repoRoot, 'android', 'app', 'src', 'main', 'AndroidManifest.xml');
 
-const MARKER = 'MASROUFI_NATIVE_BRIDGE_V3_ALG_POSTE_SMS';
+const MARKER = 'MASROUFI_NATIVE_BRIDGE_V4_SPLASH_AND_ALG_POSTE_SMS';
 
 const algPosteSmsParserJava = `package dz.masroufi.app;
 
@@ -847,6 +850,8 @@ public class AlgPosteNotificationActionReceiver extends BroadcastReceiver {
 const mainActivityJava = `package dz.masroufi.app;
 
 import android.Manifest;
+import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
 import android.annotation.SuppressLint;
 import android.app.Dialog;
 import android.content.DialogInterface;
@@ -859,6 +864,8 @@ import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
 import android.util.TypedValue;
@@ -876,12 +883,15 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+import androidx.core.splashscreen.SplashScreen;
+import androidx.core.splashscreen.SplashScreenViewProvider;
 
 import com.getcapacitor.BridgeActivity;
 
@@ -896,9 +906,23 @@ import java.util.Locale;
 // ${MARKER}
 public class MainActivity extends BridgeActivity {
     private static final int REQ_CODE_ALG_POSTE_SMS = 4721;
+    private static final long SPLASH_FALLBACK_TIMEOUT_MS = 4500L;
+    private static final long SPLASH_FADE_DURATION_MS = 220L;
     private static volatile WeakReference<MainActivity> activeInstanceRef = new WeakReference<>(null);
 
     private WebView boundBridgeWebView;
+
+    private final Handler splashHandler = new Handler(Looper.getMainLooper());
+    private FrameLayout splashOverlayView;
+    private boolean splashDismissed = false;
+    private boolean hasSavedNavBarColor = false;
+    private int savedNavBarColor = Color.TRANSPARENT;
+    private final Runnable splashFallbackRunnable = new Runnable() {
+        @Override
+        public void run() {
+            dismissSplashOverlayInternal();
+        }
+    };
 
     private Dialog ytMiniDialog;
     private WebView ytMiniWebView;
@@ -907,8 +931,18 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        SplashScreen splashScreen = SplashScreen.installSplashScreen(this);
+        splashScreen.setOnExitAnimationListener(new SplashScreen.OnExitAnimationListener() {
+            @Override
+            public void onSplashScreenExit(SplashScreenViewProvider splashScreenViewProvider) {
+                if (splashScreenViewProvider != null) {
+                    splashScreenViewProvider.remove();
+                }
+            }
+        });
         super.onCreate(savedInstanceState);
         activeInstanceRef = new WeakReference<>(this);
+        installNativeSplashOverlay();
         configureMasroufiWebView();
         handleAlgPosteLaunchIntent(getIntent());
     }
@@ -951,6 +985,8 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     public void onDestroy() {
+        splashHandler.removeCallbacks(splashFallbackRunnable);
+        detachSplashOverlayView();
         MainActivity current = activeInstanceRef.get();
         if (current == this) {
             activeInstanceRef = new WeakReference<>(null);
@@ -1044,11 +1080,131 @@ public class MainActivity extends BridgeActivity {
         return obj.toString();
     }
 
+    private void installNativeSplashOverlay() {
+        if (splashDismissed || splashOverlayView != null || isFinishing() || isDestroyed()) {
+            return;
+        }
+        int splashColor = ContextCompat.getColor(this, R.color.splashBackground);
+        Window window = getWindow();
+        if (window != null) {
+            if (!hasSavedNavBarColor) {
+                savedNavBarColor = window.getNavigationBarColor();
+                hasSavedNavBarColor = true;
+            }
+            window.setBackgroundDrawableResource(R.color.splashBackground);
+            window.setStatusBarColor(splashColor);
+            window.setNavigationBarColor(splashColor);
+        }
+
+        ViewGroup root = null;
+        if (window != null && window.getDecorView() instanceof ViewGroup) {
+            root = (ViewGroup) window.getDecorView();
+        }
+        if (root == null) {
+            View content = findViewById(android.R.id.content);
+            if (content instanceof ViewGroup) {
+                root = (ViewGroup) content;
+            }
+        }
+        if (root == null) return;
+
+        FrameLayout overlay = new FrameLayout(this);
+        overlay.setLayoutParams(new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+        ));
+        overlay.setBackgroundColor(splashColor);
+        overlay.setClickable(true);
+        overlay.setFocusable(true);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            overlay.setElevation(dp(100));
+        }
+
+        ImageView logoView = new ImageView(this);
+        int iconBoxPx = dp(288);
+        FrameLayout.LayoutParams logoLp = new FrameLayout.LayoutParams(iconBoxPx, iconBoxPx);
+        logoLp.gravity = Gravity.CENTER;
+        logoView.setLayoutParams(logoLp);
+        logoView.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        logoView.setImageResource(R.drawable.splash_icon);
+        logoView.setContentDescription("مصروفي");
+
+        overlay.addView(logoView);
+        root.addView(overlay);
+        splashOverlayView = overlay;
+
+        splashHandler.removeCallbacks(splashFallbackRunnable);
+        splashHandler.postDelayed(splashFallbackRunnable, SPLASH_FALLBACK_TIMEOUT_MS);
+    }
+
+    private void detachSplashOverlayView() {
+        final FrameLayout overlay = splashOverlayView;
+        splashOverlayView = null;
+        if (overlay == null) return;
+        try {
+            overlay.animate().cancel();
+        } catch (Throwable ignored) {}
+        try {
+            if (overlay.getParent() instanceof ViewGroup) {
+                ((ViewGroup) overlay.getParent()).removeView(overlay);
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    private void dismissSplashOverlayInternal() {
+        splashHandler.removeCallbacks(splashFallbackRunnable);
+        if (splashDismissed) return;
+        splashDismissed = true;
+
+        int appBgColor = ContextCompat.getColor(this, R.color.appBackground);
+        int statusColor = ContextCompat.getColor(this, R.color.colorPrimaryDark);
+        Window window = getWindow();
+        if (window != null) {
+            window.setBackgroundDrawableResource(R.color.appBackground);
+            window.setStatusBarColor(statusColor);
+            if (hasSavedNavBarColor) {
+                window.setNavigationBarColor(savedNavBarColor);
+            }
+        }
+
+        WebView webView = getActiveWebView();
+        if (webView != null) {
+            webView.setBackgroundColor(appBgColor);
+        }
+
+        final FrameLayout overlay = splashOverlayView;
+        if (overlay == null) return;
+        if (isFinishing() || isDestroyed()) {
+            detachSplashOverlayView();
+            return;
+        }
+
+        overlay.animate()
+                .alpha(0f)
+                .setDuration(SPLASH_FADE_DURATION_MS)
+                .setListener(new AnimatorListenerAdapter() {
+                    @Override
+                    public void onAnimationEnd(Animator animation) {
+                        detachSplashOverlayView();
+                    }
+
+                    @Override
+                    public void onAnimationCancel(Animator animation) {
+                        detachSplashOverlayView();
+                    }
+                })
+                .start();
+    }
+
     @SuppressLint("JavascriptInterface")
     private void configureMasroufiWebView() {
         if (this.bridge == null) return;
         WebView webView = this.bridge.getWebView();
         if (webView == null) return;
+
+        if (!splashDismissed) {
+            webView.setBackgroundColor(ContextCompat.getColor(this, R.color.splashBackground));
+        }
 
         WebSettings settings = webView.getSettings();
         if (settings != null) {
@@ -1062,6 +1218,16 @@ public class MainActivity extends BridgeActivity {
     }
 
     private final class MasroufiNativeBridge {
+        @JavascriptInterface
+        public void hideSplashScreen() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    dismissSplashOverlayInternal();
+                }
+            });
+        }
+
         @JavascriptInterface
         public void openYouTubeMiniWindow(final String url, final String title) {
             runOnUiThread(new Runnable() {

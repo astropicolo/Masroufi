@@ -1241,24 +1241,45 @@
     .switch { width: 46px; height: 26px; accent-color: var(--primary); cursor: pointer; }
 
     /* Meal Suggestions ("واش نطيبو اليوم؟") */
-    .meal-cta-card {
-      background: linear-gradient(135deg, #065f46 0%, #059669 58%, #d97706 140%);
-      color: #fff; border: none;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    .stock-toolbar-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 6px; flex-wrap: wrap; margin: 0 0 10px;
     }
-    .meal-cta-btn {
-      background: #fff; color: #065f46; border: none;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
-      white-space: nowrap; flex: 0 0 auto;
+    .stock-meal-trigger-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: linear-gradient(135deg, #065f46 0%, #059669 68%, #d97706 155%);
+      color: #fff; border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 10px; padding: 5px 10px; font-size: 12px; font-weight: 800;
+      box-shadow: 0 2px 8px rgba(5, 150, 105, 0.22);
+      text-shadow: 0 1px 2px rgba(2, 44, 34, 0.32);
+      white-space: nowrap;
     }
-    .meal-stock-pill {
+    .stock-meal-trigger-btn .meal-plan-mini-pill {
+      font-size: 10px; padding: 1px 6px;
+    }
+    .meal-search-wrap {
+      position: relative; margin-bottom: 10px;
+    }
+    .meal-search-input {
+      padding: 9px 12px 9px 36px; font-size: 13.5px; border-radius: 11px;
+    }
+    .meal-search-clear-btn {
+      position: absolute; left: 8px; top: 50%; transform: translateY(-50%);
+      width: 22px; height: 22px; border-radius: 50%; border: none;
+      background: #e2e8f0; color: #475569; font-size: 12px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; padding: 0;
+    }
+    .meal-search-status {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      background: var(--primary-soft); border: 1px solid #a7f3d0; color: #065f46;
-      border-radius: 11px; padding: 8px 11px; font-size: 12.5px; font-weight: 700;
-      margin-bottom: 10px;
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 10px;
+      padding: 6px 10px; font-size: 12px; font-weight: 700; color: #475569;
+      margin-bottom: 9px;
     }
-    .meal-stock-pill.empty {
-      background: var(--warn-soft); border-color: #fde68a; color: #92400e;
+    .meal-search-status-btn {
+      border: none; background: transparent; color: #059669;
+      font-family: inherit; font-size: 12px; font-weight: 800;
+      cursor: pointer; padding: 0; white-space: nowrap;
     }
     .meal-filter-group { margin-bottom: 10px; }
     .meal-filter-label { font-size: 12px; font-weight: 800; color: #475569; margin-bottom: 5px; }
@@ -2171,23 +2192,6 @@
       background: #fefce8; border: 1px solid #fde047; color: #854d0e;
       font-size: 12.5px; line-height: 1.5;
     }
-
-    /* Smart Meal Planner ("🗓️ مخطط الأيام والأسبوع الذكي") */
-    .meal-cta-card.meal-cta-dual {
-      flex-direction: column; align-items: stretch; gap: 10px;
-    }
-    .meal-cta-dual-head {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    }
-    .meal-cta-dual-actions {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
-    }
-    .meal-cta-btn-alt {
-      background: rgba(255,255,255,0.18); color: #fff;
-      border: 1.5px solid rgba(255,255,255,0.45);
-      box-shadow: none; white-space: nowrap;
-    }
-    .meal-cta-btn-alt:active { background: rgba(255,255,255,0.28); }
 
     /* Kitchen Dual Action Bar ("عمر السلعة" أو "طلع التيكي") */
     .stock-dual-action-bar {
@@ -3522,7 +3526,8 @@
     .snackbar-btn {
       text-shadow: 0 1px 2px rgba(15, 23, 42, 0.30);
     }
-    .btn-accent::before {
+    .btn-accent::before,
+    .stock-meal-trigger-btn::before {
       opacity: 0.14;
     }
     .btn-accent {
@@ -3532,7 +3537,6 @@
     .btn-outline::before,
     .btn-subtle-danger::before,
     .hero-withdraw-btn::before,
-    .meal-cta-btn::before,
     .basket-check-btn::before {
       opacity: 0.075;
     }
@@ -3540,7 +3544,6 @@
     .btn-outline,
     .btn-subtle-danger,
     .hero-withdraw-btn,
-    .meal-cta-btn,
     .basket-check-btn {
       text-shadow: none;
     }
@@ -3803,19 +3806,6 @@
       <input type="file" id="aiReceiptInput" accept="image/*" capture="environment" style="display:none;" onchange="handleAiReceiptFile(event)" />
       <input type="file" id="aiReceiptUploadInput" accept="image/*" style="display:none;" onchange="handleAiReceiptFile(event)" />
 
-      <div class="card meal-cta-card meal-cta-dual">
-        <div class="meal-cta-dual-head">
-          <div style="flex:1;min-width:0;">
-            <div style="font-weight:900;font-size:15px;">🍳 تلفتلك واش تطيّب؟</div>
-            <div style="font-size:12px;opacity:0.92;margin-top:2px;">اقتراحات أطباق جزائرية أو مخطط أسبوعي ذكي حسب الكوزينة والميزانية</div>
-          </div>
-          <span id="stockMealPlanBadge" class="meal-plan-mini-pill" style="display:none;"></span>
-        </div>
-        <div class="meal-cta-dual-actions">
-          <button type="button" class="btn btn-sm meal-cta-btn" onclick="openMealSuggestModal('quick')">🍽️ اقتراح سريع لليوم</button>
-          <button type="button" class="btn btn-sm meal-cta-btn-alt" onclick="openMealSuggestModal('planner')">🗓️ مخطط الأيام والأسبوع</button>
-        </div>
-      </div>
       <div class="card">
         <div id="stockDualActionBar" class="stock-dual-action-bar">
           <button type="button" id="stockManualAddBtn" class="btn btn-primary stock-dual-btn stock-dual-add-btn" onclick="openAddStockModal()">
@@ -3832,8 +3822,11 @@
             <span>طلع التيكي</span>
           </button>
         </div>
-        <div class="card-title" style="flex-wrap:wrap;gap:6px;">
-          <span>🏠 الكوزينة</span>
+        <div class="stock-toolbar-row">
+          <button type="button" id="stockMealTriggerBtn" class="btn btn-xs stock-meal-trigger-btn" onclick="openMealSuggestModal('quick')" title="واش نطيبو اليوم؟">
+            <span>🍳 اقتراح وجبة</span>
+            <span id="stockMealPlanBadge" class="meal-plan-mini-pill" style="display:none;"></span>
+          </button>
           <div class="card-title-actions">
             <button type="button" id="stockCatsConfigBtn" class="btn btn-soft btn-xs" onclick="openStockCatsConfigModal()" title="اختيار فئات الكوزينة">⚙️ الفئات</button>
             <button type="button" id="stockMultiSelectBtn" class="btn btn-soft btn-xs multi-select-toggle" onclick="toggleStockSelectMode()">☑️ تحديد متعدد</button>
@@ -4859,19 +4852,32 @@
     </div>
 
     <div class="meal-mode-switch" role="tablist" aria-label="وضع الطبخ">
-      <button type="button" class="meal-mode-btn active" id="mealModeBtn-quick" onclick="switchMealModalMode('quick')">🍽️ اقتراح سريع لليوم</button>
-      <button type="button" class="meal-mode-btn" id="mealModeBtn-planner" onclick="switchMealModalMode('planner')">🗓️ مخطط الأيام والأسبوع</button>
+      <button type="button" class="meal-mode-btn active" id="mealModeBtn-quick" role="tab" aria-selected="true" onclick="switchMealModalMode('quick')">🍽️ اقتراح سريع لليوم</button>
+      <button type="button" class="meal-mode-btn" id="mealModeBtn-planner" role="tab" aria-selected="false" onclick="switchMealModalMode('planner')">🗓️ مخطط الأيام والأسبوع</button>
+    </div>
+
+    <div class="meal-search-wrap">
+      <input
+        id="mealKeywordSearch"
+        class="input meal-search-input"
+        type="search"
+        placeholder="🔍 ابحث عن مكون أو كلمة مفتاحية (مثلاً: دجاج، بطاطا، شوربة)..."
+        autocomplete="off"
+        oninput="onMealKeywordSearchInput(this.value)"
+      />
+      <button
+        type="button"
+        id="mealKeywordClearBtn"
+        class="meal-search-clear-btn"
+        style="display:none;"
+        onclick="clearMealKeywordSearch()"
+        aria-label="مسح البحث"
+        title="مسح البحث"
+      >✕</button>
     </div>
 
     <!-- MODE 1: Quick Daily Suggestions (existing flow preserved 100%) -->
     <div id="mealQuickPane">
-      <div id="mealStockSummary" class="meal-stock-pill"></div>
-
-      <div class="field">
-        <label for="mealExtraInput">مكونات أخرى متوفرة (اختياري)</label>
-        <input id="mealExtraInput" class="input" type="text" placeholder="مثلاً: بطاطا، بيض، بصل، فرماج..." autocomplete="off" />
-      </div>
-
       <div class="meal-filter-group">
         <div class="meal-filter-label">الوجبة</div>
         <div class="meal-chips-wrap">
@@ -4903,8 +4909,6 @@
 
     <!-- MODE 2: Smart Multi-Day & Weekly Meal Planner -->
     <div id="mealPlannerPane" style="display:none;">
-      <div id="plannerStockPill" class="meal-stock-pill"></div>
-
       <div class="planner-config-box">
         <div class="meal-filter-group">
           <div class="meal-filter-label">المدة</div>
@@ -20953,6 +20957,7 @@ async function saveAiScannedItems() {
    ========================= */
 let mealTypeFilter = 'all';
 let mealTimeFilter = 'any';
+let mealKeywordQuery = '';
 let mealCurrentDishes = [];
 let mealShownDishNames = [];
 let mealIsLoading = false;
@@ -21247,6 +21252,73 @@ function setMealTimeFilter(val) {
   updateMealFilterChipsUI();
 }
 
+function getMealKeywordTokens(query) {
+  return _normalizeDetectText(query)
+    .split(/[\s،,؛;]+/)
+    .filter(Boolean);
+}
+
+function matchesMealDishKeyword(dish, query) {
+  const tokens = getMealKeywordTokens(query);
+  if (!tokens.length) return true;
+  if (!dish || typeof dish !== 'object') return false;
+  const parts = [
+    dish.name,
+    dish.summary,
+    dish.toddlerNote,
+    dish.prepTime,
+    Array.isArray(dish.availableIngredients) ? dish.availableIngredients.join(' ') : '',
+    Array.isArray(dish.missingIngredients) ? dish.missingIngredients.join(' ') : '',
+    Array.isArray(dish.steps) ? dish.steps.join(' ') : ''
+  ];
+  const haystack = _normalizeDetectText(parts.join(' '));
+  return tokens.every(t => haystack.includes(t));
+}
+
+function matchesPlannerDayKeyword(day, query) {
+  const tokens = getMealKeywordTokens(query);
+  if (!tokens.length) return true;
+  if (!day || typeof day !== 'object') return false;
+  const parts = [
+    day.dayLabel,
+    day.lunch && day.lunch.title,
+    day.lunch && Array.isArray(day.lunch.usesStock) ? day.lunch.usesStock.join(' ') : '',
+    day.dinner && day.dinner.title,
+    day.dinner && Array.isArray(day.dinner.usesStock) ? day.dinner.usesStock.join(' ') : '',
+    day.toddlerMeal
+  ];
+  const haystack = _normalizeDetectText(parts.join(' '));
+  return tokens.every(t => haystack.includes(t));
+}
+
+function syncMealKeywordClearBtn() {
+  const clearBtn = document.getElementById('mealKeywordClearBtn');
+  if (!clearBtn) return;
+  clearBtn.style.display = mealKeywordQuery ? 'inline-flex' : 'none';
+}
+
+function onMealKeywordSearchInput(val) {
+  mealKeywordQuery = String(val || '').trim();
+  syncMealKeywordClearBtn();
+  if (activeMealModalMode === 'planner') {
+    renderMealPlanner();
+  } else if (!mealIsLoading && mealCurrentDishes.length) {
+    renderMealSuggestions();
+  }
+}
+
+function clearMealKeywordSearch() {
+  const input = document.getElementById('mealKeywordSearch');
+  if (input) input.value = '';
+  mealKeywordQuery = '';
+  syncMealKeywordClearBtn();
+  if (activeMealModalMode === 'planner') {
+    renderMealPlanner();
+  } else if (!mealIsLoading && mealCurrentDishes.length) {
+    renderMealSuggestions();
+  }
+}
+
 function setMealLoadingState(loading) {
   mealIsLoading = loading;
   const btn = document.getElementById('mealSuggestBtn');
@@ -21309,6 +21381,10 @@ function openMealSuggestModal(initialMode = 'quick') {
   const modal = document.getElementById('mealSuggestModal');
   const container = document.getElementById('mealSuggestResults');
   const extraInput = document.getElementById('mealExtraInput');
+  const searchInput = document.getElementById('mealKeywordSearch');
+  mealKeywordQuery = '';
+  if (searchInput) searchInput.value = '';
+  syncMealKeywordClearBtn();
 
   if (!mealCurrentDishes.length) {
     const cached = loadMealSuggestionsCache();
@@ -21477,8 +21553,8 @@ async function fetchMealSuggestions(excludeCurrent = false) {
   const extraItems = parseExtraIngredients(extraRaw);
 
   if (!stockItems.length && !extraItems.length) {
-    renderMealError('🧺 ما كاين حتى مكون متوفر في الكوزينة وما كتبتش مكونات إضافية.', {
-      detail: 'اكتب المكونات اللي عندك في خانة "مكونات أخرى متوفرة" الفوق ولا عمّر الكوزينة أولاً.'
+    renderMealError('🧺 ما كاين حتى مكون متوفر في الكوزينة حالياً.', {
+      detail: 'عمّر السلع المتوفرة في الكوزينة أولاً باش نقدر نقترحلك أطباق.'
     });
     return;
   }
@@ -21907,7 +21983,14 @@ function renderMealSuggestions() {
     ? `<div class="ai-provider-bar">${providerBadgeHtml}${cacheText}</div>`
     : '';
 
-  const cardsHtml = mealCurrentDishes.map((dish, idx) => {
+  const indexedDishes = mealCurrentDishes.map((dish, idx) => ({ dish, idx }));
+  const filteredEntries = indexedDishes.filter(({ dish }) => matchesMealDishKeyword(dish, mealKeywordQuery));
+  const searchStatusHtml = mealKeywordQuery
+    ? `<div class="meal-search-status"><span>🔍 نتائج البحث عن "${esc(mealKeywordQuery)}": ${filteredEntries.length} من ${mealCurrentDishes.length}</span><button type="button" class="meal-search-status-btn" onclick="clearMealKeywordSearch()">مسح</button></div>`
+    : '';
+
+  const cardsHtml = filteredEntries.length
+    ? filteredEntries.map(({ dish, idx }) => {
     const isDz = dish.origin !== 'foreign';
     const originBadge = isDz
       ? `<span class="tag tag-dz">🇩🇿 جزايري</span>`
@@ -21972,10 +22055,12 @@ function renderMealSuggestions() {
         ${stepsHtml}
       </div>
     `;
-  }).join('');
+  }).join('')
+    : `<div class="empty-state" style="padding:18px 10px;"><div class="big">🔍</div>ما لقيناش وصفة تطابق "<b>${esc(mealKeywordQuery)}</b>" ضمن الاقتراحات الحالية.<br/><button type="button" class="btn btn-soft btn-xs" style="margin-top:8px;" onclick="clearMealKeywordSearch()">✕ مسح البحث</button></div>`;
 
   container.innerHTML = `
     ${topMetaBar}
+    ${searchStatusHtml}
     ${cardsHtml}
     <button type="button" id="mealSuggestMoreBtn" class="btn btn-soft btn-block" onclick="fetchMealSuggestions(true)">🔄 اقتراحات أخرى</button>
   `;
@@ -22128,8 +22213,14 @@ function switchMealModalMode(mode, fromOpen = false) {
 
   if (quickPane) quickPane.style.display = activeMealModalMode === 'quick' ? 'block' : 'none';
   if (plannerPane) plannerPane.style.display = activeMealModalMode === 'planner' ? 'block' : 'none';
-  if (quickBtn) quickBtn.classList.toggle('active', activeMealModalMode === 'quick');
-  if (plannerBtn) plannerBtn.classList.toggle('active', activeMealModalMode === 'planner');
+  if (quickBtn) {
+    quickBtn.classList.toggle('active', activeMealModalMode === 'quick');
+    quickBtn.setAttribute('aria-selected', activeMealModalMode === 'quick' ? 'true' : 'false');
+  }
+  if (plannerBtn) {
+    plannerBtn.classList.toggle('active', activeMealModalMode === 'planner');
+    plannerBtn.setAttribute('aria-selected', activeMealModalMode === 'planner' ? 'true' : 'false');
+  }
   if (titleEl) {
     titleEl.textContent = activeMealModalMode === 'planner'
       ? '🗓️ مخطط الأيام والأسبوع الذكي'
@@ -23113,7 +23204,13 @@ function renderMealPlanner() {
   };
 
   const fridayEnabled = plan.householdSnapshot ? plan.householdSnapshot.fridayTraditional !== false : true;
-  const daysHtml = plan.days.map((day, idx) => {
+  const indexedDays = plan.days.map((day, idx) => ({ day, idx }));
+  const filteredDays = indexedDays.filter(({ day }) => matchesPlannerDayKeyword(day, mealKeywordQuery));
+  const searchStatusHtml = mealKeywordQuery
+    ? `<div class="meal-search-status"><span>🔍 نتائج البحث عن "${esc(mealKeywordQuery)}": ${filteredDays.length} من ${plan.days.length}</span><button type="button" class="meal-search-status-btn" onclick="clearMealKeywordSearch()">مسح</button></div>`
+    : '';
+  const daysHtml = filteredDays.length
+    ? filteredDays.map(({ day, idx }) => {
     const isSwapping = plannerSwappingDayIdx === idx;
     const lunchHtml = renderSlotHtml(idx, 'lunch', '☀️ الفطور', day.lunch);
     const dinnerHtml = (day.dinner && day.dinner.title)
@@ -23139,9 +23236,10 @@ function renderMealPlanner() {
         ${toddlerHtml}
       </div>
     `;
-  }).join('');
+  }).join('')
+    : `<div class="empty-state" style="padding:18px 10px;"><div class="big">🔍</div>ما لقيناش يوم أو طبق يطابق "<b>${esc(mealKeywordQuery)}</b>" في المخطط الحالي.<br/><button type="button" class="btn btn-soft btn-xs" style="margin-top:8px;" onclick="clearMealKeywordSearch()">✕ مسح البحث</button></div>`;
 
-  container.innerHTML = summaryHtml + daysHtml;
+  container.innerHTML = summaryHtml + searchStatusHtml + daysHtml;
 }
 
 /* Step 3: Shopping Needs Review Modal ("🛒 مراجعة النواقص وتعمار القائمة") */

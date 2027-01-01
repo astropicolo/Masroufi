@@ -63,9 +63,9 @@ jobs:
               f.write(xml)
           EOF
 
-      - name: Apply Masroufi App Icon
+      - name: Apply Masroufi App Icon and Notification Sound
         run: |
-          python3 -c 'import glob, os, shutil; shutil.copytree("assets/android-res", "android/app/src/main/res", dirs_exist_ok=True); [os.remove(p) for p in glob.glob("android/app/src/main/res/drawable*/splash.png") + glob.glob("android/app/src/main/res/drawable*/ic_launcher_*.xml")]'
+          python3 -c 'import glob, os, shutil; shutil.copytree("assets/android-res", "android/app/src/main/res", dirs_exist_ok=True); os.makedirs("www/assets", exist_ok=True); shutil.copy2("assets/android-res/raw/masroufi_bip.wav", "www/assets/masroufi_bip.wav"); [os.remove(p) for p in glob.glob("android/app/src/main/res/drawable*/splash.png") + glob.glob("android/app/src/main/res/drawable*/ic_launcher_*.xml")]'
 
       - name: Sync Capacitor web assets and plugins
         run: npx cap sync android

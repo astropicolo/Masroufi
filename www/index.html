@@ -28285,10 +28285,11 @@ async function syncKitchenData(reason = 'auto') {
 const DEVICE_ID_STORAGE_KEY = 'masroufi_device_id_v1';
 const BUDGET_ALERTS_STORAGE_KEY = 'masroufi_budget_alerts_v1';
 const BACKUP_REMINDER_AT_KEY = 'masroufi_backup_reminder_at_v1';
-const NOTIF_CHANNEL_FAMILY = 'masroufi_family_v2';
-const NOTIF_CHANNEL_LOCAL = 'masroufi_local_v2';
+const NOTIF_CHANNEL_FAMILY = 'masroufi_family_v3';
+const NOTIF_CHANNEL_LOCAL = 'masroufi_local_v3';
 const NOTIF_SOUND_RES = 'masroufi_bip';
 const NOTIF_LOCAL_SOUND_FILE = 'masroufi_bip.wav';
+const NOTIF_WEB_AUDIO_SRC = './assets/masroufi_bip.wav?v=3';
 const LOCAL_NOTIF_ID_EVENING = 9001;
 const LOCAL_NOTIF_ID_BACKUP = 9002;
 const LOCAL_NOTIF_ID_TEST = 9099;
@@ -28301,13 +28302,14 @@ let notifChannelsCreated = false;
 let currentFcmToken = '';
 let pushToastTimer = null;
 let masroufiBeepAudioCtx = null;
+let masroufiBeepDecodedBuf = null;
 
 let pendingAddedItems = [];
 let addedPushTimer = null;
 let pendingBoughtItems = [];
 let boughtPushTimer = null;
 
-function playMasroufiBeep() {
+function playMasroufiBeepFallback() {
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return;
@@ -28343,6 +28345,62 @@ function playMasroufiBeep() {
   } catch (e) {
     // Silent fallback if AudioContext is blocked by browser autoplay policy
   }
+}
+
+function playMasroufiBeepHtmlFallback() {
+  try {
+    const audio = new Audio(NOTIF_WEB_AUDIO_SRC);
+    audio.preload = 'auto';
+    const playPromise = audio.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(() => {
+        playMasroufiBeepFallback();
+      });
+    }
+  } catch (e) {
+    playMasroufiBeepFallback();
+  }
+}
+
+function playMasroufiBeep() {
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx || typeof fetch !== 'function' || location.protocol === 'file:') {
+    playMasroufiBeepHtmlFallback();
+    return;
+  }
+
+  (async () => {
+    try {
+      if (!masroufiBeepAudioCtx || masroufiBeepAudioCtx.state === 'closed') {
+        masroufiBeepAudioCtx = new AudioCtx();
+      }
+      const ctx = masroufiBeepAudioCtx;
+      if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
+        await ctx.resume().catch(() => {});
+      }
+      if (ctx.state !== 'running') {
+        playMasroufiBeepHtmlFallback();
+        return;
+      }
+
+      let buffer = masroufiBeepDecodedBuf;
+      if (!buffer) {
+        // Use fetch (no Range headers) so offline Service Worker cache matches cleanly
+        const resp = await fetch(NOTIF_WEB_AUDIO_SRC);
+        if (!resp.ok) throw new Error('Notification sound fetch failed');
+        const arrBuf = await resp.arrayBuffer();
+        buffer = await ctx.decodeAudioData(arrBuf.slice(0));
+        masroufiBeepDecodedBuf = buffer;
+      }
+
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.connect(ctx.destination);
+      source.start(0);
+    } catch (e) {
+      playMasroufiBeepHtmlFallback();
+    }
+  })();
 }
 
 function pullKitchenSync(reason = 'push') {
@@ -28425,18 +28483,22 @@ async function ensureNotificationChannels() {
   const LocalNotifications = getLocalNotificationsPlugin();
   if (!PushNotifications && !LocalNotifications) return;
 
-  // Clean up legacy v1 channels so Android 8+ does not keep silent cached channel settings
-  try {
-    if (PushNotifications && typeof PushNotifications.deleteChannel === 'function') {
-      await PushNotifications.deleteChannel({ id: 'masroufi_family' });
-    }
-  } catch (e) {}
+  // Clean up legacy v1/v2 channels so Android 8+ does not keep stale cached channel sounds
+  for (const legacyId of ['masroufi_family', 'masroufi_family_v2']) {
+    try {
+      if (PushNotifications && typeof PushNotifications.deleteChannel === 'function') {
+        await PushNotifications.deleteChannel({ id: legacyId });
+      }
+    } catch (e) {}
+  }
 
-  try {
-    if (LocalNotifications && typeof LocalNotifications.deleteChannel === 'function') {
-      await LocalNotifications.deleteChannel({ id: 'masroufi_local' });
-    }
-  } catch (e) {}
+  for (const legacyId of ['masroufi_local', 'masroufi_local_v2']) {
+    try {
+      if (LocalNotifications && typeof LocalNotifications.deleteChannel === 'function') {
+        await LocalNotifications.deleteChannel({ id: legacyId });
+      }
+    } catch (e) {}
+  }
 
   try {
     if (PushNotifications && typeof PushNotifications.createChannel === 'function') {

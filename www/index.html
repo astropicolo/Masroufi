@@ -1040,28 +1040,6 @@
     }
     .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    /* Smart Suggestions Card (Light Sky Blue) */
-    .smart-suggestions-card {
-      background: #E0F2FE;
-      border-color: #BAE6FD;
-    }
-    .smart-suggestions-title {
-      margin-bottom: 6px;
-      color: #0C4A6E;
-    }
-    .smart-suggestions-chip {
-      background: #ffffff;
-      border-color: #7DD3FC;
-      color: #0369A1;
-    }
-    .smart-suggestions-chip .muted {
-      color: #475569;
-    }
-    .smart-suggestions-chip:active {
-      background: #F0F9FF;
-      border-color: #38BDF8;
-    }
-
     .subtabs {
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
       background: #e2e8f0; padding: 4px; border-radius: 13px; margin-bottom: 12px;
@@ -1267,15 +1245,30 @@
     .switch { width: 46px; height: 26px; accent-color: var(--primary); cursor: pointer; }
 
     /* Meal Suggestions ("واش نطيبو اليوم؟") */
+    .compact-action-row,
     .stock-toolbar-row {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 6px; flex-wrap: wrap; margin: 0 0 10px;
+      display: flex; align-items: center; gap: 5px;
+      flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
+      margin: 0 0 10px;
+    }
+    .compact-action-row::-webkit-scrollbar,
+    .stock-toolbar-row::-webkit-scrollbar { display: none; }
+    .compact-action-row .btn,
+    .stock-toolbar-row .btn {
+      flex: 1 1 auto; white-space: nowrap; gap: 4px;
+      min-height: 31px; padding: 5px 8px; font-size: 11px; border-radius: 9px;
+    }
+    @media (max-width: 380px) {
+      .compact-action-row,
+      .stock-toolbar-row { gap: 4px; }
+      .compact-action-row .btn,
+      .stock-toolbar-row .btn { padding: 5px 6px; font-size: 10.5px; }
     }
     .stock-meal-trigger-btn {
-      display: inline-flex; align-items: center; gap: 5px;
+      display: inline-flex; align-items: center; gap: 4px;
       background: linear-gradient(135deg, #065f46 0%, #059669 68%, #d97706 155%);
       color: #fff; border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 10px; padding: 5px 10px; font-size: 12px; font-weight: 800;
+      border-radius: 9px; min-height: 31px; padding: 5px 8px; font-size: 11px; font-weight: 800;
       box-shadow: 0 2px 8px rgba(5, 150, 105, 0.22);
       text-shadow: 0 1px 2px rgba(2, 44, 34, 0.32);
       white-space: nowrap;
@@ -2015,6 +2008,31 @@
     .quick-darja-arrow { font-size: 13px; color: #059669; font-weight: 900; transition: transform 0.16s ease; }
     .quick-darja-card.open .quick-darja-arrow { transform: rotate(180deg); }
     .quick-darja-body { padding: 0 14px 14px; border-top: 1px dashed #bbf7d0; }
+
+    /* Collapsible Grocery Entry Card ("عمّر السلعة لي حاب تشريها هنا") */
+    .shop-add-card {
+      padding: 0; overflow: hidden;
+    }
+    .shop-add-toggle {
+      width: 100%; border: none; background: transparent;
+      padding: 12px 14px; font-family: inherit;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      cursor: pointer; text-align: right; color: var(--text);
+    }
+    .shop-add-toggle:active { background: rgba(5, 150, 105, 0.04); }
+    .shop-add-toggle-title {
+      font-size: 14.5px; font-weight: 800;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .shop-add-arrow {
+      font-size: 13px; color: var(--primary); font-weight: 900;
+      transition: transform 0.16s ease; flex-shrink: 0;
+    }
+    .shop-add-card.open .shop-add-arrow { transform: rotate(180deg); }
+    .shop-add-body {
+      padding: 12px 14px 14px;
+      border-top: 1px dashed var(--border);
+    }
     .quick-darja-item {
       background: #fff; border: 1px solid var(--border); border-radius: 12px;
       padding: 9px; margin-bottom: 8px;
@@ -3806,47 +3824,48 @@
 
     <!-- Subtab 1: Shopping List -->
     <div id="shop-panel-list">
-      <div id="shopAddCard" class="card">
-        <div class="card-title">
-          <span id="shopAddCardTitle">➕ عمّر السلعة لي حاب تشريها هنا</span>
-        </div>
-        <div class="field" id="shopAddNameField">
-          <label id="shopAddNameLabel" for="shopAddName" style="display:none;">اسم السلعة</label>
-          <input id="shopAddName" class="input" autocomplete="off" placeholder="اسم السلعة (مثلاً: زيت إيليو 5ل، بطاطا، دجاج...)" oninput="onShopAddNameInput()" onkeydown="if(event.key==='Enter'){event.preventDefault();addShoppingItem();}" />
-          <div id="shopNameChipsBar" class="shop-chips-bar" style="display:none;" aria-label="اقتراحات القاموس"></div>
-          <div id="shopAddAutoHint" class="shop-auto-hint">✨ يتم تحديد النوع والوحدة تلقائياً من القاموس أو الذكاء الاصطناعي</div>
-        </div>
-        <div id="shopAddMetaRow" class="row" style="margin-bottom:8px;align-items:flex-end;">
-          <div id="shopAddQtyWrap">
-            <label style="font-size:11.5px;font-weight:700;color:#475569;">الكمية</label>
-            <input id="shopAddQty" class="input ltr-num-input" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" value="1" placeholder="1" />
+      <div id="shopAddCard" class="card shop-add-card">
+        <button type="button" id="shopAddCardToggle" class="shop-add-toggle" onclick="toggleShopAddCard()" aria-expanded="false" aria-controls="shopAddCardBody">
+          <span id="shopAddCardTitle" class="shop-add-toggle-title">➕ عمّر السلعة لي حاب تشريها هنا</span>
+          <span class="shop-add-arrow" aria-hidden="true">▾</span>
+        </button>
+        <div id="shopAddCardBody" class="shop-add-body" style="display:none;">
+          <div class="field" id="shopAddNameField">
+            <label id="shopAddNameLabel" for="shopAddName" style="display:none;">اسم السلعة</label>
+            <input id="shopAddName" class="input" autocomplete="off" placeholder="اسم السلعة (مثلاً: زيت إيليو 5ل، بطاطا، دجاج...)" oninput="onShopAddNameInput()" onkeydown="if(event.key==='Enter'){event.preventDefault();addShoppingItem();}" />
+            <div id="shopNameChipsBar" class="shop-chips-bar" style="display:none;" aria-label="اقتراحات القاموس"></div>
+            <div id="shopAddAutoHint" class="shop-auto-hint">✨ يتم تحديد النوع والوحدة تلقائياً من القاموس أو الذكاء الاصطناعي</div>
           </div>
-          <div id="shopAddUnitWrap">
-            <label style="font-size:11.5px;font-weight:700;color:#475569;">الوحدة</label>
-            <select id="shopAddUnit" class="input" data-allow-auto="1" data-allow-custom="1" onchange="onShopAddUnitChange()"></select>
+          <div id="shopAddMetaRow" class="row" style="margin-bottom:8px;align-items:flex-end;">
+            <div id="shopAddQtyWrap">
+              <label style="font-size:11.5px;font-weight:700;color:#475569;">الكمية</label>
+              <input id="shopAddQty" class="input ltr-num-input" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" value="1" placeholder="1" />
+            </div>
+            <div id="shopAddUnitWrap">
+              <label style="font-size:11.5px;font-weight:700;color:#475569;">الوحدة</label>
+              <select id="shopAddUnit" class="input" data-allow-auto="1" data-allow-custom="1" onchange="onShopAddUnitChange()"></select>
+            </div>
+            <div id="shopAddPriceWrap">
+              <label id="shopAddPriceLabel" style="font-size:11.5px;font-weight:700;color:#475569;">السعر التقديري</label>
+              <div class="ltr-input-group compact" dir="ltr"><input id="shopAddPrice" class="input ltr-num-input" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" placeholder="0" oninput="onShopAddPriceInput()" /><span class="ltr-input-suffix" aria-hidden="true">DA</span></div>
+            </div>
           </div>
-          <div id="shopAddPriceWrap">
-            <label id="shopAddPriceLabel" style="font-size:11.5px;font-weight:700;color:#475569;">السعر التقديري</label>
-            <div class="ltr-input-group compact" dir="ltr"><input id="shopAddPrice" class="input ltr-num-input" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" placeholder="0" oninput="onShopAddPriceInput()" /><span class="ltr-input-suffix" aria-hidden="true">DA</span></div>
+          <div id="shopAddActionsRow" class="row" style="margin-bottom:10px;align-items:center;">
+            <select id="shopAddType" class="input">
+              <option value="essential">✅ أساسي</option>
+              <option value="luxury">🍿 كماليات</option>
+            </select>
+            <label class="shop-urgent-check" title="إرسال تنبيه عاجل فوراً">
+              <input id="shopAddUrgent" type="checkbox" />
+              <span>🚨 عاجل</span>
+            </label>
+            <button type="button" class="btn btn-primary btn-sm" style="flex:1.3;" onclick="addShoppingItem()">➕ زيد للقائمة</button>
           </div>
-        </div>
-        <div id="shopAddActionsRow" class="row" style="margin-bottom:10px;align-items:center;">
-          <select id="shopAddType" class="input">
-            <option value="essential">✅ أساسي</option>
-            <option value="luxury">🍿 كماليات</option>
-          </select>
-          <label class="shop-urgent-check" title="إرسال تنبيه عاجل فوراً">
-            <input id="shopAddUrgent" type="checkbox" />
-            <span>🚨 عاجل</span>
-          </label>
-          <button type="button" class="btn btn-primary btn-sm" style="flex:1.3;" onclick="addShoppingItem()">➕ زيد للقائمة</button>
-        </div>
-        <div id="shopAddKitchenBtnWrap" style="display:none;margin-top:8px;">
-          <button type="button" class="btn btn-primary btn-block" onclick="addShoppingItem()">➕ أضف إلى القائمة</button>
+          <div id="shopAddKitchenBtnWrap" style="display:none;margin-top:8px;">
+            <button type="button" class="btn btn-primary btn-block" onclick="addShoppingItem()">➕ أضف إلى القائمة</button>
+          </div>
         </div>
       </div>
-
-      <div id="shopSuggestionsBox"></div>
 
       <div class="card">
         <div class="card-title" style="flex-wrap:wrap;">
@@ -3872,6 +3891,15 @@
       <input type="file" id="aiReceiptUploadInput" accept="image/*" style="display:none;" onchange="handleAiReceiptFile(event)" />
 
       <div class="card">
+        <div class="chips" id="stockFilterChips" style="margin-bottom:8px;"></div>
+        <div class="stock-toolbar-row compact-action-row">
+          <button type="button" id="stockMealTriggerBtn" class="btn btn-xs stock-meal-trigger-btn" onclick="openMealSuggestModal('quick')" title="واش نطيبو اليوم؟">
+            <span>🍳 اقتراح وجبة</span>
+            <span id="stockMealPlanBadge" class="meal-plan-mini-pill" style="display:none;"></span>
+          </button>
+          <button type="button" id="stockMultiSelectBtn" class="btn btn-soft btn-xs multi-select-toggle" onclick="toggleStockSelectMode()">☑️ تحديد متعدد</button>
+          <button type="button" id="stockCatsConfigBtn" class="btn btn-soft btn-xs" onclick="openStockCatsConfigModal()" title="اختيار فئات الكوزينة">⚙️ الفئات</button>
+        </div>
         <div id="stockDualActionBar" class="stock-dual-action-bar">
           <button type="button" id="stockManualAddBtn" class="btn btn-primary stock-dual-btn stock-dual-add-btn" onclick="openAddStockModal()">
             <span class="stock-dual-ico" aria-hidden="true">
@@ -3887,17 +3915,6 @@
             <span>طلع التيكي</span>
           </button>
         </div>
-        <div class="stock-toolbar-row">
-          <button type="button" id="stockMealTriggerBtn" class="btn btn-xs stock-meal-trigger-btn" onclick="openMealSuggestModal('quick')" title="واش نطيبو اليوم؟">
-            <span>🍳 اقتراح وجبة</span>
-            <span id="stockMealPlanBadge" class="meal-plan-mini-pill" style="display:none;"></span>
-          </button>
-          <div class="card-title-actions">
-            <button type="button" id="stockCatsConfigBtn" class="btn btn-soft btn-xs" onclick="openStockCatsConfigModal()" title="اختيار فئات الكوزينة">⚙️ الفئات</button>
-            <button type="button" id="stockMultiSelectBtn" class="btn btn-soft btn-xs multi-select-toggle" onclick="toggleStockSelectMode()">☑️ تحديد متعدد</button>
-          </div>
-        </div>
-        <div class="chips" id="stockFilterChips" style="margin-bottom:10px;"></div>
         <div id="stockMultiSelectBar" style="display:none;"></div>
         <div id="stockContainer"></div>
         <div id="stockClearFooter" style="display:none;" class="stock-clear-footer">
@@ -3909,15 +3926,12 @@
     <!-- Subtab 3: Product Dictionary -->
     <div id="shop-panel-dict" style="display:none;">
       <div class="card">
-        <div class="card-title" style="flex-wrap:wrap;gap:6px;">
-          <span>📖 قاموس السلعة والأسعار</span>
-          <div class="card-title-actions">
-            <button type="button" id="dictMultiSelectBtn" class="btn btn-soft btn-xs multi-select-toggle" onclick="toggleDictSelectMode()">☑️ تحديد متعدد</button>
-            <button type="button" class="btn btn-xs btn-outline" onclick="openDictItemModal()">➕ إثراء القاموس</button>
-            <button type="button" class="btn btn-xs btn-primary" onclick="openMarketExplorerModal()">✨ استكشاف سلع السوق</button>
-          </div>
+        <div class="chips" id="dictFilterChips" style="margin-bottom:8px;"></div>
+        <div class="compact-action-row dict-toolbar-row">
+          <button type="button" class="btn btn-xs btn-primary" onclick="openMarketExplorerModal()" title="استكشاف سلع السوق">✨ سلع السوق</button>
+          <button type="button" class="btn btn-xs btn-outline" onclick="openDictItemModal()" title="إثراء القاموس">➕ إضافة سلعة</button>
+          <button type="button" id="dictMultiSelectBtn" class="btn btn-soft btn-xs multi-select-toggle" onclick="toggleDictSelectMode()">☑️ تحديد متعدد</button>
         </div>
-        <div class="chips" id="dictFilterChips" style="margin-bottom:10px;"></div>
         <input id="dictSearch" class="input" type="search" placeholder="🔍 ابحث في القاموس..." oninput="renderDictionary()" style="margin-bottom:10px;" />
         <div id="dictMultiSelectBar" style="display:none;"></div>
         <div id="dictContainer"></div>
@@ -9266,6 +9280,7 @@ let stockFilter = 'all';       // 'all' | expense category id
 let shopListFilter = 'all';    // 'all' | expense category id
 let dictFilter = 'all';        // 'all' | 'supermarket' | 'produce' | 'meat' | 'other'
 let foodStatsPeriod = 'current'; // 'current' | 'all'
+let shopAddCardOpen = false;
 let shopAddUnitManual = false;
 let shopAddPriceManual = false;
 let shopChipsDebounceTimer = null;
@@ -14210,6 +14225,24 @@ function addItemToShoppingListSmart({
   };
 }
 
+function toggleShopAddCard(forceState) {
+  shopAddCardOpen = typeof forceState === 'boolean' ? forceState : !shopAddCardOpen;
+  const card = document.getElementById('shopAddCard');
+  const body = document.getElementById('shopAddCardBody');
+  const toggleBtn = document.getElementById('shopAddCardToggle');
+  if (card) card.classList.toggle('open', shopAddCardOpen);
+  if (body) body.style.display = shopAddCardOpen ? 'block' : 'none';
+  if (toggleBtn) toggleBtn.setAttribute('aria-expanded', shopAddCardOpen ? 'true' : 'false');
+  if (shopAddCardOpen) {
+    setTimeout(() => {
+      const inp = document.getElementById('shopAddName');
+      if (inp) inp.focus();
+    }, 60);
+  } else if (typeof hideShopNameChips === 'function') {
+    hideShopNameChips();
+  }
+}
+
 function applyShopAddFormModeUI() {
   const kitchen = isKitchenMode();
   const hidePrices = isKitchenPricesHidden();
@@ -16664,59 +16697,10 @@ function renderShopList() {
   const kitchen = isKitchenMode();
   const hidePrices = isKitchenPricesHidden();
   const activeList = getActiveShoppingList();
-  const configuredStock = getConfiguredStockItems();
-  const activeCatalog = getActiveCatalog();
 
   // Always keep form mode & unified units selector synchronized with Settings
   applyShopAddFormModeUI();
   populateUnitSelect(document.getElementById('shopAddUnit'));
-
-  // Smart suggestions: low/out items from configured stock + overdue cycle items from catalog (deduplicated by Name + Unit)
-  const seenSug = new Set();
-  const suggestions = [];
-  const availableStockKeys = new Set(
-    configuredStock.filter(s => normalizeStockStatus(s.status) === 'available').map(s => getItemCompositeKey(s, getDefaultUnit()))
-  );
-
-  configuredStock.forEach(s => {
-    const st = normalizeStockStatus(s.status);
-    if (st !== 'out' && st !== 'low') return;
-    if (isItemInShoppingList(s)) return;
-    const isProd = isProduceItem(s);
-    const safeUnit = isProd ? null : ensureSafeUnit(s.unit, getDefaultUnit());
-    const compKey = getProductCompositeKey(s.name, safeUnit, getDefaultUnit(), isProd);
-    if (!compKey || seenSug.has(compKey)) return;
-    seenSug.add(compKey);
-    const catMatch = findCatalogItemByComposite(s.name, safeUnit, isProd);
-    const refPrice = catMatch ? (Number(catMatch.price ?? catMatch.lastPrice) || 0) : 0;
-    suggestions.push({ id: s.id, kind: 'stock', name: s.name, unit: safeUnit, isProduce: isProd, price: refPrice });
-  });
-
-  activeCatalog.forEach(c => {
-    if (isItemInShoppingList(c)) return;
-    const isProd = isProduceItem(c);
-    const safeUnit = isProd ? null : ensureSafeUnit(c.unit, getDefaultUnit());
-    const compKey = getProductCompositeKey(c.name, safeUnit, getDefaultUnit(), isProd);
-    if (!compKey || seenSug.has(compKey) || availableStockKeys.has(compKey)) return;
-    const cyc = getAvgCycleDays(c);
-    const since = daysSinceLastPurchase(c);
-    if (cyc && since !== null && since >= cyc - 1) {
-      seenSug.add(compKey);
-      suggestions.push({ id: c.id, kind: 'catalog', name: c.name, unit: safeUnit, isProduce: isProd, price: Number(c.price ?? c.lastPrice) || 0 });
-    }
-  });
-
-  const sugBox = document.getElementById('shopSuggestionsBox');
-  if (suggestions.length) {
-    sugBox.innerHTML = `<div class="card smart-suggestions-card">
-      <div class="card-title smart-suggestions-title">💡 اقتراحات ذكية (خلاصو ولا قرب وقتهم)</div>
-      <div class="chips">${suggestions.slice(0, 10).map(p =>
-        `<button class="chip smart-suggestions-chip" onclick="${p.kind === 'stock' ? `sendStockToList('${p.id}')` : `sendCatalogToList('${p.id}')`}">➕ ${esc(p.name)}${(!p.isProduce && p.unit) ? ` <span class="muted">(${esc(p.unit)})</span>` : ''}${(!hidePrices && p.price > 0) ? ' (' + fmt(p.price) + ')' : ''}</button>`
-      ).join('')}</div>
-    </div>`;
-  } else {
-    sugBox.innerHTML = '';
-  }
 
   const totalEstEl = document.getElementById('shopTotalEst');
   const basketBtn = document.getElementById('shopBasketCheckBtn');
@@ -16869,7 +16853,8 @@ function renderStock() {
 
   const configBtn = document.getElementById('stockCatsConfigBtn');
   if (configBtn) {
-    configBtn.textContent = `⚙️ الفئات (${visibleCats.length})`;
+    configBtn.textContent = '⚙️ الفئات';
+    configBtn.title = `اختيار فئات الكوزينة (${visibleCats.length})`;
   }
 
   if (stockFilter !== 'all' && !visibleCatIds.has(stockFilter)) {
@@ -17083,7 +17068,7 @@ function renderDictionary() {
   const el = document.getElementById('dictContainer');
   if (!list.length) {
     if (!activeCatalog.length) {
-      el.innerHTML = `<div class="empty-state"><div class="big">📖</div>القاموس فارغ. اضغط على <b>«➕ إثراء القاموس»</b> أو <b>«✨ استكشاف سلع السوق»</b> الفوق باش تعمّرو!</div>`;
+      el.innerHTML = `<div class="empty-state"><div class="big">📖</div>القاموس فارغ. اضغط على <b>«➕ إضافة سلعة»</b> أو <b>«✨ سلع السوق»</b> الفوق باش تعمّرو!</div>`;
     } else {
       el.innerHTML = `<div class="empty-state"><div class="big">🔍</div>ما كاين حتى سلعة مطابقة للبحث أو النوع المختار.</div>`;
     }

@@ -1257,29 +1257,35 @@
     .stock-meal-trigger-btn .meal-plan-mini-pill {
       font-size: 10px; padding: 1px 6px;
     }
-    .meal-search-wrap {
-      position: relative; margin-bottom: 10px;
+    .meal-directive-wrap {
+      margin-bottom: 10px;
     }
-    .meal-search-input {
+    .meal-directive-label {
+      display: block; font-size: 12px; font-weight: 800; color: #065f46;
+      margin-bottom: 5px;
+    }
+    .meal-directive-input-box {
+      position: relative;
+    }
+    .meal-directive-input {
       padding: 9px 12px 9px 36px; font-size: 13.5px; border-radius: 11px;
+      border-color: #a7f3d0; background: #f8fffc;
     }
-    .meal-search-clear-btn {
+    .meal-directive-input:focus {
+      border-color: var(--primary); background: #fff;
+    }
+    .meal-directive-clear-btn {
       position: absolute; left: 8px; top: 50%; transform: translateY(-50%);
       width: 22px; height: 22px; border-radius: 50%; border: none;
       background: #e2e8f0; color: #475569; font-size: 12px; font-weight: 800;
       display: inline-flex; align-items: center; justify-content: center;
       cursor: pointer; padding: 0;
     }
-    .meal-search-status {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      background: #f8fafc; border: 1px solid var(--border); border-radius: 10px;
-      padding: 6px 10px; font-size: 12px; font-weight: 700; color: #475569;
+    .meal-directive-badge {
+      display: flex; align-items: center; gap: 6px;
+      background: var(--primary-soft); border: 1px solid #a7f3d0; color: #065f46;
+      border-radius: 10px; padding: 6px 10px; font-size: 12px; font-weight: 800;
       margin-bottom: 9px;
-    }
-    .meal-search-status-btn {
-      border: none; background: transparent; color: #059669;
-      font-family: inherit; font-size: 12px; font-weight: 800;
-      cursor: pointer; padding: 0; white-space: nowrap;
     }
     .meal-filter-group { margin-bottom: 10px; }
     .meal-filter-label { font-size: 12px; font-weight: 800; color: #475569; margin-bottom: 5px; }
@@ -4856,24 +4862,29 @@
       <button type="button" class="meal-mode-btn" id="mealModeBtn-planner" role="tab" aria-selected="false" onclick="switchMealModalMode('planner')">🗓️ مخطط الأيام والأسبوع</button>
     </div>
 
-    <div class="meal-search-wrap">
-      <input
-        id="mealKeywordSearch"
-        class="input meal-search-input"
-        type="search"
-        placeholder="🔍 ابحث عن مكون أو كلمة مفتاحية (مثلاً: دجاج، بطاطا، شوربة)..."
-        autocomplete="off"
-        oninput="onMealKeywordSearchInput(this.value)"
-      />
-      <button
-        type="button"
-        id="mealKeywordClearBtn"
-        class="meal-search-clear-btn"
-        style="display:none;"
-        onclick="clearMealKeywordSearch()"
-        aria-label="مسح البحث"
-        title="مسح البحث"
-      >✕</button>
+    <div class="meal-directive-wrap">
+      <label class="meal-directive-label" for="mealPromptDirective">✨ واش حاب تطيب؟ (توجيه للذكاء الاصطناعي — اختياري)</label>
+      <div class="meal-directive-input-box">
+        <input
+          id="mealPromptDirective"
+          class="input meal-directive-input"
+          type="text"
+          maxlength="240"
+          placeholder="مثلاً: شخشوخة بلحم الغنمي، طبق حار بالدجاج..."
+          autocomplete="off"
+          oninput="onMealDirectiveInput(this.value)"
+          onkeydown="if(event.key==='Enter'){event.preventDefault();triggerMealGenerationFromDirective();}"
+        />
+        <button
+          type="button"
+          id="mealDirectiveClearBtn"
+          class="meal-directive-clear-btn"
+          style="display:none;"
+          onclick="clearMealDirective()"
+          aria-label="مسح التوجيه"
+          title="مسح التوجيه"
+        >✕</button>
+      </div>
     </div>
 
     <!-- MODE 1: Quick Daily Suggestions (existing flow preserved 100%) -->
@@ -7150,6 +7161,7 @@ function normalizeMealPlan(raw) {
     householdSnapshot: normalizeHousehold(raw.householdSnapshot),
     coveragePercent: Math.max(0, Math.min(100, Math.round(Number(raw.coveragePercent) || 0))),
     budgetNote: String(raw.budgetNote || '').trim(),
+    userDirective: String(raw.userDirective || '').replace(/\s+/g, ' ').trim().slice(0, 240),
     days,
     shoppingNeeds,
     provider: String(raw.provider || ''),
@@ -20957,7 +20969,7 @@ async function saveAiScannedItems() {
    ========================= */
 let mealTypeFilter = 'all';
 let mealTimeFilter = 'any';
-let mealKeywordQuery = '';
+let mealPromptDirective = '';
 let mealCurrentDishes = [];
 let mealShownDishNames = [];
 let mealIsLoading = false;
@@ -21252,70 +21264,35 @@ function setMealTimeFilter(val) {
   updateMealFilterChipsUI();
 }
 
-function getMealKeywordTokens(query) {
-  return _normalizeDetectText(query)
-    .split(/[\s،,؛;]+/)
-    .filter(Boolean);
+function getMealPromptDirective() {
+  const input = document.getElementById('mealPromptDirective');
+  const raw = input ? input.value : mealPromptDirective;
+  return String(raw || '').replace(/\s+/g, ' ').trim().slice(0, 240);
 }
 
-function matchesMealDishKeyword(dish, query) {
-  const tokens = getMealKeywordTokens(query);
-  if (!tokens.length) return true;
-  if (!dish || typeof dish !== 'object') return false;
-  const parts = [
-    dish.name,
-    dish.summary,
-    dish.toddlerNote,
-    dish.prepTime,
-    Array.isArray(dish.availableIngredients) ? dish.availableIngredients.join(' ') : '',
-    Array.isArray(dish.missingIngredients) ? dish.missingIngredients.join(' ') : '',
-    Array.isArray(dish.steps) ? dish.steps.join(' ') : ''
-  ];
-  const haystack = _normalizeDetectText(parts.join(' '));
-  return tokens.every(t => haystack.includes(t));
-}
-
-function matchesPlannerDayKeyword(day, query) {
-  const tokens = getMealKeywordTokens(query);
-  if (!tokens.length) return true;
-  if (!day || typeof day !== 'object') return false;
-  const parts = [
-    day.dayLabel,
-    day.lunch && day.lunch.title,
-    day.lunch && Array.isArray(day.lunch.usesStock) ? day.lunch.usesStock.join(' ') : '',
-    day.dinner && day.dinner.title,
-    day.dinner && Array.isArray(day.dinner.usesStock) ? day.dinner.usesStock.join(' ') : '',
-    day.toddlerMeal
-  ];
-  const haystack = _normalizeDetectText(parts.join(' '));
-  return tokens.every(t => haystack.includes(t));
-}
-
-function syncMealKeywordClearBtn() {
-  const clearBtn = document.getElementById('mealKeywordClearBtn');
+function syncMealDirectiveClearBtn() {
+  const clearBtn = document.getElementById('mealDirectiveClearBtn');
   if (!clearBtn) return;
-  clearBtn.style.display = mealKeywordQuery ? 'inline-flex' : 'none';
+  clearBtn.style.display = getMealPromptDirective() ? 'inline-flex' : 'none';
 }
 
-function onMealKeywordSearchInput(val) {
-  mealKeywordQuery = String(val || '').trim();
-  syncMealKeywordClearBtn();
-  if (activeMealModalMode === 'planner') {
-    renderMealPlanner();
-  } else if (!mealIsLoading && mealCurrentDishes.length) {
-    renderMealSuggestions();
-  }
+function onMealDirectiveInput(val) {
+  mealPromptDirective = String(val || '').replace(/\s+/g, ' ').trim().slice(0, 240);
+  syncMealDirectiveClearBtn();
 }
 
-function clearMealKeywordSearch() {
-  const input = document.getElementById('mealKeywordSearch');
+function clearMealDirective() {
+  const input = document.getElementById('mealPromptDirective');
   if (input) input.value = '';
-  mealKeywordQuery = '';
-  syncMealKeywordClearBtn();
+  mealPromptDirective = '';
+  syncMealDirectiveClearBtn();
+}
+
+function triggerMealGenerationFromDirective() {
   if (activeMealModalMode === 'planner') {
-    renderMealPlanner();
-  } else if (!mealIsLoading && mealCurrentDishes.length) {
-    renderMealSuggestions();
+    generateSmartMealPlan();
+  } else {
+    fetchMealSuggestions(false);
   }
 }
 
@@ -21381,10 +21358,7 @@ function openMealSuggestModal(initialMode = 'quick') {
   const modal = document.getElementById('mealSuggestModal');
   const container = document.getElementById('mealSuggestResults');
   const extraInput = document.getElementById('mealExtraInput');
-  const searchInput = document.getElementById('mealKeywordSearch');
-  mealKeywordQuery = '';
-  if (searchInput) searchInput.value = '';
-  syncMealKeywordClearBtn();
+  const directiveInput = document.getElementById('mealPromptDirective');
 
   if (!mealCurrentDishes.length) {
     const cached = loadMealSuggestionsCache();
@@ -21397,15 +21371,25 @@ function openMealSuggestModal(initialMode = 'quick') {
         fromCache: true,
         timestamp: cached.timestamp || 0,
         provider: cached.provider || '',
-        providerLabel: cached.providerLabel || ''
+        providerLabel: cached.providerLabel || '',
+        userDirective: cached.userDirective || ''
       };
       if (cached.mealType) mealTypeFilter = cached.mealType;
       if (cached.timeFilter) mealTimeFilter = cached.timeFilter;
       if (extraInput && !extraInput.value && cached.extraIngredients) {
         extraInput.value = cached.extraIngredients;
       }
+      if (directiveInput && !directiveInput.value && cached.userDirective) {
+        directiveInput.value = cached.userDirective;
+        mealPromptDirective = cached.userDirective;
+      }
     }
   }
+
+  if (directiveInput) {
+    mealPromptDirective = String(directiveInput.value || '').replace(/\s+/g, ' ').trim().slice(0, 240);
+  }
+  syncMealDirectiveClearBtn();
 
   updateMealFilterChipsUI();
   renderMealCuisineControls();
@@ -21430,7 +21414,7 @@ function openMealSuggestModal(initialMode = 'quick') {
   if (modal) modal.classList.add('open');
 }
 
-function buildMealSuggestionPrompt({ stockItems, extraItems, mealType, timeFilter, excludedNames }) {
+function buildMealSuggestionPrompt({ stockItems, extraItems, mealType, timeFilter, excludedNames, userDirective = '' }) {
   const mealLabels = {
     all: 'أي وجبة (فطور أو عشاء أو خفيف)',
     lunch: 'فطور / غداء',
@@ -21464,6 +21448,12 @@ function buildMealSuggestionPrompt({ stockItems, extraItems, mealType, timeFilte
 
   const compactStock = formatStockCompact(stockItems);
   const extraText = extraItems && extraItems.length ? `\nمضاف يدوياً: ${extraItems.join(',')}` : '';
+  const directive = String(userDirective || '').replace(/\s+/g, ' ').trim().slice(0, 240);
+  const directiveText = directive ? `\nتوجيه المستخدم المطلوب: "${directive}"` : '';
+
+  const selectionRule = directive
+    ? `- أولوية قصوى لتوجيه المستخدم ("${directive}"): اقترح 3 أطباق أو تنويعات تطابق تماماً الطبق، البروتين، الأسلوب أو النكهة المطلوبة في هذا التوجيه.\n- قارن مكونات كل طبق بالكوزينة المتوفرة أعلاه (افترض توفر الملح/الزيت/الماء/التوابل): ضع المتوفر فعلياً ضمن "availableIngredients" والباقي المطلوب شراؤه ضمن "missingIngredients" بدقة (يمكن تجاوز حد 3 نواقص إذا تطلّب التوجيه ذلك، ويمكن اقتراح أطباق أجنبية origin:"foreign" إذا طلب المستخدم ذلك صراحةً).`
+    : `- اقترح 3 أطباق جزائرية أصيلة (origin:"dz") من الكوزينة (افترض توفر الملح/الزيت/الماء/التوابل) مع 0 إلى 3 نواقص كحد أقصى.`;
 
   const excludeBlock = excludedNames && excludedNames.length
     ? `\n- ممنوع تكرار: ${excludedNames.join('، ')}.`
@@ -21480,11 +21470,11 @@ function buildMealSuggestionPrompt({ stockItems, extraItems, mealType, timeFilte
 
   const userPrompt = `اليوم: ${todayName} | الوجبة: ${mealLabels[mealType] || mealLabels.all} | الوقت: ${timeLabel}
 ${hhLine}
-الكوزينة: ${compactStock}${extraText}
+الكوزينة: ${compactStock}${extraText}${directiveText}
 
 تعليمات:
 ${cuisineBlock}
-- اقترح 3 أطباق جزائرية أصيلة (origin:"dz") من الكوزينة (افترض توفر الملح/الزيت/الماء/التوابل) مع 0 إلى 3 نواقص كحد أقصى.
+${selectionRule}
 - 4 إلى 6 خطوات تحضير قصيرة وواضحة بالدارجة الجزائرية.
 - أضف "youtubeQuery" بعبارة بحث جزائرية طبيعية للوصفة (مثل: "وصفة حريرة الغرب جزائرية" أو "وصفة مثوم عاصمي") بدون روابط URL.${toddlerRule}${excludeBlock}
 JSON المطلوب:
@@ -21551,10 +21541,11 @@ async function fetchMealSuggestions(excludeCurrent = false) {
   const stockItems = getAvailableKitchenIngredients();
   const extraRaw = (document.getElementById('mealExtraInput')?.value || '').trim();
   const extraItems = parseExtraIngredients(extraRaw);
+  const userDirective = getMealPromptDirective();
 
-  if (!stockItems.length && !extraItems.length) {
-    renderMealError('🧺 ما كاين حتى مكون متوفر في الكوزينة حالياً.', {
-      detail: 'عمّر السلع المتوفرة في الكوزينة أولاً باش نقدر نقترحلك أطباق.'
+  if (!stockItems.length && !extraItems.length && !userDirective) {
+    renderMealError('🧺 ما كاين حتى مكون متوفر في الكوزينة وما كتبتش توجيه للطبق.', {
+      detail: 'اكتب واش حاب تطيب في خانة التوجيه الفوق (مثلاً: شخشوخة بلحم الغنمي) ولا عمّر الكوزينة أولاً.'
     });
     return;
   }
@@ -21583,13 +21574,17 @@ async function fetchMealSuggestions(excludeCurrent = false) {
     extraItems,
     mealType: mealTypeFilter,
     timeFilter: mealTimeFilter,
-    excludedNames: excludeCurrent ? mealShownDishNames : []
+    excludedNames: excludeCurrent ? mealShownDishNames : [],
+    userDirective
   });
 
   setMealLoadingState(true);
   const container = document.getElementById('mealSuggestResults');
   if (container) {
-    container.innerHTML = `<div class="meal-loading"><div class="meal-spinner"></div><b>جاري التفكير...</b><div class="muted" style="margin-top:4px;">نخمملك في 3 أطباق بنان حسب واش عندك في الكوزينة</div></div>`;
+    const loadingSub = userDirective
+      ? `نحضّرلك 3 أفكار بنينة حسب طلبك "${esc(userDirective)}" ومكونات الكوزينة`
+      : 'نخمملك في 3 أطباق بنان حسب واش عندك في الكوزينة';
+    container.innerHTML = `<div class="meal-loading"><div class="meal-spinner"></div><b>جاري التفكير...</b><div class="muted" style="margin-top:4px;">${loadingSub}</div></div>`;
   }
 
   try {
@@ -21612,13 +21607,15 @@ async function fetchMealSuggestions(excludeCurrent = false) {
       fromCache: false,
       timestamp: nowTs,
       provider: result.provider,
-      providerLabel: result.providerLabel
+      providerLabel: result.providerLabel,
+      userDirective
     };
     saveMealSuggestionsCache({
       dishes,
       mealType: mealTypeFilter,
       timeFilter: mealTimeFilter,
       extraIngredients: extraRaw,
+      userDirective,
       timestamp: nowTs,
       provider: result.provider,
       providerLabel: result.providerLabel
@@ -21983,14 +21980,11 @@ function renderMealSuggestions() {
     ? `<div class="ai-provider-bar">${providerBadgeHtml}${cacheText}</div>`
     : '';
 
-  const indexedDishes = mealCurrentDishes.map((dish, idx) => ({ dish, idx }));
-  const filteredEntries = indexedDishes.filter(({ dish }) => matchesMealDishKeyword(dish, mealKeywordQuery));
-  const searchStatusHtml = mealKeywordQuery
-    ? `<div class="meal-search-status"><span>🔍 نتائج البحث عن "${esc(mealKeywordQuery)}": ${filteredEntries.length} من ${mealCurrentDishes.length}</span><button type="button" class="meal-search-status-btn" onclick="clearMealKeywordSearch()">مسح</button></div>`
+  const directiveBadgeHtml = (mealLastCachedMeta && mealLastCachedMeta.userDirective)
+    ? `<div class="meal-directive-badge">✨ حسب التوجيه: ${esc(mealLastCachedMeta.userDirective)}</div>`
     : '';
 
-  const cardsHtml = filteredEntries.length
-    ? filteredEntries.map(({ dish, idx }) => {
+  const cardsHtml = mealCurrentDishes.map((dish, idx) => {
     const isDz = dish.origin !== 'foreign';
     const originBadge = isDz
       ? `<span class="tag tag-dz">🇩🇿 جزايري</span>`
@@ -22055,12 +22049,11 @@ function renderMealSuggestions() {
         ${stepsHtml}
       </div>
     `;
-  }).join('')
-    : `<div class="empty-state" style="padding:18px 10px;"><div class="big">🔍</div>ما لقيناش وصفة تطابق "<b>${esc(mealKeywordQuery)}</b>" ضمن الاقتراحات الحالية.<br/><button type="button" class="btn btn-soft btn-xs" style="margin-top:8px;" onclick="clearMealKeywordSearch()">✕ مسح البحث</button></div>`;
+  }).join('');
 
   container.innerHTML = `
     ${topMetaBar}
-    ${searchStatusHtml}
+    ${directiveBadgeHtml}
     ${cardsHtml}
     <button type="button" id="mealSuggestMoreBtn" class="btn btn-soft btn-block" onclick="fetchMealSuggestions(true)">🔄 اقتراحات أخرى</button>
   `;
@@ -22388,17 +22381,19 @@ function getMealPlanTotalNeedsDZD(plan) {
   }, 0);
 }
 
-function buildCompactPlannerPayload({ durationDays, budgetStyle, budgetCapDZD, includeToddlerMenu, weekdays = null, maxCatalogItems = 60 }) {
+function buildCompactPlannerPayload({ durationDays, budgetStyle, budgetCapDZD, includeToddlerMenu, weekdays = null, maxCatalogItems = 60, userDirective = '' }) {
   const hh = normalizeHousehold(state.settings.household);
   const resolvedWeekdays = Array.isArray(weekdays) && weekdays.length
     ? weekdays
     : buildPlannerWeekdays(durationDays);
+  const directive = String(userDirective || '').replace(/\s+/g, ' ').trim().slice(0, 240);
 
   return {
     durationDays,
     budgetStyle,
     budgetCapDZD,
     includeToddlerMenu,
+    userDirective: directive,
     weekdays: resolvedWeekdays,
     household: {
       adults: hh.adults,
@@ -22441,6 +22436,11 @@ function buildSmartMealPlanPrompt(payload) {
   const toddlerRule = payload.includeToddlerMenu
     ? '👶 منيو الصغار مفعّل: اكتب "toddlerMeal" بتكييف عملي من نفس الطبق العائلي (مثلاً في الحريرة/الشطيطحة/الدولمة: نحيو حصة للصغير قبل الحار والتوابل القوية، أو رحى الخضر+ياغورت).'
     : 'منيو الصغار معطّل: "toddlerMeal":"".';
+  const directive = String(payload.userDirective || '').replace(/\s+/g, ' ').trim().slice(0, 240);
+  const directiveLine = directive ? `\nتوجيه المستخدم المطلوب: "${directive}"` : '';
+  const directiveRule = directive
+    ? `\n7. التزم بتوجيه المستخدم ("${directive}") عند اختيار الأطباق أو البروتين أو الأسلوب أو النكهة، مع إدراج كل المكونات الناقصة بدقة في shoppingNeeds.`
+    : '';
 
   const hh = payload.household;
   const hhCompact = `${hh.adults} كبار` +
@@ -22454,7 +22454,7 @@ function buildSmartMealPlanPrompt(payload) {
   const userPrompt = `الأيام المطلوبة (${payload.durationDays}): ${daysScheduleStr}
 النمط: ${styleLabels[payload.budgetStyle] || styleLabels.balanced}
 العائلة: ${hhCompact}
-الكوزينة: ${payload.stockCompact}
+الكوزينة: ${payload.stockCompact}${directiveLine}
 أسعار القاموس(دج): ${payload.catalogCompact}
 
 التعليمات:
@@ -22464,7 +22464,7 @@ ${cuisineBlock}
 3. اضبط كميات shoppingNeeds (qtyText,qty,unit) حسب عدد وأعمار العائلة وأسعار القاموس المرفقة.
 4. ${mealsRule}
 5. ${toddlerRule}
-6. عناوين أطباق واضحة بالدارجة فقط (بدون وصفات طويلة). في shoppingNeeds اذكر النواقص فقط (category: "supermarket"|"produce"|"meat"|"other", priority: "essential"|"optional").
+6. عناوين أطباق واضحة بالدارجة فقط (بدون وصفات طويلة). في shoppingNeeds اذكر النواقص فقط (category: "supermarket"|"produce"|"meat"|"other", priority: "essential"|"optional").${directiveRule}
 JSON المطلوب:
 {"coveragePercent":65,"budgetNote":"ملاحظة قصيرة","days":[{"dayIndex":1,"dayLabel":"${weekdays[0].dayLabel}","lunch":{"title":"دولمة قرعة وبطاطا","usesStock":["بطاطا","بصل"]},"dinner":{"title":"حريرة الغرب","usesStock":["طوماطيش"]},"toddlerMeal":""}],"shoppingNeeds":[{"name":"قرعة","qtyText":"1 كلغ","qty":1,"unit":"كلغ","category":"produce","estimatedPrice":120,"priority":"essential"}]}`;
 
@@ -22593,12 +22593,14 @@ async function generateSmartMealPlan() {
   const budgetCapDZD = (Number.isFinite(rawCap) && rawCap > 0) ? Math.round(rawCap) : 0;
   const includeToddlerMenu = !!(document.getElementById('plannerIncludeToddler')?.checked);
   const weekdays = buildPlannerWeekdays(plannerDurationDays);
+  const userDirective = getMealPromptDirective();
 
   const config = {
     durationDays: plannerDurationDays,
     budgetStyle: plannerBudgetStyle,
     budgetCapDZD,
     includeToddlerMenu,
+    userDirective,
     weekdays
   };
 
@@ -22617,7 +22619,7 @@ async function generateSmartMealPlan() {
       <div class="meal-loading">
         <div class="meal-spinner"></div>
         <b>جاري بناء مخطط ${config.durationDays === 1 ? 'اليوم' : (config.durationDays + ' أيام')}...</b>
-        <div class="muted" style="margin-top:4px;">نرتّبلك الوجبات حسب الكوزينة${budgetCapDZD > 0 ? ` وتحت سقف ${fmt(budgetCapDZD)}` : ''} ونحسب النواقص</div>
+        <div class="muted" style="margin-top:4px;">نرتّبلك الوجبات حسب الكوزينة${budgetCapDZD > 0 ? ` وتحت سقف ${fmt(budgetCapDZD)}` : ''}${userDirective ? ` وحسب طلبك "${esc(userDirective)}"` : ''} ونحسب النواقص</div>
       </div>
     `;
   }
@@ -22635,6 +22637,7 @@ async function generateSmartMealPlan() {
     const plan = result.data;
     plan.provider = result.provider || '';
     plan.providerLabel = result.providerLabel || '';
+    plan.userDirective = userDirective;
     plan.updatedAt = Date.now();
 
     state.mealPlan = plan;
@@ -23204,13 +23207,10 @@ function renderMealPlanner() {
   };
 
   const fridayEnabled = plan.householdSnapshot ? plan.householdSnapshot.fridayTraditional !== false : true;
-  const indexedDays = plan.days.map((day, idx) => ({ day, idx }));
-  const filteredDays = indexedDays.filter(({ day }) => matchesPlannerDayKeyword(day, mealKeywordQuery));
-  const searchStatusHtml = mealKeywordQuery
-    ? `<div class="meal-search-status"><span>🔍 نتائج البحث عن "${esc(mealKeywordQuery)}": ${filteredDays.length} من ${plan.days.length}</span><button type="button" class="meal-search-status-btn" onclick="clearMealKeywordSearch()">مسح</button></div>`
+  const directiveBadgeHtml = plan.userDirective
+    ? `<div class="meal-directive-badge">✨ حسب التوجيه: ${esc(plan.userDirective)}</div>`
     : '';
-  const daysHtml = filteredDays.length
-    ? filteredDays.map(({ day, idx }) => {
+  const daysHtml = plan.days.map((day, idx) => {
     const isSwapping = plannerSwappingDayIdx === idx;
     const lunchHtml = renderSlotHtml(idx, 'lunch', '☀️ الفطور', day.lunch);
     const dinnerHtml = (day.dinner && day.dinner.title)
@@ -23236,10 +23236,9 @@ function renderMealPlanner() {
         ${toddlerHtml}
       </div>
     `;
-  }).join('')
-    : `<div class="empty-state" style="padding:18px 10px;"><div class="big">🔍</div>ما لقيناش يوم أو طبق يطابق "<b>${esc(mealKeywordQuery)}</b>" في المخطط الحالي.<br/><button type="button" class="btn btn-soft btn-xs" style="margin-top:8px;" onclick="clearMealKeywordSearch()">✕ مسح البحث</button></div>`;
+  }).join('');
 
-  container.innerHTML = summaryHtml + searchStatusHtml + daysHtml;
+  container.innerHTML = summaryHtml + directiveBadgeHtml + daysHtml;
 }
 
 /* Step 3: Shopping Needs Review Modal ("🛒 مراجعة النواقص وتعمار القائمة") */

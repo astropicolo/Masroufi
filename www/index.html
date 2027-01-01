@@ -3749,16 +3749,16 @@
           <div id="shopAddAutoHint" class="shop-auto-hint">✨ يتم تحديد النوع والوحدة تلقائياً من القاموس أو الذكاء الاصطناعي</div>
         </div>
         <div id="shopAddMetaRow" class="row" style="margin-bottom:8px;align-items:flex-end;">
-          <div>
+          <div id="shopAddQtyWrap">
             <label style="font-size:11.5px;font-weight:700;color:#475569;">الكمية</label>
             <input id="shopAddQty" class="input ltr-num-input" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" value="1" placeholder="1" />
           </div>
-          <div>
+          <div id="shopAddUnitWrap">
             <label style="font-size:11.5px;font-weight:700;color:#475569;">الوحدة</label>
             <select id="shopAddUnit" class="input" data-allow-auto="1" data-allow-custom="1" onchange="onShopAddUnitChange()"></select>
           </div>
           <div id="shopAddPriceWrap">
-            <label style="font-size:11.5px;font-weight:700;color:#475569;">السعر التقديري</label>
+            <label id="shopAddPriceLabel" style="font-size:11.5px;font-weight:700;color:#475569;">السعر التقديري</label>
             <div class="ltr-input-group compact" dir="ltr"><input id="shopAddPrice" class="input ltr-num-input" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" placeholder="0" oninput="onShopAddPriceInput()" /><span class="ltr-input-suffix" aria-hidden="true">DA</span></div>
           </div>
         </div>
@@ -4329,7 +4329,7 @@
         <button type="button" class="sec-btn" id="stockAddStatus-low" onclick="selectStockAddStatus('low')">🟡 قريب</button>
       </div>
     </div>
-    <div class="row" style="margin-bottom:8px;">
+    <div id="stockAddQtyUnitRow" class="row" style="margin-bottom:8px;">
       <div>
         <label for="stockAddQty" style="font-size:11.5px;font-weight:700;color:#475569;">الكمية</label>
         <input id="stockAddQty" class="input ltr-num-input" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" value="1" placeholder="1" />
@@ -4372,7 +4372,7 @@
       </div>
       <div class="dyn-cat-picker" id="stockEditCatPicker"></div>
     </div>
-    <div class="row" style="margin-bottom:8px;">
+    <div id="stockEditQtyUnitRow" class="row" style="margin-bottom:8px;">
       <div>
         <label for="stockEditQty" style="font-size:11.5px;font-weight:700;color:#475569;">الكمية</label>
         <input id="stockEditQty" class="input ltr-num-input" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" value="1" placeholder="1" />
@@ -4414,12 +4414,12 @@
       <div id="dictItemExistingHint" class="alert alert-info" style="display:none;margin:6px 0 0;padding:7px 10px;font-size:12px;"></div>
     </div>
     <div class="row" style="margin-bottom:8px;">
-      <div>
+      <div id="dictItemUnitWrap">
         <label for="dictItemUnit" style="font-size:11.5px;font-weight:700;color:#475569;">الوحدة</label>
         <select id="dictItemUnit" class="input" data-allow-custom="1" onchange="onDictItemUnitChange(this.value)"></select>
       </div>
       <div>
-        <label for="dictItemPrice" style="font-size:11.5px;font-weight:700;color:#475569;">سعر الوحدة (اختياري)</label>
+        <label id="dictItemPriceLabel" for="dictItemPrice" style="font-size:11.5px;font-weight:700;color:#475569;">سعر الوحدة (اختياري)</label>
         <div class="ltr-input-group compact" dir="ltr">
           <input id="dictItemPrice" class="input ltr-num-input" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" placeholder="0" />
           <span class="ltr-input-suffix" aria-hidden="true">DA</span>
@@ -4495,16 +4495,16 @@
       <div class="dyn-cat-picker" id="txItemEditCatPicker"></div>
     </div>
     <div class="row" style="margin-bottom:8px;">
-      <div>
+      <div id="txItemEditQtyWrap">
         <label for="txItemEditQty" style="font-size:11.5px;font-weight:700;color:#475569;">الكمية</label>
         <input id="txItemEditQty" class="input ltr-num-input" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" value="1" placeholder="1" oninput="updateTxItemEditTotalPreview()" />
       </div>
-      <div>
+      <div id="txItemEditUnitWrap">
         <label for="txItemEditUnit" style="font-size:11.5px;font-weight:700;color:#475569;">الوحدة</label>
         <select id="txItemEditUnit" class="input"></select>
       </div>
       <div>
-        <label for="txItemEditPrice" style="font-size:11.5px;font-weight:700;color:#475569;">سعر الوحدة (دج)</label>
+        <label id="txItemEditPriceLabel" for="txItemEditPrice" style="font-size:11.5px;font-weight:700;color:#475569;">سعر الوحدة (دج)</label>
         <div class="ltr-input-group compact" dir="ltr"><input id="txItemEditPrice" class="input ltr-num-input" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" placeholder="0" oninput="updateTxItemEditTotalPreview()" /><span class="ltr-input-suffix" aria-hidden="true">DA</span></div>
       </div>
     </div>
@@ -5819,16 +5819,16 @@
       </div>
 
       <div id="quickShopMetaRow" class="row" style="margin-bottom:10px;">
-        <div>
+        <div id="quickShopQtyWrap">
           <label for="quickShopQty" style="font-size:11.5px;font-weight:700;color:#475569;">الكمية</label>
           <input id="quickShopQty" class="input ltr-num-input" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" value="1" placeholder="1" />
         </div>
-        <div>
+        <div id="quickShopUnitWrap">
           <label for="quickShopUnit" style="font-size:11.5px;font-weight:700;color:#475569;">الوحدة</label>
           <select id="quickShopUnit" class="input" data-allow-auto="1" data-allow-custom="1" onchange="onQuickShopUnitChange()"></select>
         </div>
         <div id="quickShopPriceWrap">
-          <label for="quickShopPrice" style="font-size:11.5px;font-weight:700;color:#475569;">السعر التقديري</label>
+          <label id="quickShopPriceLabel" for="quickShopPrice" style="font-size:11.5px;font-weight:700;color:#475569;">السعر التقديري</label>
           <div class="ltr-input-group" dir="ltr">
             <input id="quickShopPrice" class="input ltr-num-input" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" placeholder="0" oninput="onQuickShopPriceInput()" />
             <span class="ltr-input-suffix" aria-hidden="true">DA</span>
@@ -6389,6 +6389,61 @@ function expenseCategoryToDictCategory(catId, fallbackName = '') {
   return 'other';
 }
 
+const PRODUCE_UNIT_KEY = '__produce__';
+
+function isProduceCategory(catId, categoriesList = null) {
+  const norm = normalizeExpenseCatId(catId);
+  if (!norm) return false;
+  if (norm === 'produce') return true;
+  const cats = getRegisteredCategories(categoriesList);
+  const found = cats.find(c => c && c.id === norm);
+  if (!found) return false;
+  const n = _normalizeDetectText(found.name || '');
+  const hasVeg = n.includes('خضر') || n.includes('خضار');
+  const hasFruit = n.includes('فاك') || n.includes('فواك');
+  return (hasVeg && hasFruit) || n === 'خضار' || n === 'خضر' || n === 'فواكه';
+}
+
+function isProduceItem(item, parentCatId = '', categoriesList = null) {
+  if (!item || typeof item !== 'object') {
+    return isProduceCategory(parentCatId, categoriesList);
+  }
+  const hasExplicitCat = !!(item.expenseCategory || item.category || item.stockCategory || item.dictCategory);
+  if (hasExplicitCat) {
+    const expCat = getItemExpenseCategoryId(item, categoriesList);
+    if (isProduceCategory(expCat, categoriesList)) return true;
+    if (!item.expenseCategory && !item.stockCategory) {
+      return isProduceCategory(item.dictCategory || item.category, categoriesList);
+    }
+    return false;
+  }
+  if (parentCatId) return isProduceCategory(parentCatId, categoriesList);
+  if (item.name) return detectDictCategory(item.name) === 'produce';
+  return false;
+}
+
+function getProduceShoppingDisplayPrice(item) {
+  if (!item || typeof item !== 'object') return 0;
+  if (Number(item.qty) > 1 && Number(item.total) > 0) return Number(item.total);
+  return Number(item.price) || Number(item.total) || 0;
+}
+
+function getShoppingItemLineTotal(item, overridePrice = null) {
+  if (!item || typeof item !== 'object') return 0;
+  if (isProduceItem(item)) {
+    if (overridePrice !== null) {
+      return Math.max(0, Math.round((Number(overridePrice) || 0) * 100) / 100);
+    }
+    if (Number(item.qty) > 1 && Number(item.total) > 0) {
+      return Math.max(0, Math.round(Number(item.total) * 100) / 100);
+    }
+    return Math.max(0, Math.round((Number(item.price) || Number(item.total) || 0) * 100) / 100);
+  }
+  const qty = (Number(item.qty) > 0 && Number.isFinite(Number(item.qty))) ? Number(item.qty) : 1;
+  const p = overridePrice !== null ? (Number(overridePrice) || 0) : (Number(item.price) || 0);
+  return Math.max(0, Math.round(qty * p * 100) / 100);
+}
+
 const _BABY_MILK_KW = [
   'ليكوش', 'حفاضات', 'حفاض', 'بامبرز', 'بامبيرز', 'حليب رضيع', 'حليب بيبي', 'حليب اطفال',
   'ببرون', 'سيريلاك', 'مناديل مبلله', 'لانجات', 'بيوميل', 'نان', 'سيليا', 'غيقوز', 'نوفالاك',
@@ -6577,16 +6632,17 @@ function normalizeCompositeKeyPart(raw) {
   return cleanProductDisplayText(raw).toLowerCase();
 }
 
-function getProductCompositeKey(name, unit, fallbackUnit = FALLBACK_DEFAULT_UNIT) {
+function getProductCompositeKey(name, unit, fallbackUnit = FALLBACK_DEFAULT_UNIT, isProduce = false) {
   const normName = normalizeCompositeKeyPart(name);
   if (!normName) return '';
+  if (isProduce) return `${normName}::${PRODUCE_UNIT_KEY}`;
   const normUnit = normalizeCompositeKeyPart(ensureSafeUnit(unit, fallbackUnit));
   return `${normName}::${normUnit}`;
 }
 
 function getItemCompositeKey(item, fallbackUnit = FALLBACK_DEFAULT_UNIT) {
   if (!item || typeof item !== 'object') return '';
-  return getProductCompositeKey(item.name, item.unit, fallbackUnit);
+  return getProductCompositeKey(item.name, item.unit, fallbackUnit, isProduceItem(item));
 }
 
 function roundProductQty(val, fallback = 1) {
@@ -7042,14 +7098,15 @@ function normalizeMealPlan(raw) {
         .filter(it => it && typeof it === 'object' && String(it.name || '').trim())
         .map((it, idx) => {
           const name = cleanProductDisplayText(it.name);
-          const qtyNum = Number(it.qty);
-          const qty = (Number.isFinite(qtyNum) && qtyNum > 0) ? qtyNum : 1;
-          const unit = ensureSafeUnit(it.unit, FALLBACK_DEFAULT_UNIT);
-          const qtyText = String(it.qtyText || `${qty} ${unit}`).trim();
           const catRaw = String(it.category || '').trim().toLowerCase();
           const category = (catRaw === 'supermarket' || catRaw === 'produce' || catRaw === 'meat' || catRaw === 'other')
             ? catRaw
             : detectDictCategory(name);
+          const isProd = isProduceCategory(category);
+          const qtyNum = Number(it.qty);
+          const qty = isProd ? null : ((Number.isFinite(qtyNum) && qtyNum > 0) ? qtyNum : 1);
+          const unit = isProd ? null : ensureSafeUnit(it.unit, FALLBACK_DEFAULT_UNIT);
+          const qtyText = isProd ? '' : String(it.qtyText || `${qty} ${unit}`).trim();
           const prio = (it.priority === 'optional' || it.priority === 'luxury') ? 'optional' : 'essential';
           const estPrice = Math.max(0, Math.round(Number(it.estimatedPrice) || 0));
           const catPrice = Math.max(0, Math.round(Number(it.catalogPrice) || 0));
@@ -7133,7 +7190,10 @@ function normalizeCatalogItem(raw, defaultUnit = FALLBACK_DEFAULT_UNIT) {
   const priceVal = Math.max(0, Number(raw.price ?? raw.lastPrice) || 0);
   const expCat = normalizeExpenseCatId(raw.expenseCategory || '');
   const aliases = normalizeReceiptAliases(raw.receiptAliases || raw.aliases, cleanName);
-  const safeUnit = ensureSafeUnit(raw.unit, defaultUnit);
+  const isProd = isProduceCategory(dc) || isProduceCategory(expCat);
+  const safeUnit = isProd
+    ? (cleanProductDisplayText(raw.unit) || null)
+    : ensureSafeUnit(raw.unit, defaultUnit);
   const copy = {
     id: String(raw.id || uid('cat')),
     name: cleanName,
@@ -7175,8 +7235,14 @@ function normalizeStockItem(raw, categoriesList = null, defaultUnit = FALLBACK_D
   const dc = (rawDc === 'supermarket' || rawDc === 'produce' || rawDc === 'meat' || rawDc === 'other')
     ? rawDc
     : expenseCategoryToDictCategory(expCat, cleanName);
+  const isProd = isProduceCategory(expCat, categoriesList) || isProduceCategory(dc, categoriesList);
   const rawQty = Number(raw.qty);
-  const qty = (Number.isFinite(rawQty) && rawQty > 0) ? roundProductQty(rawQty) : 1;
+  const qty = isProd
+    ? ((raw.qty !== null && raw.qty !== undefined && raw.qty !== '' && Number.isFinite(rawQty) && rawQty > 0) ? roundProductQty(rawQty) : null)
+    : ((Number.isFinite(rawQty) && rawQty > 0) ? roundProductQty(rawQty) : 1);
+  const safeUnit = isProd
+    ? (cleanProductDisplayText(raw.unit) || null)
+    : ensureSafeUnit(raw.unit, defaultUnit);
   const copy = {
     id: String(raw.id || uid('st')),
     name: cleanName,
@@ -7185,7 +7251,7 @@ function normalizeStockItem(raw, categoriesList = null, defaultUnit = FALLBACK_D
     dictCategory: dc,
     stockCategory: expCat,
     qty,
-    unit: ensureSafeUnit(raw.unit, defaultUnit),
+    unit: safeUnit,
     stockNote: typeof raw.stockNote === 'string' ? raw.stockNote.trim() : '',
     status: normalizeStockStatus(raw.status),
     wasteCount: Math.max(0, Number(raw.wasteCount) || 0),
@@ -7217,7 +7283,6 @@ function migrateKitchenArray(arr, now = Date.now(), withStockCategory = false, i
       if (copy.deleted) copy.deleted = true;
       if (withStockCategory) {
         copy.name = cleanProductDisplayText(copy.name);
-        copy.unit = ensureSafeUnit(copy.unit, defaultUnit);
         const expCat = getItemExpenseCategoryId(copy, categoriesList);
         const rawDc = copy.dictCategory || '';
         const dc = (rawDc === 'supermarket' || rawDc === 'produce' || rawDc === 'meat' || rawDc === 'other')
@@ -7227,13 +7292,26 @@ function migrateKitchenArray(arr, now = Date.now(), withStockCategory = false, i
         copy.expenseCategory = expCat;
         copy.stockCategory = expCat;
         copy.dictCategory = dc;
+        const isProd = isProduceItem(copy, '', categoriesList);
+        if (isProd) {
+          copy.unit = cleanProductDisplayText(copy.unit) || null;
+          if (copy.qty === undefined || copy.qty === '') copy.qty = null;
+        } else {
+          copy.unit = ensureSafeUnit(copy.unit, defaultUnit);
+        }
         const prio = getItemPriority(copy);
         copy.priority = prio;
         copy.isLuxury = prio === 'optional';
       }
       if (isProductList && !copy.deleted) {
         copy.name = cleanProductDisplayText(copy.name);
-        copy.unit = ensureSafeUnit(copy.unit, defaultUnit);
+        const isProd = isProduceItem(copy, '', categoriesList);
+        if (isProd) {
+          copy.unit = cleanProductDisplayText(copy.unit) || null;
+          if (copy.qty === undefined || copy.qty === '') copy.qty = null;
+        } else {
+          copy.unit = ensureSafeUnit(copy.unit, defaultUnit);
+        }
         if (Array.isArray(copy.priceHistory) && copy.priceHistory.length >= 2) {
           const prevEntry = copy.priceHistory[copy.priceHistory.length - 2];
           const currEntry = copy.priceHistory[copy.priceHistory.length - 1];
@@ -8458,7 +8536,7 @@ function dedupeCatalogByComposite(mergedCatalogRaw, now = Date.now(), defaultUni
       deletedCatalog.push(c);
       return;
     }
-    const compKey = getProductCompositeKey(c.name, c.unit, defaultUnit);
+    const compKey = getItemCompositeKey(c, defaultUnit);
     if (!compKey) {
       if (keepTombstones) {
         deletedCatalog.push({ ...c, deleted: true, updatedAt: Math.max(now, Number(c.updatedAt) || 1) + 1 });
@@ -8490,7 +8568,9 @@ function dedupeCatalogByComposite(mergedCatalogRaw, now = Date.now(), defaultUni
     });
 
     const winner = { ...group[0] };
-    winner.unit = ensureSafeUnit(winner.unit, defaultUnit);
+    winner.unit = isProduceItem(winner)
+      ? (cleanProductDisplayText(winner.unit) || null)
+      : ensureSafeUnit(winner.unit, defaultUnit);
 
     // Collect full chronological price history across every duplicate record without losing entries
     const histEntries = [];
@@ -8645,7 +8725,7 @@ function dedupeStockByComposite(mergedStockRaw, now = Date.now(), categoriesList
       deletedStock.push(s);
       return;
     }
-    const compKey = getProductCompositeKey(s.name, s.unit, defaultUnit);
+    const compKey = getItemCompositeKey(s, defaultUnit);
     if (!compKey) {
       if (keepTombstones) {
         deletedStock.push({ ...s, deleted: true, updatedAt: Math.max(now, Number(s.updatedAt) || 1) + 1 });
@@ -8672,8 +8752,14 @@ function dedupeStockByComposite(mergedStockRaw, now = Date.now(), categoriesList
       return String(a.id || '').localeCompare(String(b.id || ''));
     });
     const winner = { ...group[0] };
-    winner.unit = ensureSafeUnit(winner.unit, defaultUnit);
-    if (sumQuantities) {
+    const isProdWinner = isProduceItem(winner, '', categoriesList);
+    winner.unit = isProdWinner
+      ? (cleanProductDisplayText(winner.unit) || null)
+      : ensureSafeUnit(winner.unit, defaultUnit);
+    if (isProdWinner) {
+      const posQtys = group.map(item => Number(item.qty)).filter(q => Number.isFinite(q) && q > 0);
+      winner.qty = posQtys.length === 1 ? roundProductQty(posQtys[0]) : null;
+    } else if (sumQuantities) {
       winner.qty = roundProductQty(group.reduce((acc, item) => acc + (Number(item.qty) > 0 ? Number(item.qty) : 1), 0));
     }
     if (!winner.stockNote) {
@@ -8719,10 +8805,11 @@ function dedupeShoppingListByComposite(shoppingArr, now = Date.now(), categories
 
   (Array.isArray(shoppingArr) ? shoppingArr : []).forEach(raw => {
     if (!raw || typeof raw !== 'object') return;
+    const isProd = isProduceItem(raw, '', categoriesList);
     const item = {
       ...raw,
       name: cleanProductDisplayText(raw.name),
-      unit: ensureSafeUnit(raw.unit, defaultUnit),
+      unit: isProd ? (cleanProductDisplayText(raw.unit) || null) : ensureSafeUnit(raw.unit, defaultUnit),
       updatedAt: Number(raw.updatedAt) || 1
     };
     if (item.deleted) {
@@ -8735,7 +8822,7 @@ function dedupeShoppingListByComposite(shoppingArr, now = Date.now(), categories
       checkedList.push(item);
       return;
     }
-    const compKey = getProductCompositeKey(item.name, item.unit, defaultUnit);
+    const compKey = getItemCompositeKey(item, defaultUnit);
     if (!compKey) {
       checkedList.push(item);
       return;
@@ -8758,13 +8845,22 @@ function dedupeShoppingListByComposite(shoppingArr, now = Date.now(), categories
       return String(a.id || '').localeCompare(String(b.id || ''));
     });
     const winner = { ...group[0] };
-    winner.qty = roundProductQty(group.reduce((acc, item) => acc + (Number(item.qty) > 0 ? Number(item.qty) : 1), 0));
+    const isProdWinner = isProduceItem(winner, '', categoriesList);
     const bestPrice = Number(winner.price) > 0
       ? Number(winner.price)
       : (Number(group.find(x => Number(x.price) > 0)?.price) || 0);
-    winner.price = bestPrice;
-    winner.unitPrice = bestPrice;
-    winner.total = Math.round(winner.qty * bestPrice * 100) / 100;
+    if (isProdWinner) {
+      winner.qty = null;
+      winner.unit = null;
+      winner.price = bestPrice;
+      winner.unitPrice = bestPrice;
+      winner.total = bestPrice;
+    } else {
+      winner.qty = roundProductQty(group.reduce((acc, item) => acc + (Number(item.qty) > 0 ? Number(item.qty) : 1), 0));
+      winner.price = bestPrice;
+      winner.unitPrice = bestPrice;
+      winner.total = Math.round(winner.qty * bestPrice * 100) / 100;
+    }
     winner.urgent = group.some(x => !!x.urgent);
     if (!winner.catalogId) {
       const catDonor = group.find(x => x && (x.catalogId || x.productId));
@@ -8800,9 +8896,9 @@ function relinkMergedReferences({ stock, shoppingList, wasteLog, transactions, m
     if (c && c.id) catKeyById.set(c.id, compKey);
   });
 
-  const resolveCatalogRef = (oldId, name, unit) => {
+  const resolveCatalogRef = (oldId, name, unit, isProduce = false) => {
     const mappedId = oldId ? (catRemap.get(oldId) || oldId) : null;
-    const compKey = getProductCompositeKey(name, unit, defaultUnit);
+    const compKey = getProductCompositeKey(name, unit, defaultUnit, !!isProduce);
     const canonical = compKey ? catByComp.get(compKey) : null;
     if (mappedId && catKeyById.has(mappedId)) {
       if (!compKey || catKeyById.get(mappedId) === compKey) {
@@ -8826,7 +8922,7 @@ function relinkMergedReferences({ stock, shoppingList, wasteLog, transactions, m
     shoppingList.forEach(s => {
       if (!s || typeof s !== 'object') return;
       const oldCatId = s.catalogId || s.productId || null;
-      const nextCatId = resolveCatalogRef(oldCatId, s.name, s.unit);
+      const nextCatId = resolveCatalogRef(oldCatId, s.name, s.unit, isProduceItem(s));
       if (nextCatId !== s.catalogId || nextCatId !== s.productId) {
         s.catalogId = nextCatId || null;
         s.productId = nextCatId || null;
@@ -11319,6 +11415,9 @@ function getTxItemLineTotal(it) {
   if (!it || typeof it !== 'object') return 0;
   const explicitTotal = Number(it.total);
   if (Number.isFinite(explicitTotal) && explicitTotal > 0) return explicitTotal;
+  if (isProduceItem(it)) {
+    return Math.max(0, Math.round(Number(it.price ?? it.unitPrice) || 0));
+  }
   const qty = Number(it.qty);
   const safeQty = (Number.isFinite(qty) && qty > 0) ? qty : 1;
   const unitPrice = Number(it.price ?? it.unitPrice) || 0;
@@ -11370,12 +11469,13 @@ function renderTxCardHTML(t, compact) {
 
   const itemsHtml = hasItems ? `<div id="items-slot-${scope}-${esc(t.id)}" class="tx-detail-box" style="display:${isExpanded ? 'block' : 'none'};">
     ${itemEntries.map(({ it, idx }) => {
+      const itemCatId = getTxItemExpenseCategoryId(it, t.category);
+      const isProd = isProduceCategory(itemCatId, cats);
       const qtyVal = (Number(it.qty) > 0) ? Number(it.qty) : 1;
       const unitStr = String(it.unit || '').trim();
       const qtyLabel = unitStr ? `${qtyVal} ${unitStr}` : String(qtyVal);
       const lineTotal = getTxItemLineTotal(it);
       const isLux = getItemPriority(it) === 'optional';
-      const itemCatId = getTxItemExpenseCategoryId(it, t.category);
       const catOptions = cats.map(c =>
         `<option value="${esc(c.id)}" ${c.id === itemCatId ? 'selected' : ''}>${c.icon || '📌'} ${esc(c.name)}</option>`
       ).join('');
@@ -11383,7 +11483,7 @@ function renderTxCardHTML(t, compact) {
         <div class="tx-detail-item-top">
           <div class="tx-detail-item-info">
             <span class="tx-detail-item-name">${esc(it.name || 'سلعة')}</span>
-            <span class="tx-detail-item-qty">(${esc(qtyLabel)})</span>
+            ${isProd ? '' : `<span class="tx-detail-item-qty">(${esc(qtyLabel)})</span>`}
             <span class="tag ${isLux ? 'tag-lux' : 'tag-ess'}">${isLux ? 'كماليات' : 'أساسي'}</span>
           </div>
           <div class="tx-detail-item-right">
@@ -11486,14 +11586,15 @@ function syncEditedTxItemToStock({ oldName, oldUnit, newName, qty, unit, catId, 
   const cleanOld = cleanProductDisplayText(oldName);
   const cleanNew = cleanProductDisplayText(newName);
   if (!cleanNew) return false;
-  const safeNewUnit = ensureSafeUnit(unit, oldUnit || getDefaultUnit());
-  const safeOldUnit = ensureSafeUnit(oldUnit, safeNewUnit);
   const validCat = resolveValidExpenseCategoryId(catId, null, true);
+  const isProd = isProduceCategory(validCat);
+  const safeNewUnit = isProd ? null : ensureSafeUnit(unit, oldUnit || getDefaultUnit());
+  const safeOldUnit = isProd ? null : ensureSafeUnit(oldUnit, safeNewUnit);
   const dc = expenseCategoryToDictCategory(validCat, cleanNew);
   const now = Date.now();
 
-  const existingOld = cleanOld ? findStockItemByComposite(cleanOld, safeOldUnit) : null;
-  const existingNew = findStockItemByComposite(cleanNew, safeNewUnit);
+  const existingOld = cleanOld ? findStockItemByComposite(cleanOld, safeOldUnit, isProd) : null;
+  const existingNew = findStockItemByComposite(cleanNew, safeNewUnit, isProd);
 
   if (existingOld) {
     if (existingNew && existingNew.id !== existingOld.id) {
@@ -11502,8 +11603,13 @@ function syncEditedTxItemToStock({ oldName, oldUnit, newName, qty, unit, catId, 
       existingNew.expenseCategory = validCat;
       existingNew.stockCategory = validCat;
       existingNew.dictCategory = dc;
-      if (Number.isFinite(qty) && qty > 0) existingNew.qty = roundProductQty(qty);
-      existingNew.unit = safeNewUnit;
+      if (isProd) {
+        existingNew.qty = null;
+        existingNew.unit = null;
+      } else {
+        if (Number.isFinite(qty) && qty > 0) existingNew.qty = roundProductQty(qty);
+        existingNew.unit = safeNewUnit;
+      }
       touchStockItem(existingNew, now);
     } else {
       existingOld.name = cleanNew;
@@ -11511,8 +11617,13 @@ function syncEditedTxItemToStock({ oldName, oldUnit, newName, qty, unit, catId, 
       existingOld.expenseCategory = validCat;
       existingOld.stockCategory = validCat;
       existingOld.dictCategory = dc;
-      if (Number.isFinite(qty) && qty > 0) existingOld.qty = roundProductQty(qty);
-      existingOld.unit = safeNewUnit;
+      if (isProd) {
+        existingOld.qty = null;
+        existingOld.unit = null;
+      } else {
+        if (Number.isFinite(qty) && qty > 0) existingOld.qty = roundProductQty(qty);
+        existingOld.unit = safeNewUnit;
+      }
       touchStockItem(existingOld, now);
     }
     return true;
@@ -11523,8 +11634,13 @@ function syncEditedTxItemToStock({ oldName, oldUnit, newName, qty, unit, catId, 
     existingNew.expenseCategory = validCat;
     existingNew.stockCategory = validCat;
     existingNew.dictCategory = dc;
-    if (Number.isFinite(qty) && qty > 0) existingNew.qty = roundProductQty(qty);
-    existingNew.unit = safeNewUnit;
+    if (isProd) {
+      existingNew.qty = null;
+      existingNew.unit = null;
+    } else {
+      if (Number.isFinite(qty) && qty > 0) existingNew.qty = roundProductQty(qty);
+      existingNew.unit = safeNewUnit;
+    }
     touchStockItem(existingNew, now);
     return true;
   }
@@ -11535,7 +11651,7 @@ function syncEditedTxItemToStock({ oldName, oldUnit, newName, qty, unit, catId, 
       category: validCat,
       expenseCategory: validCat,
       dictCategory: dc,
-      qty: (Number.isFinite(qty) && qty > 0) ? qty : 1,
+      qty: isProd ? null : ((Number.isFinite(qty) && qty > 0) ? qty : 1),
       unit: safeNewUnit,
       status: 'available',
       mode: 'set'
@@ -11549,8 +11665,17 @@ function reassignTxItemToCategory(tx, itemIdx, newCatId, { syncStock = true, old
   if (!tx || !Array.isArray(tx.items) || !tx.items[itemIdx]) return null;
   const item = tx.items[itemIdx];
   const validCat = resolveValidExpenseCategoryId(newCatId);
+  const isProd = isProduceCategory(validCat);
   const dc = expenseCategoryToDictCategory(validCat, item.name);
 
+  if (isProd) {
+    const lineTot = getTxItemLineTotal(item);
+    item.qty = null;
+    item.unit = null;
+    item.price = lineTot;
+    item.unitPrice = lineTot;
+    item.total = lineTot;
+  }
   item.category = validCat;
   item.expenseCategory = validCat;
   item.stockCategory = validCat;
@@ -11623,10 +11748,10 @@ function reassignTxItemToCategory(tx, itemIdx, newCatId, { syncStock = true, old
   if (syncStock) {
     stockSynced = syncEditedTxItemToStock({
       oldName: oldNameForStock || item.name,
-      oldUnit: oldUnitForStock || item.unit,
+      oldUnit: isProd ? null : (oldUnitForStock || item.unit),
       newName: item.name,
-      qty: Number(item.qty) || 1,
-      unit: ensureSafeUnit(item.unit, getDefaultUnit()),
+      qty: isProd ? null : (Number(item.qty) || 1),
+      unit: isProd ? null : ensureSafeUnit(item.unit, getDefaultUnit()),
       catId: validCat,
       createIfMissing: createStockIfMissing
     });
@@ -11676,10 +11801,36 @@ function renderTxItemEditCatPicker() {
   }
 }
 
+function updateTxItemEditProduceUI(catId) {
+  const isProd = isProduceCategory(catId);
+  const qtyWrap = document.getElementById('txItemEditQtyWrap');
+  const unitWrap = document.getElementById('txItemEditUnitWrap');
+  const priceLabel = document.getElementById('txItemEditPriceLabel');
+  if (qtyWrap) qtyWrap.style.display = isProd ? 'none' : '';
+  if (unitWrap) unitWrap.style.display = isProd ? 'none' : '';
+  if (priceLabel) priceLabel.textContent = isProd ? 'السعر الإجمالي (دج)' : 'سعر الوحدة (دج)';
+}
+
 function selectTxItemEditCat(catId) {
   const cats = getRegisteredCategories();
+  const prevCat = txItemEditSelectedCat;
+  const prevProd = isProduceCategory(prevCat, cats);
   const valid = resolveValidExpenseCategoryId(catId, cats);
+  const nextProd = isProduceCategory(valid, cats);
   txItemEditSelectedCat = valid;
+
+  const qtyEl = document.getElementById('txItemEditQty');
+  const unitEl = document.getElementById('txItemEditUnit');
+  const priceEl = document.getElementById('txItemEditPrice');
+  if (nextProd && !prevProd) {
+    const qty = Math.max(0, Number(qtyEl?.value) || 0) || 1;
+    const price = Math.max(0, Number(priceEl?.value) || 0);
+    if (priceEl) priceEl.value = price > 0 ? String(Math.round(qty * price)) : '';
+  } else if (!nextProd && prevProd) {
+    if (qtyEl && !(Number(qtyEl.value) > 0)) qtyEl.value = '1';
+    if (unitEl && !cleanProductDisplayText(unitEl.value)) populateUnitSelect(unitEl, getDefaultUnit());
+  }
+
   const picker = document.getElementById('txItemEditCatPicker');
   if (picker) {
     const btns = picker.querySelectorAll('.dyn-cat-btn');
@@ -11694,6 +11845,8 @@ function selectTxItemEditCat(catId) {
   if (badge) {
     badge.textContent = getExpenseCatDisplayMeta(valid, cats).label;
   }
+  updateTxItemEditProduceUI(valid);
+  updateTxItemEditTotalPreview();
 }
 
 function selectTxItemEditPriority(prio) {
@@ -11705,8 +11858,9 @@ function selectTxItemEditPriority(prio) {
 }
 
 function updateTxItemEditTotalPreview() {
-  const qty = Math.max(0, Number(document.getElementById('txItemEditQty')?.value) || 0);
+  const isProd = isProduceCategory(txItemEditSelectedCat);
   const price = Math.max(0, Number(document.getElementById('txItemEditPrice')?.value) || 0);
+  const qty = isProd ? 1 : Math.max(0, Number(document.getElementById('txItemEditQty')?.value) || 0);
   const tot = Math.round(qty * price);
   const el = document.getElementById('txItemEditTotalPreviewVal');
   if (el) el.textContent = fmt(tot);
@@ -11725,22 +11879,30 @@ function openEditTxItemModal(txId, itemIdx) {
   const syncCb = document.getElementById('txItemEditSyncStock');
   const syncLbl = document.getElementById('txItemEditSyncStockLabel');
 
+  const itemCatId = getTxItemExpenseCategoryId(it, tx.category);
+  const isProd = isProduceCategory(itemCatId);
   if (nameEl) nameEl.value = it.name || '';
-  const qtyVal = Number(it.qty) > 0 ? Number(it.qty) : 1;
-  if (qtyEl) qtyEl.value = String(qtyVal);
-  const unitVal = ensureSafeUnit(it.unit, getDefaultUnit());
-  if (unitEl) {
-    populateUnitSelect(unitEl, unitVal);
+  const unitVal = isProd ? null : ensureSafeUnit(it.unit, getDefaultUnit());
+  if (isProd) {
+    if (qtyEl) qtyEl.value = '';
+    if (unitEl) populateUnitSelect(unitEl, getDefaultUnit());
+    const totVal = getTxItemLineTotal(it);
+    if (priceEl) priceEl.value = totVal > 0 ? String(totVal) : '';
+  } else {
+    const qtyVal = Number(it.qty) > 0 ? Number(it.qty) : 1;
+    if (qtyEl) qtyEl.value = String(qtyVal);
+    if (unitEl) populateUnitSelect(unitEl, unitVal);
+    const unitPrice = getTxItemUnitPrice(it);
+    if (priceEl) priceEl.value = unitPrice > 0 ? String(unitPrice) : '';
   }
-  const unitPrice = getTxItemUnitPrice(it);
-  if (priceEl) priceEl.value = unitPrice > 0 ? String(unitPrice) : '';
 
-  txItemEditSelectedCat = getTxItemExpenseCategoryId(it, tx.category);
+  txItemEditSelectedCat = itemCatId;
   renderTxItemEditCatPicker();
+  updateTxItemEditProduceUI(itemCatId);
   selectTxItemEditPriority(getItemPriority(it));
   updateTxItemEditTotalPreview();
 
-  const inStock = !!findStockItemByComposite(it.name || '', unitVal);
+  const inStock = !!findStockItemByComposite(it.name || '', unitVal, isProd);
   if (syncCb) syncCb.checked = inStock;
   if (syncLbl) {
     syncLbl.textContent = inStock
@@ -11762,20 +11924,30 @@ function saveEditedTxItem() {
 
   const it = tx.items[itemIdx];
   const oldName = cleanProductDisplayText(it.name);
-  const oldUnit = ensureSafeUnit(it.unit, getDefaultUnit());
+  const oldIsProd = isProduceItem(it, tx.category);
+  const oldUnit = oldIsProd ? null : ensureSafeUnit(it.unit, getDefaultUnit());
   const newName = cleanProductDisplayText(document.getElementById('txItemEditName')?.value);
   if (!newName) return showToast('اكتب اسم السلعة');
 
-  const qtyRaw = Number(document.getElementById('txItemEditQty')?.value);
-  const newQty = (Number.isFinite(qtyRaw) && qtyRaw > 0) ? roundProductQty(qtyRaw) : 1;
-  const rawNewUnit = document.getElementById('txItemEditUnit')?.value;
-  const newUnit = (rawNewUnit && rawNewUnit !== CUSTOM_UNIT_OPTION_VALUE)
-    ? ensureSafeUnit(rawNewUnit, oldUnit)
-    : oldUnit;
-  const priceRaw = Number(document.getElementById('txItemEditPrice')?.value);
-  const newUnitPrice = (Number.isFinite(priceRaw) && priceRaw >= 0) ? priceRaw : 0;
-  const newTotal = Math.round(newQty * newUnitPrice);
   const newCatId = resolveValidExpenseCategoryId(txItemEditSelectedCat);
+  const newIsProd = isProduceCategory(newCatId);
+  const priceRaw = Number(document.getElementById('txItemEditPrice')?.value);
+  const safePrice = (Number.isFinite(priceRaw) && priceRaw >= 0) ? priceRaw : 0;
+
+  let newQty = null;
+  let newUnit = null;
+  let newUnitPrice = Math.round(safePrice);
+  let newTotal = Math.round(safePrice);
+  if (!newIsProd) {
+    const qtyRaw = Number(document.getElementById('txItemEditQty')?.value);
+    newQty = (Number.isFinite(qtyRaw) && qtyRaw > 0) ? roundProductQty(qtyRaw) : 1;
+    const rawNewUnit = document.getElementById('txItemEditUnit')?.value;
+    newUnit = (rawNewUnit && rawNewUnit !== CUSTOM_UNIT_OPTION_VALUE)
+      ? ensureSafeUnit(rawNewUnit, oldUnit || getDefaultUnit())
+      : (oldUnit || getDefaultUnit());
+    newUnitPrice = safePrice;
+    newTotal = Math.round(newQty * newUnitPrice);
+  }
   const newPrio = txItemEditSelectedPriority === 'optional' ? 'optional' : 'essential';
   const syncStock = !!(document.getElementById('txItemEditSyncStock')?.checked);
 
@@ -11791,7 +11963,7 @@ function saveEditedTxItem() {
   it.total = newTotal;
   it.priority = newPrio;
   it.isLuxury = newPrio === 'optional';
-  const compCat = findCatalogItemByComposite(newName, newUnit);
+  const compCat = findCatalogItemByComposite(newName, newUnit, newIsProd);
   if (compCat) {
     it.catalogId = compCat.id;
     it.productId = compCat.id;
@@ -13012,10 +13184,13 @@ function findCatalogItemsByNameOnly(name) {
     .sort((a, b) => (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0));
 }
 
-function findCatalogItemByComposite(name, unit) {
-  const targetKey = getProductCompositeKey(name, unit, getDefaultUnit());
+function findCatalogItemByComposite(name, unit, isProduce = false) {
+  const targetKey = getProductCompositeKey(name, unit, getDefaultUnit(), !!isProduce);
   if (!targetKey) return null;
-  return (state.catalog || []).find(c => c && !c.deleted && getItemCompositeKey(c, getDefaultUnit()) === targetKey) || null;
+  const found = (state.catalog || []).find(c => c && !c.deleted && getItemCompositeKey(c, getDefaultUnit()) === targetKey) || null;
+  if (found || isProduce || cleanProductDisplayText(unit)) return found;
+  const prodKey = getProductCompositeKey(name, null, getDefaultUnit(), true);
+  return (state.catalog || []).find(c => c && !c.deleted && getItemCompositeKey(c, getDefaultUnit()) === prodKey) || null;
 }
 
 function findCatalogItemByName(name, preferredUnit = '') {
@@ -13109,7 +13284,8 @@ function getCatalogPreferredExpenseCategory(catalogItem) {
   const catSet = new Set(cats.map(c => c && c.id).filter(Boolean));
   const explicitExp = normalizeExpenseCatId(catalogItem.expenseCategory || '');
   if (explicitExp && catSet.has(explicitExp)) return explicitExp;
-  const stockMatch = findStockItemByComposite(catalogItem.name, ensureSafeUnit(catalogItem.unit, getDefaultUnit()));
+  const isProd = isProduceItem(catalogItem, '', cats);
+  const stockMatch = findStockItemByComposite(catalogItem.name, isProd ? null : ensureSafeUnit(catalogItem.unit, getDefaultUnit()), isProd);
   if (stockMatch) {
     const stCat = getItemExpenseCategoryId(stockMatch, cats);
     if (stCat && catSet.has(stCat)) return stCat;
@@ -13128,10 +13304,13 @@ function findStockItemsByNameOnly(name) {
     .sort((a, b) => (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0));
 }
 
-function findStockItemByComposite(name, unit) {
-  const targetKey = getProductCompositeKey(name, unit, getDefaultUnit());
+function findStockItemByComposite(name, unit, isProduce = false) {
+  const targetKey = getProductCompositeKey(name, unit, getDefaultUnit(), !!isProduce);
   if (!targetKey) return null;
-  return (state.stock || []).find(s => s && !s.deleted && getItemCompositeKey(s, getDefaultUnit()) === targetKey) || null;
+  const found = (state.stock || []).find(s => s && !s.deleted && getItemCompositeKey(s, getDefaultUnit()) === targetKey) || null;
+  if (found || isProduce || cleanProductDisplayText(unit)) return found;
+  const prodKey = getProductCompositeKey(name, null, getDefaultUnit(), true);
+  return (state.stock || []).find(s => s && !s.deleted && getItemCompositeKey(s, getDefaultUnit()) === prodKey) || null;
 }
 
 function findStockItemByName(name, preferredUnit = '') {
@@ -13146,13 +13325,20 @@ function findStockItemByName(name, preferredUnit = '') {
   return defMatch || matches[0];
 }
 
-function findUncheckedShoppingItemByComposite(name, unit, excludeId = null) {
-  const targetKey = getProductCompositeKey(name, unit, getDefaultUnit());
+function findUncheckedShoppingItemByComposite(name, unit, excludeId = null, isProduce = false) {
+  const targetKey = getProductCompositeKey(name, unit, getDefaultUnit(), !!isProduce);
   if (!targetKey) return null;
-  return (state.shoppingList || []).find(s =>
+  const found = (state.shoppingList || []).find(s =>
     s && !s.deleted && !s.checked &&
     (!excludeId || s.id !== excludeId) &&
     getItemCompositeKey(s, getDefaultUnit()) === targetKey
+  ) || null;
+  if (found || isProduce || cleanProductDisplayText(unit)) return found;
+  const prodKey = getProductCompositeKey(name, null, getDefaultUnit(), true);
+  return (state.shoppingList || []).find(s =>
+    s && !s.deleted && !s.checked &&
+    (!excludeId || s.id !== excludeId) &&
+    getItemCompositeKey(s, getDefaultUnit()) === prodKey
   ) || null;
 }
 
@@ -13170,8 +13356,6 @@ function upsertCatalogItem({ name, dictCategory, stockCategory, category, expens
   const now = Date.now();
   const cleanName = cleanProductDisplayText(name);
   if (!cleanName) return null;
-  const cleanUnit = ensureSafeUnit(unit, getDefaultUnit());
-  registerCustomUnitIfNeeded(cleanUnit);
   const resolvedDc = dictCategory
     ? normalizeDictCategory(dictCategory, cleanName)
     : (category
@@ -13179,11 +13363,14 @@ function upsertCatalogItem({ name, dictCategory, stockCategory, category, expens
         : normalizeDictCategory(stockCategory, cleanName));
   const resolvedSc = dictCategoryToStockCategory(resolvedDc);
   const resolvedExpCat = expenseCategory ? normalizeExpenseCatId(expenseCategory) : '';
+  const isProd = isProduceCategory(resolvedDc) || isProduceCategory(resolvedExpCat);
+  const cleanUnit = isProd ? null : ensureSafeUnit(unit, getDefaultUnit());
+  if (!isProd) registerCustomUnitIfNeeded(cleanUnit);
   const resolvedPriority = (priority === 'optional' || priority === 'luxury' || isLuxury === true)
     ? 'optional'
     : (priority === 'essential' || isLuxury === false ? 'essential' : null);
 
-  let item = findCatalogItemByComposite(cleanName, cleanUnit);
+  let item = findCatalogItemByComposite(cleanName, cleanUnit, isProd);
   const numPrice = Math.max(0, Number(price) || 0);
   if (!item) {
     const prio = resolvedPriority || 'essential';
@@ -13213,7 +13400,7 @@ function upsertCatalogItem({ name, dictCategory, stockCategory, category, expens
       item.stockCategory = resolvedSc;
     }
     if (resolvedExpCat) item.expenseCategory = resolvedExpCat;
-    item.unit = ensureSafeUnit(item.unit, cleanUnit);
+    item.unit = isProd ? null : ensureSafeUnit(item.unit, cleanUnit);
     if (resolvedPriority) {
       item.priority = resolvedPriority;
       item.isLuxury = resolvedPriority === 'optional';
@@ -13254,8 +13441,6 @@ function upsertStockItem({ name, expenseCategory, dictCategory, stockCategory, c
   const now = Date.now();
   const cleanName = cleanProductDisplayText(name);
   if (!cleanName) return null;
-  const cleanUnit = ensureSafeUnit(unit, getDefaultUnit());
-  registerCustomUnitIfNeeded(cleanUnit);
   const hasExplicitCat = !!(expenseCategory || category || stockCategory || dictCategory);
   const rawExp = normalizeExpenseCatId(expenseCategory || category || stockCategory || dictCategory || '');
   const resolvedExpCat = rawExp
@@ -13264,11 +13449,16 @@ function upsertStockItem({ name, expenseCategory, dictCategory, stockCategory, c
   const resolvedDc = dictCategory
     ? normalizeDictCategory(dictCategory, cleanName)
     : expenseCategoryToDictCategory(resolvedExpCat, cleanName);
+  const isProd = isProduceCategory(resolvedExpCat) || isProduceCategory(resolvedDc);
+  const cleanUnit = isProd ? null : ensureSafeUnit(unit, getDefaultUnit());
+  if (!isProd) registerCustomUnitIfNeeded(cleanUnit);
   const resolvedStatus = normalizeStockStatus(status || 'available');
   const rawQty = Number(qty);
-  const resolvedQty = (Number.isFinite(rawQty) && rawQty > 0) ? roundProductQty(rawQty) : null;
+  const resolvedQty = isProd
+    ? null
+    : ((Number.isFinite(rawQty) && rawQty > 0) ? roundProductQty(rawQty) : null);
 
-  let item = findStockItemByComposite(cleanName, cleanUnit);
+  let item = findStockItemByComposite(cleanName, cleanUnit, isProd);
   if (!item) {
     item = {
       id: uid('st'),
@@ -13277,7 +13467,7 @@ function upsertStockItem({ name, expenseCategory, dictCategory, stockCategory, c
       expenseCategory: resolvedExpCat,
       dictCategory: resolvedDc,
       stockCategory: resolvedExpCat,
-      qty: resolvedQty || 1,
+      qty: isProd ? null : (resolvedQty || 1),
       unit: cleanUnit,
       stockNote: typeof stockNote === 'string' ? stockNote.trim() : '',
       status: resolvedStatus,
@@ -13293,17 +13483,22 @@ function upsertStockItem({ name, expenseCategory, dictCategory, stockCategory, c
       item.dictCategory = resolvedDc;
       item.stockCategory = resolvedExpCat;
     }
-    if (mode === 'increment') {
-      const addQty = resolvedQty || 1;
-      if (normalizeStockStatus(item.status) === 'out') {
-        item.qty = addQty;
-      } else {
-        item.qty = roundProductQty((Number(item.qty) || 1) + addQty);
+    if (isProd) {
+      item.qty = null;
+      item.unit = null;
+    } else {
+      if (mode === 'increment') {
+        const addQty = resolvedQty || 1;
+        if (normalizeStockStatus(item.status) === 'out') {
+          item.qty = addQty;
+        } else {
+          item.qty = roundProductQty((Number(item.qty) || 1) + addQty);
+        }
+      } else if (resolvedQty !== null) {
+        item.qty = resolvedQty;
       }
-    } else if (resolvedQty !== null) {
-      item.qty = resolvedQty;
+      item.unit = ensureSafeUnit(item.unit, cleanUnit);
     }
-    item.unit = ensureSafeUnit(item.unit, cleanUnit);
     if (typeof stockNote === 'string' && stockNote.trim()) item.stockNote = stockNote.trim();
     if (status) item.status = resolvedStatus;
     touchStockItem(item, now);
@@ -13445,10 +13640,11 @@ function confirmAddPendingItemToCatalog() {
   const info = pendingCatalogAddItem;
   hideCatalogAddSnackbar();
   if (!info || !info.name) return;
+  const isProd = isProduceCategory(info.dictCategory);
   const created = upsertCatalogItem({
     name: info.name,
     dictCategory: info.dictCategory,
-    unit: ensureSafeUnit(info.unit, getDefaultUnit()),
+    unit: isProd ? null : ensureSafeUnit(info.unit, getDefaultUnit()),
     price: Number(info.price) || 0,
     priority: info.priority || 'essential',
     purchaseDate: getTodayStr()
@@ -13457,7 +13653,12 @@ function confirmAddPendingItemToCatalog() {
     saveState();
     renderShop();
     scheduleKitchenSync('addBoughtItemToCatalog');
-    showToast(`📖 تمت إضافة "${created.name} (${created.unit})" للقاموس بسعر ${fmt(created.price)}`, 'ok');
+    showToast(
+      isProd
+        ? `📖 تمت إضافة "${created.name}" للقاموس بسعر ${fmt(created.price)}`
+        : `📖 تمت إضافة "${created.name} (${created.unit})" للقاموس بسعر ${fmt(created.price)}`,
+      'ok'
+    );
   }
 }
 
@@ -13552,11 +13753,18 @@ function applyResolvedShoppingItemClassification(itemId, { categoryId, unit, all
       item.expenseCategory = validCat;
       item.stockCategory = validCat;
       item.dictCategory = dc;
+      if (isProduceCategory(validCat, cats)) {
+        item.qty = null;
+        item.unit = null;
+        item.total = Math.max(0, Math.round((Number(item.price) || 0) * 100) / 100);
+      }
       changed = true;
     }
   }
 
-  if (allowUnitUpdate && !shoppingUserEditedUnitIds.has(itemId) && unit) {
+  const isProdNow = isProduceCategory(getItemExpenseCategoryId(item, cats), cats);
+
+  if (!isProdNow && allowUnitUpdate && !shoppingUserEditedUnitIds.has(itemId) && unit) {
     const validUnit = sanitizeAiSuggestedUnit(unit, units);
     if (validUnit && validUnit !== item.unit) {
       const oldUnit = ensureSafeUnit(item.unit, getDefaultUnit(units));
@@ -13592,10 +13800,10 @@ function applyResolvedShoppingItemClassification(itemId, { categoryId, unit, all
     if (item.checked) {
       syncEditedTxItemToStock({
         oldName: item.name,
-        oldUnit: item.unit,
+        oldUnit: isProdNow ? null : item.unit,
         newName: item.name,
-        qty: Number(item.qty) || 1,
-        unit: ensureSafeUnit(item.unit, getDefaultUnit(units)),
+        qty: isProdNow ? null : (Number(item.qty) || 1),
+        unit: isProdNow ? null : ensureSafeUnit(item.unit, getDefaultUnit(units)),
         catId: getItemExpenseCategoryId(item, cats),
         createIfMissing: false
       });
@@ -13604,7 +13812,7 @@ function applyResolvedShoppingItemClassification(itemId, { categoryId, unit, all
     scheduleKitchenSync('aiClassifyShoppingItem');
     if (notify) {
       const meta = getExpenseCatDisplayMeta(getItemExpenseCategoryId(item, cats), cats);
-      showToast(`✨ "${item.name}" ← ${meta.label} (${item.unit})`, 'ok');
+      showToast(isProdNow ? `✨ "${item.name}" ← ${meta.label}` : `✨ "${item.name}" ← ${meta.label} (${item.unit})`, 'ok');
     }
   }
   return changed;
@@ -13703,19 +13911,57 @@ ${JSON.stringify(units)}
   }
 }
 
+function detectShoppingDraftIsProduce(rawName, manualUnit = '', allowFilterFallback = false) {
+  const cleanName = cleanProductDisplayText(rawName);
+  if (!cleanName) {
+    return !!(allowFilterFallback && shopListFilter === 'produce');
+  }
+  const dictMatch = findDictionaryMatchForShopping(cleanName, manualUnit);
+  if (dictMatch) {
+    return isProduceCategory(resolveDictionaryShoppingMeta(dictMatch).categoryId);
+  }
+  const stockMatch = findStockItemByName(cleanName);
+  if (stockMatch) {
+    return isProduceItem(stockMatch);
+  }
+  const detected = detectDictCategory(cleanName);
+  if (detected === 'produce') return true;
+  if (detected === 'other' && allowFilterFallback && shopListFilter === 'produce') return true;
+  return false;
+}
+
+function updateShopAddProduceUI(isProd) {
+  const kitchen = isKitchenMode();
+  const hidePrices = isKitchenPricesHidden();
+  const qtyWrap = document.getElementById('shopAddQtyWrap');
+  const unitWrap = document.getElementById('shopAddUnitWrap');
+  const priceWrap = document.getElementById('shopAddPriceWrap');
+  const priceLabel = document.getElementById('shopAddPriceLabel');
+  const autoHintEl = document.getElementById('shopAddAutoHint');
+  if (qtyWrap) qtyWrap.style.display = (!kitchen && !isProd) ? '' : 'none';
+  if (unitWrap) unitWrap.style.display = (!kitchen && !isProd) ? '' : 'none';
+  if (priceWrap) priceWrap.style.display = (kitchen || hidePrices) ? 'none' : 'block';
+  if (priceLabel) priceLabel.textContent = isProd ? 'السعر الإجمالي (تقديري)' : 'السعر التقديري';
+  if (autoHintEl && !kitchen) {
+    autoHintEl.textContent = isProd
+      ? '🥬 خضر وفواكه — أدخل الاسم والسعر الإجمالي فقط'
+      : '✨ يتم تحديد النوع والوحدة تلقائياً من القاموس أو الذكاء الاصطناعي';
+  }
+}
+
 function addItemToShoppingListSmart({
   name,
   qty = 1,
   manualUnit = '',
   enteredPrice = 0,
   priorityOverride = null,
-  isUrgent = false
+  isUrgent = false,
+  categoryHint = ''
 }) {
   const cleanName = cleanProductDisplayText(name);
   if (!cleanName) return null;
 
   const units = getRegisteredUnits();
-  const safeQty = (Number(qty) > 0 && Number.isFinite(Number(qty))) ? roundProductQty(qty) : 1;
   const cleanManualUnit = cleanProductDisplayText(manualUnit);
   const hasManualUnit = !!(cleanManualUnit && cleanManualUnit !== CUSTOM_UNIT_OPTION_VALUE);
   const hidePrices = isKitchenPricesHidden();
@@ -13731,15 +13977,11 @@ function addItemToShoppingListSmart({
   let priority = priorityOverride === 'optional' ? 'optional' : 'essential';
   let needsAiClassify = false;
 
-  if (hasManualUnit) {
-    registerCustomUnitIfNeeded(resolvedUnit);
-  }
-
   if (dictMatch) {
     const meta = resolveDictionaryShoppingMeta(dictMatch);
     resolvedExpCat = meta.categoryId;
     dictCategory = meta.dictCategory;
-    if (!hasManualUnit) {
+    if (!isProduceCategory(resolvedExpCat) && !hasManualUnit) {
       resolvedUnit = ensureSafeUnit(meta.unit, getDefaultUnit(units));
     }
     if (safeEnteredPrice > 0 && !hidePrices) {
@@ -13750,23 +13992,51 @@ function addItemToShoppingListSmart({
       priority = meta.priority;
     }
   } else {
-    resolvedExpCat = 'other';
-    dictCategory = 'other';
-    needsAiClassify = true;
+    const localDetected = detectDictCategory(cleanName);
+    if (localDetected === 'produce' || (localDetected === 'other' && isProduceCategory(categoryHint))) {
+      resolvedExpCat = 'produce';
+      dictCategory = 'produce';
+      needsAiClassify = false;
+    } else {
+      resolvedExpCat = 'other';
+      dictCategory = 'other';
+      needsAiClassify = true;
+    }
   }
 
-  // Duplicate prevention: if an unchecked item with the exact same (Normalized Name + Normalized Unit) exists, increment qty!
-  const existingUnchecked = findUncheckedShoppingItemByComposite(cleanName, resolvedUnit);
+  const isProd = isProduceCategory(resolvedExpCat);
+  const safeQty = isProd ? null : ((Number(qty) > 0 && Number.isFinite(Number(qty))) ? roundProductQty(qty) : 1);
+  if (isProd) {
+    resolvedUnit = null;
+  } else if (hasManualUnit) {
+    registerCustomUnitIfNeeded(resolvedUnit);
+  }
+
+  // Duplicate prevention: if an unchecked item with the exact same (Normalized Name + Normalized Unit) exists, update it!
+  const existingUnchecked = findUncheckedShoppingItemByComposite(cleanName, resolvedUnit, null, isProd);
   if (existingUnchecked) {
-    existingUnchecked.qty = roundProductQty((Number(existingUnchecked.qty) || 1) + safeQty);
-    if (safeEnteredPrice > 0 && !hidePrices) {
-      existingUnchecked.price = safeEnteredPrice;
-      existingUnchecked.unitPrice = safeEnteredPrice;
-    } else if (!(Number(existingUnchecked.price) > 0) && finalPrice > 0 && !hidePrices) {
-      existingUnchecked.price = finalPrice;
-      existingUnchecked.unitPrice = finalPrice;
+    if (isProd) {
+      existingUnchecked.qty = null;
+      existingUnchecked.unit = null;
+      if (safeEnteredPrice > 0 && !hidePrices) {
+        existingUnchecked.price = safeEnteredPrice;
+        existingUnchecked.unitPrice = safeEnteredPrice;
+      } else if (!(Number(existingUnchecked.price) > 0) && finalPrice > 0 && !hidePrices) {
+        existingUnchecked.price = finalPrice;
+        existingUnchecked.unitPrice = finalPrice;
+      }
+      existingUnchecked.total = Math.max(0, Math.round((Number(existingUnchecked.price) || 0) * 100) / 100);
+    } else {
+      existingUnchecked.qty = roundProductQty((Number(existingUnchecked.qty) || 1) + safeQty);
+      if (safeEnteredPrice > 0 && !hidePrices) {
+        existingUnchecked.price = safeEnteredPrice;
+        existingUnchecked.unitPrice = safeEnteredPrice;
+      } else if (!(Number(existingUnchecked.price) > 0) && finalPrice > 0 && !hidePrices) {
+        existingUnchecked.price = finalPrice;
+        existingUnchecked.unitPrice = finalPrice;
+      }
+      existingUnchecked.total = Math.round(existingUnchecked.qty * (Number(existingUnchecked.price) || 0) * 100) / 100;
     }
-    existingUnchecked.total = Math.round(existingUnchecked.qty * (Number(existingUnchecked.price) || 0) * 100) / 100;
     if (priorityOverride) {
       existingUnchecked.priority = priorityOverride === 'optional' ? 'optional' : 'essential';
       existingUnchecked.isLuxury = existingUnchecked.priority === 'optional';
@@ -13814,6 +14084,7 @@ function addItemToShoppingListSmart({
     qty: safeQty,
     price: finalPrice,
     unitPrice: finalPrice,
+    total: isProd ? finalPrice : Math.round((safeQty || 1) * finalPrice * 100) / 100,
     priority,
     isLuxury,
     checked: false,
@@ -13881,6 +14152,10 @@ function applyShopAddFormModeUI() {
   if (priceWrap) priceWrap.style.display = (kitchen || hidePrices) ? 'none' : 'block';
   if (actionsRow) actionsRow.style.display = kitchen ? 'none' : '';
   if (kitchenBtnWrap) kitchenBtnWrap.style.display = kitchen ? 'block' : 'none';
+  if (!kitchen) {
+    const curName = cleanProductDisplayText(nameInputEl?.value || '');
+    updateShopAddProduceUI(detectShoppingDraftIsProduce(curName, '', true));
+  }
 }
 
 function onShopAddUnitChange() {
@@ -13922,7 +14197,8 @@ function autoFillShopFromDict(catalogItem = null) {
   const p = catalogItem || findDictionaryMatchForShopping(document.getElementById('shopAddName')?.value || '', currentUnit);
   if (!p) return;
   if (isKitchenMode()) return;
-  if (unitEl && !shopAddUnitManual && p.unit) {
+  const isProd = isProduceItem(p);
+  if (!isProd && unitEl && !shopAddUnitManual && p.unit) {
     setUnitSelectValue(unitEl, p.unit);
   }
   const cPrice = Number(p.price ?? p.lastPrice) || 0;
@@ -13934,21 +14210,29 @@ function autoFillShopFromDict(catalogItem = null) {
   if (typeEl) {
     typeEl.value = getItemPriority(p) === 'optional' ? 'luxury' : 'essential';
   }
+  updateShopAddProduceUI(isProd);
 }
 
 function applyShopChipSuggestion(catalogId) {
   const item = (state.catalog || []).find(c => c && !c.deleted && c.id === catalogId);
   if (!item) return;
+  const isProd = isProduceItem(item);
   const nameInp = document.getElementById('shopAddName');
   if (nameInp) nameInp.value = item.name;
   shopAddUnitManual = false;
   shopAddPriceManual = false;
   autoFillShopFromDict(item);
   const unitEl = document.getElementById('shopAddUnit');
-  if (unitEl && item.unit) {
-    setUnitSelectValue(unitEl, ensureSafeUnit(item.unit, getDefaultUnit()));
-    shopAddUnitManual = true;
+  if (unitEl) {
+    if (isProd) {
+      setUnitSelectValue(unitEl, '');
+      shopAddUnitManual = false;
+    } else if (item.unit) {
+      setUnitSelectValue(unitEl, ensureSafeUnit(item.unit, getDefaultUnit()));
+      shopAddUnitManual = true;
+    }
   }
+  updateShopAddProduceUI(isProd);
   hideShopNameChips();
 }
 
@@ -13990,9 +14274,9 @@ function renderShopNameChips(rawVal) {
 
   bar.innerHTML = matches.map(p => {
     const icon = getDictCategoryMeta(getItemDictCategory(p)).icon;
-    const unitText = ensureSafeUnit(p.unit, getDefaultUnit());
+    const isP = isProduceItem(p);
     const cPrice = Number(p.price ?? p.lastPrice) || 0;
-    const unitBadge = `<span class="shop-sug-chip-price">${esc(unitText)}</span>`;
+    const unitBadge = isP ? '' : `<span class="shop-sug-chip-price">${esc(ensureSafeUnit(p.unit, getDefaultUnit()))}</span>`;
     const priceBadge = (!hidePrices && cPrice > 0)
       ? `<span class="shop-sug-chip-price">${Math.round(cPrice).toLocaleString('fr-DZ')} دج</span>`
       : '';
@@ -14009,6 +14293,7 @@ function onShopAddNameInput() {
     if (!shopAddUnitManual) {
       setUnitSelectValue(document.getElementById('shopAddUnit'), '');
     }
+    updateShopAddProduceUI(shopListFilter === 'produce');
     hideShopNameChips();
     return;
   }
@@ -14018,9 +14303,11 @@ function onShopAddNameInput() {
     ? unitEl.value
     : '';
   const catItem = findDictionaryMatchForShopping(val, currentManualUnit);
+  const isProd = detectShoppingDraftIsProduce(val, currentManualUnit, true);
+  updateShopAddProduceUI(isProd);
   if (catItem) {
     autoFillShopFromDict(catItem);
-  } else if (!shopAddUnitManual) {
+  } else if (!shopAddUnitManual && !isProd) {
     setUnitSelectValue(unitEl, '');
   }
 
@@ -14049,9 +14336,11 @@ function addShoppingItem() {
   }
 
   const kitchen = isKitchenMode();
-  const qty = kitchen ? 1 : (Number(document.getElementById('shopAddQty')?.value) || 1);
   const unitVal = kitchen ? '' : cleanProductDisplayText(document.getElementById('shopAddUnit')?.value || '');
-  const manualUnit = (!kitchen && shopAddUnitManual && unitVal && unitVal !== CUSTOM_UNIT_OPTION_VALUE) ? unitVal : '';
+  const candidateManualUnit = (!kitchen && shopAddUnitManual && unitVal && unitVal !== CUSTOM_UNIT_OPTION_VALUE) ? unitVal : '';
+  const isProdDraft = detectShoppingDraftIsProduce(name, candidateManualUnit, true);
+  const qty = (kitchen || isProdDraft) ? null : (Number(document.getElementById('shopAddQty')?.value) || 1);
+  const manualUnit = isProdDraft ? '' : candidateManualUnit;
   const enteredPrice = (kitchen || isKitchenPricesHidden()) ? 0 : (Number(document.getElementById('shopAddPrice')?.value) || 0);
   const priorityOverride = kitchen
     ? null
@@ -14065,9 +14354,11 @@ function addShoppingItem() {
     manualUnit,
     enteredPrice,
     priorityOverride,
-    isUrgent
+    isUrgent,
+    categoryHint: shopListFilter === 'produce' ? 'produce' : ''
   });
   if (!result) return;
+  const isProdRes = isProduceCategory(result.categoryId);
 
   if (nameEl) nameEl.value = '';
   const qtyEl = document.getElementById('shopAddQty');
@@ -14078,14 +14369,17 @@ function addShoppingItem() {
   shopAddUnitManual = false;
   shopAddPriceManual = false;
   setUnitSelectValue(document.getElementById('shopAddUnit'), '');
+  updateShopAddProduceUI(shopListFilter === 'produce');
   hideShopNameChips();
 
   if (isUrgent) {
     showToast(result.merged
-      ? `🚨 تم زيادة كمية "${result.name} (${result.unit})" إلى ${result.qty} وتنبيه عاجل!`
+      ? (isProdRes ? `🚨 تم تحديث "${result.name}" وتنبيه عاجل!` : `🚨 تم زيادة كمية "${result.name} (${result.unit})" إلى ${result.qty} وتنبيه عاجل!`)
       : `🚨 تمت إضافة "${name}" وإرسال تنبيه عاجل!`);
   } else if (result.merged && !result.dictPriceUpdated) {
-    showToast(`✅ تم زيادة كمية "${result.name} (${result.unit})" إلى ${result.qty} في القائمة`);
+    showToast(isProdRes
+      ? `✅ تم تحديث "${result.name}" في القائمة`
+      : `✅ تم زيادة كمية "${result.name} (${result.unit})" إلى ${result.qty} في القائمة`);
   } else if (!result.dictPriceUpdated) {
     showToast(result.aiScheduled ? `📝 تزادت "${name}" — جاري التصنيف تلقائياً ✨` : '📝 تزادت لقائمة المشتريات');
   }
@@ -14094,11 +14388,12 @@ function addShoppingItem() {
 function sendStockToList(stockId) {
   const s = (state.stock || []).find(x => x && !x.deleted && x.id === stockId);
   if (!s) return;
-  const safeUnit = ensureSafeUnit(s.unit, getDefaultUnit());
+  const isProd = isProduceItem(s);
+  const safeUnit = isProd ? null : ensureSafeUnit(s.unit, getDefaultUnit());
   if (isItemInShoppingList(s)) {
     return showToast('راهي ديجا في قائمة المشتريات!');
   }
-  const catMatch = findCatalogItemByComposite(s.name, safeUnit);
+  const catMatch = findCatalogItemByComposite(s.name, safeUnit, isProd);
   const expCat = getItemExpenseCategoryId(s);
   const dc = expenseCategoryToDictCategory(expCat, s.name);
   const prio = catMatch ? getItemPriority(catMatch) : 'essential';
@@ -14113,9 +14408,10 @@ function sendStockToList(stockId) {
     dictCategory: dc,
     stockCategory: expCat,
     unit: safeUnit,
-    qty: 1,
+    qty: isProd ? null : 1,
     price: refPrice,
     unitPrice: refPrice,
+    total: refPrice,
     priority: prio,
     isLuxury: prio === 'optional',
     checked: false,
@@ -14126,21 +14422,24 @@ function sendStockToList(stockId) {
   renderShop();
   scheduleKitchenSync('sendStockToList');
   queueAddedShoppingPush(s.name);
-  showToast(`🛒 "${s.name} (${safeUnit})" تبعثت لقائمة المشتريات`);
+  showToast(isProd ? `🛒 "${s.name}" تبعثت لقائمة المشتريات` : `🛒 "${s.name} (${safeUnit})" تبعثت لقائمة المشتريات`);
 }
 
 function sendCatalogToList(catalogId) {
   const c = (state.catalog || []).find(x => x && !x.deleted && x.id === catalogId);
   if (!c) return;
-  const safeUnit = ensureSafeUnit(c.unit, getDefaultUnit());
+  const isProd = isProduceItem(c);
+  const safeUnit = isProd ? null : ensureSafeUnit(c.unit, getDefaultUnit());
   if (isItemInShoppingList(c)) {
     return showToast('راهي ديجا في قائمة المشتريات!');
   }
-  const stockMatch = findStockItemByComposite(c.name, safeUnit);
+  const stockMatch = findStockItemByComposite(c.name, safeUnit, isProd);
   const rawExp = stockMatch
     ? getItemExpenseCategoryId(stockMatch)
     : resolveDictionaryShoppingMeta(c).categoryId;
   const expCat = resolveValidExpenseCategoryId(rawExp, null, true);
+  const isProdFinal = isProd || isProduceCategory(expCat);
+  const finalUnit = isProdFinal ? null : safeUnit;
   const dc = getItemDictCategory(c);
   const prio = getItemPriority(c);
   const refPrice = Number(c.price ?? c.lastPrice) || 0;
@@ -14153,10 +14452,11 @@ function sendCatalogToList(catalogId) {
     expenseCategory: expCat,
     dictCategory: dc,
     stockCategory: expCat,
-    unit: safeUnit,
-    qty: 1,
+    unit: finalUnit,
+    qty: isProdFinal ? null : 1,
     price: refPrice,
     unitPrice: refPrice,
+    total: refPrice,
     priority: prio,
     isLuxury: prio === 'optional',
     checked: false,
@@ -14167,7 +14467,7 @@ function sendCatalogToList(catalogId) {
   renderShop();
   scheduleKitchenSync('sendCatalogToList');
   queueAddedShoppingPush(c.name);
-  showToast(`🛒 "${c.name} (${safeUnit})" تبعثت لقائمة المشتريات`);
+  showToast(isProdFinal ? `🛒 "${c.name}" تبعثت لقائمة المشتريات` : `🛒 "${c.name} (${finalUnit})" تبعثت لقائمة المشتريات`);
 }
 
 function sendProdToList(id) {
@@ -14180,10 +14480,27 @@ function sendProdToList(id) {
 function updateShopItemCategory(id, newCatId) {
   const item = (state.shoppingList || []).find(s => s && !s.deleted && s.id === id);
   if (!item) return;
+  const prevProd = isProduceItem(item);
   const validCat = resolveValidExpenseCategoryId(newCatId, null, true);
+  const nextProd = isProduceCategory(validCat);
   const dc = expenseCategoryToDictCategory(validCat, item.name);
   const now = Date.now();
   shoppingUserEditedCatIds.add(id);
+  if (nextProd && !prevProd) {
+    const computedTotal = getShoppingItemLineTotal(item);
+    item.qty = null;
+    item.unit = null;
+    item.price = computedTotal;
+    item.unitPrice = computedTotal;
+    item.total = computedTotal;
+  } else if (!nextProd && prevProd) {
+    item.qty = 1;
+    item.unit = ensureSafeUnit(item.unit, getDefaultUnit());
+    const tot = getShoppingItemLineTotal(item);
+    item.price = tot;
+    item.unitPrice = tot;
+    item.total = tot;
+  }
   item.category = validCat;
   item.expenseCategory = validCat;
   item.stockCategory = validCat;
@@ -14192,10 +14509,10 @@ function updateShopItemCategory(id, newCatId) {
   if (item.checked) {
     syncEditedTxItemToStock({
       oldName: item.name,
-      oldUnit: ensureSafeUnit(item.unit, getDefaultUnit()),
+      oldUnit: nextProd ? null : ensureSafeUnit(item.unit, getDefaultUnit()),
       newName: item.name,
-      qty: Number(item.qty) || 1,
-      unit: ensureSafeUnit(item.unit, getDefaultUnit()),
+      qty: nextProd ? null : (Number(item.qty) || 1),
+      unit: nextProd ? null : ensureSafeUnit(item.unit, getDefaultUnit()),
       catId: validCat,
       createIfMissing: false
     });
@@ -14211,7 +14528,8 @@ function updateShopRow(id, field, val) {
   const item = state.shoppingList.find(s => s && !s.deleted && s.id === id);
   if (!item) return;
   const now = Date.now();
-  const safeItemUnit = ensureSafeUnit(item.unit, getDefaultUnit());
+  const isProd = isProduceItem(item);
+  const safeItemUnit = isProd ? null : ensureSafeUnit(item.unit, getDefaultUnit());
   item.unit = safeItemUnit;
 
   if (field === 'checked') {
@@ -14221,6 +14539,7 @@ function updateShopRow(id, field, val) {
     if (isNowChecked) {
       item.urgent = false;
       const expCat = getItemExpenseCategoryId(item);
+      const isProdChecked = isProduceCategory(expCat);
       const dc = expenseCategoryToDictCategory(expCat, item.name);
       const prio = getItemPriority(item);
       item.category = expCat;
@@ -14229,28 +14548,31 @@ function updateShopRow(id, field, val) {
       item.dictCategory = dc;
       item.priority = prio;
       item.isLuxury = prio === 'optional';
-      const itemPrice = Number(item.price) || 0;
-      const itemQty = roundProductQty(Number(item.qty) || 1);
+      const itemPrice = isProdChecked ? getProduceShoppingDisplayPrice(item) : (Number(item.price) || 0);
+      const itemQty = isProdChecked ? null : roundProductQty(Number(item.qty) || 1);
+      item.qty = itemQty;
+      item.unit = isProdChecked ? null : safeItemUnit;
+      item.price = itemPrice;
       item.unitPrice = itemPrice;
-      item.total = Math.round(itemPrice * itemQty * 100) / 100;
+      item.total = isProdChecked ? itemPrice : Math.round(itemPrice * itemQty * 100) / 100;
       item.boughtDate = getTodayStr();
 
-      // 1. One-way automatic stock update: increment/add using composite Name + Unit
+      // 1. One-way automatic stock update: increment/add using composite Name + Unit (set for produce)
       upsertStockItem({
         name: item.name,
         category: expCat,
         expenseCategory: expCat,
         dictCategory: dc,
         qty: itemQty,
-        unit: safeItemUnit,
+        unit: item.unit,
         status: 'available',
-        mode: 'increment'
+        mode: isProdChecked ? 'set' : 'increment'
       });
-      item._stockAppliedQty = itemQty;
-      item._stockAppliedKey = getProductCompositeKey(item.name, safeItemUnit, getDefaultUnit());
+      item._stockAppliedQty = isProdChecked ? 0 : itemQty;
+      item._stockAppliedKey = getProductCompositeKey(item.name, item.unit, getDefaultUnit(), isProdChecked);
 
       // 2. Smart catalog price sync strictly matching Name + Unit
-      const existingCat = findCatalogItemByComposite(item.name, safeItemUnit);
+      const existingCat = findCatalogItemByComposite(item.name, item.unit, isProdChecked);
       let priceUpdatedInCatalog = false;
       if (existingCat) {
         item.catalogId = existingCat.id;
@@ -14268,19 +14590,19 @@ function updateShopRow(id, field, val) {
         showCatalogAddSnackbar({
           name: item.name,
           dictCategory: dc,
-          unit: safeItemUnit,
+          unit: item.unit,
           price: itemPrice,
           priority: prio
         });
       } else if (isStockCategoryVisible(expCat)) {
-        showToast(`✅ "${item.name} (${safeItemUnit})" تحوّل للكوزينة (متوفر)`);
+        showToast(isProdChecked ? `✅ "${item.name}" تحوّل للكوزينة (متوفر)` : `✅ "${item.name} (${safeItemUnit})" تحوّل للكوزينة (متوفر)`);
       } else {
-        showToast(`✅ تم شراء "${item.name} (${safeItemUnit})"`);
+        showToast(isProdChecked ? `✅ تم شراء "${item.name}"` : `✅ تم شراء "${item.name} (${safeItemUnit})"`);
       }
     } else {
       // Unchecking: safely reverse applied increment if recorded
       const appliedQty = Number(item._stockAppliedQty) || 0;
-      if (appliedQty > 0) {
+      if (!isProd && appliedQty > 0) {
         const appliedKey = item._stockAppliedKey || getProductCompositeKey(item.name, safeItemUnit, getDefaultUnit());
         const stockMatch = (state.stock || []).find(s => s && !s.deleted && getItemCompositeKey(s, getDefaultUnit()) === appliedKey);
         if (stockMatch) {
@@ -14293,12 +14615,13 @@ function updateShopRow(id, field, val) {
           }
           touchStockItem(stockMatch, now);
         }
-        item._stockAppliedQty = 0;
-        delete item._stockAppliedKey;
       }
+      item._stockAppliedQty = 0;
+      delete item._stockAppliedKey;
       unqueueBoughtShoppingPush(item.name);
     }
   } else if (field === 'unit') {
+    if (isProd) return;
     let rawNextUnit = val;
     if (rawNextUnit === CUSTOM_UNIT_OPTION_VALUE) {
       const entered = (typeof prompt === 'function')
@@ -14354,33 +14677,43 @@ function updateShopRow(id, field, val) {
       });
     }
   } else {
-    item[field] = Number(val) || 0;
-    if (field === 'qty' && !(item[field] > 0)) item[field] = 1;
-    if (field === 'price') item.unitPrice = Number(val) || 0;
-    item.total = Math.round((Number(item.qty) || 1) * (Number(item.price) || 0) * 100) / 100;
-    item.updatedAt = nextMutationTimestamp(item.updatedAt, now);
-    if (field === 'qty' && item.checked && Number(item.qty) > 0) {
-      const nextQty = roundProductQty(item.qty);
-      const prevApplied = Number(item._stockAppliedQty) || 0;
-      if (prevApplied > 0) {
-        const diff = roundProductQty(nextQty - prevApplied, 0);
-        const appliedKey = item._stockAppliedKey || getProductCompositeKey(item.name, safeItemUnit, getDefaultUnit());
-        const stockMatch = (state.stock || []).find(s => s && !s.deleted && getItemCompositeKey(s, getDefaultUnit()) === appliedKey);
-        if (stockMatch && Number(item.qty) !== prevApplied) {
-          stockMatch.qty = Math.max(1, roundProductQty((Number(stockMatch.qty) || 1) + (nextQty - prevApplied)));
-          touchStockItem(stockMatch, now);
+    if (isProd) {
+      if (field === 'qty') return;
+      const totVal = Math.max(0, Number(val) || 0);
+      item.qty = null;
+      item.unit = null;
+      item.price = totVal;
+      item.unitPrice = totVal;
+      item.total = totVal;
+      item.updatedAt = nextMutationTimestamp(item.updatedAt, now);
+    } else {
+      item[field] = Number(val) || 0;
+      if (field === 'qty' && !(item[field] > 0)) item[field] = 1;
+      if (field === 'price') item.unitPrice = Number(val) || 0;
+      item.total = Math.round((Number(item.qty) || 1) * (Number(item.price) || 0) * 100) / 100;
+      item.updatedAt = nextMutationTimestamp(item.updatedAt, now);
+      if (field === 'qty' && item.checked && Number(item.qty) > 0) {
+        const nextQty = roundProductQty(item.qty);
+        const prevApplied = Number(item._stockAppliedQty) || 0;
+        if (prevApplied > 0) {
+          const appliedKey = item._stockAppliedKey || getProductCompositeKey(item.name, safeItemUnit, getDefaultUnit());
+          const stockMatch = (state.stock || []).find(s => s && !s.deleted && getItemCompositeKey(s, getDefaultUnit()) === appliedKey);
+          if (stockMatch && Number(item.qty) !== prevApplied) {
+            stockMatch.qty = Math.max(1, roundProductQty((Number(stockMatch.qty) || 1) + (nextQty - prevApplied)));
+            touchStockItem(stockMatch, now);
+          }
+          item._stockAppliedQty = nextQty;
+        } else {
+          syncEditedTxItemToStock({
+            oldName: item.name,
+            oldUnit: safeItemUnit,
+            newName: item.name,
+            qty: nextQty,
+            unit: safeItemUnit,
+            catId: getItemExpenseCategoryId(item),
+            createIfMissing: false
+          });
         }
-        item._stockAppliedQty = nextQty;
-      } else {
-        syncEditedTxItemToStock({
-          oldName: item.name,
-          oldUnit: safeItemUnit,
-          newName: item.name,
-          qty: nextQty,
-          unit: safeItemUnit,
-          catId: getItemExpenseCategoryId(item),
-          createIfMissing: false
-        });
       }
     }
   }
@@ -14442,16 +14775,21 @@ function checkoutShoppingList() {
   // Group checked items by their exact registered expense category
   const groups = {};
   checked.forEach(item => {
-    const safeUnit = ensureSafeUnit(item.unit, getDefaultUnit());
     const rawExpCat = getItemExpenseCategoryId(item);
     const expCat = resolveValidExpenseCategoryId(rawExpCat);
+    const isProd = isProduceCategory(expCat);
+    const safeUnit = isProd ? null : ensureSafeUnit(item.unit, getDefaultUnit());
     const dc = expenseCategoryToDictCategory(rawExpCat, item.name);
     const prio = getItemPriority(item);
-    const catItem = findCatalogItemByComposite(item.name, safeUnit);
-    const qty = roundProductQty(Number(item.qty) || 1);
+    const catItem = findCatalogItemByComposite(item.name, safeUnit, isProd);
+    const qty = isProd ? null : roundProductQty(Number(item.qty) || 1);
     const refCatPrice = catItem ? (Number(catItem.price ?? catItem.lastPrice) || 0) : 0;
-    const unitPrice = Number(item.price) > 0 ? Number(item.price) : refCatPrice;
-    const lineTotal = Math.round(unitPrice * qty * 100) / 100;
+    const lineTotal = isProd
+      ? (getShoppingItemLineTotal(item) || refCatPrice)
+      : Math.round(((Number(item.price) > 0 ? Number(item.price) : refCatPrice) * qty) * 100) / 100;
+    const unitPrice = isProd
+      ? lineTotal
+      : (Number(item.price) > 0 ? Number(item.price) : refCatPrice);
 
     if (!groups[expCat]) groups[expCat] = [];
     groups[expCat].push({
@@ -14482,7 +14820,7 @@ function checkoutShoppingList() {
       qty,
       unit: safeUnit,
       status: 'available',
-      mode: alreadyApplied ? 'set' : 'increment'
+      mode: (isProd || alreadyApplied) ? 'set' : 'increment'
     });
 
     // 2. If already in catalog with same Name + Unit, update price & purchase history
@@ -14652,19 +14990,55 @@ function applyStockEditCustomUnit() {
   if (customWrap) customWrap.style.display = 'none';
 }
 
+function resolveStockAddPendingCategory(rawName) {
+  const cleanName = cleanProductDisplayText(rawName);
+  if (!cleanName) return stockFilter === 'produce' ? 'produce' : '';
+  const existingStock = findStockItemByName(cleanName);
+  if (existingStock) return getItemExpenseCategoryId(existingStock);
+  const existingCat = findCatalogItemByName(cleanName);
+  if (existingCat) {
+    const catExp = getItemExpenseCategoryId(existingCat);
+    if (catExp && catExp !== 'other') return catExp;
+  }
+  const detected = detectDictCategory(cleanName);
+  if (detected === 'other' && stockFilter === 'produce') return 'produce';
+  return detectExpenseCategoryForItem(cleanName);
+}
+
+function updateStockAddProduceUI(catId = null) {
+  const effCat = catId !== null
+    ? catId
+    : resolveStockAddPendingCategory(document.getElementById('stockAddName')?.value || '');
+  const isProd = isProduceCategory(effCat);
+  const row = document.getElementById('stockAddQtyUnitRow');
+  const customWrap = document.getElementById('stockAddCustomUnitWrap');
+  const noteEl = document.getElementById('stockAddNote');
+  if (row) row.style.display = isProd ? 'none' : '';
+  if (isProd && customWrap) customWrap.style.display = 'none';
+  if (noteEl) {
+    noteEl.placeholder = isProd
+      ? 'مثلاً: طازج، في الفريجيدار...'
+      : 'مثلاً: مفتوح، في الفريجيدار، نص لتر...';
+  }
+}
+
 function applyStockChipSuggestion(catalogId) {
   const item = (state.catalog || []).find(c => c && !c.deleted && c.id === catalogId);
   if (!item) return;
-  const safeUnit = ensureSafeUnit(item.unit, getDefaultUnit());
+  const isProd = isProduceItem(item);
   const nameInp = document.getElementById('stockAddName');
   if (nameInp) nameInp.value = item.name;
   const unitEl = document.getElementById('stockAddUnit');
-  if (unitEl) {
+  if (isProd) {
+    stockAddUnitManual = false;
+  } else if (unitEl) {
+    const safeUnit = ensureSafeUnit(item.unit, getDefaultUnit());
     setStockUnitSelectValue(unitEl, safeUnit);
     stockAddUnitManual = true;
   }
   const customWrap = document.getElementById('stockAddCustomUnitWrap');
   if (customWrap) customWrap.style.display = 'none';
+  updateStockAddProduceUI(isProd ? 'produce' : getCatalogPreferredExpenseCategory(item));
   hideStockNameChips();
 }
 
@@ -14705,8 +15079,8 @@ function renderStockNameChips(rawVal) {
 
   bar.innerHTML = matches.map(p => {
     const icon = getDictCategoryMeta(getItemDictCategory(p)).icon;
-    const unitText = ensureSafeUnit(p.unit, getDefaultUnit());
-    const unitBadge = `<span class="shop-sug-chip-price">${esc(unitText)}</span>`;
+    const isP = isProduceItem(p);
+    const unitBadge = isP ? '' : `<span class="shop-sug-chip-price">${esc(ensureSafeUnit(p.unit, getDefaultUnit()))}</span>`;
     return `<button type="button" class="shop-sug-chip" onmousedown="event.preventDefault()" onclick="applyStockChipSuggestion('${p.id}')">${icon} ${esc(p.name)}${unitBadge}</button>`;
   }).join('');
   bar.style.display = 'flex';
@@ -14718,6 +15092,7 @@ function onStockAddNameInput() {
 
   if (!val) {
     stockAddUnitManual = false;
+    updateStockAddProduceUI();
     hideStockNameChips();
     return;
   }
@@ -14725,8 +15100,10 @@ function onStockAddNameInput() {
   const existingStock = findStockItemByName(val);
   const existingCat = !existingStock ? findCatalogItemByName(val) : null;
   const hint = existingStock || existingCat;
+  const pendingCat = resolveStockAddPendingCategory(val);
+  updateStockAddProduceUI(pendingCat);
   const unitEl = document.getElementById('stockAddUnit');
-  if (unitEl && !stockAddUnitManual && hint && hint.unit) {
+  if (unitEl && !stockAddUnitManual && !isProduceCategory(pendingCat) && hint && hint.unit) {
     setStockUnitSelectValue(unitEl, hint.unit);
   }
 
@@ -14761,6 +15138,7 @@ function resetStockAddForm() {
   if (customInp) customInp.value = '';
   if (noteEl) noteEl.value = '';
   selectStockAddStatus('available');
+  updateStockAddProduceUI(stockFilter === 'produce' ? 'produce' : '');
 }
 
 function openAddStockModal() {
@@ -14775,23 +15153,46 @@ function openAddStockModal() {
 function saveDirectStockItem(keepOpen = false) {
   const cleanName = cleanProductDisplayText(document.getElementById('stockAddName').value || '');
   if (!cleanName) return showToast('اكتب اسم المنتج');
-  const qtyVal = Number(document.getElementById('stockAddQty')?.value);
-  const qty = (Number.isFinite(qtyVal) && qtyVal > 0) ? roundProductQty(qtyVal) : 1;
-  const customWrap = document.getElementById('stockAddCustomUnitWrap');
-  const customInp = document.getElementById('stockAddCustomUnit');
-  const unitSel = document.getElementById('stockAddUnit');
-  let rawUnit = '';
-  if (customWrap && customWrap.style.display !== 'none' && customInp && cleanProductDisplayText(customInp.value)) {
-    rawUnit = cleanProductDisplayText(customInp.value);
-  } else if (unitSel && unitSel.value && unitSel.value !== CUSTOM_UNIT_OPTION_VALUE) {
-    rawUnit = unitSel.value;
+
+  const pendingCat = resolveStockAddPendingCategory(cleanName);
+  const isProdDraft = isProduceCategory(pendingCat);
+  let qty = null;
+  let unit = null;
+  let existing = null;
+  let resolvedExpCat = pendingCat;
+
+  if (isProdDraft) {
+    existing = findStockItemByComposite(cleanName, null, true);
+    resolvedExpCat = existing ? getItemExpenseCategoryId(existing) : 'produce';
+  } else {
+    const qtyVal = Number(document.getElementById('stockAddQty')?.value);
+    qty = (Number.isFinite(qtyVal) && qtyVal > 0) ? roundProductQty(qtyVal) : 1;
+    const customWrap = document.getElementById('stockAddCustomUnitWrap');
+    const customInp = document.getElementById('stockAddCustomUnit');
+    const unitSel = document.getElementById('stockAddUnit');
+    let rawUnit = '';
+    if (customWrap && customWrap.style.display !== 'none' && customInp && cleanProductDisplayText(customInp.value)) {
+      rawUnit = cleanProductDisplayText(customInp.value);
+    } else if (unitSel && unitSel.value && unitSel.value !== CUSTOM_UNIT_OPTION_VALUE) {
+      rawUnit = unitSel.value;
+    }
+    unit = ensureSafeUnit(rawUnit, getDefaultUnit());
+    existing = findStockItemByComposite(cleanName, unit);
+    resolvedExpCat = resolveAutoStockExpenseCategory(cleanName, unit, existing);
   }
-  const unit = ensureSafeUnit(rawUnit, getDefaultUnit());
-  registerCustomUnitIfNeeded(unit);
+
+  const isProd = isProduceCategory(resolvedExpCat);
+  if (isProd) {
+    qty = null;
+    unit = null;
+    existing = existing || findStockItemByComposite(cleanName, null, true);
+  } else {
+    if (!unit) unit = getDefaultUnit();
+    if (!(Number(qty) > 0)) qty = 1;
+    registerCustomUnitIfNeeded(unit);
+  }
 
   const note = (document.getElementById('stockAddNote').value || '').trim();
-  const existing = findStockItemByComposite(cleanName, unit);
-  const resolvedExpCat = resolveAutoStockExpenseCategory(cleanName, unit, existing);
   const dc = expenseCategoryToDictCategory(resolvedExpCat, cleanName);
   const status = stockAddSelectedStatus === 'low' ? 'low' : 'available';
 
@@ -14804,7 +15205,7 @@ function saveDirectStockItem(keepOpen = false) {
     unit,
     stockNote: note,
     status,
-    mode: 'increment'
+    mode: isProd ? 'set' : 'increment'
   });
   saveState();
   hideStockNameChips();
@@ -14812,8 +15213,12 @@ function saveDirectStockItem(keepOpen = false) {
   scheduleKitchenSync(existing ? 'addDirectStockIncrement' : 'addDirectStock');
   showToast(
     existing
-      ? `✅ تم زيادة كمية "${saved.name} (${saved.unit})" إلى ${saved.qty} في الكوزينة`
-      : `✅ تزاد "${cleanName} (${unit})" للكوزينة (${getExpenseCatDisplayMeta(resolvedExpCat).label})`,
+      ? (isProd
+          ? `✅ تم تحديث "${saved.name}" في الكوزينة`
+          : `✅ تم زيادة كمية "${saved.name} (${saved.unit})" إلى ${saved.qty} في الكوزينة`)
+      : (isProd
+          ? `✅ تزاد "${cleanName}" للكوزينة (${getExpenseCatDisplayMeta(resolvedExpCat).label})`
+          : `✅ تزاد "${cleanName} (${unit})" للكوزينة (${getExpenseCatDisplayMeta(resolvedExpCat).label})`),
     'ok'
   );
 
@@ -14827,6 +15232,24 @@ function saveDirectStockItem(keepOpen = false) {
 }
 
 /* Edit / Delete Stock Item Modal (NEVER touches state.catalog) */
+function updateStockEditProduceUI(catId) {
+  const isProd = isProduceCategory(catId);
+  const row = document.getElementById('stockEditQtyUnitRow');
+  const customWrap = document.getElementById('stockEditCustomUnitWrap');
+  const noteEl = document.getElementById('stockEditNote');
+  const qtyEl = document.getElementById('stockEditQty');
+  const unitEl = document.getElementById('stockEditUnit');
+  if (row) row.style.display = isProd ? 'none' : '';
+  if (isProd && customWrap) customWrap.style.display = 'none';
+  if (!isProd) {
+    if (qtyEl && !(Number(qtyEl.value) > 0)) qtyEl.value = '1';
+    if (unitEl && !cleanProductDisplayText(unitEl.value)) populateUnitSelect(unitEl, getDefaultUnit());
+  }
+  if (noteEl) {
+    noteEl.placeholder = isProd ? 'مثلاً: طازج، في الفريجيدار...' : 'مثلاً: 2 كغ، نص لتر...';
+  }
+}
+
 function renderStockEditCatPicker(includeCatId = null) {
   const picker = document.getElementById('stockEditCatPicker');
   const opts = getStockPickerCategories(includeCatId || stockEditSelectedCat);
@@ -14863,6 +15286,7 @@ function selectStockEditCat(catId) {
       scrollActiveBtnIntoPicker(picker);
     }
   }
+  updateStockEditProduceUI(valid);
 }
 
 function openEditStockModal(stockId) {
@@ -14874,17 +15298,19 @@ function openEditStockModal(stockId) {
   const unitEl = document.getElementById('stockEditUnit');
   const customWrap = document.getElementById('stockEditCustomUnitWrap');
   const customInp = document.getElementById('stockEditCustomUnit');
-  if (qtyEl) qtyEl.value = s.qty || 1;
+  const curCat = getItemExpenseCategoryId(s);
+  const isProd = isProduceCategory(curCat);
+  if (qtyEl) qtyEl.value = isProd ? '' : String(s.qty || 1);
   if (unitEl) {
-    populateUnitSelect(unitEl, ensureSafeUnit(s.unit, getDefaultUnit()));
+    populateUnitSelect(unitEl, isProd ? getDefaultUnit() : ensureSafeUnit(s.unit, getDefaultUnit()));
   }
   if (customWrap) customWrap.style.display = 'none';
   if (customInp) customInp.value = '';
   document.getElementById('stockEditNote').value = s.stockNote || '';
-  const curCat = getItemExpenseCategoryId(s);
   stockEditSelectedCat = curCat;
   renderStockEditCatPicker(curCat);
   selectStockEditCat(curCat);
+  updateStockEditProduceUI(curCat);
   document.getElementById('stockEditModal').classList.add('open');
 }
 
@@ -14894,25 +15320,30 @@ function saveEditStockItem() {
   const cleanName = cleanProductDisplayText(document.getElementById('stockEditName').value || '');
   if (!cleanName) return showToast('اكتب اسم المنتج');
 
-  const customWrap = document.getElementById('stockEditCustomUnitWrap');
-  const customInp = document.getElementById('stockEditCustomUnit');
-  const unitSel = document.getElementById('stockEditUnit');
-  let rawUnit = '';
-  if (customWrap && customWrap.style.display !== 'none' && customInp && cleanProductDisplayText(customInp.value)) {
-    rawUnit = cleanProductDisplayText(customInp.value);
-  } else if (unitSel && unitSel.value && unitSel.value !== CUSTOM_UNIT_OPTION_VALUE) {
-    rawUnit = unitSel.value;
-  }
-  const cleanUnit = ensureSafeUnit(rawUnit, ensureSafeUnit(s.unit, getDefaultUnit()));
-  registerCustomUnitIfNeeded(cleanUnit);
-
   const expCat = resolveValidExpenseCategoryId(stockEditSelectedCat || detectExpenseCategoryForItem(cleanName), null, true);
+  const isProd = isProduceCategory(expCat);
   const dc = expenseCategoryToDictCategory(expCat, cleanName);
-  const qtyVal = Number(document.getElementById('stockEditQty')?.value);
-  const newQty = (Number.isFinite(qtyVal) && qtyVal > 0) ? roundProductQty(qtyVal) : 1;
+  let cleanUnit = null;
+  let newQty = null;
+
+  if (!isProd) {
+    const customWrap = document.getElementById('stockEditCustomUnitWrap');
+    const customInp = document.getElementById('stockEditCustomUnit');
+    const unitSel = document.getElementById('stockEditUnit');
+    let rawUnit = '';
+    if (customWrap && customWrap.style.display !== 'none' && customInp && cleanProductDisplayText(customInp.value)) {
+      rawUnit = cleanProductDisplayText(customInp.value);
+    } else if (unitSel && unitSel.value && unitSel.value !== CUSTOM_UNIT_OPTION_VALUE) {
+      rawUnit = unitSel.value;
+    }
+    cleanUnit = ensureSafeUnit(rawUnit, ensureSafeUnit(s.unit, getDefaultUnit()));
+    registerCustomUnitIfNeeded(cleanUnit);
+    const qtyVal = Number(document.getElementById('stockEditQty')?.value);
+    newQty = (Number.isFinite(qtyVal) && qtyVal > 0) ? roundProductQty(qtyVal) : 1;
+  }
   const newNote = (document.getElementById('stockEditNote').value || '').trim();
 
-  const duplicate = findStockItemByComposite(cleanName, cleanUnit);
+  const duplicate = findStockItemByComposite(cleanName, cleanUnit, isProd);
   if (duplicate && duplicate.id !== s.id) {
     // Merge into existing Name + Unit record cleanly so duplicates can never exist
     const now = Date.now();
@@ -14920,9 +15351,15 @@ function saveEditStockItem() {
     duplicate.expenseCategory = expCat;
     duplicate.dictCategory = dc;
     duplicate.stockCategory = expCat;
-    duplicate.qty = normalizeStockStatus(duplicate.status) === 'out'
-      ? newQty
-      : roundProductQty((Number(duplicate.qty) || 1) + newQty);
+    if (isProd) {
+      duplicate.qty = null;
+      duplicate.unit = null;
+    } else {
+      duplicate.qty = normalizeStockStatus(duplicate.status) === 'out'
+        ? newQty
+        : roundProductQty((Number(duplicate.qty) || 1) + newQty);
+      duplicate.unit = cleanUnit;
+    }
     if (newNote) duplicate.stockNote = newNote;
     if (normalizeStockStatus(s.status) === 'available' || normalizeStockStatus(duplicate.status) === 'out') {
       duplicate.status = normalizeStockStatus(s.status);
@@ -14939,7 +15376,12 @@ function saveEditStockItem() {
     closeModal('stockEditModal');
     renderShop();
     scheduleKitchenSync('mergeEditStockItem');
-    showToast(`✅ تم دمج الكمية مع "${duplicate.name} (${duplicate.unit})" في الكوزينة`, 'ok');
+    showToast(
+      isProd
+        ? `✅ تم دمج "${duplicate.name}" في الكوزينة`
+        : `✅ تم دمج الكمية مع "${duplicate.name} (${duplicate.unit})" في الكوزينة`,
+      'ok'
+    );
     return;
   }
 
@@ -15142,7 +15584,8 @@ function cycleStockStatus(stockId) {
 function markStockWasted(stockId) {
   const s = (state.stock || []).find(x => x && !x.deleted && x.id === stockId);
   if (!s) return;
-  const catMatch = findCatalogItemByComposite(s.name, ensureSafeUnit(s.unit, getDefaultUnit()));
+  const isProd = isProduceItem(s);
+  const catMatch = findCatalogItemByComposite(s.name, isProd ? null : ensureSafeUnit(s.unit, getDefaultUnit()), isProd);
   const defaultPrice = catMatch ? (Number(catMatch.price ?? catMatch.lastPrice) || 0) : 0;
   let amt = 0;
   if (isKitchenPricesHidden()) {
@@ -15165,6 +15608,16 @@ function markStockWasted(stockId) {
 }
 
 /* Catalog-only Priority Toggle, Direct Add/Enrich/Edit Modal & Delete (NEVER touches state.stock) */
+function updateDictItemProduceUI(cat) {
+  const isProd = isProduceCategory(cat);
+  const unitWrap = document.getElementById('dictItemUnitWrap');
+  const customWrap = document.getElementById('dictItemCustomUnitWrap');
+  const priceLabel = document.getElementById('dictItemPriceLabel');
+  if (unitWrap) unitWrap.style.display = isProd ? 'none' : '';
+  if (isProd && customWrap) customWrap.style.display = 'none';
+  if (priceLabel) priceLabel.textContent = isProd ? 'السعر الإجمالي التقديري (اختياري)' : 'سعر الوحدة (اختياري)';
+}
+
 function selectDictItemCategory(cat, isManual = false) {
   dictItemCategory = ['supermarket', 'produce', 'meat', 'other'].includes(cat) ? cat : 'supermarket';
   if (isManual) dictItemCatManual = true;
@@ -15172,6 +15625,7 @@ function selectDictItemCategory(cat, isManual = false) {
     const btn = document.getElementById('dictItemCat-' + k);
     if (btn) btn.classList.toggle('active', k === dictItemCategory);
   });
+  updateDictItemProduceUI(dictItemCategory);
 }
 
 function selectDictItemPriority(prio) {
@@ -15229,18 +15683,32 @@ function updateDictItemExistingHint() {
     return;
   }
   const summary = matches.map(m => {
-    const u = ensureSafeUnit(m.unit, getDefaultUnit());
     const p = Number(m.price ?? m.lastPrice) || 0;
+    if (isProduceItem(m)) {
+      return p > 0 ? `خضر وفواكه (${fmt(p)})` : 'خضر وفواكه';
+    }
+    const u = ensureSafeUnit(m.unit, getDefaultUnit());
     return p > 0 ? `${esc(u)} (${fmt(p)})` : esc(u);
   }).join(' • ');
   hintEl.style.display = 'block';
-  hintEl.innerHTML = `💡 موجود في القاموس بـ: <b>${summary}</b> — يمكنك إضافة وحدة أخرى كمنتج مستقل أو تحديث نفس الوحدة.`;
+  const allProd = matches.every(m => isProduceItem(m));
+  hintEl.innerHTML = allProd
+    ? `💡 موجود في القاموس: <b>${summary}</b> — الحفظ سيحدّث نفس السلعة.`
+    : `💡 موجود في القاموس بـ: <b>${summary}</b> — يمكنك إضافة وحدة أخرى كمنتج مستقل أو تحديث نفس الوحدة.`;
 }
 
 function onDictItemNameInput() {
   const rawName = cleanProductDisplayText(document.getElementById('dictItemName')?.value || '');
-  if (dictEditItemId && !dictItemCatManual && rawName) {
-    selectDictItemCategory(detectDictCategory(rawName), false);
+  if (dictEditItemId) {
+    if (!dictItemCatManual && rawName) {
+      selectDictItemCategory(detectDictCategory(rawName), false);
+    }
+  } else {
+    const detected = rawName ? detectDictCategory(rawName) : (dictFilter === 'produce' ? 'produce' : 'supermarket');
+    const effCat = (!rawName && dictFilter === 'produce')
+      ? 'produce'
+      : (detected === 'other' && dictFilter === 'produce' ? 'produce' : detected);
+    updateDictItemProduceUI(effCat);
   }
   updateDictItemExistingHint();
 }
@@ -15289,10 +15757,13 @@ function openDictItemModal(catalogId = null) {
     const unitEl = document.getElementById('dictItemUnit');
     const priceEl = document.getElementById('dictItemPrice');
     if (nameEl) nameEl.value = existing.name || '';
-    if (unitEl) populateUnitSelect(unitEl, ensureSafeUnit(existing.unit, getDefaultUnit()));
+    const existingDc = getItemDictCategory(existing);
+    if (unitEl && !isProduceCategory(existingDc)) {
+      populateUnitSelect(unitEl, ensureSafeUnit(existing.unit, getDefaultUnit()));
+    }
     const pVal = Number(existing.price ?? existing.lastPrice) || 0;
     if (priceEl) priceEl.value = pVal > 0 ? String(pVal) : '';
-    selectDictItemCategory(getItemDictCategory(existing), true);
+    selectDictItemCategory(existingDc, true);
     selectDictItemPriority(getItemPriority(existing));
     updateDictItemExistingHint();
   } else {
@@ -15302,6 +15773,7 @@ function openDictItemModal(catalogId = null) {
     if (editActions) editActions.style.display = 'none';
     if (catField) catField.style.display = 'none';
     if (prioField) prioField.style.display = 'none';
+    updateDictItemProduceUI(dictFilter === 'produce' ? 'produce' : 'supermarket');
   }
 
   modal.classList.add('open');
@@ -15315,33 +15787,38 @@ function saveDictItemModal(keepOpen = false) {
   const cleanName = cleanProductDisplayText(document.getElementById('dictItemName')?.value || '');
   if (!cleanName) return showToast('اكتب اسم السلعة أولاً', 'err');
 
-  const customWrap = document.getElementById('dictItemCustomUnitWrap');
-  const customInp = document.getElementById('dictItemCustomUnit');
-  const unitSel = document.getElementById('dictItemUnit');
-  let rawUnit = '';
-  if (customWrap && customWrap.style.display !== 'none' && customInp && cleanProductDisplayText(customInp.value)) {
-    rawUnit = cleanProductDisplayText(customInp.value);
-  } else if (unitSel && unitSel.value && unitSel.value !== CUSTOM_UNIT_OPTION_VALUE) {
-    rawUnit = unitSel.value;
-  }
-  const cleanUnit = ensureSafeUnit(rawUnit, getDefaultUnit());
-  registerCustomUnitIfNeeded(cleanUnit);
-
   const rawPrice = Number(document.getElementById('dictItemPrice')?.value);
   const price = (Number.isFinite(rawPrice) && rawPrice >= 0) ? Math.round(rawPrice * 100) / 100 : 0;
   const today = getTodayStr();
   const now = Date.now();
 
+  const readSelectedUnit = () => {
+    const customWrap = document.getElementById('dictItemCustomUnitWrap');
+    const customInp = document.getElementById('dictItemCustomUnit');
+    const unitSel = document.getElementById('dictItemUnit');
+    let rawUnit = '';
+    if (customWrap && customWrap.style.display !== 'none' && customInp && cleanProductDisplayText(customInp.value)) {
+      rawUnit = cleanProductDisplayText(customInp.value);
+    } else if (unitSel && unitSel.value && unitSel.value !== CUSTOM_UNIT_OPTION_VALUE) {
+      rawUnit = unitSel.value;
+    }
+    const clean = ensureSafeUnit(rawUnit, getDefaultUnit());
+    registerCustomUnitIfNeeded(clean);
+    return clean;
+  };
+
   if (dictEditItemId) {
     const dc = normalizeDictCategory(dictItemCategory, cleanName);
+    const isProd = isProduceCategory(dc);
     const expCat = stockCategoryToExpenseCategory(dictCategoryToStockCategory(dc));
     const prio = dictItemPriority === 'optional' ? 'optional' : 'essential';
+    const cleanUnit = isProd ? null : readSelectedUnit();
     const target = (state.catalog || []).find(c => c && !c.deleted && c.id === dictEditItemId);
     if (!target) {
       dictEditItemId = null;
       return closeModal('dictItemModal');
     }
-    const collision = findCatalogItemByComposite(cleanName, cleanUnit);
+    const collision = findCatalogItemByComposite(cleanName, cleanUnit, isProd);
     if (collision && collision.id !== target.id) {
       // Merge into colliding Name + Unit record cleanly so duplicates are impossible
       const mergedHist = dedupeCatalogByComposite([collision, target], now, getDefaultUnit(), { keepTombstones: false });
@@ -15381,7 +15858,7 @@ function saveDictItemModal(keepOpen = false) {
         mealPlan: state.mealPlan,
         catalogIdRemap: remap,
         stockIdRemap: new Map(),
-        catalogByComposite: new Map([[getProductCompositeKey(cleanName, cleanUnit, getDefaultUnit()), collision]]),
+        catalogByComposite: new Map([[getProductCompositeKey(cleanName, cleanUnit, getDefaultUnit(), isProd), collision]]),
         defaultUnit: getDefaultUnit()
       });
       target.deleted = true;
@@ -15391,7 +15868,12 @@ function saveDictItemModal(keepOpen = false) {
       closeModal('dictItemModal');
       renderShop();
       scheduleKitchenSync('mergeEditCatalogItem');
-      showToast(`✅ تم دمج السلعة مع "${collision.name} (${collision.unit})" في القاموس`, 'ok');
+      showToast(
+        isProd
+          ? `✅ تم دمج السلعة مع "${collision.name}" في القاموس`
+          : `✅ تم دمج السلعة مع "${collision.name} (${collision.unit})" في القاموس`,
+        'ok'
+      );
       return;
     }
 
@@ -15425,18 +15907,29 @@ function saveDictItemModal(keepOpen = false) {
     closeModal('dictItemModal');
     renderShop();
     scheduleKitchenSync('editCatalogItem');
-    showToast(`✅ تم تعديل "${cleanName} (${cleanUnit})" في القاموس`, 'ok');
+    showToast(
+      isProd
+        ? `✅ تم تعديل "${cleanName}" في القاموس`
+        : `✅ تم تعديل "${cleanName} (${cleanUnit})" في القاموس`,
+      'ok'
+    );
     return;
   }
 
-  const existingItem = findCatalogItemByComposite(cleanName, cleanUnit);
-  const autoDc = existingItem ? getItemDictCategory(existingItem) : detectDictCategory(cleanName);
-  const autoExpCat = stockCategoryToExpenseCategory(dictCategoryToStockCategory(autoDc));
+  const detectedDc = detectDictCategory(cleanName);
+  const autoDc = (detectedDc === 'other' && dictFilter === 'produce') ? 'produce' : detectedDc;
+  const isProdAuto = isProduceCategory(autoDc);
+  const cleanUnit = isProdAuto ? null : readSelectedUnit();
+  const existingItem = findCatalogItemByComposite(cleanName, cleanUnit, isProdAuto);
+  const finalDc = existingItem ? getItemDictCategory(existingItem) : autoDc;
+  const isProdFinal = isProduceCategory(finalDc);
+  const finalUnit = isProdFinal ? null : cleanUnit;
+  const autoExpCat = stockCategoryToExpenseCategory(dictCategoryToStockCategory(finalDc));
   const saved = upsertCatalogItem({
     name: cleanName,
-    dictCategory: autoDc,
+    dictCategory: finalDc,
     expenseCategory: autoExpCat,
-    unit: cleanUnit,
+    unit: finalUnit,
     price,
     purchaseDate: price > 0 ? today : undefined
   });
@@ -15445,8 +15938,8 @@ function saveDictItemModal(keepOpen = false) {
   scheduleKitchenSync(existingItem ? 'updateCatalogItemDirect' : 'addCatalogItemDirect');
   showToast(
     existingItem
-      ? `✅ تم تحديث "${saved.name} (${saved.unit})" في القاموس`
-      : `📖 تمت إضافة "${saved.name} (${saved.unit})" للقاموس (${getDictCategoryMeta(autoDc).label})`,
+      ? (isProdFinal ? `✅ تم تحديث "${saved.name}" في القاموس` : `✅ تم تحديث "${saved.name} (${saved.unit})" في القاموس`)
+      : (isProdFinal ? `📖 تمت إضافة "${saved.name}" للقاموس (${getDictCategoryMeta(finalDc).label})` : `📖 تمت إضافة "${saved.name} (${saved.unit})" للقاموس (${getDictCategoryMeta(finalDc).label})`),
     'ok'
   );
 
@@ -15469,6 +15962,11 @@ function updateCatalogCategory(catalogId, newCat) {
   c.category = dc;
   c.stockCategory = sc;
   c.expenseCategory = expCat;
+  if (isProduceCategory(dc)) {
+    c.unit = null;
+  } else if (!cleanProductDisplayText(c.unit)) {
+    c.unit = getDefaultUnit();
+  }
   c.updatedAt = nextMutationTimestamp(c.updatedAt);
   saveState();
   renderDictionary();
@@ -15479,7 +15977,8 @@ function updateCatalogCategory(catalogId, newCat) {
 function deleteCatalogItem(catalogId) {
   const c = (state.catalog || []).find(x => x && !x.deleted && x.id === catalogId);
   if (!c) return;
-  if (!confirm(`تحذف "${c.name} (${ensureSafeUnit(c.unit)})" من القاموس؟ (الكوزينة الحالية لن تتأثر)`)) return;
+  const label = isProduceItem(c) ? c.name : `${c.name} (${ensureSafeUnit(c.unit)})`;
+  if (!confirm(`تحذف "${label}" من القاموس؟ (الكوزينة الحالية لن تتأثر)`)) return;
   c.deleted = true;
   c.updatedAt = nextMutationTimestamp(c.updatedAt);
   saveState();
@@ -15680,22 +16179,21 @@ const OFFLINE_MARKET_CATALOG = {
     { name: 'قازوز 2 ل', price: 150, unit: 'حبة', category: 'supermarket', priority: 'optional' }
   ],
   produce: [
-    { name: 'بطاطا 1 كلغ', price: 90, unit: 'كغ', category: 'produce', priority: 'essential' },
-    { name: 'بطاطا 5 كلغ', price: 420, unit: 'شكارة', category: 'produce', priority: 'essential' },
-    { name: 'بصل 1 كلغ', price: 75, unit: 'كغ', category: 'produce', priority: 'essential' },
-    { name: 'طوماطيش 1 كلغ', price: 120, unit: 'كغ', category: 'produce', priority: 'essential' },
-    { name: 'زرودية 1 كلغ', price: 110, unit: 'كغ', category: 'produce', priority: 'essential' },
-    { name: 'قرعة (جريوات) 1 كلغ', price: 140, unit: 'كغ', category: 'produce', priority: 'essential' },
-    { name: 'طرشي (فلفل حلو) 1 كلغ', price: 160, unit: 'كغ', category: 'produce', priority: 'essential' },
-    { name: 'جلبانة 1 كلغ', price: 220, unit: 'كغ', category: 'produce', priority: 'essential' },
-    { name: 'لوبيا ماشطو 1 كلغ', price: 260, unit: 'كغ', category: 'produce', priority: 'essential' },
-    { name: 'سلاطة (ربطة)', price: 70, unit: 'ربطة', category: 'produce', priority: 'essential' },
-    { name: 'معدنوس وقزبر (ربطة)', price: 30, unit: 'ربطة', category: 'produce', priority: 'essential' },
-    { name: 'ثوم 250 غ', price: 150, unit: 'حبة', category: 'produce', priority: 'essential' },
-    { name: 'قارص (ليمون) 1 كلغ', price: 180, unit: 'كغ', category: 'produce', priority: 'essential' },
-    { name: 'تشينة (برتقال) 1 كلغ', price: 160, unit: 'كغ', category: 'produce', priority: 'optional' },
-    { name: 'تفاح 1 كلغ', price: 350, unit: 'كغ', category: 'produce', priority: 'optional' },
-    { name: 'بنان 1 كلغ', price: 420, unit: 'كغ', category: 'produce', priority: 'optional' }
+    { name: 'بطاطا', price: 90, unit: null, category: 'produce', priority: 'essential' },
+    { name: 'بصل', price: 75, unit: null, category: 'produce', priority: 'essential' },
+    { name: 'طوماطيش', price: 120, unit: null, category: 'produce', priority: 'essential' },
+    { name: 'زرودية', price: 110, unit: null, category: 'produce', priority: 'essential' },
+    { name: 'قرعة (جريوات)', price: 140, unit: null, category: 'produce', priority: 'essential' },
+    { name: 'طرشي (فلفل حلو)', price: 160, unit: null, category: 'produce', priority: 'essential' },
+    { name: 'جلبانة', price: 220, unit: null, category: 'produce', priority: 'essential' },
+    { name: 'لوبيا ماشطو', price: 260, unit: null, category: 'produce', priority: 'essential' },
+    { name: 'سلاطة', price: 70, unit: null, category: 'produce', priority: 'essential' },
+    { name: 'معدنوس وقزبر', price: 30, unit: null, category: 'produce', priority: 'essential' },
+    { name: 'ثوم', price: 150, unit: null, category: 'produce', priority: 'essential' },
+    { name: 'قارص (ليمون)', price: 180, unit: null, category: 'produce', priority: 'essential' },
+    { name: 'تشينة (برتقال)', price: 160, unit: null, category: 'produce', priority: 'optional' },
+    { name: 'تفاح', price: 350, unit: null, category: 'produce', priority: 'optional' },
+    { name: 'بنان', price: 420, unit: null, category: 'produce', priority: 'optional' }
   ],
   meat: [
     { name: 'دجاج كامل 1 كلغ', price: 420, unit: 'كغ', category: 'meat', priority: 'essential' },
@@ -15758,13 +16256,14 @@ function setExplorerItemsFromList(rawList, sourceNote) {
     .filter(x => x && String(x.name || '').trim())
     .map(x => {
       const cleanName = normalizeAlgerianTerms(cleanProductDisplayText(x.name), { isFoodContext: true });
-      const safeUnit = ensureSafeUnit(x.unit, getDefaultUnit());
-      const compKey = getProductCompositeKey(cleanName, safeUnit, getDefaultUnit());
+      const cat = normalizeDictCategory(x.category || explorerCategory, cleanName);
+      const isProd = isProduceCategory(cat);
+      const safeUnit = isProd ? null : ensureSafeUnit(x.unit, getDefaultUnit());
+      const compKey = getProductCompositeKey(cleanName, safeUnit, getDefaultUnit(), isProd);
       if (!compKey || seen.has(compKey)) return null;
       seen.add(compKey);
-      const exists = !!findCatalogItemByComposite(cleanName, safeUnit);
+      const exists = !!findCatalogItemByComposite(cleanName, safeUnit, isProd);
       const prio = (x.priority === 'optional' || x.priority === 'luxury' || x.isLuxury) ? 'optional' : 'essential';
-      const cat = normalizeDictCategory(x.category || explorerCategory, cleanName);
       return {
         name: cleanName,
         price: Math.max(0, Math.round(Number(x.price) || 0)),
@@ -15936,7 +16435,7 @@ function renderMarketExplorerResults() {
           <div class="ltr-input-group compact" dir="ltr" style="max-width:128px;"><input class="input ltr-num-input" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" value="${it.price}" ${it.exists ? 'disabled' : ''} oninput="explorerItems[${idx}].price=Math.max(0, Number(this.value)||0)" /><span class="ltr-input-suffix" aria-hidden="true">DA</span></div>
         </div>
         <div style="text-align:left;">
-          <span class="type-mini-badge">${getDictCategoryMeta(it.category).label} • ${esc(it.unit)}</span>
+          <span class="type-mini-badge">${getDictCategoryMeta(it.category).label}${(!isProduceCategory(it.category) && it.unit) ? ' • ' + esc(it.unit) : ''}</span>
         </div>
       </div>
     </div>
@@ -15952,8 +16451,9 @@ function commitMarketExplorerItems() {
   let added = 0;
   picked.forEach(it => {
     const cleanName = cleanProductDisplayText(it.name);
-    const safeUnit = ensureSafeUnit(it.unit, getDefaultUnit());
-    if (!cleanName || findCatalogItemByComposite(cleanName, safeUnit)) return;
+    const isProd = isProduceCategory(it.category);
+    const safeUnit = isProd ? null : ensureSafeUnit(it.unit, getDefaultUnit());
+    if (!cleanName || findCatalogItemByComposite(cleanName, safeUnit, isProd)) return;
     // Strictly adds to state.catalog ONLY — NEVER touches state.stock!
     upsertCatalogItem({
       name: cleanName,
@@ -16064,6 +16564,10 @@ function setShopListFilter(f) {
   const norm = normalizeExpenseCatId(f);
   shopListFilter = (!norm || norm === 'all') ? 'all' : norm;
   renderShopList();
+  if (typeof updateShopAddProduceUI === 'function' && !isKitchenMode()) {
+    const nameVal = cleanProductDisplayText(document.getElementById('shopAddName')?.value || '');
+    updateShopAddProduceUI(detectShoppingDraftIsProduce(nameVal, '', true));
+  }
 }
 
 function renderShopList() {
@@ -16088,25 +16592,27 @@ function renderShopList() {
     const st = normalizeStockStatus(s.status);
     if (st !== 'out' && st !== 'low') return;
     if (isItemInShoppingList(s)) return;
-    const safeUnit = ensureSafeUnit(s.unit, getDefaultUnit());
-    const compKey = getProductCompositeKey(s.name, safeUnit, getDefaultUnit());
+    const isProd = isProduceItem(s);
+    const safeUnit = isProd ? null : ensureSafeUnit(s.unit, getDefaultUnit());
+    const compKey = getProductCompositeKey(s.name, safeUnit, getDefaultUnit(), isProd);
     if (!compKey || seenSug.has(compKey)) return;
     seenSug.add(compKey);
-    const catMatch = findCatalogItemByComposite(s.name, safeUnit);
+    const catMatch = findCatalogItemByComposite(s.name, safeUnit, isProd);
     const refPrice = catMatch ? (Number(catMatch.price ?? catMatch.lastPrice) || 0) : 0;
-    suggestions.push({ id: s.id, kind: 'stock', name: s.name, unit: safeUnit, price: refPrice });
+    suggestions.push({ id: s.id, kind: 'stock', name: s.name, unit: safeUnit, isProduce: isProd, price: refPrice });
   });
 
   activeCatalog.forEach(c => {
     if (isItemInShoppingList(c)) return;
-    const safeUnit = ensureSafeUnit(c.unit, getDefaultUnit());
-    const compKey = getProductCompositeKey(c.name, safeUnit, getDefaultUnit());
+    const isProd = isProduceItem(c);
+    const safeUnit = isProd ? null : ensureSafeUnit(c.unit, getDefaultUnit());
+    const compKey = getProductCompositeKey(c.name, safeUnit, getDefaultUnit(), isProd);
     if (!compKey || seenSug.has(compKey) || availableStockKeys.has(compKey)) return;
     const cyc = getAvgCycleDays(c);
     const since = daysSinceLastPurchase(c);
     if (cyc && since !== null && since >= cyc - 1) {
       seenSug.add(compKey);
-      suggestions.push({ id: c.id, kind: 'catalog', name: c.name, unit: safeUnit, price: Number(c.price ?? c.lastPrice) || 0 });
+      suggestions.push({ id: c.id, kind: 'catalog', name: c.name, unit: safeUnit, isProduce: isProd, price: Number(c.price ?? c.lastPrice) || 0 });
     }
   });
 
@@ -16115,7 +16621,7 @@ function renderShopList() {
     sugBox.innerHTML = `<div class="card smart-suggestions-card">
       <div class="card-title smart-suggestions-title">💡 اقتراحات ذكية (خلاصو ولا قرب وقتهم)</div>
       <div class="chips">${suggestions.slice(0, 10).map(p =>
-        `<button class="chip smart-suggestions-chip" onclick="${p.kind === 'stock' ? `sendStockToList('${p.id}')` : `sendCatalogToList('${p.id}')`}">➕ ${esc(p.name)} <span class="muted">(${esc(p.unit)})</span>${(!hidePrices && p.price > 0) ? ' (' + fmt(p.price) + ')' : ''}</button>`
+        `<button class="chip smart-suggestions-chip" onclick="${p.kind === 'stock' ? `sendStockToList('${p.id}')` : `sendCatalogToList('${p.id}')`}">➕ ${esc(p.name)}${(!p.isProduce && p.unit) ? ` <span class="muted">(${esc(p.unit)})</span>` : ''}${(!hidePrices && p.price > 0) ? ' (' + fmt(p.price) + ')' : ''}</button>`
       ).join('')}</div>
     </div>`;
   } else {
@@ -16134,7 +16640,7 @@ function renderShopList() {
     totalEstEl.textContent = '';
   } else {
     totalEstEl.style.display = 'inline';
-    const totalEst = activeList.reduce((a, s) => a + (Number(s.qty)||1) * (Number(s.price)||0), 0);
+    const totalEst = activeList.reduce((a, s) => a + getShoppingItemLineTotal(s), 0);
     totalEstEl.textContent = 'تقديري: ' + fmt(totalEst);
   }
 
@@ -16160,22 +16666,57 @@ function renderShopList() {
   const allRegUnits = getEffectiveUnitsForSelect();
   const renderRow = (item) => {
     const itemCatId = getItemExpenseCategoryId(item, allRegCats);
+    const isProd = isProduceCategory(itemCatId, allRegCats);
     const isLux = getItemPriority(item) === 'optional';
     const isAiPending = shoppingAiResolvingIds.has(item.id);
     const safeItemId = esc(item.id).replace(/'/g, '&#39;');
     const catOpts = shopRowCats.map(c =>
       `<option value="${esc(c.id)}" ${c.id === itemCatId ? 'selected' : ''}>${c.icon || '📌'} ${esc(c.name)}</option>`
     ).join('');
-    const itemUnit = ensureSafeUnit(item.unit, getDefaultUnit(allRegUnits));
-    const matchedUnit = allRegUnits.find(u => normalizeCompositeKeyPart(u) === normalizeCompositeKeyPart(itemUnit));
-    const activeUnit = matchedUnit || itemUnit;
-    const rowUnits = matchedUnit ? allRegUnits : [...allRegUnits, activeUnit];
-    const unitOpts = rowUnits.map(u =>
-      `<option value="${esc(u)}" ${u === activeUnit ? 'selected' : ''}>${esc(u)}</option>`
-    ).join('') + `<option value="${CUSTOM_UNIT_OPTION_VALUE}">✏️ وحدة أخرى...</option>`;
+    let unitOpts = '';
+    if (!isProd) {
+      const itemUnit = ensureSafeUnit(item.unit, getDefaultUnit(allRegUnits));
+      const matchedUnit = allRegUnits.find(u => normalizeCompositeKeyPart(u) === normalizeCompositeKeyPart(itemUnit));
+      const activeUnit = matchedUnit || itemUnit;
+      const rowUnits = matchedUnit ? allRegUnits : [...allRegUnits, activeUnit];
+      unitOpts = rowUnits.map(u =>
+        `<option value="${esc(u)}" ${u === activeUnit ? 'selected' : ''}>${esc(u)}</option>`
+      ).join('') + `<option value="${CUSTOM_UNIT_OPTION_VALUE}">✏️ وحدة أخرى...</option>`;
+    }
+    const lineTotal = getShoppingItemLineTotal(item);
+    const displayPrice = isProd ? getProduceShoppingDisplayPrice(item) : (Number(item.price) || 0);
+    const metricsHtml = isProd
+      ? (hidePrices ? '' : `
+      <div class="row">
+        <div>
+          <span class="muted">السعر الإجمالي (دج)</span>
+          <div class="ltr-input-group compact" dir="ltr"><input class="input ltr-num-input" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" value="${displayPrice}" onchange="updateShopRow('${safeItemId}','price',this.value)" /><span class="ltr-input-suffix" aria-hidden="true">DA</span></div>
+        </div>
+        <div style="text-align:left;padding-top:16px;font-weight:900;color:#059669;flex:0.8;">
+          ${fmt(lineTotal)}
+        </div>
+      </div>`)
+      : `
+      <div class="row">
+        <div style="flex:1.25;">
+          <span class="muted">الكمية والوحدة</span>
+          <div class="shop-row-qty-unit-wrap">
+            <input class="input ltr-num-input" style="padding:6px 8px;font-size:13px;" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" value="${item.qty}" onchange="updateShopRow('${safeItemId}','qty',this.value)" />
+            <select class="input shop-row-unit-select" onchange="updateShopRow('${safeItemId}','unit',this.value)" aria-label="وحدة القياس">${unitOpts}</select>
+          </div>
+        </div>
+        ${hidePrices ? '' : `
+        <div>
+          <span class="muted">سعر الوحدة (دج)</span>
+          <div class="ltr-input-group compact" dir="ltr"><input class="input ltr-num-input" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" value="${displayPrice}" onchange="updateShopRow('${safeItemId}','price',this.value)" /><span class="ltr-input-suffix" aria-hidden="true">DA</span></div>
+        </div>
+        <div style="text-align:left;padding-top:16px;font-weight:900;color:#059669;flex:0.8;">
+          ${fmt(lineTotal)}
+        </div>`}
+      </div>`;
     return `
     <div class="shop-row ${item.checked ? 'checked' : (item.urgent ? 'urgent' : '')}">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;${metricsHtml ? 'margin-bottom:6px;' : ''}">
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:1;min-width:0;">
           <label style="display:inline-flex;align-items:center;gap:6px;font-weight:800;cursor:pointer;min-width:0;">
             <input type="checkbox" ${item.checked ? 'checked' : ''} style="width:20px;height:20px;accent-color:#059669;flex-shrink:0;" onchange="updateShopRow('${safeItemId}','checked',this.checked)" />
@@ -16190,23 +16731,7 @@ function renderShopList() {
           <button type="button" class="btn btn-xs btn-soft" onclick="removeShopRow('${safeItemId}')">✕</button>
         </div>
       </div>
-      <div class="row">
-        <div style="flex:1.25;">
-          <span class="muted">الكمية والوحدة</span>
-          <div class="shop-row-qty-unit-wrap">
-            <input class="input ltr-num-input" style="padding:6px 8px;font-size:13px;" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" value="${item.qty}" onchange="updateShopRow('${safeItemId}','qty',this.value)" />
-            <select class="input shop-row-unit-select" onchange="updateShopRow('${safeItemId}','unit',this.value)" aria-label="وحدة القياس">${unitOpts}</select>
-          </div>
-        </div>
-        ${hidePrices ? '' : `
-        <div>
-          <span class="muted">سعر الوحدة (دج)</span>
-          <div class="ltr-input-group compact" dir="ltr"><input class="input ltr-num-input" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" value="${item.price}" onchange="updateShopRow('${safeItemId}','price',this.value)" /><span class="ltr-input-suffix" aria-hidden="true">DA</span></div>
-        </div>
-        <div style="text-align:left;padding-top:16px;font-weight:900;color:#059669;flex:0.8;">
-          ${fmt((Number(item.qty)||1)*(Number(item.price)||0))}
-        </div>`}
-      </div>
+      ${metricsHtml}
     </div>
   `;
   };
@@ -16225,7 +16750,7 @@ function renderShopList() {
   if (checked.length) {
     bar.style.display = 'block';
     if (!kitchen && !hidePrices) {
-      const chTotal = checked.reduce((a, s) => a + (Number(s.qty)||1) * (Number(s.price)||0), 0);
+      const chTotal = checked.reduce((a, s) => a + getShoppingItemLineTotal(s), 0);
       document.getElementById('shopCheckedSummary').textContent = `✅ تم شراء ${checked.length} سلعة — المجموع: ${fmt(chTotal)}`;
       if (expBtn) expBtn.style.display = 'block';
     } else {
@@ -16337,11 +16862,11 @@ function renderStock() {
     const stClass = st === 'available' ? 'st-ok' : (st === 'low' ? 'st-low' : 'st-out');
     const stLabel = st === 'available' ? '🟢 متوفر' : (st === 'low' ? '🟡 قريب' : '🔴 خلاص');
     const inList = isItemInShoppingList(s);
-    const safeUnit = ensureSafeUnit(s.unit, getDefaultUnit());
-    const qtyNum = Number(s.qty) > 0 ? roundProductQty(s.qty) : 1;
-    const qtyUnitText = `${qtyNum} ${safeUnit}`;
+    const isProd = isProduceItem(s);
     const noteRaw = String(s.stockNote || '').trim();
-    const noteText = [qtyUnitText, noteRaw].filter(Boolean).join(' • ');
+    const noteText = isProd
+      ? noteRaw
+      : [`${Number(s.qty) > 0 ? roundProductQty(s.qty) : 1} ${ensureSafeUnit(s.unit, getDefaultUnit())}`, noteRaw].filter(Boolean).join(' • ');
 
     if (stockSelectMode) {
       const isSelected = stockSelectedIds.has(s.id);
@@ -16478,7 +17003,9 @@ function renderDictionary() {
   el.innerHTML = list.map(p => {
     const dc = getItemDictCategory(p);
     const dcMeta = getDictCategoryMeta(dc);
-    const safeUnit = ensureSafeUnit(p.unit, getDefaultUnit());
+    const isProd = isProduceItem(p);
+    const safeUnit = isProd ? '' : ensureSafeUnit(p.unit, getDefaultUnit());
+    const unitSpan = (!isProd && safeUnit) ? `<span class="muted">(${esc(safeUnit)})</span>` : '';
     const currPrice = Number(p.price ?? p.lastPrice) || 0;
     const delta = getProductPriceDelta(p);
     let trendBadge = '';
@@ -16504,7 +17031,7 @@ function renderDictionary() {
           <div style="min-width:0;flex:1;">
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
               <b>${dcMeta.icon} ${esc(p.name)}</b>
-              <span class="muted">(${esc(safeUnit)})</span>
+              ${unitSpan}
               <span class="type-mini-badge">${dcMeta.label}</span>
             </div>
             <div style="font-size:13px;margin-top:3px;">آخر سعر: <b>${fmt(currPrice)}</b>${trendBadge}</div>
@@ -16523,7 +17050,7 @@ function renderDictionary() {
         <div style="min-width:0;flex:1;">
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
             <b>${dcMeta.icon} ${esc(p.name)}</b>
-            <span class="muted">(${esc(safeUnit)})</span>
+            ${unitSpan}
           </div>
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;margin-top:4px;">
             <span>آخر سعر: <b>${fmt(currPrice)}</b>${trendBadge}</span>
@@ -16583,14 +17110,18 @@ function renderFoodStats() {
       t.items.forEach(it => {
         if (!it) return;
         const rawName = cleanProductDisplayText(it.name);
-        const rawUnit = ensureSafeUnit(it.unit, getDefaultUnit());
-        const compKey = getProductCompositeKey(rawName, rawUnit, getDefaultUnit());
+        const itemCatId = getTxItemExpenseCategoryId(it, t.category);
+        const isProd = isProduceCategory(itemCatId) || isProduceItem(it, t.category);
+        const rawUnit = isProd ? null : ensureSafeUnit(it.unit, getDefaultUnit());
+        const compKey = getProductCompositeKey(rawName, rawUnit, getDefaultUnit(), isProd);
         const normNameKey = normalizeCompositeKeyPart(rawName);
         const dictItem = (compKey && dictByKey.get(compKey)) || (normNameKey && !it.unit ? dictByNameFallback.get(normNameKey) : null);
-        const qty = Number(it.qty) || 1;
+        const qty = isProd ? null : (Number(it.qty) || 1);
         const unitPrice = Number(it.unitPrice) || Number(it.price) || 0;
         const dictPrice = dictItem ? (Number(dictItem.price ?? dictItem.lastPrice) || 0) : 0;
-        const cost = Number(it.total) || (unitPrice * qty) || (dictPrice * qty) || 0;
+        const cost = isProd
+          ? (Number(it.total) || unitPrice || dictPrice || 0)
+          : (Number(it.total) || (unitPrice * qty) || (dictPrice * qty) || 0);
 
         let prio;
         if (it.priority === 'optional' || it.priority === 'luxury') prio = 'optional';
@@ -16608,9 +17139,9 @@ function renderFoodStats() {
           if (prev) {
             prev.total += cost;
             prev.count += 1;
-            prev.qty += qty;
+            if (!isProd) prev.qty = (prev.qty || 0) + (qty || 1);
           } else {
-            itemAgg.set(compKey, { name: `${rawName} (${rawUnit})`, total: cost, count: 1, qty });
+            itemAgg.set(compKey, { name: isProd ? rawName : `${rawName} (${rawUnit})`, total: cost, count: 1, qty: isProd ? null : qty });
           }
         }
       });
@@ -16640,11 +17171,12 @@ function renderFoodStats() {
   // Checked items sitting in shoppingList not yet checked out
   const pendingChecked = getActiveShoppingList().filter(s => s.checked);
 
-  // Price radar (uses previousPrice or priceHistory, showing unit for disambiguation)
+  // Price radar (uses previousPrice or priceHistory, showing unit for disambiguation on non-produce)
   const priceChanges = activeProds
     .map(p => {
       const d = getProductPriceDelta(p);
-      return d ? { name: `${p.name} (${ensureSafeUnit(p.unit, getDefaultUnit())})`, prev: d.prev, curr: d.curr, diff: d.diff, pct: d.pct } : null;
+      const label = isProduceItem(p) ? p.name : `${p.name} (${ensureSafeUnit(p.unit, getDefaultUnit())})`;
+      return d ? { name: label, prev: d.prev, curr: d.curr, diff: d.diff, pct: d.pct } : null;
     })
     .filter(Boolean)
     .sort((a, b) => Math.abs(b.pct) - Math.abs(a.pct));
@@ -16666,7 +17198,10 @@ function renderFoodStats() {
   const wastedList = Array.from(wasteByName.values()).sort((a, b) => b.amount - a.amount);
 
   // Cycles
-  const cycles = activeProds.map(p => ({ name: `${p.name} (${ensureSafeUnit(p.unit, getDefaultUnit())})`, days: getAvgCycleDays(p) })).filter(x => x.days);
+  const cycles = activeProds.map(p => ({
+    name: isProduceItem(p) ? p.name : `${p.name} (${ensureSafeUnit(p.unit, getDefaultUnit())})`,
+    days: getAvgCycleDays(p)
+  })).filter(x => x.days);
 
   const reconcileBoxHtml = (directUnitemizedFoodTotal > 0 || (detailedTotal > 0 && realDashboardFoodTotal > 0)) ? `
     <div class="stats-reconcile-box">
@@ -18396,15 +18931,13 @@ function parseReceiptScanJson(parsedOrText) {
       if (it.unitPrice !== undefined || it.unit_price !== undefined || it.pu !== undefined || it.p_u !== undefined) {
         anyExplicitUnitPriceField = true;
       }
+      const lineTotalRaw = parseReceiptNumericValue(
+        it.total ?? it.lineTotal ?? it.line_total ?? it.amount ?? it.montant ?? it.subtotal ?? it.sub_total ?? it.cost,
+        0
+      );
       let priceRaw = parseReceiptNumericValue(it.price ?? it.unitPrice ?? it.unit_price ?? it.prix ?? it.pu ?? it.p_u, 0);
-      if (!(priceRaw > 0)) {
-        const lineTotalRaw = parseReceiptNumericValue(
-          it.total ?? it.lineTotal ?? it.line_total ?? it.amount ?? it.montant ?? it.subtotal ?? it.sub_total ?? it.cost,
-          0
-        );
-        if (lineTotalRaw > 0) {
-          priceRaw = lineTotalRaw / qty;
-        }
+      if (!(priceRaw > 0) && lineTotalRaw > 0) {
+        priceRaw = lineTotalRaw / qty;
       }
       const price = priceRaw >= 0 ? Math.round(priceRaw * 100) / 100 : 0;
 
@@ -18440,6 +18973,26 @@ function parseReceiptScanJson(parsedOrText) {
         }
       }
 
+      if (isProduceCategory(category, cats)) {
+        const totalPrice = lineTotalRaw > 0 ? Math.round(lineTotalRaw * 100) / 100 : Math.round(qty * price * 100) / 100;
+        return {
+          name,
+          rawName: rawReceiptText || name,
+          ocrName: ocrName || rawReceiptText || name,
+          qty: null,
+          unit: null,
+          unitFromReceipt: false,
+          price: totalPrice,
+          category,
+          isLuxury,
+          matchedCatalogId,
+          autoResolved,
+          nameEdited: false,
+          unitManual: false,
+          catManual: false
+        };
+      }
+
       return {
         name,
         rawName: rawReceiptText || name,
@@ -18467,14 +19020,14 @@ function parseReceiptScanJson(parsedOrText) {
   }
 
   // If AI returned line totals in `price` instead of unit prices on multi-qty items, reconcile cleanly against receipt grand total
-  if (!anyExplicitUnitPriceField && rawTotal > 0 && items.some(it => it.qty > 1 && it.price > 0)) {
-    const sumAsUnitPrice = items.reduce((acc, it) => acc + (Number(it.qty) || 1) * (Number(it.price) || 0), 0);
+  if (!anyExplicitUnitPriceField && rawTotal > 0 && items.some(it => !isProduceCategory(it.category, cats) && it.qty > 1 && it.price > 0)) {
+    const sumAsUnitPrice = items.reduce((acc, it) => acc + (isProduceCategory(it.category, cats) ? (Number(it.price) || 0) : (Number(it.qty) || 1) * (Number(it.price) || 0)), 0);
     const sumAsLineTotal = items.reduce((acc, it) => acc + (Number(it.price) || 0), 0);
     const lineDiff = Math.abs(sumAsLineTotal - rawTotal);
     const unitDiff = Math.abs(sumAsUnitPrice - rawTotal);
     if (lineDiff <= Math.max(1, rawTotal * 0.01) && unitDiff > Math.max(2, rawTotal * 0.05)) {
       items.forEach(it => {
-        if (it.qty > 1 && it.price > 0) {
+        if (!isProduceCategory(it.category, cats) && it.qty > 1 && it.price > 0) {
           it.price = Math.round((it.price / it.qty) * 100) / 100;
         }
       });
@@ -18482,7 +19035,7 @@ function parseReceiptScanJson(parsedOrText) {
   }
 
   const computedTotal = Math.round(
-    items.reduce((acc, it) => acc + (Number(it.qty) || 1) * (Number(it.price) || 0), 0) * 100
+    items.reduce((acc, it) => acc + (isProduceCategory(it.category, cats) ? (Number(it.price) || 0) : (Number(it.qty) || 1) * (Number(it.price) || 0)), 0) * 100
   ) / 100;
   const total = rawTotal > 0 ? Math.round(rawTotal * 100) / 100 : computedTotal;
 
@@ -19442,19 +19995,20 @@ function ensureAiScannedItemShape(it) {
   const cleanName = String((it && it.name) || '').trim().replace(/\s+/g, ' ');
   const rawName = String((it && (it.rawName || it.originalName)) || cleanName).trim().replace(/\s+/g, ' ');
   const ocrName = String((it && it.ocrName) || cleanName).trim().replace(/\s+/g, ' ');
-  const qtyVal = parseReceiptNumericValue(it && it.qty, 1, { isQty: true });
-  const priceVal = parseReceiptNumericValue(it && it.price, 0);
-  const unitVal = (it && it.unit) ? resolveUnitValue(it.unit, unitOptions) : defaultUnit;
   const catVal = (it && it.category && cats.some(c => c && c.id === normalizeExpenseCatId(it.category)))
     ? normalizeExpenseCatId(it.category)
     : resolveScannedReceiptCategory(it && it.category, cleanName || ocrName, rawName, cats);
+  const isProd = isProduceCategory(catVal, cats);
+  const qtyVal = isProd ? null : parseReceiptNumericValue(it && it.qty, 1, { isQty: true });
+  const priceVal = parseReceiptNumericValue(it && it.price, 0);
+  const unitVal = isProd ? null : ((it && it.unit) ? resolveUnitValue(it.unit, unitOptions) : defaultUnit);
 
   it.name = cleanName;
   it.rawName = rawName || cleanName;
   it.ocrName = ocrName || cleanName;
-  it.qty = qtyVal > 0 ? qtyVal : 1;
+  it.qty = isProd ? null : (qtyVal > 0 ? qtyVal : 1);
   it.price = priceVal >= 0 ? Math.round(priceVal * 100) / 100 : 0;
-  it.unit = unitVal || defaultUnit;
+  it.unit = isProd ? null : (unitVal || defaultUnit);
   it.category = catVal;
   if (typeof it.nameEdited !== 'boolean') it.nameEdited = false;
   if (typeof it.unitManual !== 'boolean') it.unitManual = false;
@@ -19516,12 +20070,13 @@ function getAiScanDictMatches(rawQuery) {
 
 function renderAiScanItemMetaHtml(it, idx) {
   const cleanName = cleanProductDisplayText(it && it.name);
-  const safeUnit = ensureSafeUnit(it && it.unit, getDefaultUnit());
+  const isProd = isProduceCategory(it && it.category);
+  const safeUnit = isProd ? null : ensureSafeUnit(it && it.unit, getDefaultUnit());
   const rawName = cleanProductDisplayText(it && it.rawName);
   const cleanKey = normalizeReceiptAliasKey(cleanName);
   const rawKey = normalizeReceiptAliasKey(rawName);
   const isRenamed = !!(rawKey && cleanKey && rawKey !== cleanKey);
-  const exactDict = cleanName ? findCatalogItemByComposite(cleanName, safeUnit) : null;
+  const exactDict = cleanName ? findCatalogItemByComposite(cleanName, safeUnit, isProd) : null;
   const resetBtn = isRenamed
     ? `<button type="button" class="ai-scan-reset-btn" onclick="restoreAiScanRawName(${idx})" title="إرجاع نص التيكي الأصلي">↩️</button>`
     : '';
@@ -19559,12 +20114,13 @@ function computeAiScanLearnStats() {
   aiScannedItems.forEach(it => {
     const cleanName = cleanProductDisplayText(it && it.name);
     if (!cleanName) return;
-    const safeUnit = ensureSafeUnit(it && it.unit, getDefaultUnit());
-    const compKey = getProductCompositeKey(cleanName, safeUnit, getDefaultUnit());
+    const isProd = isProduceCategory(it && it.category);
+    const safeUnit = isProd ? null : ensureSafeUnit(it && it.unit, getDefaultUnit());
+    const compKey = getProductCompositeKey(cleanName, safeUnit, getDefaultUnit(), isProd);
     const cleanKey = normalizeReceiptAliasKey(cleanName);
     const rawKey = normalizeReceiptAliasKey(it.rawName || '');
     const ocrKey = normalizeReceiptAliasKey(it.ocrName || '');
-    const existingCat = findCatalogItemByComposite(cleanName, safeUnit);
+    const existingCat = findCatalogItemByComposite(cleanName, safeUnit, isProd);
     const hasNewAlias = !!(
       (rawKey && rawKey.length >= 2 && rawKey !== cleanKey && (!existingCat || !(existingCat.receiptAliases || []).some(a => normalizeReceiptAliasKey(a) === rawKey))) ||
       (ocrKey && ocrKey.length >= 2 && ocrKey !== cleanKey && ocrKey !== rawKey && (!existingCat || !(existingCat.receiptAliases || []).some(a => normalizeReceiptAliasKey(a) === ocrKey)))
@@ -19586,10 +20142,11 @@ function computeAiScanLearnStats() {
 function updateAiScanTotalsUI() {
   let grandTotal = 0;
   aiScannedItems.forEach((it, idx) => {
-    const qty = parseReceiptNumericValue(it.qty, 1, { isQty: true });
-    const safeQty = qty > 0 ? qty : 1;
+    const isProd = isProduceCategory(it && it.category);
     const price = Math.max(0, parseReceiptNumericValue(it.price, 0));
-    const lineTotal = Math.round(safeQty * price * 100) / 100;
+    const lineTotal = isProd
+      ? Math.round(price * 100) / 100
+      : Math.round(((parseReceiptNumericValue(it.qty, 1, { isQty: true }) || 1) * price) * 100) / 100;
     grandTotal += lineTotal;
     const lineEl = document.getElementById(`aiScanLineTotal-${idx}`);
     if (lineEl) lineEl.textContent = fmt(lineTotal);
@@ -19664,7 +20221,8 @@ function renderAiScanAutocomplete(idx, rawQuery, { skipIfOnlyExact = false } = {
     const catMeta = getExpenseCatDisplayMeta(prefCat);
     const icon = catMeta ? catMeta.icon : getDictCategoryMeta(getItemDictCategory(p)).icon;
     const cPrice = Number(p.price ?? p.lastPrice) || 0;
-    const unitHtml = p.unit ? `<span class="ai-scan-ac-unit">${esc(p.unit)}</span>` : '';
+    const isProdItem = isProduceItem(p);
+    const unitHtml = (!isProdItem && p.unit) ? `<span class="ai-scan-ac-unit">${esc(p.unit)}</span>` : '';
     const priceHtml = (!hidePrices && cPrice > 0)
       ? `<span class="ai-scan-ac-price">${Math.round(cPrice).toLocaleString('fr-DZ')} دج</span>`
       : '';
@@ -19704,9 +20262,28 @@ function syncAiScanCatSelect(idx, catId) {
   const it = aiScannedItems[idx];
   const sel = document.getElementById(`aiScanCat-${idx}`);
   if (!it) return;
+  const prevProd = isProduceCategory(it.category);
   const validCat = resolveValidExpenseCategoryId(catId);
+  const nextProd = isProduceCategory(validCat);
   it.category = validCat;
   if (sel) sel.value = validCat;
+  if (nextProd && !prevProd) {
+    const qty = Number(it.qty) > 0 ? Number(it.qty) : 1;
+    const price = Math.max(0, parseReceiptNumericValue(it.price, 0));
+    it.price = Math.round(qty * price * 100) / 100;
+    it.qty = null;
+    it.unit = null;
+    const priceInp = document.getElementById(`aiScanPrice-${idx}`);
+    if (priceInp) priceInp.value = String(it.price);
+    syncAiScanCardProduceDOM(idx);
+  } else if (!nextProd && prevProd) {
+    it.qty = 1;
+    it.unit = getDefaultUnit();
+    syncAiScanUnitSelect(idx, it.unit);
+    const qtyInp = document.getElementById(`aiScanQty-${idx}`);
+    if (qtyInp) qtyInp.value = '1';
+    syncAiScanCardProduceDOM(idx);
+  }
 }
 
 function applyAiScanSuggestion(idx, catalogId) {
@@ -19722,12 +20299,12 @@ function applyAiScanSuggestion(idx, catalogId) {
   const nameInp = document.getElementById(`aiScanName-${idx}`);
   if (nameInp) nameInp.value = item.name;
 
-  if (!it.unitManual && !it.unitFromReceipt && item.unit) {
-    syncAiScanUnitSelect(idx, item.unit);
-  }
   if (!it.catManual) {
     const prefCat = getCatalogPreferredExpenseCategory(item);
     syncAiScanCatSelect(idx, prefCat);
+  }
+  if (!isProduceCategory(it.category) && !it.unitManual && !it.unitFromReceipt && item.unit) {
+    syncAiScanUnitSelect(idx, item.unit);
   }
   hideAiScanAutocomplete(idx);
   updateAiScanRowMeta(idx);
@@ -19742,16 +20319,17 @@ function onAiScanNameInput(idx, rawVal) {
   it.autoResolved = false;
 
   const trimmed = cleanProductDisplayText(rawVal);
-  const safeUnit = ensureSafeUnit(it.unit, getDefaultUnit());
-  const exactDict = trimmed ? findCatalogItemByComposite(trimmed, safeUnit) : null;
+  const isProd = isProduceCategory(it.category);
+  const safeUnit = isProd ? null : ensureSafeUnit(it.unit, getDefaultUnit());
+  const exactDict = trimmed ? findCatalogItemByComposite(trimmed, safeUnit, isProd) : null;
   it.matchedCatalogId = exactDict ? exactDict.id : null;
 
   if (exactDict) {
-    if (!it.unitManual && !it.unitFromReceipt && exactDict.unit) {
-      syncAiScanUnitSelect(idx, exactDict.unit);
-    }
     if (!it.catManual) {
       syncAiScanCatSelect(idx, getCatalogPreferredExpenseCategory(exactDict));
+    }
+    if (!isProduceCategory(it.category) && !it.unitManual && !it.unitFromReceipt && exactDict.unit) {
+      syncAiScanUnitSelect(idx, exactDict.unit);
     }
   } else if (!it.catManual && trimmed) {
     const cats = getRegisteredCategories();
@@ -19922,11 +20500,46 @@ function applyAiScanCustomUnit(idx) {
   updateAiScanTotalsUI();
 }
 
+function syncAiScanCardProduceDOM(idx) {
+  const it = aiScannedItems[idx];
+  if (!it) return;
+  const isProd = isProduceCategory(it.category);
+  const grid = document.getElementById(`aiScanMetricsGrid-${idx}`);
+  const qtyCol = document.getElementById(`aiScanQtyCol-${idx}`);
+  const unitCol = document.getElementById(`aiScanUnitCol-${idx}`);
+  const priceLbl = document.getElementById(`aiScanPriceLbl-${idx}`);
+  const customWrap = document.getElementById(`aiScanCustomUnitWrap-${idx}`);
+  if (grid) grid.style.gridTemplateColumns = isProd ? '1fr' : '';
+  if (qtyCol) qtyCol.style.display = isProd ? 'none' : '';
+  if (unitCol) unitCol.style.display = isProd ? 'none' : '';
+  if (priceLbl) priceLbl.textContent = isProd ? 'السعر الإجمالي' : 'سعر الوحدة';
+  if (isProd && customWrap) customWrap.style.display = 'none';
+}
+
 function onAiScanCategoryChange(idx, val) {
   const it = aiScannedItems[idx];
   if (!it) return;
-  it.category = resolveValidExpenseCategoryId(val);
+  const prevProd = isProduceCategory(it.category);
+  const nextCat = resolveValidExpenseCategoryId(val);
+  const nextProd = isProduceCategory(nextCat);
+  it.category = nextCat;
   it.catManual = true;
+  if (nextProd && !prevProd) {
+    const qty = Number(it.qty) > 0 ? Number(it.qty) : 1;
+    const price = Math.max(0, parseReceiptNumericValue(it.price, 0));
+    it.price = Math.round(qty * price * 100) / 100;
+    it.qty = null;
+    it.unit = null;
+    const priceInp = document.getElementById(`aiScanPrice-${idx}`);
+    if (priceInp) priceInp.value = String(it.price);
+    syncAiScanCardProduceDOM(idx);
+    updateAiScanRowMeta(idx);
+    updateAiScanTotalsUI();
+  } else if (!nextProd && prevProd) {
+    it.qty = 1;
+    it.unit = getDefaultUnit();
+    renderAiScanReview();
+  }
 }
 
 function removeAiScanItem(idx) {
@@ -19952,7 +20565,10 @@ function renderAiScanReview() {
 
   const allCategories = getRegisteredCategories();
   const total = Math.round(
-    aiScannedItems.reduce((a, it) => a + (Number(it.qty) || 1) * (Number(it.price) || 0), 0) * 100
+    aiScannedItems.reduce((a, it) => {
+      const p = Number(it.price) || 0;
+      return a + (isProduceCategory(it.category) ? p : (Number(it.qty) || 1) * p);
+    }, 0) * 100
   ) / 100;
   const provBadge = aiReceiptMeta && aiReceiptMeta.provider
     ? `<div class="ai-provider-bar" style="margin-bottom:6px;">${renderAiProviderBadgeHtml(aiReceiptMeta.provider, aiReceiptMeta.providerLabel)}</div>`
@@ -19974,20 +20590,23 @@ function renderAiScanReview() {
   }
 
   const itemsHtml = aiScannedItems.map((it, i) => {
-    const unitOptions = getReceiptUnitOptions(it.unit);
-    const activeUnit = resolveUnitValue(it.unit, unitOptions);
-    it.unit = activeUnit;
-    const unitOptionsHtml = unitOptions
-      .map(u => `<option value="${esc(u)}" ${u === activeUnit ? 'selected' : ''}>${esc(u)}</option>`)
-      .join('') + `<option value="__custom__">✏️ أخرى...</option>`;
-
     const activeCatId = resolveValidExpenseCategoryId(it.category, allCategories);
     it.category = activeCatId;
+    const isProd = isProduceCategory(activeCatId);
     const catOptionsHtml = allCategories
       .map(c => `<option value="${esc(c.id)}" ${c.id === activeCatId ? 'selected' : ''}>${c.icon || '📌'} ${esc(c.name)}</option>`)
       .join('');
 
-    const lineTotal = Math.round((Number(it.qty) || 1) * (Number(it.price) || 0) * 100) / 100;
+    const unitOptions = getReceiptUnitOptions(it.unit);
+    const activeUnit = isProd ? null : resolveUnitValue(it.unit, unitOptions);
+    it.unit = activeUnit;
+    const unitOptionsHtml = isProd ? '' : (unitOptions
+      .map(u => `<option value="${esc(u)}" ${u === activeUnit ? 'selected' : ''}>${esc(u)}</option>`)
+      .join('') + `<option value="__custom__">✏️ أخرى...</option>`);
+
+    const lineTotal = isProd
+      ? Math.max(0, Math.round((Number(it.price) || 0) * 100) / 100)
+      : Math.round((Number(it.qty) || 1) * (Number(it.price) || 0) * 100) / 100;
 
     return `
       <div class="ai-scan-item-card" data-scan-idx="${i}">
@@ -19999,19 +20618,19 @@ function renderAiScanReview() {
         </div>
         <div id="aiScanAc-${i}" class="ai-scan-ac-list" style="display:none;" role="listbox" aria-label="اقتراحات القاموس"></div>
         <div id="aiScanMeta-${i}" class="ai-scan-meta-row">${renderAiScanItemMetaHtml(it, i)}</div>
-        <div class="ai-scan-metrics-grid">
-          <div class="ai-scan-field-col">
+        <div id="aiScanMetricsGrid-${i}" class="ai-scan-metrics-grid" ${isProd ? 'style="grid-template-columns:1fr;"' : ''}>
+          <div id="aiScanQtyCol-${i}" class="ai-scan-field-col" ${isProd ? 'style="display:none;"' : ''}>
             <label class="ai-scan-mini-lbl" for="aiScanQty-${i}">الكمية</label>
             <input id="aiScanQty-${i}" class="input ltr-num-input ai-scan-compact-input" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" value="${esc(String(it.qty || 1))}" oninput="onAiScanQtyInput(${i}, this.value)" onblur="normalizeAiScanQtyInput(${i})" />
           </div>
-          <div class="ai-scan-field-col">
+          <div id="aiScanUnitCol-${i}" class="ai-scan-field-col" ${isProd ? 'style="display:none;"' : ''}>
             <label class="ai-scan-mini-lbl" for="aiScanUnit-${i}">الوحدة</label>
             <select id="aiScanUnit-${i}" class="input ai-scan-compact-select" aria-label="وحدة القياس" onchange="onAiScanUnitChange(${i}, this.value)">
               ${unitOptionsHtml}
             </select>
           </div>
           <div class="ai-scan-field-col">
-            <label class="ai-scan-mini-lbl" for="aiScanPrice-${i}">سعر الوحدة</label>
+            <label id="aiScanPriceLbl-${i}" class="ai-scan-mini-lbl" for="aiScanPrice-${i}">${isProd ? 'السعر الإجمالي' : 'سعر الوحدة'}</label>
             <div class="ltr-input-group compact" dir="ltr">
               <input id="aiScanPrice-${i}" class="input ltr-num-input ai-scan-compact-input" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" value="${esc(String(it.price || 0))}" oninput="onAiScanPriceInput(${i}, this.value)" onblur="normalizeAiScanPriceInput(${i})" />
               <span class="ltr-input-suffix" aria-hidden="true">DA</span>
@@ -20074,27 +20693,33 @@ async function saveAiScannedItems() {
   aiScannedItems.forEach((it, idx) => {
     const nameEl = document.getElementById(`aiScanName-${idx}`);
     if (nameEl) it.name = nameEl.value;
-    const qtyEl = document.getElementById(`aiScanQty-${idx}`);
-    if (qtyEl) {
-      const q = parseReceiptNumericValue(qtyEl.value, it.qty || 1, { isQty: true });
-      it.qty = q > 0 ? q : 1;
+    const catSel = document.getElementById(`aiScanCat-${idx}`);
+    if (catSel && catSel.value) {
+      it.category = catSel.value;
     }
+    const isProd = isProduceCategory(it.category);
     const priceEl = document.getElementById(`aiScanPrice-${idx}`);
     if (priceEl) {
       const p = parseReceiptNumericValue(priceEl.value, it.price || 0);
       it.price = p >= 0 ? Math.round(p * 100) / 100 : 0;
     }
-    const customWrap = document.getElementById(`aiScanCustomUnitWrap-${idx}`);
-    const customUnitEl = document.getElementById(`aiScanCustomUnit-${idx}`);
-    const unitSel = document.getElementById(`aiScanUnit-${idx}`);
-    if (customWrap && customWrap.style.display !== 'none' && customUnitEl && String(customUnitEl.value || '').trim()) {
-      it.unit = String(customUnitEl.value).trim().replace(/\s+/g, ' ');
-    } else if (unitSel && unitSel.value && unitSel.value !== '__custom__') {
-      it.unit = unitSel.value;
-    }
-    const catSel = document.getElementById(`aiScanCat-${idx}`);
-    if (catSel && catSel.value) {
-      it.category = catSel.value;
+    if (isProd) {
+      it.qty = null;
+      it.unit = null;
+    } else {
+      const qtyEl = document.getElementById(`aiScanQty-${idx}`);
+      if (qtyEl) {
+        const q = parseReceiptNumericValue(qtyEl.value, it.qty || 1, { isQty: true });
+        it.qty = q > 0 ? q : 1;
+      }
+      const customWrap = document.getElementById(`aiScanCustomUnitWrap-${idx}`);
+      const customUnitEl = document.getElementById(`aiScanCustomUnit-${idx}`);
+      const unitSel = document.getElementById(`aiScanUnit-${idx}`);
+      if (customWrap && customWrap.style.display !== 'none' && customUnitEl && String(customUnitEl.value || '').trim()) {
+        it.unit = String(customUnitEl.value).trim().replace(/\s+/g, ' ');
+      } else if (unitSel && unitSel.value && unitSel.value !== '__custom__') {
+        it.unit = unitSel.value;
+      }
     }
   });
 
@@ -20146,14 +20771,15 @@ async function saveAiScannedItems() {
       if (!cleanName) return;
 
       const expCat = resolveValidExpenseCategoryId(it.category, cats);
+      const isProd = isProduceCategory(expCat, cats);
       const dc = normalizeDictCategory(expCat, cleanName);
       const prio = (it.priority === 'optional' || it.isLuxury) ? 'optional' : 'essential';
-      const parsedQty = parseReceiptNumericValue(it.qty, 1, { isQty: true });
-      const qty = parsedQty > 0 ? roundProductQty(parsedQty) : 1;
+      const parsedQty = isProd ? null : parseReceiptNumericValue(it.qty, 1, { isQty: true });
+      const qty = isProd ? null : (parsedQty > 0 ? roundProductQty(parsedQty) : 1);
       const unitPrice = Math.max(0, Math.round(parseReceiptNumericValue(it.price, 0) * 100) / 100);
-      const lineTotal = Math.round(unitPrice * qty * 100) / 100;
-      const cleanUnit = ensureSafeUnit(resolveUnitValue(it.unit || getDefaultUnit(), unitOptions), getDefaultUnit());
-      registerCustomUnitIfNeeded(cleanUnit);
+      const lineTotal = isProd ? unitPrice : Math.round(unitPrice * qty * 100) / 100;
+      const cleanUnit = isProd ? null : ensureSafeUnit(resolveUnitValue(it.unit || getDefaultUnit(), unitOptions), getDefaultUnit());
+      if (!isProd) registerCustomUnitIfNeeded(cleanUnit);
 
       // 1. Add/increment directly in Kitchen Stock using composite Name + Unit key
       upsertStockItem({
@@ -20164,7 +20790,7 @@ async function saveAiScannedItems() {
         qty,
         unit: cleanUnit,
         status: 'available',
-        mode: 'increment'
+        mode: isProd ? 'set' : 'increment'
       });
 
       // 2. Personal Product Dictionary auto-learning strictly keyed by Name + Unit
@@ -20184,7 +20810,7 @@ async function saveAiScannedItems() {
           aliasesToSave.push(ocrText);
         }
 
-        const existingCat = findCatalogItemByComposite(cleanName, cleanUnit);
+        const existingCat = findCatalogItemByComposite(cleanName, cleanUnit, isProd);
         const wasEdited = !!(it.nameEdited || aliasesToSave.length > 0);
         savedCat = existingCat;
 
@@ -21193,9 +21819,10 @@ function addMissingIngredientsToShoppingList(dishIdx) {
     const existingCat = findCatalogItemByName(cleanName);
     const dc = existingCat ? getItemDictCategory(existingCat) : detectDictCategory(cleanName);
     const sc = dictCategoryToStockCategory(dc);
+    const isProd = isProduceCategory(dc);
     const finalName = existingCat ? existingCat.name : cleanName;
-    const finalUnit = existingCat ? ensureSafeUnit(existingCat.unit, getDefaultUnit()) : getDefaultUnit();
-    const existingUnchecked = findUncheckedShoppingItemByComposite(finalName, finalUnit);
+    const finalUnit = isProd ? null : (existingCat ? ensureSafeUnit(existingCat.unit, getDefaultUnit()) : getDefaultUnit());
+    const existingUnchecked = findUncheckedShoppingItemByComposite(finalName, finalUnit, null, isProd);
     if (existingUnchecked) {
       mergedCount++;
       return;
@@ -21212,9 +21839,10 @@ function addMissingIngredientsToShoppingList(dishIdx) {
       stockCategory: sc,
       category: dc === 'other' ? 'other' : stockCategoryToExpenseCategory(sc),
       unit: finalUnit,
-      qty: 1,
+      qty: isProd ? null : 1,
       price: refPrice,
       unitPrice: refPrice,
+      total: refPrice,
       priority: prio,
       isLuxury: prio === 'optional',
       checked: false,
@@ -21546,19 +22174,25 @@ function normalizeNeedItemWithCatalog(rawNeed, idx = 0) {
   const parsedQty = parsePlannerQtyText(rawQtyText, baseQty, rawUnit);
   const resolvedUnit = ensureSafeUnit(parsedQty.unit || rawUnit, getDefaultUnit());
 
-  const catItem = findCatalogItemByComposite(cleanName, resolvedUnit)
+  const aiEstimatedPrice = Math.max(0, Math.round(Number(rawNeed?.estimatedPrice) || 0));
+  const rawCat = String(rawNeed?.category || '').trim().toLowerCase();
+  const prelimCat = (rawCat === 'supermarket' || rawCat === 'produce' || rawCat === 'meat' || rawCat === 'other')
+    ? rawCat
+    : detectDictCategory(cleanName);
+  const prelimProd = isProduceCategory(prelimCat);
+
+  const catItem = findCatalogItemByComposite(cleanName, resolvedUnit, prelimProd)
     || (!hasExplicitUnit ? findCatalogItemByName(cleanName) : null);
   const finalName = catItem ? catItem.name : cleanName;
-  const finalUnit = ensureSafeUnit(parsedQty.unit || (catItem && catItem.unit) || rawUnit, getDefaultUnit());
-  const rawCat = String(rawNeed?.category || '').trim().toLowerCase();
   const validCat = (rawCat === 'supermarket' || rawCat === 'produce' || rawCat === 'meat' || rawCat === 'other')
     ? rawCat
     : (catItem ? getItemDictCategory(catItem) : detectDictCategory(finalName));
+  const isProd = isProduceCategory(validCat);
+  const finalUnit = isProd ? null : ensureSafeUnit(parsedQty.unit || (catItem && catItem.unit) || rawUnit, getDefaultUnit());
   const priority = (rawNeed?.priority === 'optional' || rawNeed?.priority === 'luxury')
     ? 'optional'
     : 'essential';
 
-  const aiEstimatedPrice = Math.max(0, Math.round(Number(rawNeed?.estimatedPrice) || 0));
   const catUnitPrice = catItem ? Math.max(0, Math.round(Number(catItem.price ?? catItem.lastPrice) || 0)) : 0;
 
   let priceSource = 'estimated';
@@ -21566,20 +22200,26 @@ function normalizeNeedItemWithCatalog(rawNeed, idx = 0) {
   let finalPrice = aiEstimatedPrice;
 
   if (catItem && catUnitPrice > 0) {
-    const sameUnit = normalizeCompositeKeyPart(ensureSafeUnit(catItem.unit, getDefaultUnit())) === normalizeCompositeKeyPart(finalUnit);
-    if (sameUnit) {
+    if (isProd) {
       priceSource = 'catalog';
-      const multiplier = Math.max(0.25, parsedQty.qty);
-      catalogPrice = Math.max(10, Math.round(catUnitPrice * multiplier));
+      catalogPrice = Math.max(10, catUnitPrice);
       finalPrice = catalogPrice;
+    } else {
+      const sameUnit = normalizeCompositeKeyPart(ensureSafeUnit(catItem.unit, getDefaultUnit())) === normalizeCompositeKeyPart(finalUnit);
+      if (sameUnit) {
+        priceSource = 'catalog';
+        const multiplier = Math.max(0.25, parsedQty.qty);
+        catalogPrice = Math.max(10, Math.round(catUnitPrice * multiplier));
+        finalPrice = catalogPrice;
+      }
     }
   }
 
   return {
     id: `need_${idx + 1}_${Math.random().toString(36).slice(2, 6)}`,
     name: finalName,
-    qtyText: rawQtyText,
-    qty: parsedQty.qty,
+    qtyText: isProd ? '' : rawQtyText,
+    qty: isProd ? null : parsedQty.qty,
     unit: finalUnit,
     category: validCat,
     estimatedPrice: finalPrice,
@@ -21595,26 +22235,36 @@ function dedupeAndEnrichShoppingNeeds(rawNeeds) {
   (Array.isArray(rawNeeds) ? rawNeeds : []).forEach((raw, idx) => {
     const item = normalizeNeedItemWithCatalog(raw, idx);
     if (!item) return;
-    const key = getProductCompositeKey(item.name, item.unit, defUnit);
+    const isProd = isProduceCategory(item.category);
+    const key = getProductCompositeKey(item.name, item.unit, defUnit, isProd);
     if (!key) return;
     if (!byKey.has(key)) {
       byKey.set(key, item);
     } else {
       const existing = byKey.get(key);
-      const summedQty = roundProductQty(existing.qty + item.qty);
-      existing.qty = summedQty;
-      existing.qtyText = `${summedQty} ${existing.unit}`;
-      if (existing.priceSource === 'catalog') {
-        const catItem = findCatalogItemByComposite(existing.name, existing.unit);
-        const catUnitPrice = catItem ? Math.max(0, Math.round(Number(catItem.price ?? catItem.lastPrice) || 0)) : 0;
-        if (catUnitPrice > 0) {
-          existing.catalogPrice = Math.max(10, Math.round(catUnitPrice * summedQty));
-          existing.estimatedPrice = existing.catalogPrice;
+      if (isProd) {
+        existing.qty = null;
+        existing.unit = null;
+        existing.qtyText = '';
+        if (item.estimatedPrice > existing.estimatedPrice) {
+          existing.estimatedPrice = item.estimatedPrice;
+        }
+      } else {
+        const summedQty = roundProductQty(existing.qty + item.qty);
+        existing.qty = summedQty;
+        existing.qtyText = `${summedQty} ${existing.unit}`;
+        if (existing.priceSource === 'catalog') {
+          const catItem = findCatalogItemByComposite(existing.name, existing.unit);
+          const catUnitPrice = catItem ? Math.max(0, Math.round(Number(catItem.price ?? catItem.lastPrice) || 0)) : 0;
+          if (catUnitPrice > 0) {
+            existing.catalogPrice = Math.max(10, Math.round(catUnitPrice * summedQty));
+            existing.estimatedPrice = existing.catalogPrice;
+          } else {
+            existing.estimatedPrice += item.estimatedPrice;
+          }
         } else {
           existing.estimatedPrice += item.estimatedPrice;
         }
-      } else {
-        existing.estimatedPrice += item.estimatedPrice;
       }
       if (item.priority === 'essential') existing.priority = 'essential';
     }
@@ -22480,9 +23130,9 @@ function renderMealPlanner() {
 }
 
 /* Step 3: Shopping Needs Review Modal ("🛒 مراجعة النواقص وتعمار القائمة") */
-function isNeedAlreadyInUnboughtShoppingList(name, unit = '') {
-  const safeUnit = ensureSafeUnit(unit, getDefaultUnit());
-  return !!findUncheckedShoppingItemByComposite(name, safeUnit);
+function isNeedAlreadyInUnboughtShoppingList(name, unit = '', isProd = false) {
+  const safeUnit = isProd ? null : ensureSafeUnit(unit, getDefaultUnit());
+  return !!findUncheckedShoppingItemByComposite(name, safeUnit, null, !!isProd);
 }
 
 function openMealPlanNeedsModal() {
@@ -22493,8 +23143,9 @@ function openMealPlanNeedsModal() {
   }
 
   plannerNeedsReviewItems = plan.shoppingNeeds.map((it, idx) => {
-    const safeUnit = ensureSafeUnit(it.unit, getDefaultUnit());
-    const alreadyInList = isNeedAlreadyInUnboughtShoppingList(it.name, safeUnit);
+    const isProd = isProduceCategory(it.category || detectDictCategory(it.name));
+    const safeUnit = isProd ? null : ensureSafeUnit(it.unit, getDefaultUnit());
+    const alreadyInList = isNeedAlreadyInUnboughtShoppingList(it.name, safeUnit, isProd);
     const displayPrice = it.priceSource === 'catalog' && Number(it.catalogPrice) > 0
       ? Math.round(Number(it.catalogPrice))
       : Math.round(Number(it.estimatedPrice) || 0);
@@ -22502,8 +23153,8 @@ function openMealPlanNeedsModal() {
       idx,
       id: it.id || `need_${idx}`,
       name: it.name,
-      qtyText: it.qtyText || `${it.qty || 1} ${safeUnit}`,
-      qty: Number(it.qty) || 1,
+      qtyText: isProd ? '' : (it.qtyText || `${it.qty || 1} ${safeUnit}`),
+      qty: isProd ? null : (Number(it.qty) || 1),
       unit: safeUnit,
       category: it.category || detectDictCategory(it.name),
       price: Math.max(0, displayPrice),
@@ -22584,6 +23235,7 @@ function renderMealPlanNeedsModal() {
   }
 
   body.innerHTML = plannerNeedsReviewItems.map((it, idx) => {
+    const isProd = isProduceCategory(it.category);
     const catMeta = getDictCategoryMeta(it.category);
     const sourcePill = it.priceSource === 'catalog'
       ? `<span class="need-source-pill catalog">📖 من القاموس</span>`
@@ -22604,13 +23256,13 @@ function renderMealPlanNeedsModal() {
           <span class="type-mini-badge">${catMeta.label}</span>
           <span class="tag ${it.priority === 'optional' ? 'tag-lux' : 'tag-ess'}">${it.priority === 'optional' ? 'كماليات' : 'أساسي'}</span>
         </div>
-        <div class="need-item-inputs">
-          <div>
+        <div class="need-item-inputs" ${isProd ? 'style="grid-template-columns:1fr;"' : ''}>
+          ${isProd ? '' : `<div>
             <label for="needQty-${idx}">الكمية</label>
             <input id="needQty-${idx}" class="input" type="text" value="${esc(it.qtyText)}" oninput="updateMealPlanNeedQtyText(${idx}, this.value)" />
-          </div>
+          </div>`}
           <div>
-            <label for="needPrice-${idx}">السعر التقديري (دج)</label>
+            <label for="needPrice-${idx}">${isProd ? 'السعر الإجمالي التقديري (دج)' : 'السعر التقديري (دج)'}</label>
             <div class="ltr-input-group compact" dir="ltr"><input id="needPrice-${idx}" class="input ltr-num-input" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" value="${it.price}" oninput="updateMealPlanNeedPrice(${idx}, this.value)" /><span class="ltr-input-suffix" aria-hidden="true">DA</span></div>
           </div>
         </div>
@@ -22636,32 +23288,48 @@ function confirmMealPlanShoppingNeeds() {
     const cleanName = normalizeAlgerianTerms(cleanProductDisplayText(it.name), { isFoodContext: true });
     if (!cleanName) return;
 
-    const parsed = parsePlannerQtyText(it.qtyText, it.qty || 1, ensureSafeUnit(it.unit, getDefaultUnit()));
-    const qty = roundProductQty(parsed.qty > 0 ? parsed.qty : 1);
-    const unit = ensureSafeUnit(parsed.unit || it.unit, getDefaultUnit());
-    registerCustomUnitIfNeeded(unit);
+    const prelimDc = normalizeDictCategory(it.category || '', cleanName);
+    const prelimProd = isProduceCategory(prelimDc);
+    const parsed = prelimProd ? { qty: null, unit: null } : parsePlannerQtyText(it.qtyText, it.qty || 1, ensureSafeUnit(it.unit, getDefaultUnit()));
+    const qty = prelimProd ? null : roundProductQty(parsed.qty > 0 ? parsed.qty : 1);
+    const unit = prelimProd ? null : ensureSafeUnit(parsed.unit || it.unit, getDefaultUnit());
+    if (!prelimProd) registerCustomUnitIfNeeded(unit);
 
-    const catItem = findCatalogItemByComposite(cleanName, unit);
+    const catItem = findCatalogItemByComposite(cleanName, unit, prelimProd);
     const finalName = catItem ? catItem.name : cleanName;
     const dc = normalizeDictCategory(it.category || (catItem ? getItemDictCategory(catItem) : ''), finalName);
+    const isProd = isProduceCategory(dc);
+    const finalQty = isProd ? null : (qty || 1);
+    const finalUnit = isProd ? null : ensureSafeUnit(unit, getDefaultUnit());
     const sc = dictCategoryToStockCategory(dc);
     const prio = it.priority === 'optional' ? 'optional' : 'essential';
     const totalEst = Math.max(0, Math.round(Number(it.price) || 0));
-    const unitPrice = (qty > 0 && totalEst > 0) ? Math.round(totalEst / qty) : totalEst;
+    const unitPrice = isProd ? totalEst : ((finalQty > 0 && totalEst > 0) ? Math.round(totalEst / finalQty) : totalEst);
 
-    const existingUnchecked = findUncheckedShoppingItemByComposite(finalName, unit);
+    const existingUnchecked = findUncheckedShoppingItemByComposite(finalName, finalUnit, null, isProd);
     if (existingUnchecked) {
-      existingUnchecked.qty = roundProductQty((Number(existingUnchecked.qty) || 1) + qty);
-      existingUnchecked.qtyText = `${existingUnchecked.qty} ${ensureSafeUnit(existingUnchecked.unit, unit)}`;
-      if (!(Number(existingUnchecked.price) > 0) && unitPrice > 0) {
-        existingUnchecked.price = unitPrice;
-        existingUnchecked.unitPrice = unitPrice;
+      if (isProd) {
+        existingUnchecked.qty = null;
+        existingUnchecked.unit = null;
+        existingUnchecked.qtyText = '';
+        if (!(Number(existingUnchecked.price) > 0) && totalEst > 0) {
+          existingUnchecked.price = totalEst;
+          existingUnchecked.unitPrice = totalEst;
+        }
+        existingUnchecked.total = Math.max(0, Math.round(Number(existingUnchecked.price) || totalEst));
+      } else {
+        existingUnchecked.qty = roundProductQty((Number(existingUnchecked.qty) || 1) + finalQty);
+        existingUnchecked.qtyText = `${existingUnchecked.qty} ${ensureSafeUnit(existingUnchecked.unit, finalUnit)}`;
+        if (!(Number(existingUnchecked.price) > 0) && unitPrice > 0) {
+          existingUnchecked.price = unitPrice;
+          existingUnchecked.unitPrice = unitPrice;
+        }
+        existingUnchecked.total = Math.round(existingUnchecked.qty * (Number(existingUnchecked.price) || 0) * 100) / 100;
       }
       if (!existingUnchecked.catalogId && catItem) {
         existingUnchecked.catalogId = catItem.id;
         existingUnchecked.productId = catItem.id;
       }
-      existingUnchecked.total = Math.round(existingUnchecked.qty * (Number(existingUnchecked.price) || 0) * 100) / 100;
       existingUnchecked.updatedAt = nextMutationTimestamp(existingUnchecked.updatedAt, now);
       queueAddedShoppingPush(existingUnchecked.name);
       addedCount++;
@@ -22676,11 +23344,12 @@ function confirmMealPlanShoppingNeeds() {
       dictCategory: dc,
       stockCategory: sc,
       category: dc === 'other' ? 'other' : stockCategoryToExpenseCategory(sc),
-      unit,
-      qty,
-      qtyText: it.qtyText || `${qty} ${unit}`,
+      unit: finalUnit,
+      qty: finalQty,
+      qtyText: isProd ? '' : (it.qtyText || `${finalQty} ${finalUnit}`),
       price: unitPrice,
       unitPrice,
+      total: totalEst,
       priority: prio,
       isLuxury: prio === 'optional',
       checked: false,
@@ -22696,10 +23365,16 @@ function confirmMealPlanShoppingNeeds() {
     plannerNeedsReviewItems.forEach(item => {
       const target = state.mealPlan.shoppingNeeds[item.idx];
       if (!target) return;
-      target.qtyText = item.qtyText;
-      const parsed = parsePlannerQtyText(item.qtyText, target.qty, target.unit);
-      target.qty = parsed.qty;
-      target.unit = parsed.unit;
+      if (isProduceCategory(item.category || target.category)) {
+        target.qtyText = '';
+        target.qty = null;
+        target.unit = null;
+      } else {
+        target.qtyText = item.qtyText;
+        const parsed = parsePlannerQtyText(item.qtyText, target.qty, target.unit);
+        target.qty = parsed.qty;
+        target.unit = parsed.unit;
+      }
       target.estimatedPrice = item.price;
       if (target.priceSource === 'catalog') target.catalogPrice = item.price;
     });
@@ -23688,14 +24363,17 @@ function computeCurrentMonthRemainingBudget() {
 function computeBasketPreCheck() {
   const unchecked = getActiveShoppingList().filter(s => !s.checked);
   const itemsDetail = unchecked.map(item => {
-    const qty = Number(item.qty) || 1;
-    const safeUnit = ensureSafeUnit(item.unit, getDefaultUnit());
-    const catItem = findCatalogItemByComposite(item.name, safeUnit);
+    const isProd = isProduceItem(item);
+    const qty = isProd ? null : (Number(item.qty) || 1);
+    const safeUnit = isProd ? null : ensureSafeUnit(item.unit, getDefaultUnit());
+    const catItem = findCatalogItemByComposite(item.name, safeUnit, isProd);
     const directPrice = Number(item.price) || 0;
     const catPrice = catItem ? (Number(catItem.price ?? catItem.lastPrice) || 0) : 0;
-    const resolvedUnitPrice = directPrice > 0 ? directPrice : catPrice;
+    const resolvedUnitPrice = directPrice > 0 ? (isProd ? getProduceShoppingDisplayPrice(item) : directPrice) : catPrice;
     const source = directPrice > 0 ? 'list' : (catPrice > 0 ? 'dict' : 'none');
-    const estTotal = resolvedUnitPrice * qty;
+    const estTotal = isProd
+      ? (directPrice > 0 ? getShoppingItemLineTotal(item) : catPrice)
+      : (resolvedUnitPrice * qty);
     const priority = getItemPriority(item);
     return {
       id: item.id,
@@ -24045,14 +24723,15 @@ function parseDarjaQuickJson(parsedOrText, contextText = '') {
   const items = arr.map(x => {
     const rawName = String(x?.name || '').trim().replace(/\s+/g, ' ');
     const amount = Math.max(0, Math.round(Number(x?.amount) || 0));
-    const qty = Math.max(0.1, Number(x?.qty) || 1);
-    const unit = String(x?.unit || 'حبة').trim() || 'حبة';
     let categoryId = String(x?.categoryId || '').trim();
     const groceryType = normalizeDictCategory(x?.groceryType || categoryId, rawName);
     if (!validCatIds.has(categoryId)) {
       categoryId = groceryType === 'produce' ? 'produce' : (groceryType === 'meat' ? 'meat' : 'supermarket');
       if (!validCatIds.has(categoryId)) categoryId = (state.categories[0] && state.categories[0].id) || 'supermarket';
     }
+    const isProd = isProduceCategory(categoryId);
+    const qty = isProd ? null : Math.max(0.1, Number(x?.qty) || 1);
+    const unit = isProd ? null : (String(x?.unit || 'حبة').trim() || 'حبة');
     const isFood = isFoodExpenseCategory(categoryId);
     const name = normalizeAlgerianTerms(rawName, { isFoodContext: isFood });
     const priority = (x?.priority === 'optional' || x?.priority === 'luxury' || x?.isLuxury) ? 'optional' : 'essential';
@@ -24721,9 +25400,20 @@ function toggleDarjaItemSource(idx) {
 
 function onDarjaItemCategoryChange(idx, catId) {
   if (!darjaQuickItems[idx]) return;
+  const prevProd = isProduceCategory(darjaQuickItems[idx].categoryId);
+  const nextProd = isProduceCategory(catId);
   darjaQuickItems[idx].categoryId = catId;
+  if (nextProd && !prevProd) {
+    darjaQuickItems[idx].qty = null;
+    darjaQuickItems[idx].unit = null;
+  } else if (!nextProd && prevProd) {
+    darjaQuickItems[idx].qty = 1;
+    darjaQuickItems[idx].unit = getDefaultUnit();
+  }
   if (isBillExpenseCategory(catId)) {
     darjaQuickItems[idx].source = 'ccp';
+  }
+  if (nextProd !== prevProd || isBillExpenseCategory(catId)) {
     renderDarjaQuickPreview();
   }
 }
@@ -24767,6 +25457,7 @@ function renderDarjaQuickPreview(provider = '') {
       </div>
       ${darjaQuickItems.map((it, idx) => {
         const src = normalizeTxSource(it.source, 'expense', it.categoryId);
+        const isProd = isProduceCategory(it.categoryId);
         return `
         <div class="quick-darja-item ${it.selected ? '' : 'unchecked'}">
           <div style="display:flex;align-items:center;gap:5px;margin-bottom:6px;flex-wrap:wrap;">
@@ -24777,14 +25468,14 @@ function renderDarjaQuickPreview(provider = '') {
             <button type="button" class="btn btn-xs btn-soft" style="color:#dc2626;" onclick="removeDarjaQuickItem(${idx})">✕</button>
           </div>
           <div class="row">
-            <div style="flex:0.9;">
-              <span class="muted">المبلغ (دج)</span>
+            <div style="flex:${isProd ? '1' : '0.9'};">
+              <span class="muted">${isProd ? 'السعر الإجمالي (دج)' : 'المبلغ (دج)'}</span>
               <div class="ltr-input-group compact" dir="ltr"><input class="input ltr-num-input" style="font-weight:800;" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" value="${it.amount}" oninput="darjaQuickItems[${idx}].amount=Math.max(0, Number(this.value)||0);updateDarjaQuickTotalDisplay()" /><span class="ltr-input-suffix" aria-hidden="true">DA</span></div>
             </div>
-            <div style="flex:0.65;">
+            ${isProd ? '' : `<div style="flex:0.65;">
               <span class="muted">الكمية</span>
-              <input class="input ltr-num-input" style="padding:5px 7px;font-size:13px;" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" value="${it.qty}" oninput="darjaQuickItems[${idx}].qty=Math.max(0.1, Number(this.value)||1)" />
-            </div>
+              <input class="input ltr-num-input" style="padding:5px 7px;font-size:13px;" type="text" inputmode="decimal" dir="ltr" lang="en" autocomplete="off" value="${it.qty ?? 1}" oninput="darjaQuickItems[${idx}].qty=Math.max(0.1, Number(this.value)||1)" />
+            </div>`}
             <div style="flex:1.45;">
               <span class="muted">نوع المصروف</span>
               <select class="input" style="padding:5px 6px;font-size:12px;" onchange="onDarjaItemCategoryChange(${idx}, this.value)">
@@ -24825,12 +25516,13 @@ function commitDarjaQuickExpenses() {
 
   picked.forEach(it => {
     const cleanName = cleanProductDisplayText(it.name);
-    const safeUnit = ensureSafeUnit(it.unit, getDefaultUnit());
-    registerCustomUnitIfNeeded(safeUnit);
-    const qty = Math.max(0.1, Number(it.qty) || 1);
-    const total = Math.round(Number(it.amount) || 0);
-    const unitPrice = Math.round(total / qty);
     const catId = it.categoryId || 'supermarket';
+    const isProd = isProduceCategory(catId);
+    const safeUnit = isProd ? null : ensureSafeUnit(it.unit, getDefaultUnit());
+    if (!isProd) registerCustomUnitIfNeeded(safeUnit);
+    const qty = isProd ? null : Math.max(0.1, Number(it.qty) || 1);
+    const total = Math.round(Number(it.amount) || 0);
+    const unitPrice = isProd ? total : Math.round(total / qty);
     const src = normalizeTxSource(it.source, 'expense', catId);
     const dc = normalizeDictCategory(it.groceryType || catId, cleanName);
     const sc = dictCategoryToStockCategory(dc);
@@ -24839,7 +25531,7 @@ function commitDarjaQuickExpenses() {
     const groupKey = `${catId}::${src}`;
     if (!groups[groupKey]) groups[groupKey] = { catId, source: src, items: [] };
 
-    let linkedCat = findCatalogItemByComposite(cleanName, safeUnit);
+    let linkedCat = findCatalogItemByComposite(cleanName, safeUnit, isProd);
     if (darjaQuickSyncStock && (it.addToStock || isFoodExpenseCategory(catId))) {
       // 1. Add/increment in Stock (status: 'available') preserving exact expense category
       upsertStockItem({
@@ -24850,7 +25542,7 @@ function commitDarjaQuickExpenses() {
         qty,
         unit: safeUnit,
         status: 'available',
-        mode: 'increment'
+        mode: isProd ? 'set' : 'increment'
       });
       kitchenUpdated = true;
 
@@ -27358,7 +28050,8 @@ function mergeKitchenData(localData, remoteData, now = Date.now()) {
   const normalizedShopping = shoppingDedup.list.map(s => {
     if (!s) return s;
     const expCat = getItemExpenseCategoryId(s, effectiveCats);
-    const safeUnit = ensureSafeUnit(s.unit, defUnit);
+    const isProd = isProduceCategory(expCat, effectiveCats);
+    const safeUnit = isProd ? (cleanProductDisplayText(s.unit) || null) : ensureSafeUnit(s.unit, defUnit);
     if (s.unit !== safeUnit || s.expenseCategory !== expCat || s.category !== expCat || s.stockCategory !== expCat) {
       return {
         ...s,
@@ -31311,6 +32004,25 @@ function onSpeedDialSavingsBox() {
 /* =========================
    QUICK ADD TO SHOPPING LIST BOTTOM SHEET (SPEED DIAL)
    ========================= */
+function updateQuickShopProduceUI(isProd) {
+  const kitchen = isKitchenMode();
+  const hidePrices = isKitchenPricesHidden();
+  const qtyWrap = document.getElementById('quickShopQtyWrap');
+  const unitWrap = document.getElementById('quickShopUnitWrap');
+  const priceWrap = document.getElementById('quickShopPriceWrap');
+  const priceLabel = document.getElementById('quickShopPriceLabel');
+  const autoHint = document.getElementById('quickShopAutoHint');
+  if (qtyWrap) qtyWrap.style.display = (!kitchen && !isProd) ? '' : 'none';
+  if (unitWrap) unitWrap.style.display = (!kitchen && !isProd) ? '' : 'none';
+  if (priceWrap) priceWrap.style.display = (kitchen || hidePrices) ? 'none' : 'block';
+  if (priceLabel) priceLabel.textContent = isProd ? 'السعر الإجمالي (تقديري)' : 'السعر التقديري';
+  if (autoHint) {
+    autoHint.textContent = isProd
+      ? '🥬 خضر وفواكه — أدخل الاسم والسعر الإجمالي فقط'
+      : '✨ يتم تحديد النوع والوحدة تلقائياً من القاموس أو الذكاء الاصطناعي';
+  }
+}
+
 function hideQuickShopNameChips() {
   const bar = document.getElementById('quickShopNameChipsBar');
   if (bar) {
@@ -31354,12 +32066,18 @@ function applyQuickShopChipSuggestion(catalogId) {
   const unitSel = document.getElementById('quickShopUnit');
   const priceInp = document.getElementById('quickShopPrice');
   const typeSel = document.getElementById('quickShopType');
+  const isProd = isProduceItem(p);
   if (nameInp) nameInp.value = p.name;
   if (!isKitchenMode()) {
-    const safeUnit = ensureSafeUnit(p.unit, getDefaultUnit());
-    if (unitSel) {
-      setUnitSelectValue(unitSel, safeUnit);
-      quickShopUnitManual = true;
+    if (isProd) {
+      quickShopUnitManual = false;
+      if (unitSel) setUnitSelectValue(unitSel, '');
+    } else {
+      const safeUnit = ensureSafeUnit(p.unit, getDefaultUnit());
+      if (unitSel) {
+        setUnitSelectValue(unitSel, safeUnit);
+        quickShopUnitManual = true;
+      }
     }
     const cPrice = Number(p.price ?? p.lastPrice) || 0;
     if (priceInp && cPrice > 0 && !isKitchenPricesHidden()) {
@@ -31370,6 +32088,7 @@ function applyQuickShopChipSuggestion(catalogId) {
       typeSel.value = getItemPriority(p) === 'optional' ? 'luxury' : 'essential';
     }
   }
+  updateQuickShopProduceUI(isProd);
   hideQuickShopNameChips();
 }
 
@@ -31386,6 +32105,7 @@ function onQuickShopNameInput() {
     if (!quickShopUnitManual) {
       setUnitSelectValue(document.getElementById('quickShopUnit'), '');
     }
+    updateQuickShopProduceUI(false);
     hideQuickShopNameChips();
     return;
   }
@@ -31395,16 +32115,18 @@ function onQuickShopNameInput() {
     ? cleanProductDisplayText(unitSel.value)
     : '';
   const catItem = findDictionaryMatchForShopping(val, currentManualUnit);
+  const isProd = detectShoppingDraftIsProduce(val, currentManualUnit, false);
+  updateQuickShopProduceUI(isProd);
   if (catItem && !isKitchenMode()) {
     const priceInp = document.getElementById('quickShopPrice');
-    if (unitSel && !quickShopUnitManual && catItem.unit) {
+    if (unitSel && !quickShopUnitManual && !isProd && catItem.unit) {
       setUnitSelectValue(unitSel, catItem.unit);
     }
     const cPrice = Number(catItem.price ?? catItem.lastPrice) || 0;
     if (priceInp && cPrice > 0 && !quickShopPriceManual && !isKitchenPricesHidden()) {
       priceInp.value = String(cPrice);
     }
-  } else if (!quickShopUnitManual && !isKitchenMode()) {
+  } else if (!quickShopUnitManual && !isKitchenMode() && !isProd) {
     setUnitSelectValue(document.getElementById('quickShopUnit'), '');
   }
 
@@ -31439,12 +32161,14 @@ function onQuickShopNameInput() {
     }
     bar.innerHTML = matches.map(p => {
       const icon = getDictCategoryMeta(getItemDictCategory(p)).icon;
-      const unitLabel = ensureSafeUnit(p.unit, getDefaultUnit());
+      const isP = isProduceItem(p);
+      const unitLabel = isP ? '' : ensureSafeUnit(p.unit, getDefaultUnit());
       const cPrice = Number(p.price ?? p.lastPrice) || 0;
-      const priceSuffix = (!hidePrices && cPrice > 0)
-        ? ` • ${Math.round(cPrice).toLocaleString('fr-DZ')} DA`
+      const priceText = (!hidePrices && cPrice > 0)
+        ? `${Math.round(cPrice).toLocaleString('fr-DZ')} DA`
         : '';
-      const metaBadge = `<span class="shop-sug-chip-price">${esc(unitLabel)}${priceSuffix}</span>`;
+      const badgeText = [unitLabel, priceText].filter(Boolean).join(' • ');
+      const metaBadge = badgeText ? `<span class="shop-sug-chip-price">${esc(badgeText)}</span>` : '';
       return `<button type="button" class="shop-sug-chip" onmousedown="event.preventDefault()" onclick="applyQuickShopChipSuggestion('${p.id}')">${icon} ${esc(p.name)}${metaBadge}</button>`;
     }).join('');
     bar.style.display = 'flex';
@@ -31469,10 +32193,9 @@ function resetQuickShopForm() {
   setUnitSelectValue(document.getElementById('quickShopUnit'), '');
   const metaRow = document.getElementById('quickShopMetaRow');
   const optionsRow = document.getElementById('quickShopOptionsRow');
-  const priceWrap = document.getElementById('quickShopPriceWrap');
   if (metaRow) metaRow.style.display = kitchen ? 'none' : '';
   if (optionsRow) optionsRow.style.display = kitchen ? 'none' : '';
-  if (priceWrap) priceWrap.style.display = (kitchen || isKitchenPricesHidden()) ? 'none' : 'block';
+  updateQuickShopProduceUI(false);
 }
 
 function openQuickShopModal() {
@@ -31515,10 +32238,12 @@ function submitQuickShopItem(keepOpen = false) {
   }
 
   const kitchen = isKitchenMode();
-  const qty = kitchen ? 1 : (Number(document.getElementById('quickShopQty')?.value) || 1);
   const rawUnitVal = kitchen ? '' : String(document.getElementById('quickShopUnit')?.value || '').trim();
   const unitVal = (rawUnitVal === CUSTOM_UNIT_OPTION_VALUE) ? '' : rawUnitVal;
-  const manualUnit = (!kitchen && quickShopUnitManual && unitVal) ? unitVal : '';
+  const candidateManualUnit = (!kitchen && quickShopUnitManual && unitVal) ? unitVal : '';
+  const isProdDraft = detectShoppingDraftIsProduce(name, candidateManualUnit, false);
+  const qty = (kitchen || isProdDraft) ? null : (Number(document.getElementById('quickShopQty')?.value) || 1);
+  const manualUnit = isProdDraft ? '' : candidateManualUnit;
   const enteredPrice = (kitchen || isKitchenPricesHidden()) ? 0 : (Number(document.getElementById('quickShopPrice')?.value) || 0);
   const priorityOverride = kitchen
     ? null
@@ -31534,13 +32259,16 @@ function submitQuickShopItem(keepOpen = false) {
     isUrgent
   });
   if (!result) return;
+  const isProdRes = isProduceCategory(result.categoryId);
 
   if (isUrgent) {
     showToast(result.merged
-      ? `🚨 تم زيادة كمية "${result.name} (${result.unit})" إلى ${result.qty} وتنبيه عاجل!`
+      ? (isProdRes ? `🚨 تم تحديث "${result.name}" وتنبيه عاجل!` : `🚨 تم زيادة كمية "${result.name} (${result.unit})" إلى ${result.qty} وتنبيه عاجل!`)
       : `🚨 تمت إضافة "${name}" وإرسال تنبيه عاجل!`, 'ok');
   } else if (result.merged) {
-    showToast(`🛒 تم تحديث كمية "${result.name} (${result.unit})" في القائمة إلى ${result.qty}`, 'ok');
+    showToast(isProdRes
+      ? `🛒 تم تحديث "${result.name}" في القائمة`
+      : `🛒 تم تحديث كمية "${result.name} (${result.unit})" في القائمة إلى ${result.qty}`, 'ok');
   } else if (!result.dictPriceUpdated) {
     showToast(result.aiScheduled ? `🛒 تمت إضافة "${name}" — جاري التصنيف تلقائياً ✨` : `🛒 تمت إضافة "${name}" لقائمة المشتريات`, 'ok');
   }

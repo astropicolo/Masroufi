@@ -420,6 +420,9 @@
     .hero-actions-row {
       display: flex; gap: 7px; margin-bottom: 10px;
     }
+    .home-hero-card .hero-actions-row:last-child {
+      margin-bottom: 0;
+    }
     .hero-withdraw-btn {
       flex: 1.45; background: #fff; color: #065f46;
       border: none; border-radius: 11px; padding: 9px 10px;
@@ -734,7 +737,7 @@
     .networth-bar-seg.piggy { background: #60a5fa; }
     .networth-split-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 6px;
       margin-bottom: 9px;
     }
@@ -3577,7 +3580,7 @@
       </span>
     </div>
     <div class="topbar-bottom-row">
-      <div id="topbarSub" class="topbar-sub">تحكّم في جيبك، مشترياتك، وحصّالتك أوفلاين</div>
+      <div id="topbarSub" class="topbar-sub">تحكّم في جيبك، مشترياتك، وميزانيتك أوفلاين</div>
       <div class="topbar-actions">
         <button id="syncHeaderBadge" type="button" class="sync-badge" style="display:none;" onclick="handleSyncBadgeClick()"></button>
         <div id="monthBadge" class="month-badge">
@@ -3651,20 +3654,6 @@
         <button type="button" id="homeWithdrawBtn" class="hero-withdraw-btn" onclick="openWithdrawModal(false)">🏧 سحب من CCP</button>
         <button type="button" id="homeWithdrawHistoryBtn" class="hero-history-btn" onclick="openWithdrawModal(true)">📜 السحوبات <span id="homeWithdrawCount">(0)</span></button>
       </div>
-      <div class="hero-grid">
-        <div class="hero-stat">
-          <div class="lbl">المدخول</div>
-          <div class="val" id="homeIncome">0 دج</div>
-        </div>
-        <div class="hero-stat">
-          <div class="lbl">المصاريف</div>
-          <div class="val" id="homeSpent">0 دج</div>
-        </div>
-        <div class="hero-stat">
-          <div class="lbl">التخبية</div>
-          <div class="val" id="homeSaved">0 دج</div>
-        </div>
-      </div>
     </div>
 
     <div id="homeAlgPostePendingBanner" style="display:none;"></div>
@@ -3704,7 +3693,6 @@
     <div class="card">
       <div class="card-title">
         <span>📊 وين راهم يروحو دراهمك؟</span>
-        <span class="muted" id="homeRateBadge">نسبة التخبية: 0%</span>
       </div>
       <div id="homeDonutContainer"></div>
     </div>
@@ -3884,8 +3872,12 @@
     </div>
   </section>
 
-  <!-- PAGE 4: PIGGY BANK -->
+  <!-- PAGE 4: BUDGET & RESERVE FUND -->
   <section id="page-piggy" class="page">
+    <div class="analysis-head-bar">
+      <h2 class="analysis-head-title"><span>💼</span><span>الميزانية</span></h2>
+    </div>
+
     <div id="walletNetWorthCard" class="card networth-card"></div>
 
     <div id="piggyReserveCard" class="card">
@@ -3907,25 +3899,6 @@
         <button type="button" class="btn btn-xs btn-soft" onclick="openReserveModal()">عرض الكل والإدارة</button>
       </div>
       <div id="piggyReserveLogList"></div>
-    </div>
-
-    <div class="card hero-card" style="background:linear-gradient(135deg,#1e3a8a,#2563eb);">
-      <div class="hero-label">رصيد الحصّالة (صندوق الطوارئ)</div>
-      <div class="hero-amount" id="piggyTotal">0 دج</div>
-      <div class="row" style="margin-top:8px;">
-        <button class="btn btn-sm" style="background:#fff;color:#1e3a8a;" onclick="openPiggyModal('in')">➕ خبي فالحصّالة</button>
-        <button class="btn btn-sm" style="background:rgba(255,255,255,0.2);color:#fff;border:1px solid rgba(255,255,255,0.35);" onclick="openPiggyModal('out')">➖ جبد للضرورة</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-title"><span>🛡️ أهداف صندوق الطوارئ</span></div>
-      <div id="piggyMilestones"></div>
-    </div>
-
-    <div class="card">
-      <div class="card-title"><span>📜 سجل الحصّالة</span></div>
-      <div id="piggyLogList"></div>
     </div>
   </section>
 
@@ -4134,10 +4107,6 @@
       <span class="fab-dial-ico dial-income" aria-hidden="true">💵</span>
       <span class="fab-dial-label" dir="rtl">إضافة مدخول إضافي</span>
     </button>
-    <button type="button" class="fab-dial-btn" role="menuitem" onclick="onSpeedDialSavingsBox()">
-      <span class="fab-dial-ico dial-piggy" aria-hidden="true">🏦</span>
-      <span class="fab-dial-label" dir="rtl">الحصالة</span>
-    </button>
   </div>
   <button id="fabBtn" type="button" class="fab" aria-label="إجراءات سريعة" aria-haspopup="menu" aria-expanded="false" onclick="handleFabClick()">
     <span class="fab-icon" aria-hidden="true">
@@ -4153,7 +4122,7 @@
     <button class="nav-btn active" id="nav-home" onclick="switchTab('home')"><span class="ico">🏠</span><span>الرئيسية</span></button>
     <button class="nav-btn" id="nav-expenses" onclick="switchTab('expenses')"><span class="ico">🧾</span><span>المصاريف</span></button>
     <button class="nav-btn" id="nav-shop" onclick="switchTab('shop')"><span class="ico">🛒</span><span>المشتريات</span></button>
-    <button class="nav-btn" id="nav-piggy" onclick="switchTab('piggy')"><span class="ico">🏦</span><span>الحصّالة</span></button>
+    <button class="nav-btn" id="nav-piggy" onclick="switchTab('piggy')"><span class="ico">💼</span><span>الميزانية</span></button>
     <button class="nav-btn" id="nav-settings" onclick="switchTab('settings')"><span class="ico">⚙️</span><span>الإعدادات</span></button>
   </nav>
 
@@ -4175,10 +4144,9 @@
 
     <div id="txAlgPosteBanner" class="alert alert-info" style="display:none;margin:0 0 10px;font-size:12.5px;"></div>
 
-    <div id="txTypeTabs" class="subtabs" style="grid-template-columns:repeat(3,1fr);">
+    <div id="txTypeTabs" class="subtabs" style="grid-template-columns:repeat(2,1fr);">
       <button type="button" class="subtab active" id="txType-expense" onclick="setTxType('expense')">💸 مصروف</button>
       <button type="button" class="subtab" id="txType-income" onclick="setTxType('income')">💵 مدخول إضافي</button>
-      <button type="button" class="subtab" id="txType-save" onclick="setTxType('save')">🏦 تخبية فالحصّالة</button>
     </div>
 
     <!-- Expense Cart Summary (visible when cart has items) -->
@@ -9974,7 +9942,7 @@ function applyAppMode() {
   const subEl = document.getElementById('topbarSub');
   if (titleTextEl) titleTextEl.textContent = kitchen ? 'مصروفي — الكوزينة 👩‍🍳' : 'مصروفي';
   else if (titleEl) titleEl.textContent = kitchen ? '👩‍🍳 مصروفي — الكوزينة' : 'مصروفي';
-  if (subEl) subEl.textContent = kitchen ? 'الكوزينة وقائمة المشتريات (مزامنة أوتوماتيكية)' : 'تحكّم في جيبك، مشترياتك، وحصّالتك أوفلاين';
+  if (subEl) subEl.textContent = kitchen ? 'الكوزينة وقائمة المشتريات (مزامنة أوتوماتيكية)' : 'تحكّم في جيبك، مشترياتك، وميزانيتك أوفلاين';
 
   const monthBadge = document.getElementById('monthBadge');
   if (monthBadge) monthBadge.style.display = kitchen ? 'none' : 'flex';
@@ -10266,11 +10234,16 @@ function renderHome() {
     }
   }
 
-  document.getElementById('homeRemaining').textContent = fmt(remaining);
-  document.getElementById('homeIncome').textContent = fmt(totalIncome);
-  document.getElementById('homeSpent').textContent = fmt(totalSpent);
-  document.getElementById('homeSaved').textContent = fmt(totalSaved);
-  document.getElementById('homeRateBadge').textContent = `نسبة التخبية: ${saveRate}%`;
+  const remEl = document.getElementById('homeRemaining');
+  if (remEl) remEl.textContent = fmt(remaining);
+  const incEl = document.getElementById('homeIncome');
+  if (incEl) incEl.textContent = fmt(totalIncome);
+  const spentEl = document.getElementById('homeSpent');
+  if (spentEl) spentEl.textContent = fmt(totalSpent);
+  const savedEl = document.getElementById('homeSaved');
+  if (savedEl) savedEl.textContent = fmt(totalSaved);
+  const rateEl = document.getElementById('homeRateBadge');
+  if (rateEl) rateEl.textContent = `نسبة التخبية: ${saveRate}%`;
 
   // Virtual Allocation Split: Available for Spending vs Locked Reserve
   const vSplit = getVirtualBalanceSplit(bal, activeCycle, state);
@@ -12245,7 +12218,8 @@ function openEditTxModal(txId) {
 function setTxType(type) {
   txType = type;
   ['expense','income','save'].forEach(k => {
-    document.getElementById('txType-' + k).classList.toggle('active', k === type);
+    const tabBtn = document.getElementById('txType-' + k);
+    if (tabBtn) tabBtn.classList.toggle('active', k === type);
   });
   document.getElementById('txCatSection').style.display = type === 'expense' ? 'block' : 'none';
   document.getElementById('txMediaSection').style.display = type === 'expense' ? 'block' : 'none';
@@ -25093,36 +25067,33 @@ function deletePiggyEntry(id) {
 
 function renderPiggy() {
   const bal = getPiggyBalance();
-  document.getElementById('piggyTotal').textContent = fmt(bal);
+  const piggyTotalEl = document.getElementById('piggyTotal');
+  if (piggyTotalEl) piggyTotalEl.textContent = fmt(bal);
 
   // Net Worth & Virtual Reserve Fund Card
   const currentCycle = getFinancialCycle(new Date(), 0, getCycleStartDay());
   const cycBal = computeCycleBalances(currentCycle, null, state);
   const vSplit = getVirtualBalanceSplit(cycBal, currentCycle, state);
   const rf = ensureReserveFundOnState(state);
-  const totalNetWorth = vSplit.availableForSpending + vSplit.lockedReserve + bal;
+  const totalBudgetBalance = vSplit.availableForSpending + vSplit.lockedReserve;
 
   const nwCardEl = document.getElementById('walletNetWorthCard');
   if (nwCardEl) {
     const posAvail = Math.max(0, vSplit.availableForSpending);
     const posLocked = Math.max(0, vSplit.lockedReserve);
-    const posPiggy = Math.max(0, bal);
-    const barTotal = posAvail + posLocked + posPiggy;
+    const barTotal = posAvail + posLocked;
     const availPct = barTotal > 0 ? Math.round((posAvail / barTotal) * 100) : 0;
-    const lockedSharePct = barTotal > 0 ? Math.round((posLocked / barTotal) * 100) : 0;
-    const piggySharePct = barTotal > 0 ? Math.max(0, 100 - availPct - lockedSharePct) : 0;
-    const totalLockedPct = barTotal > 0 ? Math.round(((posLocked + posPiggy) / barTotal) * 100) : 0;
+    const lockedSharePct = barTotal > 0 ? Math.max(0, 100 - availPct) : 0;
 
     nwCardEl.innerHTML = `
       <div class="networth-top">
-        <span class="hero-label">💎 إجمالي صافي الرصيد (المتاح + المقفول + الحصّالة)</span>
-        <span class="hero-cycle-badge">🔒 مقفول / محفوظ: ${totalLockedPct}%</span>
+        <span class="hero-label">💼 إجمالي الميزانية (المتاح + الاحتياطي)</span>
+        <span class="hero-cycle-badge">🔒 احتياطي مقفول: ${lockedSharePct}%</span>
       </div>
-      <div class="networth-amount">${fmt(totalNetWorth)}</div>
-      <div class="networth-bar-track" aria-label="توزيع صافي الرصيد">
+      <div class="networth-amount">${fmt(totalBudgetBalance)}</div>
+      <div class="networth-bar-track" aria-label="توزيع الميزانية">
         <div class="networth-bar-seg available" style="width:${availPct}%;" title="المتاح للصرف"></div>
         <div class="networth-bar-seg locked" style="width:${lockedSharePct}%;" title="احتياطي الصرف (مقفول)"></div>
-        <div class="networth-bar-seg piggy" style="width:${piggySharePct}%;" title="الحصّالة"></div>
       </div>
       <div class="networth-split-grid">
         <div class="networth-pill">
@@ -25134,11 +25105,6 @@ function renderPiggy() {
           <div class="lbl">🔒 احتياطي مقفول</div>
           <div class="val" style="color:#fef3c7;">${fmt(vSplit.lockedReserve)}</div>
           <div class="pct">${lockedSharePct}% محجوز</div>
-        </div>
-        <div class="networth-pill">
-          <div class="lbl">🏦 الحصّالة</div>
-          <div class="val" style="color:#bfdbfe;">${fmt(bal)}</div>
-          <div class="pct">${piggySharePct}%</div>
         </div>
       </div>
       <div class="networth-physical-foot">
@@ -25167,25 +25133,27 @@ function renderPiggy() {
   const goal3 = Math.round(goal6 / 2);
 
   const msEl = document.getElementById('piggyMilestones');
-  if (goal6 <= 0) {
-    msEl.innerHTML = `<div class="muted">حدّد هدف صندوق الطوارئ (أو الأسقف الشهرية) في <b>الإعدادات</b> باش يتبع لك نسبة التقدم تاع 3 و 6 أشهر.</div>`;
-  } else {
-    const p3 = Math.min(100, Math.round((bal / goal3) * 100));
-    const p6 = Math.min(100, Math.round((bal / goal6) * 100));
-    msEl.innerHTML = `
-      <div style="margin-bottom:12px;">
-        <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;">
-          <span>🥉 مرحلة الأمان (3 أشهر)</span><span>${p3}% (${fmt(goal3)})</span>
+  if (msEl) {
+    if (goal6 <= 0) {
+      msEl.innerHTML = `<div class="muted">حدّد هدف صندوق الطوارئ (أو الأسقف الشهرية) في <b>الإعدادات</b> باش يتبع لك نسبة التقدم تاع 3 و 6 أشهر.</div>`;
+    } else {
+      const p3 = Math.min(100, Math.round((bal / goal3) * 100));
+      const p6 = Math.min(100, Math.round((bal / goal6) * 100));
+      msEl.innerHTML = `
+        <div style="margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;">
+            <span>🥉 مرحلة الأمان (3 أشهر)</span><span>${p3}% (${fmt(goal3)})</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:${p3}%;background:#f59e0b;"></div></div>
         </div>
-        <div class="progress-track"><div class="progress-fill" style="width:${p3}%;background:#f59e0b;"></div></div>
-      </div>
-      <div>
-        <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;">
-          <span>🏆 الأمان الكامل (6 أشهر)</span><span>${p6}% (${fmt(goal6)})</span>
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;">
+            <span>🏆 الأمان الكامل (6 أشهر)</span><span>${p6}% (${fmt(goal6)})</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:${p6}%;background:#059669;"></div></div>
         </div>
-        <div class="progress-track"><div class="progress-fill" style="width:${p6}%;background:#059669;"></div></div>
-      </div>
-    `;
+      `;
+    }
   }
 
   const linkedCashTxIds = new Set(
@@ -25194,29 +25162,31 @@ function renderPiggy() {
       .map(t => t.piggyRefId)
   );
   const logEl = document.getElementById('piggyLogList');
-  const sorted = (state.piggyLog || []).slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-  if (!sorted.length) {
-    logEl.innerHTML = `<div class="muted" style="text-align:center;padding:8px;">مازال ما خبيت والو فالحصّالة. ابدا ولو بمبلغ صغير!</div>`;
-  } else {
-    logEl.innerHTML = sorted.map(p => {
-      const safeId = esc(p.id).replace(/'/g, '&#39;');
-      const isTransferredToCash = p.type === 'out' && (p.transferredToCash || p.destination === 'cash' || linkedCashTxIds.has(p.id));
-      return `
-      <div class="cart-row">
-        <div>
-          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-            <b>${p.type === 'in' ? '➕' : '➖'} ${esc(p.note)}</b>
-            ${isTransferredToCash ? '<span class="source-badge transfer">← الجيب</span>' : ''}
+  if (logEl) {
+    const sorted = (state.piggyLog || []).slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    if (!sorted.length) {
+      logEl.innerHTML = `<div class="muted" style="text-align:center;padding:8px;">مازال ما خبيت والو فالحصّالة. ابدا ولو بمبلغ صغير!</div>`;
+    } else {
+      logEl.innerHTML = sorted.map(p => {
+        const safeId = esc(p.id).replace(/'/g, '&#39;');
+        const isTransferredToCash = p.type === 'out' && (p.transferredToCash || p.destination === 'cash' || linkedCashTxIds.has(p.id));
+        return `
+        <div class="cart-row">
+          <div>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <b>${p.type === 'in' ? '➕' : '➖'} ${esc(p.note)}</b>
+              ${isTransferredToCash ? '<span class="source-badge transfer">← الجيب</span>' : ''}
+            </div>
+            <div class="muted">${esc(p.date)}</div>
           </div>
-          <div class="muted">${esc(p.date)}</div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <b style="color:${p.type==='in'?'#059669':'#dc2626'}">${p.type==='in'?'+':'-'}${fmt(p.amount)}</b>
+            <button class="btn btn-xs btn-soft" onclick="deletePiggyEntry('${safeId}')">🗑️</button>
+          </div>
         </div>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <b style="color:${p.type==='in'?'#059669':'#dc2626'}">${p.type==='in'?'+':'-'}${fmt(p.amount)}</b>
-          <button class="btn btn-xs btn-soft" onclick="deletePiggyEntry('${safeId}')">🗑️</button>
-        </div>
-      </div>
-    `;
-    }).join('');
+      `;
+      }).join('');
+    }
   }
 }
 

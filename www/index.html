@@ -6389,37 +6389,48 @@ function expenseCategoryToDictCategory(catId, fallbackName = '') {
   return 'other';
 }
 
-const PRODUCE_UNIT_KEY = '__produce__';
+const LUMP_SUM_CATEGORY_IDS = new Set(['produce', 'meat']);
+const LUMP_SUM_UNIT_KEY = '__produce__';
+const PRODUCE_UNIT_KEY = LUMP_SUM_UNIT_KEY;
 
-function isProduceCategory(catId, categoriesList = null) {
+function isLumpSumCategory(catId, categoriesList = null) {
   const norm = normalizeExpenseCatId(catId);
   if (!norm) return false;
-  if (norm === 'produce') return true;
+  if (LUMP_SUM_CATEGORY_IDS.has(norm)) return true;
   const cats = getRegisteredCategories(categoriesList);
   const found = cats.find(c => c && c.id === norm);
   if (!found) return false;
   const n = _normalizeDetectText(found.name || '');
   const hasVeg = n.includes('خضر') || n.includes('خضار');
   const hasFruit = n.includes('فاك') || n.includes('فواك');
-  return (hasVeg && hasFruit) || n === 'خضار' || n === 'خضر' || n === 'فواكه';
+  if ((hasVeg && hasFruit) || n === 'خضار' || n === 'خضر' || n === 'فواكه') return true;
+  return n.includes('لحم') || n.includes('لحوم') || n.includes('دجاج') || n.includes('دواجن') || n.includes('سمك') || n.includes('اسماك') || n.includes('حوت');
 }
 
-function isProduceItem(item, parentCatId = '', categoriesList = null) {
+function isProduceCategory(catId, categoriesList = null) {
+  return isLumpSumCategory(catId, categoriesList);
+}
+
+function isLumpSumItem(item, parentCatId = '', categoriesList = null) {
   if (!item || typeof item !== 'object') {
-    return isProduceCategory(parentCatId, categoriesList);
+    return isLumpSumCategory(parentCatId, categoriesList);
   }
   const hasExplicitCat = !!(item.expenseCategory || item.category || item.stockCategory || item.dictCategory);
   if (hasExplicitCat) {
     const expCat = getItemExpenseCategoryId(item, categoriesList);
-    if (isProduceCategory(expCat, categoriesList)) return true;
+    if (isLumpSumCategory(expCat, categoriesList)) return true;
     if (!item.expenseCategory && !item.stockCategory) {
-      return isProduceCategory(item.dictCategory || item.category, categoriesList);
+      return isLumpSumCategory(item.dictCategory || item.category, categoriesList);
     }
     return false;
   }
-  if (parentCatId) return isProduceCategory(parentCatId, categoriesList);
-  if (item.name) return detectDictCategory(item.name) === 'produce';
+  if (parentCatId) return isLumpSumCategory(parentCatId, categoriesList);
+  if (item.name) return LUMP_SUM_CATEGORY_IDS.has(detectDictCategory(item.name));
   return false;
+}
+
+function isProduceItem(item, parentCatId = '', categoriesList = null) {
+  return isLumpSumItem(item, parentCatId, categoriesList);
 }
 
 function getProduceShoppingDisplayPrice(item) {
@@ -13914,7 +13925,7 @@ ${JSON.stringify(units)}
 function detectShoppingDraftIsProduce(rawName, manualUnit = '', allowFilterFallback = false) {
   const cleanName = cleanProductDisplayText(rawName);
   if (!cleanName) {
-    return !!(allowFilterFallback && shopListFilter === 'produce');
+    return !!(allowFilterFallback && isLumpSumCategory(shopListFilter));
   }
   const dictMatch = findDictionaryMatchForShopping(cleanName, manualUnit);
   if (dictMatch) {
@@ -13925,8 +13936,8 @@ function detectShoppingDraftIsProduce(rawName, manualUnit = '', allowFilterFallb
     return isProduceItem(stockMatch);
   }
   const detected = detectDictCategory(cleanName);
-  if (detected === 'produce') return true;
-  if (detected === 'other' && allowFilterFallback && shopListFilter === 'produce') return true;
+  if (isLumpSumCategory(detected)) return true;
+  if (detected === 'other' && allowFilterFallback && isLumpSumCategory(shopListFilter)) return true;
   return false;
 }
 
@@ -13944,7 +13955,7 @@ function updateShopAddProduceUI(isProd) {
   if (priceLabel) priceLabel.textContent = isProd ? 'السعر الإجمالي (تقديري)' : 'السعر التقديري';
   if (autoHintEl && !kitchen) {
     autoHintEl.textContent = isProd
-      ? '🥬 خضر وفواكه — أدخل الاسم والسعر الإجمالي فقط'
+      ? '🧺 أدخل الاسم والسعر الإجمالي فقط (بدون كمية أو وحدة)'
       : '✨ يتم تحديد النوع والوحدة تلقائياً من القاموس أو الذكاء الاصطناعي';
   }
 }
@@ -13993,9 +14004,13 @@ function addItemToShoppingListSmart({
     }
   } else {
     const localDetected = detectDictCategory(cleanName);
-    if (localDetected === 'produce' || (localDetected === 'other' && isProduceCategory(categoryHint))) {
-      resolvedExpCat = 'produce';
-      dictCategory = 'produce';
+    if (isLumpSumCategory(localDetected)) {
+      resolvedExpCat = localDetected;
+      dictCategory = localDetected;
+      needsAiClassify = false;
+    } else if (localDetected === 'other' && isLumpSumCategory(categoryHint)) {
+      resolvedExpCat = normalizeExpenseCatId(categoryHint) || 'produce';
+      dictCategory = expenseCategoryToDictCategory(resolvedExpCat, cleanName);
       needsAiClassify = false;
     } else {
       resolvedExpCat = 'other';
@@ -14293,7 +14308,7 @@ function onShopAddNameInput() {
     if (!shopAddUnitManual) {
       setUnitSelectValue(document.getElementById('shopAddUnit'), '');
     }
-    updateShopAddProduceUI(shopListFilter === 'produce');
+    updateShopAddProduceUI(isLumpSumCategory(shopListFilter));
     hideShopNameChips();
     return;
   }
@@ -14355,7 +14370,7 @@ function addShoppingItem() {
     enteredPrice,
     priorityOverride,
     isUrgent,
-    categoryHint: shopListFilter === 'produce' ? 'produce' : ''
+    categoryHint: isLumpSumCategory(shopListFilter) ? shopListFilter : ''
   });
   if (!result) return;
   const isProdRes = isProduceCategory(result.categoryId);
@@ -14369,7 +14384,7 @@ function addShoppingItem() {
   shopAddUnitManual = false;
   shopAddPriceManual = false;
   setUnitSelectValue(document.getElementById('shopAddUnit'), '');
-  updateShopAddProduceUI(shopListFilter === 'produce');
+  updateShopAddProduceUI(isLumpSumCategory(shopListFilter));
   hideShopNameChips();
 
   if (isUrgent) {
@@ -14992,7 +15007,7 @@ function applyStockEditCustomUnit() {
 
 function resolveStockAddPendingCategory(rawName) {
   const cleanName = cleanProductDisplayText(rawName);
-  if (!cleanName) return stockFilter === 'produce' ? 'produce' : '';
+  if (!cleanName) return isLumpSumCategory(stockFilter) ? stockFilter : '';
   const existingStock = findStockItemByName(cleanName);
   if (existingStock) return getItemExpenseCategoryId(existingStock);
   const existingCat = findCatalogItemByName(cleanName);
@@ -15001,7 +15016,7 @@ function resolveStockAddPendingCategory(rawName) {
     if (catExp && catExp !== 'other') return catExp;
   }
   const detected = detectDictCategory(cleanName);
-  if (detected === 'other' && stockFilter === 'produce') return 'produce';
+  if (detected === 'other' && isLumpSumCategory(stockFilter)) return stockFilter;
   return detectExpenseCategoryForItem(cleanName);
 }
 
@@ -15038,7 +15053,7 @@ function applyStockChipSuggestion(catalogId) {
   }
   const customWrap = document.getElementById('stockAddCustomUnitWrap');
   if (customWrap) customWrap.style.display = 'none';
-  updateStockAddProduceUI(isProd ? 'produce' : getCatalogPreferredExpenseCategory(item));
+  updateStockAddProduceUI(getCatalogPreferredExpenseCategory(item));
   hideStockNameChips();
 }
 
@@ -15138,7 +15153,7 @@ function resetStockAddForm() {
   if (customInp) customInp.value = '';
   if (noteEl) noteEl.value = '';
   selectStockAddStatus('available');
-  updateStockAddProduceUI(stockFilter === 'produce' ? 'produce' : '');
+  updateStockAddProduceUI(isLumpSumCategory(stockFilter) ? stockFilter : '');
 }
 
 function openAddStockModal() {
@@ -15163,7 +15178,7 @@ function saveDirectStockItem(keepOpen = false) {
 
   if (isProdDraft) {
     existing = findStockItemByComposite(cleanName, null, true);
-    resolvedExpCat = existing ? getItemExpenseCategoryId(existing) : 'produce';
+    resolvedExpCat = existing ? getItemExpenseCategoryId(existing) : (normalizeExpenseCatId(pendingCat) || 'produce');
   } else {
     const qtyVal = Number(document.getElementById('stockAddQty')?.value);
     qty = (Number.isFinite(qtyVal) && qtyVal > 0) ? roundProductQty(qtyVal) : 1;
@@ -15685,7 +15700,8 @@ function updateDictItemExistingHint() {
   const summary = matches.map(m => {
     const p = Number(m.price ?? m.lastPrice) || 0;
     if (isProduceItem(m)) {
-      return p > 0 ? `خضر وفواكه (${fmt(p)})` : 'خضر وفواكه';
+      const catLbl = getDictCategoryMeta(getItemDictCategory(m)).label;
+      return p > 0 ? `${catLbl} (${fmt(p)})` : catLbl;
     }
     const u = ensureSafeUnit(m.unit, getDefaultUnit());
     return p > 0 ? `${esc(u)} (${fmt(p)})` : esc(u);
@@ -15704,10 +15720,11 @@ function onDictItemNameInput() {
       selectDictItemCategory(detectDictCategory(rawName), false);
     }
   } else {
-    const detected = rawName ? detectDictCategory(rawName) : (dictFilter === 'produce' ? 'produce' : 'supermarket');
-    const effCat = (!rawName && dictFilter === 'produce')
-      ? 'produce'
-      : (detected === 'other' && dictFilter === 'produce' ? 'produce' : detected);
+    const filterIsLumpSum = isLumpSumCategory(dictFilter);
+    const detected = rawName ? detectDictCategory(rawName) : (filterIsLumpSum ? dictFilter : 'supermarket');
+    const effCat = (!rawName && filterIsLumpSum)
+      ? dictFilter
+      : (detected === 'other' && filterIsLumpSum ? dictFilter : detected);
     updateDictItemProduceUI(effCat);
   }
   updateDictItemExistingHint();
@@ -15773,7 +15790,7 @@ function openDictItemModal(catalogId = null) {
     if (editActions) editActions.style.display = 'none';
     if (catField) catField.style.display = 'none';
     if (prioField) prioField.style.display = 'none';
-    updateDictItemProduceUI(dictFilter === 'produce' ? 'produce' : 'supermarket');
+    updateDictItemProduceUI(isLumpSumCategory(dictFilter) ? dictFilter : 'supermarket');
   }
 
   modal.classList.add('open');
@@ -15917,7 +15934,7 @@ function saveDictItemModal(keepOpen = false) {
   }
 
   const detectedDc = detectDictCategory(cleanName);
-  const autoDc = (detectedDc === 'other' && dictFilter === 'produce') ? 'produce' : detectedDc;
+  const autoDc = (detectedDc === 'other' && isLumpSumCategory(dictFilter)) ? dictFilter : detectedDc;
   const isProdAuto = isProduceCategory(autoDc);
   const cleanUnit = isProdAuto ? null : readSelectedUnit();
   const existingItem = findCatalogItemByComposite(cleanName, cleanUnit, isProdAuto);
@@ -16196,18 +16213,16 @@ const OFFLINE_MARKET_CATALOG = {
     { name: 'بنان', price: 420, unit: null, category: 'produce', priority: 'optional' }
   ],
   meat: [
-    { name: 'دجاج كامل 1 كلغ', price: 420, unit: 'كغ', category: 'meat', priority: 'essential' },
-    { name: 'سكالوب دجاج 500 غ', price: 420, unit: 'رطل', category: 'meat', priority: 'essential' },
-    { name: 'سكالوب دجاج 1 كلغ', price: 820, unit: 'كغ', category: 'meat', priority: 'essential' },
-    { name: 'أفخاذ دجاج 1 كلغ', price: 450, unit: 'كغ', category: 'meat', priority: 'essential' },
-    { name: 'سكالوب داند 1 كلغ', price: 750, unit: 'كغ', category: 'meat', priority: 'essential' },
-    { name: 'فيونداشي (لحم مرحي) 500 غ', price: 950, unit: 'رطل', category: 'meat', priority: 'essential' },
-    { name: 'فيونداشي (لحم مرحي) 1 كلغ', price: 1850, unit: 'كغ', category: 'meat', priority: 'essential' },
-    { name: 'لحم بقري 1 كلغ', price: 1900, unit: 'كغ', category: 'meat', priority: 'essential' },
-    { name: 'لحم غنمي 1 كلغ', price: 2400, unit: 'كغ', category: 'meat', priority: 'optional' },
-    { name: 'مرقاز 500 غ', price: 650, unit: 'رطل', category: 'meat', priority: 'optional' },
-    { name: 'سردين 1 كلغ', price: 650, unit: 'كغ', category: 'meat', priority: 'essential' },
-    { name: 'كاشير حلال', price: 160, unit: 'حبة', category: 'meat', priority: 'optional' }
+    { name: 'دجاج كامل', price: 420, unit: null, category: 'meat', priority: 'essential' },
+    { name: 'سكالوب دجاج', price: 820, unit: null, category: 'meat', priority: 'essential' },
+    { name: 'أفخاذ دجاج', price: 450, unit: null, category: 'meat', priority: 'essential' },
+    { name: 'سكالوب داند', price: 750, unit: null, category: 'meat', priority: 'essential' },
+    { name: 'فيونداشي (لحم مرحي)', price: 950, unit: null, category: 'meat', priority: 'essential' },
+    { name: 'لحم بقري', price: 1900, unit: null, category: 'meat', priority: 'essential' },
+    { name: 'لحم غنمي', price: 2400, unit: null, category: 'meat', priority: 'optional' },
+    { name: 'مرقاز', price: 650, unit: null, category: 'meat', priority: 'optional' },
+    { name: 'سردين', price: 650, unit: null, category: 'meat', priority: 'essential' },
+    { name: 'كاشير حلال', price: 160, unit: null, category: 'meat', priority: 'optional' }
   ],
   other: [
     { name: 'خبز باقيط', price: 15, unit: 'حبة', category: 'other', priority: 'essential' },
@@ -32018,7 +32033,7 @@ function updateQuickShopProduceUI(isProd) {
   if (priceLabel) priceLabel.textContent = isProd ? 'السعر الإجمالي (تقديري)' : 'السعر التقديري';
   if (autoHint) {
     autoHint.textContent = isProd
-      ? '🥬 خضر وفواكه — أدخل الاسم والسعر الإجمالي فقط'
+      ? '🧺 أدخل الاسم والسعر الإجمالي فقط (بدون كمية أو وحدة)'
       : '✨ يتم تحديد النوع والوحدة تلقائياً من القاموس أو الذكاء الاصطناعي';
   }
 }
